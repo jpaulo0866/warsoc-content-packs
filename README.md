@@ -1,0 +1,1 @@
+# warsoc-content-packs
