@@ -14,6 +14,8 @@ Data Studio turns the data sources WarSOC discovered in your cloud accounts into
 2. Name it, pick the source (grouped by cloud account; the bucket and folder it delivers to are shown under it), and choose the suggested template (for example *AWS VPC Flow Logs to network flows*) or start blank.
 3. The editor opens with the pipeline's steps on the canvas.
 
+Platform administrators can share a pipeline as a template: the package icon on its card (**Add to content pack**) copies it into a content pack without its source, so whoever uses the template picks their own. Organization tables can be added the same way from **Tables**.
+
 ## Build it on the canvas
 
 - **Inputs** read files from object storage. Compressed files (gzip, bzip2, zstd, snappy) are read as they are; choose how records are laid out: one per line, a JSON array per file, CSV (quoted values may hold commas, quotes and line breaks; fields are taken in file order and the header can propose their names), Parquet or Avro. Fields can be text, whole or decimal numbers, true/false, timestamps or dates. **Stream** inputs read messages from Amazon Kinesis, Amazon SQS, Azure Event Hubs, Google Pub/Sub or Kafka, and **HTTP API** inputs poll an HTTPS endpoint; each message or response is read like a file. Not every platform reads every source: the step shows an error when yours doesn't. See *What each pipeline runtime runs* in the [Admin Guide](09-Admin%20Guide.md#what-each-pipeline-runtime-runs) for the full list.

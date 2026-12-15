@@ -27,6 +27,10 @@ You can create an alert in two convenient ways:
    - The dialog automatically pre-fills with your current query, display format, and selected time range.
    - You can also create an alert from any saved search in the Saved Searches popover.
 
+3. **From a template**:
+   - Select **From template** on the Alerts page and choose one of the alert templates your content packs provide. The dialog opens with its query, schedule, condition and severity filled in; adjust them and create the alert as your own.
+   - Platform administrators can turn one of their alert rules into a template with the package icon on its row (**Add to content pack**).
+
 ## Watch one project or component
 
 Choose **Scope** when you create an alert to check only the rows that belong to one project or component. A search you run with a scope keeps it when you create an alert from it. Every check uses the project's components and bindings as they are at that moment, so new components are covered without editing the alert. If the project or component is deleted, the alert stops with an error and you get a notification; create it again with another scope.

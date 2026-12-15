@@ -130,13 +130,15 @@ If you are not sure how to phrase a query, ask [Waryn](07-WarSOC%20Assistant.md)
 
 Once a query returns what you want, select **Save search** and give it a title. Saved searches appear in the saved-searches list under **My Searches**. Teammates in your company can see and run your saved searches under **Team Searches**, but only you can edit or delete them. Your recent saved searches also appear on [Home](02-Home%20Page.md).
 
+The **Library** section of the same list holds queries your content packs provide. Select one to load it into the editor, or **Copy** to keep it under **My Searches**, where you can change it. Platform administrators can turn one of their own saved searches into a library query with the package icon next to it (**Add to content pack**).
+
 To monitor a saved search on a schedule, select the bell icon next to it to create an alert — see [Alerts](06-Alerts.md). If you prefer building queries visually without typing syntax, see [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md#query-composer).
 
 ## Investigation Notebooks
 
 Select the **Investigation Notebooks** tab on **Investigate → Search** to document multi-step investigations in a structured, repeatable format:
 
-- **Create a notebook** for an incident, threat hunt, or root-cause analysis and add ordered investigation cells.
+- **Create a notebook** for an incident, threat hunt, or root-cause analysis and add ordered investigation cells. Under **Start from**, pick a notebook template from your content packs to begin with its questions and queries already in place. Platform administrators can turn a notebook into a template with **Add to pack** in the notebook's header; its results and takeaways are not copied.
 - **Combine questions, queries, and takeaways.** Each cell records the investigative question you asked, the guarded Search query and time window you ran, the captured result snapshot, and your written takeaway.
 - **Draft with Waryn.** Ask [Waryn](07-WarSOC%20Assistant.md) to propose the next investigative hypothesis or query cell while keeping execution and conclusions under your control.
 - **Scope a notebook.** Choose **Scope** in the notebook's header to run every query cell only on one project's or component's data.
