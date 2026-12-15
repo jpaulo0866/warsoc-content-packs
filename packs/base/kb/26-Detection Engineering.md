@@ -56,6 +56,16 @@ Besides the Search operators, rules can use `startswith`, `endswith`, `matches` 
 
 Fill in the rule's title, kind, severity, the **entity** it is about (a type such as `user`, `host` or `ip`, and the column that holds it), the ATT&CK techniques of a threat rule, how often it runs, and how often one entity may raise an alert.
 
+### Response and context
+
+Below the rule's settings you can also say what to do about its alerts and where to look:
+
+- **Marschall actions** (threat rules): tick the response actions the rule's alerts should recommend. They appear under **Respond** on each alert.
+- **Dashboards**: the dashboards that show the rule's data, by ID, or a prefix ending in `*` for a family such as `aws-network-*`.
+- **Known false positives** and **References**: one per line. References must be web links.
+
+Changing these never stops an enabled rule.
+
 ## Where a rule runs
 
 Above the query, WarSOC shows where the rule will run on each kind of pipeline:
