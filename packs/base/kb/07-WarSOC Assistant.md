@@ -50,6 +50,8 @@ Data masking is on by default. When the assistant can access dashboard data, the
 
 Turn masking off only when the assistant must reason about exact values and your organization's policy allows it.
 
+With masking on, Waryn also sees users, hosts and accounts in alerts, SAP detections and connections as tokens such as `user:1a2b3c4d`, and you see the same tokens in its answers. You can keep asking about one ("tell me more about the first user"): Waryn uses the token, and WarSOC looks up the real value for that question without showing it to the model.
+
 ## Manage the conversation
 
 - Press **Enter** to send and **Shift+Enter** to add a new line.
