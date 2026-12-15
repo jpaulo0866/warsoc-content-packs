@@ -127,6 +127,8 @@ A saved rule doesn't run until it is enabled, and only a backtest of the rule as
 2. Select **Enable**. WarSOC shows where the rule will run and what the backtest found, and asks you to confirm. The rule's status becomes **Enabled**.
 3. **Disable** stops a rule. Enabling it again, unchanged, picks up where it left off.
 
+**Many rules at once.** On the rule list, tick the rules you want (or the box in the header for every rule shown, up to 100), then select **Backtest**, **Enable** or **Disable**. A list under the bar says what happened to each rule: how many alerts or findings a backtest found, or why a rule couldn't be enabled. The usual order is **Backtest**, read the list, untick the rules that would have been too noisy, then **Enable**; **Select the backtested rules** keeps only the rules whose backtest worked.
+
 A rule that counts over a window, or matches a sequence, must look back at least as far as its window or its `within`.
 
 If you change what an enabled rule finds (its query, kind, entity, schedule, look back or alert window), saving it stops the rule until you backtest and enable it again. Changes to its title, description, severity, techniques or tags apply at once.
