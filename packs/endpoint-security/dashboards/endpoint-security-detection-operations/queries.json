@@ -1,0 +1,134 @@
+{
+  "dash_id": "endpoint-security-detection-operations",
+  "widgets": {
+    "new": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'new'",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'new'",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "active": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'active'",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'active'",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "in-progress": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'in_progress'",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status = 'in_progress'",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "resolved": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status IN ('resolved', 'closed')",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base WHERE status IN ('resolved', 'closed')",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT severity || ' / ' || status AS label, count(*) AS cnt FROM es_base GROUP BY label ORDER BY cnt DESC"
+    },
+    "trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "medium",
+          "label": "Medium"
+        },
+        {
+          "key": "low",
+          "label": "Low"
+        }
+      ],
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(CASE WHEN severity = 'critical' THEN 1 END) AS critical, count(CASE WHEN severity = 'high' THEN 1 END) AS high, count(CASE WHEN severity = 'medium' THEN 1 END) AS medium, count(CASE WHEN severity = 'low' THEN 1 END) AS low FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "categories": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT coalesce(category, 'unknown') AS label, count(*) AS cnt FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "affected-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Top affected users",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT coalesce(i.user_name, 'unassigned') AS label, count(DISTINCT d.detection_id) AS cnt FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_identity_events AS i ON d.customer_id = i.customer_id AND d.endpoint_id = i.endpoint_id WHERE d.event_time >= :start_ts AND d.event_time < :end_ts GROUP BY label ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "affected-endpoints": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Top affected endpoints",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT d.endpoint_id AS label, count(DISTINCT d.detection_id) AS cnt FROM es_base AS d WHERE d.event_time >= :start_ts AND d.event_time < :end_ts GROUP BY d.endpoint_id ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "detection-detail": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT d.detection_id, d.customer_id, d.event_time, d.severity, d.status, d.category, d.title, d.vendor, d.endpoint_id, e.hostname, i.user_name, d.confidence, count(*) OVER () AS _total_count FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_endpoints AS e ON d.customer_id = e.customer_id AND d.endpoint_id = e.endpoint_id LEFT JOIN warsoc_endpoint_security.edr_identity_events AS i ON d.customer_id = i.customer_id AND d.endpoint_id = i.endpoint_id WHERE d.event_time >= :start_ts AND d.event_time < :end_ts ORDER BY d.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "incident-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_incidents WHERE 1 = 1 AND @filters) SELECT coalesce(status, 'unknown') || ' / ' || CAST(coalesce(affected_endpoint_count, 0) AS STRING) AS label, count(*) AS cnt FROM es_base WHERE first_event_time >= :start_ts AND first_event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "evidence-coverage": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT CASE WHEN e.detection_id IS NULL THEN 'No evidence' ELSE 'Evidence linked' END AS label, count(DISTINCT d.detection_id) AS cnt FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_detection_evidence AS e ON d.customer_id = e.customer_id AND d.detection_id = e.detection_id WHERE d.event_time >= :start_ts AND d.event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "top-techniques": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Top ATT&CK techniques in the queue",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT coalesce(m.technique_name, m.technique_id, 'unmapped') AS label, count(DISTINCT d.detection_id) AS cnt FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_mitre_mapping AS m ON d.customer_id = m.customer_id AND d.detection_id = m.detection_id WHERE d.event_time >= :start_ts AND d.event_time < :end_ts GROUP BY label ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "evidence-detail": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detection_evidence WHERE 1 = 1 AND @filters) SELECT e.evidence_id, e.detection_id, e.evidence_type, e.artifact_value, e.relevance, e.observed_at, d.severity, d.status, d.endpoint_id, count(*) OVER () AS _total_count FROM es_base AS e LEFT JOIN warsoc_endpoint_security.edr_detections AS d ON e.customer_id = d.customer_id AND e.detection_id = d.detection_id WHERE e.observed_at >= :start_ts AND e.observed_at < :end_ts ORDER BY e.observed_at DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

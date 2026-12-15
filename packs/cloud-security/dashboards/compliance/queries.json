@@ -1,0 +1,33 @@
+{
+  "dash_id": "compliance",
+  "widgets": {
+    "stat-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM compliance.findings WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM compliance.findings WHERE last_seen >= :prev_start_ts AND last_seen < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS cnt FROM compliance.findings WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-breakdown": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(CAST(framework_id AS STRING), 'Unclassified') AS label, count(*) AS cnt FROM compliance.findings WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "total",
+          "label": "Records"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS total FROM compliance.findings WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT *, count(*) OVER () AS _total_count FROM compliance.findings WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters ORDER BY last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

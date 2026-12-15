@@ -1,0 +1,273 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "azure-vnet-flow-to-ns-flows",
+  "name": "Azure VNet flow logs to network flows",
+  "spec": {
+    "title": "Azure VNet flow logs to network flows",
+    "description": "Reads virtual network flow logs from their storage account: each hourly PT1H.json blob holds records whose flowRecords nest ACLs, rule groups and flow tuples. One record per tuple is mapped to network_security.ns_flows; a denied flow (state D) is a REJECT.",
+    "sourceTypes": [
+      "azure.network.flow-log",
+      "azure.storage.container",
+      "azure.storage.account"
+    ],
+    "pipeline": {
+      "id": "azure-vnet-flow-to-ns-flows",
+      "name": "Azure VNet flow logs to network flows",
+      "nodes": [
+        {
+          "id": "source",
+          "type": "source.object-storage",
+          "label": "VNet flow logs in storage",
+          "config": {
+            "dataSourceId": "",
+            "compression": "auto",
+            "container": "json-array",
+            "recordsPath": "records"
+          },
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "tuples",
+          "type": "explode",
+          "label": "One record per flow tuple",
+          "config": {
+            "path": "flowRecords.flows[].flowGroups[].flowTuples[]",
+            "columns": [
+              {
+                "name": "resource_id",
+                "type": "string",
+                "path": "targetResourceID"
+              },
+              {
+                "name": "record_time",
+                "type": "timestamp",
+                "path": "time"
+              },
+              {
+                "name": "acl",
+                "type": "string",
+                "path": "flowRecords.flows[].aclID"
+              },
+              {
+                "name": "rule",
+                "type": "string",
+                "path": "flowRecords.flows[].flowGroups[].rule"
+              },
+              {
+                "name": "tuple",
+                "type": "string",
+                "path": "flowRecords.flows[].flowGroups[].flowTuples[]"
+              }
+            ]
+          },
+          "position": {
+            "x": 300,
+            "y": 140
+          },
+          "inputs": [
+            "source"
+          ]
+        },
+        {
+          "id": "fields",
+          "type": "parse",
+          "label": "Parse the flow tuple",
+          "config": {
+            "format": "delimited",
+            "field": "tuple",
+            "delimiter": ",",
+            "columns": [
+              {
+                "name": "unix_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol_number",
+                "type": "bigint"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "flow_state",
+                "type": "string"
+              },
+              {
+                "name": "encryption",
+                "type": "string"
+              },
+              {
+                "name": "packets_out",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "packets_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              }
+            ]
+          },
+          "position": {
+            "x": 600,
+            "y": 140
+          },
+          "inputs": [
+            "tuples"
+          ]
+        },
+        {
+          "id": "map",
+          "type": "map",
+          "label": "Map to network flows",
+          "config": {
+            "table": "network_security.ns_flows",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "concat(coalesce(acl, \"\"), \"-\", to_string(unix_ms), \"-\", src_ip, \"-\", to_string(src_port), \"-\", dst_ip, \"-\", to_string(dst_port), \"-\", to_string(protocol_number))"
+              },
+              {
+                "column": "event_time",
+                "expr": "from_unix(to_bigint(unix_ms / 1000))"
+              },
+              {
+                "column": "start_time",
+                "expr": "from_unix(to_bigint(unix_ms / 1000))"
+              },
+              {
+                "column": "protocol",
+                "expr": "if(protocol_number == 6, \"TCP\", if(protocol_number == 17, \"UDP\", if(protocol_number == 1, \"ICMP\", to_string(protocol_number))))"
+              },
+              {
+                "column": "protocol_number",
+                "expr": "protocol_number"
+              },
+              {
+                "column": "action",
+                "expr": "if(flow_state == \"D\", \"REJECT\", \"ACCEPT\")"
+              },
+              {
+                "column": "connection_state",
+                "expr": "flow_state"
+              },
+              {
+                "column": "source_product",
+                "expr": "\"VNet flow logs\""
+              },
+              {
+                "column": "source_event_id",
+                "expr": "rule"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "\"AZURE\""
+              },
+              {
+                "column": "account_id",
+                "expr": "lower(split_part(resource_id, \"/\", 3))"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "direction",
+                "expr": "if(direction == \"I\", \"ingress\", \"egress\")"
+              },
+              {
+                "column": "packets",
+                "expr": "coalesce(packets_out, 0) + coalesce(packets_in, 0)"
+              },
+              {
+                "column": "bytes",
+                "expr": "coalesce(bytes_out, 0) + coalesce(bytes_in, 0)"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "\"Microsoft\""
+              }
+            ]
+          },
+          "position": {
+            "x": 900,
+            "y": 140
+          },
+          "inputs": [
+            "fields"
+          ]
+        },
+        {
+          "id": "flows",
+          "type": "output.table",
+          "label": "network_security.ns_flows",
+          "config": {
+            "table": "network_security.ns_flows"
+          },
+          "position": {
+            "x": 1200,
+            "y": 140
+          },
+          "inputs": [
+            "map"
+          ]
+        },
+        {
+          "id": "dead-letter",
+          "type": "output.dead-letter",
+          "label": "Tuples that do not parse",
+          "config": {},
+          "position": {
+            "x": 900,
+            "y": 300
+          },
+          "inputs": [
+            "fields"
+          ]
+        }
+      ]
+    }
+  }
+}

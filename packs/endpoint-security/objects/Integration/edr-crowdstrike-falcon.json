@@ -1,0 +1,190 @@
+{
+  "kind": "Integration",
+  "id": "edr-crowdstrike-falcon",
+  "name": "CrowdStrike Falcon",
+  "spec": {
+    "name": "CrowdStrike Falcon",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "endpoint-security-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (vendor = synthetic); record counts are for the canonical tables, not this vendor."
+    ],
+    "vendor": "CrowdStrike",
+    "description": "CrowdStrike Falcon endpoints, agent health, detections, incidents, evidence and response actions normalized into the vendor-neutral es_*/edr_* model.",
+    "sourceType": "agent",
+    "ingestion": [
+      "rest_api",
+      "streaming",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "CSV"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_endpoint_security.edr_detections",
+        "purpose": "Endpoint detections with ATT&CK technique and source-native detection ID.",
+        "keyFields": [
+          "detection_id",
+          "source_detection_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "relationships": [
+          "endpoint_id → edr_agents",
+          "incident_id → edr_incidents"
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_agents",
+        "purpose": "Agent inventory and health; unknown telemetry stays unknown.",
+        "keyFields": [
+          "endpoint_id",
+          "source_agent_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_checkin_at"
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_process_events",
+        "purpose": "Process telemetry for investigation and hunting.",
+        "keyFields": [
+          "event_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sensitiveFields": [
+          "command_line"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "device_id",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "endpoint_id",
+        "availability": "direct",
+        "api": "GET /devices/entities/devices/v2",
+        "caveat": "Use device_id as source key; IDs are tenant-scoped."
+      },
+      {
+        "sourceField": "hostname",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "hostname",
+        "availability": "optional",
+        "api": "GET /devices/entities/devices/v2",
+        "caveat": "Hostname can change; retain history via SCD2 if needed."
+      },
+      {
+        "sourceField": "composite_id",
+        "canonicalTable": "es_detection",
+        "canonicalField": "source_detection_id",
+        "availability": "optional",
+        "api": "GET /detects/entities/summaries/GET",
+        "caveat": "Composite ID is source-native and may differ from incident ID."
+      },
+      {
+        "sourceField": "max_severity",
+        "canonicalTable": "es_detection",
+        "canonicalField": "severity",
+        "availability": "direct",
+        "api": "GET /detects/entities/summaries/GET",
+        "caveat": "Numeric severity needs explicit lookup to canonical levels."
+      },
+      {
+        "sourceField": "process_id",
+        "canonicalTable": "es_process",
+        "canonicalField": "process_id",
+        "availability": "optional",
+        "api": "GET /incidents/entities/incidents/v1",
+        "caveat": "Process visibility depends on event-search permissions and sensor state."
+      },
+      {
+        "sourceField": "RemoteAddressIP4",
+        "canonicalTable": "es_network_event",
+        "canonicalField": "remote_ip",
+        "availability": "direct",
+        "api": "Event Search / LogScale",
+        "caveat": "Some events provide IPv6 or domain only."
+      },
+      {
+        "sourceField": "cve_id",
+        "canonicalTable": "es_vulnerability",
+        "canonicalField": "cve_id",
+        "availability": "direct",
+        "api": "Spotlight vulnerability API",
+        "caveat": "Spotlight is licensed separately and not all hosts report instantly."
+      },
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_response_action",
+        "canonicalField": "source_action_id",
+        "availability": "direct",
+        "api": "POST /real-time-response/entities/command/v1",
+        "caveat": "Command completion must be polled."
+      },
+      {
+        "sourceField": "value",
+        "canonicalTable": "es_indicator",
+        "canonicalField": "indicator_value",
+        "availability": "normalized",
+        "api": "IOC API",
+        "caveat": "IOC type and expiration must be normalized."
+      },
+      {
+        "sourceField": "technique",
+        "canonicalTable": "es_mitre_technique",
+        "canonicalField": "technique_id",
+        "availability": "optional",
+        "api": "Detects / Incidents API",
+        "caveat": "Technique fields may be empty for prevention-only events."
+      }
+    ],
+    "mitre": [
+      "T1059",
+      "T1003",
+      "T1021",
+      "T1055",
+      "T1486",
+      "T1547"
+    ],
+    "useCases": [
+      {
+        "title": "Executive posture"
+      },
+      {
+        "title": "Detection operations"
+      },
+      {
+        "title": "Risk and exposure"
+      },
+      {
+        "title": "Vulnerability exposure"
+      },
+      {
+        "title": "MITRE ATT&CK coverage"
+      },
+      {
+        "title": "Response and containment"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security",
+    "validation": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/validation/validate_package.py",
+    "references": [
+      "backend/docs/endpoint-security.md",
+      "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/README.md"
+    ]
+  }
+}

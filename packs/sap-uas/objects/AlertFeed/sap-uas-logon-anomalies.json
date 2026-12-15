@@ -1,0 +1,22 @@
+{
+  "kind": "AlertFeed",
+  "id": "sap-uas-logon-anomalies",
+  "name": "SAP logon and session anomalies (UAS)",
+  "spec": {
+    "name": "SAP logon and session anomalies (UAS)",
+    "domain": "sap-security",
+    "domainLabel": "SAP Security",
+    "integration": "sap-frun-uas",
+    "plans": [
+      "sap-user-lockout",
+      "aws-waf-ip-block"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT alert_id, scenario_name AS title, severity, scenario_id AS rule_id, CASE WHEN lower(scenario_name) LIKE '%spray%' OR lower(scenario_name) LIKE '%brute%' OR lower(scenario_name) LIKE '%fail%' THEN 'T1110' ELSE 'T1078' END AS mitre, 'user' AS entity_type, user_name AS entity_value, sysid AS asset, src_ip AS source_ip, first_seen, last_seen, CAST(risk_score AS DOUBLE) / 100.0 AS confidence, status AS source_status, evidence AS description FROM sap_frun.uas_detection_results",
+    "description": "SAP logon anomalies scored by the UAS module: password spray, impossible travel, off-hours and privileged logons.",
+    "dashboards": [
+      "sap-uas-investigation-workbench",
+      "sap-uas-*"
+    ]
+  }
+}

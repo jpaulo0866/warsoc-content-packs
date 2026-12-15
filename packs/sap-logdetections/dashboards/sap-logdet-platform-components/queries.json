@@ -1,0 +1,138 @@
+{
+  "dash_id": "sap-logdet-platform-components",
+  "widgets": {
+    "change-transports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-failed-transports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-config": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Configuration / FIM', 'SAP Profile Configuration') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Configuration / FIM', 'SAP Profile Configuration') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-critical-files": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP Configuration / FIM' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP Configuration / FIM' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-lifecycle": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Start Service', 'Operating System') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Start Service', 'Operating System') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-unattributed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NULL AND event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NULL AND event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-transport-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "processed",
+          "label": "Processed",
+          "color": "#2563eb"
+        },
+        {
+          "key": "failed",
+          "label": "Failed",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS processed, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failed FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-transport-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, user_id, object_name, action, outcome, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'CTS / Transport Management' AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "change-timeline": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "transport",
+          "label": "Transport",
+          "color": "#2563eb"
+        },
+        {
+          "key": "configuration",
+          "label": "Configuration",
+          "color": "#9333ea"
+        },
+        {
+          "key": "lifecycle",
+          "label": "Lifecycle",
+          "color": "#ea580c"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN event_category = 'transport' THEN 1 END) AS transport, count(CASE WHEN event_category IN ('change', 'configuration') THEN 1 END) AS configuration, count(CASE WHEN event_category = 'lifecycle' THEN 1 END) AS lifecycle FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-by-component": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sap_component AS label, count(*) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('CTS / Transport Management', 'SAP Configuration / FIM', 'SAP Profile Configuration', 'SAP Start Service', 'Operating System', 'Network / Storage') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC"
+    },
+    "change-fim": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, user_id, object_name, action, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP Configuration / FIM' AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "change-lifecycle-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "start",
+          "label": "Start",
+          "color": "#16a34a"
+        },
+        {
+          "key": "stop",
+          "label": "Stop",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "restart",
+          "label": "Restart",
+          "color": "#2563eb"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN action LIKE '%START%' THEN 1 END) AS start, count(CASE WHEN action LIKE '%STOP%' THEN 1 END) AS stop, count(CASE WHEN action LIKE '%RESTART%' THEN 1 END) AS restart, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Start Service', 'Operating System') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "change-actors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(user_id, 'Unattributed') AS label, count(*) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC LIMIT 15"
+    },
+    "change-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, sap_component, user_id, object_name, action, outcome, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

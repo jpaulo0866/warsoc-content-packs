@@ -1,0 +1,3105 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-cspm",
+  "name": "Dataset: Cloud Security Posture (multi-cloud)",
+  "spec": {
+    "title": "Dataset: Cloud Security Posture (multi-cloud)",
+    "description": "Loads the WarSOC sample dataset Cloud Security Posture (multi-cloud) (21 tables: warsoc_cspm.cspm_account_source_mappings, warsoc_cspm.cspm_attack_paths, warsoc_cspm.cspm_cloud_accounts, warsoc_cspm.cspm_control_results, warsoc_cspm.cspm_controls, warsoc_cspm.cspm_evidence, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-cspm",
+      "name": "Dataset: Cloud Security Posture (multi-cloud)",
+      "nodes": [
+        {
+          "id": "in-cspm_account_source_mappings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_account_source_mappings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "mapping_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "coverage_status",
+                "type": "string"
+              },
+              {
+                "name": "last_assessed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_account_source_mappings",
+          "type": "map",
+          "inputs": [
+            "in-cspm_account_source_mappings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_account_source_mappings",
+            "assignments": [
+              {
+                "column": "mapping_id",
+                "expr": "mapping_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "coverage_status",
+                "expr": "coverage_status"
+              },
+              {
+                "column": "last_assessed_at",
+                "expr": "last_assessed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_account_source_mappings",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_account_source_mappings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_account_source_mappings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_attack_paths",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_attack_paths/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "attack_path_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "entry_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "target_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "path_nodes",
+                "type": "string"
+              },
+              {
+                "name": "path_edges",
+                "type": "string"
+              },
+              {
+                "name": "path_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "is_validated",
+                "type": "boolean"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_attack_paths",
+          "type": "map",
+          "inputs": [
+            "in-cspm_attack_paths"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_attack_paths",
+            "assignments": [
+              {
+                "column": "attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "entry_resource_id",
+                "expr": "entry_resource_id"
+              },
+              {
+                "column": "target_resource_id",
+                "expr": "target_resource_id"
+              },
+              {
+                "column": "path_nodes",
+                "expr": "path_nodes"
+              },
+              {
+                "column": "path_edges",
+                "expr": "path_edges"
+              },
+              {
+                "column": "path_type",
+                "expr": "path_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "is_validated",
+                "expr": "is_validated"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_attack_paths",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_attack_paths"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_attack_paths",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_cloud_accounts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_cloud_accounts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "native_account_id",
+                "type": "string"
+              },
+              {
+                "name": "account_name",
+                "type": "string"
+              },
+              {
+                "name": "account_type",
+                "type": "string"
+              },
+              {
+                "name": "organization_id",
+                "type": "string"
+              },
+              {
+                "name": "parent_account_id",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "owner_email",
+                "type": "string"
+              },
+              {
+                "name": "region_scope",
+                "type": "string"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "onboarding_status",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_scanned_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_cloud_accounts",
+          "type": "map",
+          "inputs": [
+            "in-cspm_cloud_accounts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_cloud_accounts",
+            "assignments": [
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "native_account_id",
+                "expr": "native_account_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "organization_id",
+                "expr": "organization_id"
+              },
+              {
+                "column": "parent_account_id",
+                "expr": "parent_account_id"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "owner_email",
+                "expr": "owner_email"
+              },
+              {
+                "column": "region_scope",
+                "expr": "region_scope"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "onboarding_status",
+                "expr": "onboarding_status"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "last_scanned_at",
+                "expr": "last_scanned_at"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_cloud_accounts",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_cloud_accounts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_cloud_accounts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_control_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_control_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_result_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "assessment_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_reference",
+                "type": "string"
+              },
+              {
+                "name": "remediation_required",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_control_results",
+          "type": "map",
+          "inputs": [
+            "in-cspm_control_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_control_results",
+            "assignments": [
+              {
+                "column": "control_result_id",
+                "expr": "control_result_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "assessment_time",
+                "expr": "assessment_time"
+              },
+              {
+                "column": "evidence_reference",
+                "expr": "evidence_reference"
+              },
+              {
+                "column": "remediation_required",
+                "expr": "remediation_required"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_control_results",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_control_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_control_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_controls",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_controls/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "framework_id",
+                "type": "string"
+              },
+              {
+                "name": "control_code",
+                "type": "string"
+              },
+              {
+                "name": "control_title",
+                "type": "string"
+              },
+              {
+                "name": "control_description",
+                "type": "string"
+              },
+              {
+                "name": "control_category",
+                "type": "string"
+              },
+              {
+                "name": "control_severity",
+                "type": "string"
+              },
+              {
+                "name": "assessment_method",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_controls",
+          "type": "map",
+          "inputs": [
+            "in-cspm_controls"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_controls",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "framework_id",
+                "expr": "framework_id"
+              },
+              {
+                "column": "control_code",
+                "expr": "control_code"
+              },
+              {
+                "column": "control_title",
+                "expr": "control_title"
+              },
+              {
+                "column": "control_description",
+                "expr": "control_description"
+              },
+              {
+                "column": "control_category",
+                "expr": "control_category"
+              },
+              {
+                "column": "control_severity",
+                "expr": "control_severity"
+              },
+              {
+                "column": "assessment_method",
+                "expr": "assessment_method"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_controls",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_controls"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_controls",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "observed_field",
+                "type": "string"
+              },
+              {
+                "name": "observed_value",
+                "type": "string"
+              },
+              {
+                "name": "expected_value",
+                "type": "string"
+              },
+              {
+                "name": "raw_payload_reference",
+                "type": "string"
+              },
+              {
+                "name": "collected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_evidence",
+          "type": "map",
+          "inputs": [
+            "in-cspm_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "observed_field",
+                "expr": "observed_field"
+              },
+              {
+                "column": "observed_value",
+                "expr": "observed_value"
+              },
+              {
+                "column": "expected_value",
+                "expr": "expected_value"
+              },
+              {
+                "column": "raw_payload_reference",
+                "expr": "raw_payload_reference"
+              },
+              {
+                "column": "collected_at",
+                "expr": "collected_at"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_exceptions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_exceptions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "scope_type",
+                "type": "string"
+              },
+              {
+                "name": "scope_id",
+                "type": "string"
+              },
+              {
+                "name": "exception_reason",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "expires_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_exceptions",
+          "type": "map",
+          "inputs": [
+            "in-cspm_exceptions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_exceptions",
+            "assignments": [
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "scope_type",
+                "expr": "scope_type"
+              },
+              {
+                "column": "scope_id",
+                "expr": "scope_id"
+              },
+              {
+                "column": "exception_reason",
+                "expr": "exception_reason"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "expires_at",
+                "expr": "expires_at"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_exceptions",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_exceptions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_exceptions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_exposures",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_exposures/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exposure_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "exposure_type",
+                "type": "string"
+              },
+              {
+                "name": "exposure_scope",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "port",
+                "type": "bigint"
+              },
+              {
+                "name": "source_cidr",
+                "type": "string"
+              },
+              {
+                "name": "public_endpoint",
+                "type": "string"
+              },
+              {
+                "name": "sensitive_data_exposed",
+                "type": "boolean"
+              },
+              {
+                "name": "exposure_status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_exposures",
+          "type": "map",
+          "inputs": [
+            "in-cspm_exposures"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_exposures",
+            "assignments": [
+              {
+                "column": "exposure_id",
+                "expr": "exposure_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "exposure_type",
+                "expr": "exposure_type"
+              },
+              {
+                "column": "exposure_scope",
+                "expr": "exposure_scope"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "port",
+                "expr": "port"
+              },
+              {
+                "column": "source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "column": "public_endpoint",
+                "expr": "public_endpoint"
+              },
+              {
+                "column": "sensitive_data_exposed",
+                "expr": "sensitive_data_exposed"
+              },
+              {
+                "column": "exposure_status",
+                "expr": "exposure_status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_exposures",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_exposures"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_exposures",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_finding_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_finding_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "history_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "change_type",
+                "type": "string"
+              },
+              {
+                "name": "field_name",
+                "type": "string"
+              },
+              {
+                "name": "old_value",
+                "type": "string"
+              },
+              {
+                "name": "new_value",
+                "type": "string"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "change_reason",
+                "type": "string"
+              },
+              {
+                "name": "changed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_finding_history",
+          "type": "map",
+          "inputs": [
+            "in-cspm_finding_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_finding_history",
+            "assignments": [
+              {
+                "column": "history_id",
+                "expr": "history_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "field_name",
+                "expr": "field_name"
+              },
+              {
+                "column": "old_value",
+                "expr": "old_value"
+              },
+              {
+                "column": "new_value",
+                "expr": "new_value"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "change_reason",
+                "expr": "change_reason"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_finding_history",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_finding_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_finding_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "internet_exposed",
+                "type": "boolean"
+              },
+              {
+                "name": "exploitable",
+                "type": "boolean"
+              },
+              {
+                "name": "attack_path_involved",
+                "type": "boolean"
+              },
+              {
+                "name": "remediation_summary",
+                "type": "string"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "deduplication_key",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_findings",
+          "type": "map",
+          "inputs": [
+            "in-cspm_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "finding_title",
+                "expr": "finding_title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "column": "exploitable",
+                "expr": "exploitable"
+              },
+              {
+                "column": "attack_path_involved",
+                "expr": "attack_path_involved"
+              },
+              {
+                "column": "remediation_summary",
+                "expr": "remediation_summary"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "deduplication_key",
+                "expr": "deduplication_key"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_frameworks",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_frameworks/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "framework_id",
+                "type": "string"
+              },
+              {
+                "name": "framework_name",
+                "type": "string"
+              },
+              {
+                "name": "framework_version",
+                "type": "string"
+              },
+              {
+                "name": "publisher",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "framework_category",
+                "type": "string"
+              },
+              {
+                "name": "effective_date",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_frameworks",
+          "type": "map",
+          "inputs": [
+            "in-cspm_frameworks"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_frameworks",
+            "assignments": [
+              {
+                "column": "framework_id",
+                "expr": "framework_id"
+              },
+              {
+                "column": "framework_name",
+                "expr": "framework_name"
+              },
+              {
+                "column": "framework_version",
+                "expr": "framework_version"
+              },
+              {
+                "column": "publisher",
+                "expr": "publisher"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "framework_category",
+                "expr": "framework_category"
+              },
+              {
+                "column": "effective_date",
+                "expr": "effective_date"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_frameworks",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_frameworks"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_frameworks",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_ingestion_runs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_ingestion_runs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "run_type",
+                "type": "string"
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "records_received",
+                "type": "bigint"
+              },
+              {
+                "name": "records_inserted",
+                "type": "bigint"
+              },
+              {
+                "name": "records_updated",
+                "type": "bigint"
+              },
+              {
+                "name": "records_rejected",
+                "type": "bigint"
+              },
+              {
+                "name": "error_summary",
+                "type": "string"
+              },
+              {
+                "name": "checkpoint_reference",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_ingestion_runs",
+          "type": "map",
+          "inputs": [
+            "in-cspm_ingestion_runs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_ingestion_runs",
+            "assignments": [
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "run_type",
+                "expr": "run_type"
+              },
+              {
+                "column": "started_at",
+                "expr": "started_at"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "records_received",
+                "expr": "records_received"
+              },
+              {
+                "column": "records_inserted",
+                "expr": "records_inserted"
+              },
+              {
+                "column": "records_updated",
+                "expr": "records_updated"
+              },
+              {
+                "column": "records_rejected",
+                "expr": "records_rejected"
+              },
+              {
+                "column": "error_summary",
+                "expr": "error_summary"
+              },
+              {
+                "column": "checkpoint_reference",
+                "expr": "checkpoint_reference"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_ingestion_runs",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_ingestion_runs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_ingestion_runs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_policies",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_policies/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "policy_description",
+                "type": "string"
+              },
+              {
+                "name": "policy_category",
+                "type": "string"
+              },
+              {
+                "name": "policy_subcategory",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "resource_types",
+                "type": "string"
+              },
+              {
+                "name": "rule_definition",
+                "type": "string"
+              },
+              {
+                "name": "remediation_guidance",
+                "type": "string"
+              },
+              {
+                "name": "policy_version",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_policies",
+          "type": "map",
+          "inputs": [
+            "in-cspm_policies"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_policies",
+            "assignments": [
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "policy_description",
+                "expr": "policy_description"
+              },
+              {
+                "column": "policy_category",
+                "expr": "policy_category"
+              },
+              {
+                "column": "policy_subcategory",
+                "expr": "policy_subcategory"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "resource_types",
+                "expr": "resource_types"
+              },
+              {
+                "column": "rule_definition",
+                "expr": "rule_definition"
+              },
+              {
+                "column": "remediation_guidance",
+                "expr": "remediation_guidance"
+              },
+              {
+                "column": "policy_version",
+                "expr": "policy_version"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_policies",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_policies"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_policies",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_policy_control_mappings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_policy_control_mappings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "mapping_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "mapping_type",
+                "type": "string"
+              },
+              {
+                "name": "mapping_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_policy_control_mappings",
+          "type": "map",
+          "inputs": [
+            "in-cspm_policy_control_mappings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_policy_control_mappings",
+            "assignments": [
+              {
+                "column": "mapping_id",
+                "expr": "mapping_id"
+              },
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "mapping_type",
+                "expr": "mapping_type"
+              },
+              {
+                "column": "mapping_version",
+                "expr": "mapping_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_policy_control_mappings",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_policy_control_mappings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_policy_control_mappings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_remediation_actions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_remediation_actions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "remediation_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "action_type",
+                "type": "string"
+              },
+              {
+                "name": "action_description",
+                "type": "string"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "ticket_id",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "priority",
+                "type": "string"
+              },
+              {
+                "name": "due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "verification_status",
+                "type": "string"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_remediation_actions",
+          "type": "map",
+          "inputs": [
+            "in-cspm_remediation_actions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_remediation_actions",
+            "assignments": [
+              {
+                "column": "remediation_id",
+                "expr": "remediation_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "action_type",
+                "expr": "action_type"
+              },
+              {
+                "column": "action_description",
+                "expr": "action_description"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "ticket_id",
+                "expr": "ticket_id"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "due_at",
+                "expr": "due_at"
+              },
+              {
+                "column": "started_at",
+                "expr": "started_at"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_remediation_actions",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_remediation_actions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_remediation_actions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_resource_relationships",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_resource_relationships/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "relationship_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "target_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "relationship_type",
+                "type": "string"
+              },
+              {
+                "name": "relationship_direction",
+                "type": "string"
+              },
+              {
+                "name": "confidence_score",
+                "type": "double"
+              },
+              {
+                "name": "evidence_source",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              },
+              {
+                "name": "metadata",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_resource_relationships",
+          "type": "map",
+          "inputs": [
+            "in-cspm_resource_relationships"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resource_relationships",
+            "assignments": [
+              {
+                "column": "relationship_id",
+                "expr": "relationship_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "source_resource_id",
+                "expr": "source_resource_id"
+              },
+              {
+                "column": "target_resource_id",
+                "expr": "target_resource_id"
+              },
+              {
+                "column": "relationship_type",
+                "expr": "relationship_type"
+              },
+              {
+                "column": "relationship_direction",
+                "expr": "relationship_direction"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "evidence_source",
+                "expr": "evidence_source"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              },
+              {
+                "column": "metadata",
+                "expr": "metadata"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_resource_relationships",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_resource_relationships"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resource_relationships",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_resource_source_mappings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_resource_source_mappings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "mapping_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "source_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_resource_source_mappings",
+          "type": "map",
+          "inputs": [
+            "in-cspm_resource_source_mappings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resource_source_mappings",
+            "assignments": [
+              {
+                "column": "mapping_id",
+                "expr": "mapping_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "source_resource_id",
+                "expr": "source_resource_id"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_resource_source_mappings",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_resource_source_mappings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resource_source_mappings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_resources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_resources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "native_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_name",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "resource_category",
+                "type": "string"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "availability_zone",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "resource_status",
+                "type": "string"
+              },
+              {
+                "name": "internet_exposed",
+                "type": "boolean"
+              },
+              {
+                "name": "contains_sensitive_data",
+                "type": "boolean"
+              },
+              {
+                "name": "is_encrypted",
+                "type": "boolean"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "configuration",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_resources",
+          "type": "map",
+          "inputs": [
+            "in-cspm_resources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resources",
+            "assignments": [
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "cloud_account_id",
+                "expr": "cloud_account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "native_resource_id",
+                "expr": "native_resource_id"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "resource_category",
+                "expr": "resource_category"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "availability_zone",
+                "expr": "availability_zone"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "resource_status",
+                "expr": "resource_status"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "column": "contains_sensitive_data",
+                "expr": "contains_sensitive_data"
+              },
+              {
+                "column": "is_encrypted",
+                "expr": "is_encrypted"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "configuration",
+                "expr": "configuration"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_resources",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_resources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_resources",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_risk_scores",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_risk_scores/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "risk_score_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "scope_type",
+                "type": "string"
+              },
+              {
+                "name": "scope_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "misconfiguration_score",
+                "type": "double"
+              },
+              {
+                "name": "exposure_score",
+                "type": "double"
+              },
+              {
+                "name": "identity_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "data_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "vulnerability_score",
+                "type": "double"
+              },
+              {
+                "name": "scoring_model_version",
+                "type": "string"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_risk_scores",
+          "type": "map",
+          "inputs": [
+            "in-cspm_risk_scores"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_risk_scores",
+            "assignments": [
+              {
+                "column": "risk_score_id",
+                "expr": "risk_score_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "scope_type",
+                "expr": "scope_type"
+              },
+              {
+                "column": "scope_id",
+                "expr": "scope_id"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "misconfiguration_score",
+                "expr": "misconfiguration_score"
+              },
+              {
+                "column": "exposure_score",
+                "expr": "exposure_score"
+              },
+              {
+                "column": "identity_risk_score",
+                "expr": "identity_risk_score"
+              },
+              {
+                "column": "data_risk_score",
+                "expr": "data_risk_score"
+              },
+              {
+                "column": "vulnerability_score",
+                "expr": "vulnerability_score"
+              },
+              {
+                "column": "scoring_model_version",
+                "expr": "scoring_model_version"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_risk_scores",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_risk_scores"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_risk_scores",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_source_integrations",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_source_integrations/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_tool",
+                "type": "string"
+              },
+              {
+                "name": "integration_name",
+                "type": "string"
+              },
+              {
+                "name": "integration_type",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_reference",
+                "type": "string"
+              },
+              {
+                "name": "credential_reference",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "integration_status",
+                "type": "string"
+              },
+              {
+                "name": "last_success_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_source_integrations",
+          "type": "map",
+          "inputs": [
+            "in-cspm_source_integrations"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_source_integrations",
+            "assignments": [
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "source_tool",
+                "expr": "source_tool"
+              },
+              {
+                "column": "integration_name",
+                "expr": "integration_name"
+              },
+              {
+                "column": "integration_type",
+                "expr": "integration_type"
+              },
+              {
+                "column": "endpoint_reference",
+                "expr": "endpoint_reference"
+              },
+              {
+                "column": "credential_reference",
+                "expr": "credential_reference"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "integration_status",
+                "expr": "integration_status"
+              },
+              {
+                "column": "last_success_at",
+                "expr": "last_success_at"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_source_integrations",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_source_integrations"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_source_integrations",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cspm_source_observations",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_cspm/cspm_source_observations/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "observation_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "source_integration_id",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "source_severity",
+                "type": "string"
+              },
+              {
+                "name": "source_status",
+                "type": "string"
+              },
+              {
+                "name": "source_payload_ref",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cspm_source_observations",
+          "type": "map",
+          "inputs": [
+            "in-cspm_source_observations"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_source_observations",
+            "assignments": [
+              {
+                "column": "observation_id",
+                "expr": "observation_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "source_integration_id",
+                "expr": "source_integration_id"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "source_severity",
+                "expr": "source_severity"
+              },
+              {
+                "column": "source_status",
+                "expr": "source_status"
+              },
+              {
+                "column": "source_payload_ref",
+                "expr": "source_payload_ref"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cspm_source_observations",
+          "type": "output.table",
+          "inputs": [
+            "map-cspm_source_observations"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_cspm.cspm_source_observations",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

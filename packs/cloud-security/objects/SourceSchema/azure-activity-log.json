@@ -1,0 +1,207 @@
+{
+  "kind": "SourceSchema",
+  "id": "azure-activity-log",
+  "name": "Azure Activity Log",
+  "spec": {
+    "title": "Azure Activity Log",
+    "vendor": "Microsoft",
+    "description": "Subscription control-plane events as a diagnostic setting writes them to a storage account: one JSON record per line in hourly PT1H.json blobs.",
+    "sourceTypes": [
+      "azure.monitor.activity-log-export",
+      "azure.storage.container",
+      "azure.storage.account"
+    ],
+    "basis": "documented",
+    "reference": "https://learn.microsoft.com/azure/azure-monitor/essentials/activity-log-schema",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "time",
+          "type": "timestamp"
+        },
+        {
+          "name": "resource_id",
+          "type": "string",
+          "path": "resourceId"
+        },
+        {
+          "name": "operation_name",
+          "type": "string",
+          "path": "operationName"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "path": "category"
+        },
+        {
+          "name": "result_type",
+          "type": "string",
+          "path": "resultType"
+        },
+        {
+          "name": "result_signature",
+          "type": "string",
+          "path": "resultSignature"
+        },
+        {
+          "name": "caller_ip",
+          "type": "string",
+          "path": "callerIpAddress"
+        },
+        {
+          "name": "correlation_id",
+          "type": "string",
+          "path": "correlationId"
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "path": "level"
+        },
+        {
+          "name": "principal_id",
+          "type": "string",
+          "path": "identity.authorization.evidence.principalId"
+        },
+        {
+          "name": "principal_type",
+          "type": "string",
+          "path": "identity.authorization.evidence.principalType"
+        },
+        {
+          "name": "caller_name",
+          "type": "string",
+          "path": "identity.claims.name"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "path": "identity.authorization.action"
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "path": "location"
+        },
+        {
+          "name": "status_code",
+          "type": "string",
+          "path": "properties.statusCode"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "time",
+        "description": "When the operation happened (UTC)."
+      },
+      {
+        "name": "resource_id",
+        "description": "ARM ID of the resource the operation touched."
+      },
+      {
+        "name": "operation_name",
+        "description": "ARM operation, such as MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE."
+      },
+      {
+        "name": "category",
+        "description": "Administrative, Policy, Security, ServiceHealth, …"
+      },
+      {
+        "name": "result_type",
+        "description": "Start, Accept, Success or Failure."
+      },
+      {
+        "name": "caller_ip",
+        "description": "Caller's IP address."
+      },
+      {
+        "name": "correlation_id",
+        "description": "Groups the events of one operation."
+      },
+      {
+        "name": "level",
+        "description": "Informational, Warning, Error or Critical."
+      },
+      {
+        "name": "principal_id",
+        "description": "Object ID of the caller."
+      },
+      {
+        "name": "principal_type",
+        "description": "User, ServicePrincipal or Group."
+      },
+      {
+        "name": "caller_name",
+        "description": "Caller's name claim, when present."
+      },
+      {
+        "name": "status_code",
+        "description": "HTTP status of the request, as text (OK, Created, Conflict, …)."
+      }
+    ],
+    "example": "{\"time\": \"2026-11-12T08:15:30.1234567Z\", \"resourceId\": \"/SUBSCRIPTIONS/00000000-1111-2222-3333-444444444444/RESOURCEGROUPS/PROD-RG/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINES/WEB-01\", \"operationName\": \"MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE\", \"category\": \"Administrative\", \"resultType\": \"Success\", \"resultSignature\": \"Succeeded.Created\", \"durationMs\": \"1234\", \"callerIpAddress\": \"198.51.100.23\", \"correlationId\": \"a1b2c3d4-0000-1111-2222-333344445555\", \"identity\": {\"authorization\": {\"scope\": \"/subscriptions/00000000-1111-2222-3333-444444444444/resourceGroups/prod-rg\", \"action\": \"Microsoft.Compute/virtualMachines/write\", \"evidence\": {\"role\": \"Contributor\", \"principalId\": \"11111111-2222-3333-4444-555555555555\", \"principalType\": \"User\"}}, \"claims\": {\"name\": \"Alice Example\"}}, \"level\": \"Information\", \"location\": \"westeurope\", \"properties\": {\"statusCode\": \"Created\"}}",
+    "mappings": [
+      {
+        "table": "warsoc_mock_cld.cloud_audit_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "md5(concat(correlation_id, \"-\", operation_name, \"-\", to_string(time)))"
+          },
+          {
+            "column": "event_time",
+            "expr": "time"
+          },
+          {
+            "column": "event_date",
+            "expr": "to_string(to_date(time))"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AZURE\""
+          },
+          {
+            "column": "account_id",
+            "expr": "lower(split_part(resource_id, \"/\", 3))"
+          },
+          {
+            "column": "identity_id",
+            "expr": "principal_id"
+          },
+          {
+            "column": "user_identity",
+            "expr": "coalesce(caller_name, principal_id)"
+          },
+          {
+            "column": "src_ip",
+            "expr": "caller_ip"
+          },
+          {
+            "column": "event_source",
+            "expr": "lower(split_part(split_part(operation_name, \"/\", 1), \".\", 2))"
+          },
+          {
+            "column": "event_name",
+            "expr": "operation_name"
+          },
+          {
+            "column": "resource_id",
+            "expr": "resource_id"
+          },
+          {
+            "column": "result",
+            "expr": "if(result_type == \"Failure\", \"FAILURE\", \"SUCCESS\")"
+          },
+          {
+            "column": "session_id",
+            "expr": "correlation_id"
+          }
+        ]
+      }
+    ]
+  }
+}

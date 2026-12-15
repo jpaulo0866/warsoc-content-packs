@@ -1,0 +1,6798 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-warsoc-mock-cfg-gold-1",
+  "name": "Dataset views: warsoc_mock_cfg_gold (1 of 2)",
+  "spec": {
+    "title": "Dataset views: warsoc_mock_cfg_gold (1 of 2)",
+    "description": "Derives 15 views of the WarSOC sample dataset schema warsoc_mock_cfg_gold (warsoc_mock_cfg_gold.vw_cfg_detection_validation, warsoc_mock_cfg_gold.vw_cfg_acceptance_summary, warsoc_mock_cfg_gold.vw_cfg_active_exceptions, warsoc_mock_cfg_gold.vw_cfg_alert_operations, \u2026) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. It runs daily at 03:30 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-warsoc-mock-cfg-gold-1",
+      "name": "Dataset views: warsoc_mock_cfg_gold (1 of 2)",
+      "nodes": [
+        {
+          "id": "vw_cfg_detection_validation-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_scenario_ground_truth"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "t__scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "name": "t__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "t__scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "name": "t__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "t__primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "name": "t__primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "name": "t__expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "name": "t__expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "name": "t__expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "name": "t__seed_time",
+                "expr": "seed_time"
+              },
+              {
+                "name": "t__validation_notes",
+                "expr": "validation_notes"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "name": "d__detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "d__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "d__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "d__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "d__actor",
+                "expr": "actor"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "name": "d__detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "name": "d__evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "name": "d__sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "name": "d__detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "t__expected_detection_id",
+                "right": "d__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-prefix-1",
+            "vw_cfg_detection_validation-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "scenario_id",
+                "expr": "t__scenario_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "t__use_case_id"
+              },
+              {
+                "name": "scenario_name",
+                "expr": "t__scenario_name"
+              },
+              {
+                "name": "system_id",
+                "expr": "t__system_id"
+              },
+              {
+                "name": "primary_source_table",
+                "expr": "t__primary_source_table"
+              },
+              {
+                "name": "primary_record_id",
+                "expr": "t__primary_record_id"
+              },
+              {
+                "name": "expected_detection",
+                "expr": "t__expected_detection"
+              },
+              {
+                "name": "expected_severity",
+                "expr": "t__expected_severity"
+              },
+              {
+                "name": "expected_detection_id",
+                "expr": "t__expected_detection_id"
+              },
+              {
+                "name": "actual_detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "actual_severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "d__evidence_count"
+              },
+              {
+                "name": "validation_status",
+                "expr": "if((((d__detection_id is null))), (\"MISSED\"), if((((d__severity != t__expected_severity))), (\"SEVERITY_MISMATCH\"), if((((d__evidence_count == 0))), (\"EVIDENCE_MISSING\"), \"PASSED\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_detection_validation",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "column": "primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "column": "actual_detection_id",
+                "expr": "actual_detection_id"
+              },
+              {
+                "column": "actual_severity",
+                "expr": "actual_severity"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "validation_status",
+                "expr": "validation_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_detection_validation-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_detection_validation-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_detection_validation"
+          },
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_acceptance_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "validation_status",
+                "expr": "validation_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_detection_validation-map-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_acceptance_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "validation_status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_acceptance_summary-pre-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_acceptance_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "validation_status",
+                "expr": "validation_status"
+              },
+              {
+                "name": "scenario_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_acceptance_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_acceptance_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_acceptance_summary",
+            "assignments": [
+              {
+                "column": "validation_status",
+                "expr": "validation_status"
+              },
+              {
+                "column": "scenario_count",
+                "expr": "scenario_count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_acceptance_summary-select-1"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_acceptance_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_acceptance_summary-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_acceptance_summary"
+          },
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_active_exceptions-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_active_exceptions-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((exception_status in (\"APPROVED\", \"ACTIVE\"))) and ((now() >= valid_from and now() <= valid_to)) and ((valid_from <= valid_to)) and ((change_ticket != \"\")) and ((technical_approver != \"\")) and ((security_approver != \"\"))"
+          },
+          "inputs": [
+            "vw_cfg_active_exceptions-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_active_exceptions-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "exception_name",
+                "expr": "exception_name"
+              },
+              {
+                "name": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "environment",
+                "expr": "environment"
+              },
+              {
+                "name": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "client",
+                "expr": "client"
+              },
+              {
+                "name": "port",
+                "expr": "port"
+              },
+              {
+                "name": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "name": "note_number",
+                "expr": "note_number"
+              },
+              {
+                "name": "tenant_db",
+                "expr": "tenant_db"
+              },
+              {
+                "name": "sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "name": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "name": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "name": "maximum_event_count",
+                "expr": "maximum_event_count"
+              },
+              {
+                "name": "maximum_duration_minutes",
+                "expr": "maximum_duration_minutes"
+              },
+              {
+                "name": "maximum_cvss",
+                "expr": "maximum_cvss"
+              },
+              {
+                "name": "maximum_days_overdue",
+                "expr": "maximum_days_overdue"
+              },
+              {
+                "name": "exception_action",
+                "expr": "exception_action"
+              },
+              {
+                "name": "compensating_control",
+                "expr": "compensating_control"
+              },
+              {
+                "name": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "name": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "name": "risk_acceptance_ticket",
+                "expr": "risk_acceptance_ticket"
+              },
+              {
+                "name": "remediation_due_date",
+                "expr": "remediation_due_date"
+              },
+              {
+                "name": "technical_approver",
+                "expr": "technical_approver"
+              },
+              {
+                "name": "security_approver",
+                "expr": "security_approver"
+              },
+              {
+                "name": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "name": "exception_status",
+                "expr": "exception_status"
+              },
+              {
+                "name": "created_by",
+                "expr": "created_by"
+              },
+              {
+                "name": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_active_exceptions-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_active_exceptions-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_active_exceptions",
+            "assignments": [
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "exception_name",
+                "expr": "exception_name"
+              },
+              {
+                "column": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "column": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "column": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "port",
+                "expr": "port"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "note_number",
+                "expr": "note_number"
+              },
+              {
+                "column": "tenant_db",
+                "expr": "tenant_db"
+              },
+              {
+                "column": "sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "maximum_event_count",
+                "expr": "maximum_event_count"
+              },
+              {
+                "column": "maximum_duration_minutes",
+                "expr": "maximum_duration_minutes"
+              },
+              {
+                "column": "maximum_cvss",
+                "expr": "maximum_cvss"
+              },
+              {
+                "column": "maximum_days_overdue",
+                "expr": "maximum_days_overdue"
+              },
+              {
+                "column": "exception_action",
+                "expr": "exception_action"
+              },
+              {
+                "column": "compensating_control",
+                "expr": "compensating_control"
+              },
+              {
+                "column": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "risk_acceptance_ticket",
+                "expr": "risk_acceptance_ticket"
+              },
+              {
+                "column": "remediation_due_date",
+                "expr": "remediation_due_date"
+              },
+              {
+                "column": "technical_approver",
+                "expr": "technical_approver"
+              },
+              {
+                "column": "security_approver",
+                "expr": "security_approver"
+              },
+              {
+                "column": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "column": "exception_status",
+                "expr": "exception_status"
+              },
+              {
+                "column": "created_by",
+                "expr": "created_by"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_active_exceptions-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_active_exceptions-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_active_exceptions-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_active_exceptions"
+          },
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "name": "d__detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "d__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "d__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "d__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "d__actor",
+                "expr": "actor"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "name": "d__detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "name": "d__evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "name": "d__sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "name": "d__detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-prefix-1",
+            "vw_cfg_alert_operations-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "detection_name",
+                "expr": "d__detection_name"
+              },
+              {
+                "name": "detection_timestamp",
+                "expr": "d__detection_timestamp"
+              },
+              {
+                "name": "system_id",
+                "expr": "d__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "d__sysid"
+              },
+              {
+                "name": "environment",
+                "expr": "d__environment"
+              },
+              {
+                "name": "subject_type",
+                "expr": "d__subject_type"
+              },
+              {
+                "name": "subject_id",
+                "expr": "d__subject_id"
+              },
+              {
+                "name": "actor",
+                "expr": "d__actor"
+              },
+              {
+                "name": "severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "risk_score",
+                "expr": "d__risk_score"
+              },
+              {
+                "name": "confidence_score",
+                "expr": "d__confidence_score"
+              },
+              {
+                "name": "detection_status",
+                "expr": "d__detection_status"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "d__evidence_count"
+              },
+              {
+                "name": "sla_due_timestamp",
+                "expr": "d__sla_due_timestamp"
+              },
+              {
+                "name": "detection_reason",
+                "expr": "d__detection_reason"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "platform",
+                "expr": "a__platform"
+              },
+              {
+                "name": "region",
+                "expr": "a__region"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "business_owner",
+                "expr": "a__business_owner"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "internet_adjacent",
+                "expr": "a__internet_adjacent"
+              },
+              {
+                "name": "posture_domain",
+                "expr": "if((((d__use_case_id in (\"CFG-001\", \"CFG-010\", \"CFG-011\", \"CFG-018\")))), (\"PROFILE_AND_AUTHENTICATION\"), if((((d__use_case_id in (\"CFG-002\", \"CFG-003\", \"CFG-012\", \"CFG-013\")))), (\"CLIENT_AND_AUDIT_GOVERNANCE\"), if((((d__use_case_id in (\"CFG-004\", \"CFG-005\", \"CFG-008\", \"CFG-015\")))), (\"GATEWAY_AND_NETWORK\"), if((((d__use_case_id in (\"CFG-006\", \"CFG-007\", \"CFG-014\")))), (\"PATCH_AND_VULNERABILITY\"), \"APPLICATION_AND_AGENT_SECURITY\"))))"
+              },
+              {
+                "name": "sla_status",
+                "expr": "if((((d__detection_status in (\"RESOLVED\", \"CLOSED\")))), (\"COMPLETED\"), if((((d__sla_due_timestamp < now()))), (\"BREACHED\"), if((((d__sla_due_timestamp <= (date_add(now(), to_bigint(to_bigint(to_double(4))), \"hour\"))))), (\"DUE_SOON\"), \"WITHIN_SLA\")))"
+              },
+              {
+                "name": "remediation_priority",
+                "expr": "if((((d__risk_score >= 80))), (\"P1\"), if((((d__risk_score >= 60))), (\"P2\"), if((((d__risk_score >= 40))), (\"P3\"), \"P4\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_alert_operations",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "column": "detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "column": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "column": "actor",
+                "expr": "actor"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "column": "detection_reason",
+                "expr": "detection_reason"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "platform",
+                "expr": "platform"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "column": "posture_domain",
+                "expr": "posture_domain"
+              },
+              {
+                "column": "sla_status",
+                "expr": "sla_status"
+              },
+              {
+                "column": "remediation_priority",
+                "expr": "remediation_priority"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_alert_operations-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_alert_operations-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_alert_operations"
+          },
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-onerow-1",
+          "type": "rank",
+          "config": {
+            "orderBy": [
+              {
+                "field": "identity_id"
+              }
+            ],
+            "keep": 1
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-row-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "\"AU\""
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-onerow-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-onerow-2",
+          "type": "rank",
+          "config": {
+            "orderBy": [
+              {
+                "field": "identity_id"
+              }
+            ],
+            "keep": 1
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-row-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "\"DU\""
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-onerow-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-onerow-3",
+          "type": "rank",
+          "config": {
+            "orderBy": [
+              {
+                "field": "identity_id"
+              }
+            ],
+            "keep": 1
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-row-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "\"SU\""
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-onerow-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-onerow-4",
+          "type": "rank",
+          "config": {
+            "orderBy": [
+              {
+                "field": "identity_id"
+              }
+            ],
+            "keep": 1
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-row-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "\"RF\""
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-onerow-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-rows-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "vw_cfg_audit_coverage-row-1",
+            "vw_cfg_audit_coverage-row-2",
+            "vw_cfg_audit_coverage-row-3",
+            "vw_cfg_audit_coverage-row-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-rows-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-rename-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "audit_class",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-select-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((system_class == \"PRD\")) and ((active == true))"
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "criticality"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_sal_config"
+          },
+          "position": {
+            "x": 0,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "arg0",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "system_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "s__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "s__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "s__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "s__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "s__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "s__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "s__criticality",
+                "expr": "criticality"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-select-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__audit_class",
+                "expr": "audit_class"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-rename-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-join-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-prefix-1",
+            "vw_cfg_audit_coverage-prefix-2"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "l__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "l__snapshot_date",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "s__system_id",
+                "right": "l__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-join-1",
+            "vw_cfg_audit_coverage-prefix-3"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-table-7",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_sal_config"
+          },
+          "position": {
+            "x": 0,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "x__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "x__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "x__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "x__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "x__profile_name",
+                "expr": "profile_name"
+              },
+              {
+                "name": "x__audit_class",
+                "expr": "audit_class"
+              },
+              {
+                "name": "x__filter_name",
+                "expr": "filter_name"
+              },
+              {
+                "name": "x__enabled",
+                "expr": "enabled"
+              },
+              {
+                "name": "x__changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "name": "x__changed_by",
+                "expr": "changed_by"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-table-7"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-join-3",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "s__system_id",
+                "right": "x__system_id"
+              },
+              {
+                "left": "l__snapshot_date",
+                "right": "x__snapshot_date"
+              },
+              {
+                "left": "c__audit_class",
+                "right": "x__audit_class"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-join-2",
+            "vw_cfg_audit_coverage-prefix-4"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "s__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "s__sysid"
+              },
+              {
+                "name": "system_name",
+                "expr": "s__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "s__system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "s__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "s__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "s__criticality"
+              },
+              {
+                "name": "audit_class",
+                "expr": "c__audit_class"
+              },
+              {
+                "name": "snapshot_id",
+                "expr": "x__snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "x__snapshot_date"
+              },
+              {
+                "name": "enabled",
+                "expr": "x__enabled"
+              },
+              {
+                "name": "profile_name",
+                "expr": "x__profile_name"
+              },
+              {
+                "name": "filter_name",
+                "expr": "x__filter_name"
+              },
+              {
+                "name": "audit_class_status",
+                "expr": "if((((x__snapshot_id is null))), (\"MISSING\"), if((((x__enabled == false))), (\"DISABLED\"), \"ENABLED\"))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-join-3"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_audit_coverage",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "audit_class",
+                "expr": "audit_class"
+              },
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "profile_name",
+                "expr": "profile_name"
+              },
+              {
+                "column": "filter_name",
+                "expr": "filter_name"
+              },
+              {
+                "column": "audit_class_status",
+                "expr": "audit_class_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-select-4"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_audit_coverage-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_audit_coverage-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_audit_coverage"
+          },
+          "position": {
+            "x": 3840,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.cfg_detection_candidates"
+          },
+          "position": {
+            "x": 0,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__run_id",
+                "expr": "run_id"
+              },
+              {
+                "name": "c__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "c__detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "name": "c__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "c__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "c__detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "name": "c__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "c__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "c__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "c__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "c__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "c__actor",
+                "expr": "actor"
+              },
+              {
+                "name": "c__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "c__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "c__confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "name": "c__detection_reason",
+                "expr": "detection_reason"
+              },
+              {
+                "name": "c__candidate_created_at",
+                "expr": "candidate_created_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1430
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "name": "e__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "e__exception_name",
+                "expr": "exception_name"
+              },
+              {
+                "name": "e__exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "name": "e__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "e__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "e__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "e__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "e__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "e__param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "e__client",
+                "expr": "client"
+              },
+              {
+                "name": "e__port",
+                "expr": "port"
+              },
+              {
+                "name": "e__program_name",
+                "expr": "program_name"
+              },
+              {
+                "name": "e__note_number",
+                "expr": "note_number"
+              },
+              {
+                "name": "e__tenant_db",
+                "expr": "tenant_db"
+              },
+              {
+                "name": "e__sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "name": "e__valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "name": "e__valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "name": "e__maximum_event_count",
+                "expr": "maximum_event_count"
+              },
+              {
+                "name": "e__maximum_duration_minutes",
+                "expr": "maximum_duration_minutes"
+              },
+              {
+                "name": "e__maximum_cvss",
+                "expr": "maximum_cvss"
+              },
+              {
+                "name": "e__maximum_days_overdue",
+                "expr": "maximum_days_overdue"
+              },
+              {
+                "name": "e__exception_action",
+                "expr": "exception_action"
+              },
+              {
+                "name": "e__compensating_control",
+                "expr": "compensating_control"
+              },
+              {
+                "name": "e__business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "name": "e__change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "name": "e__risk_acceptance_ticket",
+                "expr": "risk_acceptance_ticket"
+              },
+              {
+                "name": "e__remediation_due_date",
+                "expr": "remediation_due_date"
+              },
+              {
+                "name": "e__technical_approver",
+                "expr": "technical_approver"
+              },
+              {
+                "name": "e__security_approver",
+                "expr": "security_approver"
+              },
+              {
+                "name": "e__approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "name": "e__exception_status",
+                "expr": "exception_status"
+              },
+              {
+                "name": "e__created_by",
+                "expr": "created_by"
+              },
+              {
+                "name": "e__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "e__updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1430
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "c__use_case_id",
+                "right": "e__use_case_id"
+              }
+            ],
+            "condition": "(e__exception_status in (\"APPROVED\", \"ACTIVE\")) and (now() >= e__valid_from and now() <= e__valid_to) and (e__valid_from <= e__valid_to) and (e__change_ticket != \"\") and (e__technical_approver != \"\") and (e__security_approver != \"\") and (((e__system_id is null)) or ((c__system_id == e__system_id))) and (((e__environment is null)) or ((c__environment == e__environment))) and (((e__subject_type is null)) or ((c__subject_type == e__subject_type))) and (((e__subject_id is null)) or ((c__subject_id == e__subject_id))) and (c__detection_timestamp >= e__valid_from and c__detection_timestamp <= e__valid_to)"
+          },
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-prefix-1",
+            "vw_cfg_candidate_exception_evaluation-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "run_id",
+                "expr": "c__run_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "c__use_case_id"
+              },
+              {
+                "name": "detection_name",
+                "expr": "c__detection_name"
+              },
+              {
+                "name": "source_table",
+                "expr": "c__source_table"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "c__source_record_id"
+              },
+              {
+                "name": "detection_timestamp",
+                "expr": "c__detection_timestamp"
+              },
+              {
+                "name": "system_id",
+                "expr": "c__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "c__sysid"
+              },
+              {
+                "name": "environment",
+                "expr": "c__environment"
+              },
+              {
+                "name": "subject_type",
+                "expr": "c__subject_type"
+              },
+              {
+                "name": "subject_id",
+                "expr": "c__subject_id"
+              },
+              {
+                "name": "actor",
+                "expr": "c__actor"
+              },
+              {
+                "name": "severity",
+                "expr": "c__severity"
+              },
+              {
+                "name": "risk_score",
+                "expr": "c__risk_score"
+              },
+              {
+                "name": "confidence_score",
+                "expr": "c__confidence_score"
+              },
+              {
+                "name": "detection_reason",
+                "expr": "c__detection_reason"
+              },
+              {
+                "name": "candidate_created_at",
+                "expr": "c__candidate_created_at"
+              },
+              {
+                "name": "exception_id",
+                "expr": "e__exception_id"
+              },
+              {
+                "name": "exception_action",
+                "expr": "e__exception_action"
+              },
+              {
+                "name": "business_justification",
+                "expr": "e__business_justification"
+              },
+              {
+                "name": "final_severity",
+                "expr": "if((((e__exception_id is null))), (c__severity), if((((((e__exception_action == \"DOWNGRADE\")) and ((c__severity == \"CRITICAL\"))))), (\"HIGH\"), if((((((e__exception_action == \"DOWNGRADE\")) and ((c__severity == \"HIGH\"))))), (\"MEDIUM\"), c__severity)))"
+              },
+              {
+                "name": "exception_result",
+                "expr": "if((((e__exception_id is null))), (\"ACTIVE_DETECTION\"), if((((e__exception_action == \"SUPPRESS\"))), (\"SUPPRESSED\"), if((((e__exception_action == \"DOWNGRADE\"))), (\"DOWNGRADED\"), if((((e__exception_action == \"TAG_ONLY\"))), (\"EXCEPTION_TAGGED\"), if((((e__exception_action == \"ALLOW_WITH_THRESHOLD\"))), (\"THRESHOLD_CHECK_REQUIRED\"), \"ACTIVE_DETECTION\")))))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_candidate_exception_evaluation",
+            "assignments": [
+              {
+                "column": "run_id",
+                "expr": "run_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "column": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "column": "actor",
+                "expr": "actor"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "detection_reason",
+                "expr": "detection_reason"
+              },
+              {
+                "column": "candidate_created_at",
+                "expr": "candidate_created_at"
+              },
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "exception_action",
+                "expr": "exception_action"
+              },
+              {
+                "column": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "column": "final_severity",
+                "expr": "final_severity"
+              },
+              {
+                "column": "exception_result",
+                "expr": "exception_result"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_candidate_exception_evaluation-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_candidate_exception_evaluation-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_candidate_exception_evaluation"
+          },
+          "position": {
+            "x": 1600,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_change_documents"
+          },
+          "position": {
+            "x": 0,
+            "y": 1540
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__change_id",
+                "expr": "change_id"
+              },
+              {
+                "name": "c__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "c__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "c__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "c__userid",
+                "expr": "userid"
+              },
+              {
+                "name": "c__objectclas",
+                "expr": "objectclas"
+              },
+              {
+                "name": "c__objectid",
+                "expr": "objectid"
+              },
+              {
+                "name": "c__tabname",
+                "expr": "tabname"
+              },
+              {
+                "name": "c__fname",
+                "expr": "fname"
+              },
+              {
+                "name": "c__change_type",
+                "expr": "change_type"
+              },
+              {
+                "name": "c__value_old",
+                "expr": "value_old"
+              },
+              {
+                "name": "c__value_new",
+                "expr": "value_new"
+              },
+              {
+                "name": "c__tcode",
+                "expr": "tcode"
+              },
+              {
+                "name": "c__source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "name": "c__change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "name": "c__ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_client_protection-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1540
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 1650
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_client_protection-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1650
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "c__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_client_protection-prefix-1",
+            "vw_cfg_client_protection-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((c__objectclas == \"CLIENT\")) and ((c__tabname == \"T000\")) and ((c__fname == \"CCNOCLIIND\"))"
+          },
+          "inputs": [
+            "vw_cfg_client_protection-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "change_id",
+                "expr": "c__change_id"
+              },
+              {
+                "name": "event_time",
+                "expr": "c__event_time"
+              },
+              {
+                "name": "system_id",
+                "expr": "c__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "c__sysid"
+              },
+              {
+                "name": "userid",
+                "expr": "c__userid"
+              },
+              {
+                "name": "objectclas",
+                "expr": "c__objectclas"
+              },
+              {
+                "name": "objectid",
+                "expr": "c__objectid"
+              },
+              {
+                "name": "tabname",
+                "expr": "c__tabname"
+              },
+              {
+                "name": "fname",
+                "expr": "c__fname"
+              },
+              {
+                "name": "change_type",
+                "expr": "c__change_type"
+              },
+              {
+                "name": "value_old",
+                "expr": "c__value_old"
+              },
+              {
+                "name": "value_new",
+                "expr": "c__value_new"
+              },
+              {
+                "name": "tcode",
+                "expr": "c__tcode"
+              },
+              {
+                "name": "source_ip",
+                "expr": "c__source_ip"
+              },
+              {
+                "name": "change_ticket",
+                "expr": "c__change_ticket"
+              },
+              {
+                "name": "ingest_time",
+                "expr": "c__ingest_time"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "protection_status",
+                "expr": "if((((c__value_new == \"3\"))), (\"COMPLIANT\"), if((((c__value_new == \"0\"))), (\"CRITICAL\"), \"HIGH\"))"
+              },
+              {
+                "name": "client_opened",
+                "expr": "if((((((c__value_old == \"3\")) and ((c__value_new != \"3\"))))), (true), false)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_client_protection-filter-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_client_protection",
+            "assignments": [
+              {
+                "column": "change_id",
+                "expr": "change_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "userid",
+                "expr": "userid"
+              },
+              {
+                "column": "objectclas",
+                "expr": "objectclas"
+              },
+              {
+                "column": "objectid",
+                "expr": "objectid"
+              },
+              {
+                "column": "tabname",
+                "expr": "tabname"
+              },
+              {
+                "column": "fname",
+                "expr": "fname"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "value_old",
+                "expr": "value_old"
+              },
+              {
+                "column": "value_new",
+                "expr": "value_new"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "protection_status",
+                "expr": "protection_status"
+              },
+              {
+                "column": "client_opened",
+                "expr": "client_opened"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_client_protection-select-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_client_protection-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_client_protection-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_client_protection"
+          },
+          "position": {
+            "x": 1920,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_kernel_versions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1760
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "k__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "k__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "k__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "k__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "k__kernel_version",
+                "expr": "kernel_version"
+              },
+              {
+                "name": "k__patch_level",
+                "expr": "patch_level"
+              },
+              {
+                "name": "k__build_date",
+                "expr": "build_date"
+              },
+              {
+                "name": "k__architecture",
+                "expr": "architecture"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1760
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_kernel_patch_requirements"
+          },
+          "position": {
+            "x": 0,
+            "y": 1870
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__requirement_id",
+                "expr": "requirement_id"
+              },
+              {
+                "name": "r__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "r__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "r__kernel_version",
+                "expr": "kernel_version"
+              },
+              {
+                "name": "r__min_patch_level",
+                "expr": "min_patch_level"
+              },
+              {
+                "name": "r__max_open_cvss",
+                "expr": "max_open_cvss"
+              },
+              {
+                "name": "r__note_numbers",
+                "expr": "note_numbers"
+              },
+              {
+                "name": "r__required_by",
+                "expr": "required_by"
+              },
+              {
+                "name": "r__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1870
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "k__system_id",
+                "right": "r__system_id"
+              },
+              {
+                "left": "k__kernel_version",
+                "right": "r__kernel_version"
+              }
+            ],
+            "condition": "(r__active == true)"
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-prefix-1",
+            "vw_cfg_kernel_compliance-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 1980
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1980
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-join-2",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "k__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-join-1",
+            "vw_cfg_kernel_compliance-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_kernel_versions"
+          },
+          "position": {
+            "x": 0,
+            "y": 2090
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2090
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "wsq12__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-join-2",
+            "vw_cfg_kernel_compliance-prefix-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((k__snapshot_date == wsq12__col0))"
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "k__snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "k__snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "k__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "k__sysid"
+              },
+              {
+                "name": "kernel_version",
+                "expr": "k__kernel_version"
+              },
+              {
+                "name": "patch_level",
+                "expr": "k__patch_level"
+              },
+              {
+                "name": "build_date",
+                "expr": "k__build_date"
+              },
+              {
+                "name": "architecture",
+                "expr": "k__architecture"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "min_patch_level",
+                "expr": "r__min_patch_level"
+              },
+              {
+                "name": "max_open_cvss",
+                "expr": "r__max_open_cvss"
+              },
+              {
+                "name": "note_numbers",
+                "expr": "r__note_numbers"
+              },
+              {
+                "name": "required_by",
+                "expr": "r__required_by"
+              },
+              {
+                "name": "patch_gap",
+                "expr": "((to_double(r__min_patch_level) - to_double(k__patch_level)))"
+              },
+              {
+                "name": "compliance_status",
+                "expr": "if((((to_double(k__patch_level) >= to_double(r__min_patch_level)))), (\"COMPLIANT\"), if((((to_double(r__max_open_cvss) >= 9))), (\"CRITICAL\"), if((((to_double(r__max_open_cvss) >= 7))), (\"HIGH\"), \"MEDIUM\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-filter-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_kernel_compliance",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "kernel_version",
+                "expr": "kernel_version"
+              },
+              {
+                "column": "patch_level",
+                "expr": "patch_level"
+              },
+              {
+                "column": "build_date",
+                "expr": "build_date"
+              },
+              {
+                "column": "architecture",
+                "expr": "architecture"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "min_patch_level",
+                "expr": "min_patch_level"
+              },
+              {
+                "column": "max_open_cvss",
+                "expr": "max_open_cvss"
+              },
+              {
+                "column": "note_numbers",
+                "expr": "note_numbers"
+              },
+              {
+                "column": "required_by",
+                "expr": "required_by"
+              },
+              {
+                "column": "patch_gap",
+                "expr": "patch_gap"
+              },
+              {
+                "column": "compliance_status",
+                "expr": "compliance_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-select-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_kernel_compliance-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_kernel_compliance-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_kernel_compliance"
+          },
+          "position": {
+            "x": 2880,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.network_exposure"
+          },
+          "position": {
+            "x": 0,
+            "y": 2200
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "n__exposure_id",
+                "expr": "exposure_id"
+              },
+              {
+                "name": "n__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "n__asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "name": "n__asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "name": "n__provider",
+                "expr": "provider"
+              },
+              {
+                "name": "n__public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "name": "n__security_group",
+                "expr": "security_group"
+              },
+              {
+                "name": "n__port",
+                "expr": "port"
+              },
+              {
+                "name": "n__protocol",
+                "expr": "protocol"
+              },
+              {
+                "name": "n__source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "name": "n__internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "name": "n__finding_source",
+                "expr": "finding_source"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2200
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 2310
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2310
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "n__asset_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-prefix-1",
+            "vw_cfg_network_attack_surface-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1430
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_webdispatcher_config"
+          },
+          "position": {
+            "x": 0,
+            "y": 2420
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "w__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "w__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "w__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "w__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "w__webdispatcher_host",
+                "expr": "webdispatcher_host"
+              },
+              {
+                "name": "w__external_port",
+                "expr": "external_port"
+              },
+              {
+                "name": "w__backend_icm_host",
+                "expr": "backend_icm_host"
+              },
+              {
+                "name": "w__backend_icm_port",
+                "expr": "backend_icm_port"
+              },
+              {
+                "name": "w__configured",
+                "expr": "configured"
+              },
+              {
+                "name": "w__tls_termination",
+                "expr": "tls_termination"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2420
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "n__asset_id",
+                "right": "w__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-join-1",
+            "vw_cfg_network_attack_surface-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.network_exposure"
+          },
+          "position": {
+            "x": 0,
+            "y": 2530
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2530
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1540
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "wsq12__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-join-2",
+            "vw_cfg_network_attack_surface-prefix-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((n__snapshot_date == wsq12__col0))"
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "exposure_id",
+                "expr": "n__exposure_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "n__snapshot_date"
+              },
+              {
+                "name": "asset_id",
+                "expr": "n__asset_id"
+              },
+              {
+                "name": "asset_name",
+                "expr": "n__asset_name"
+              },
+              {
+                "name": "provider",
+                "expr": "n__provider"
+              },
+              {
+                "name": "public_ip",
+                "expr": "n__public_ip"
+              },
+              {
+                "name": "security_group",
+                "expr": "n__security_group"
+              },
+              {
+                "name": "port",
+                "expr": "n__port"
+              },
+              {
+                "name": "protocol",
+                "expr": "n__protocol"
+              },
+              {
+                "name": "source_cidr",
+                "expr": "n__source_cidr"
+              },
+              {
+                "name": "internet_exposed",
+                "expr": "n__internet_exposed"
+              },
+              {
+                "name": "finding_source",
+                "expr": "n__finding_source"
+              },
+              {
+                "name": "sysid",
+                "expr": "a__sysid"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "region",
+                "expr": "a__region"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "webdispatcher_configured",
+                "expr": "w__configured"
+              },
+              {
+                "name": "tls_termination",
+                "expr": "w__tls_termination"
+              },
+              {
+                "name": "exposure_status",
+                "expr": "if((((((n__source_cidr in (\"0.0.0.0/0\", \"::/0\"))) and ((((to_bigint(n__port) >= 3200 and to_bigint(n__port) <= 3399)) or ((to_bigint(n__port) in (3600, 3900)))))))), (\"CRITICAL_SAP_PORT_EXPOSED\"), if(((((((n__source_cidr in (\"0.0.0.0/0\", \"::/0\"))) and ((to_bigint(n__port) in (8000, 44300, 50000, 50001)))) and ((w__system_id is null))))), (\"DIRECT_ICM_WITHOUT_WEBDISPATCHER\"), if((((to_boolean(n__internet_exposed) == true))), (\"PUBLIC_OTHER\"), \"PRIVATE\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-filter-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_network_attack_surface",
+            "assignments": [
+              {
+                "column": "exposure_id",
+                "expr": "exposure_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "column": "security_group",
+                "expr": "security_group"
+              },
+              {
+                "column": "port",
+                "expr": "port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "column": "finding_source",
+                "expr": "finding_source"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "webdispatcher_configured",
+                "expr": "webdispatcher_configured"
+              },
+              {
+                "column": "tls_termination",
+                "expr": "tls_termination"
+              },
+              {
+                "column": "exposure_status",
+                "expr": "exposure_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-select-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_network_attack_surface-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_network_attack_surface-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_network_attack_surface"
+          },
+          "position": {
+            "x": 2880,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_profile_params"
+          },
+          "position": {
+            "x": 0,
+            "y": 2640
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-rank-1",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "system_id",
+              "param_name",
+              "instance_name"
+            ],
+            "orderBy": [
+              {
+                "field": "snapshot_date",
+                "desc": true
+              },
+              {
+                "field": "ingest_time",
+                "desc": true
+              },
+              {
+                "field": "snapshot_id",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "row_number"
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2640
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "param_value",
+                "expr": "param_value"
+              },
+              {
+                "name": "instance_name",
+                "expr": "instance_name"
+              },
+              {
+                "name": "source_profile",
+                "expr": "source_profile"
+              },
+              {
+                "name": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "name": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "name": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "name": "row_number",
+                "expr": "row_number"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-rank-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1650
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((row_number == 1))"
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "param_value",
+                "expr": "param_value"
+              },
+              {
+                "name": "instance_name",
+                "expr": "instance_name"
+              },
+              {
+                "name": "source_profile",
+                "expr": "source_profile"
+              },
+              {
+                "name": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "name": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "name": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "name": "row_number",
+                "expr": "row_number"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-filter-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_latest_profile_params",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "column": "param_value",
+                "expr": "param_value"
+              },
+              {
+                "column": "instance_name",
+                "expr": "instance_name"
+              },
+              {
+                "column": "source_profile",
+                "expr": "source_profile"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "column": "row_number",
+                "expr": "row_number"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_latest_profile_params-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_latest_profile_params-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_latest_profile_params"
+          },
+          "position": {
+            "x": 1920,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "p__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "p__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "p__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "p__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "p__param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "p__param_value",
+                "expr": "param_value"
+              },
+              {
+                "name": "p__instance_name",
+                "expr": "instance_name"
+              },
+              {
+                "name": "p__source_profile",
+                "expr": "source_profile"
+              },
+              {
+                "name": "p__changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "name": "p__changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "name": "p__ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "name": "p__row_number",
+                "expr": "row_number"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_latest_profile_params-map-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_param_security_baseline"
+          },
+          "position": {
+            "x": 0,
+            "y": 2750
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "b__baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "name": "b__param_name",
+                "expr": "param_name"
+              },
+              {
+                "name": "b__expected_value",
+                "expr": "expected_value"
+              },
+              {
+                "name": "b__min_numeric_value",
+                "expr": "min_numeric_value"
+              },
+              {
+                "name": "b__allowed_values",
+                "expr": "allowed_values"
+              },
+              {
+                "name": "b__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "b__control_family",
+                "expr": "control_family"
+              },
+              {
+                "name": "b__effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "name": "b__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2750
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "p__param_name",
+                "right": "b__param_name"
+              }
+            ],
+            "condition": "(b__active == true)"
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-prefix-1",
+            "vw_cfg_parameter_compliance-prefix-2"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 2860
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2860
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-join-2",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "p__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-join-1",
+            "vw_cfg_parameter_compliance-prefix-3"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((a__active == true))"
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-join-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "p__snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "p__snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "p__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "p__sysid"
+              },
+              {
+                "name": "param_name",
+                "expr": "p__param_name"
+              },
+              {
+                "name": "param_value",
+                "expr": "p__param_value"
+              },
+              {
+                "name": "instance_name",
+                "expr": "p__instance_name"
+              },
+              {
+                "name": "source_profile",
+                "expr": "p__source_profile"
+              },
+              {
+                "name": "changed_at",
+                "expr": "p__changed_at"
+              },
+              {
+                "name": "changed_by",
+                "expr": "p__changed_by"
+              },
+              {
+                "name": "ingest_time",
+                "expr": "p__ingest_time"
+              },
+              {
+                "name": "row_number",
+                "expr": "p__row_number"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "platform",
+                "expr": "a__platform"
+              },
+              {
+                "name": "region",
+                "expr": "a__region"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "business_owner",
+                "expr": "a__business_owner"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "expected_value",
+                "expr": "b__expected_value"
+              },
+              {
+                "name": "min_numeric_value",
+                "expr": "b__min_numeric_value"
+              },
+              {
+                "name": "allowed_values",
+                "expr": "b__allowed_values"
+              },
+              {
+                "name": "baseline_severity",
+                "expr": "b__severity"
+              },
+              {
+                "name": "control_family",
+                "expr": "b__control_family"
+              },
+              {
+                "name": "compliance_status",
+                "expr": "if((((b__baseline_id is null))), (\"BASELINE_MISSING\"), if(((((((b__expected_value is not null)) and ((b__expected_value != \"\"))) and ((p__param_value != b__expected_value))))), (\"VALUE_MISMATCH\"), if((((((b__min_numeric_value is not null)) and ((to_double(p__param_value) < to_double(b__min_numeric_value)))))), (\"BELOW_MINIMUM\"), if(((((((b__allowed_values is not null)) and ((b__allowed_values != \"\"))) and ((not list_contains(b__allowed_values, \";\", p__param_value)))))), (\"VALUE_NOT_ALLOWED\"), \"COMPLIANT\"))))"
+              },
+              {
+                "name": "candidate_use_case_id",
+                "expr": "if((((((p__param_name == \"auth/no_check_in_some_cases\")) and ((upper(p__param_value) == \"Y\"))))), (\"CFG-001\"), if(((((like(p__param_name, \"login/%\")) and ((((((b__expected_value is not null)) and ((b__expected_value != p__param_value)))) or ((((b__min_numeric_value is not null)) and ((to_double(p__param_value) < to_double(b__min_numeric_value)))))))))), (\"CFG-010\"), if((((((p__param_name == \"ssl/min_protocol_version\")) and ((not (coalesce(p__param_value, \"\") in (\"TLSv1.2\", \"TLSv1.3\"))))))), (\"CFG-011\"), if((((((p__param_name == \"gw/monitor\")) and ((p__param_value != \"2\"))))), (\"CFG-018\"), if((((((p__param_name in (\"gw/acl_mode\", \"gw/sec_info\", \"gw/reg_info\"))) and ((((p__param_value == \"0\")) or matches(p__param_value, \"P \\\\\\\\\\\\\\\\* \\\\\\\\\\\\\\\\*\")))))), (\"CFG-004\"), null)))))"
+              },
+              {
+                "name": "calculated_risk_score",
+                "expr": "least(100, ((((if((((a__system_class == \"PRD\"))), (20), 5) + if((((a__criticality == \"CRITICAL\"))), (15), if((((a__criticality == \"HIGH\"))), (10), 5)))) + if((((b__severity == \"CRITICAL\"))), (35), if((((b__severity == \"HIGH\"))), (25), 10)))))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-filter-1"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_parameter_compliance",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "param_name",
+                "expr": "param_name"
+              },
+              {
+                "column": "param_value",
+                "expr": "param_value"
+              },
+              {
+                "column": "instance_name",
+                "expr": "instance_name"
+              },
+              {
+                "column": "source_profile",
+                "expr": "source_profile"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "column": "row_number",
+                "expr": "row_number"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "platform",
+                "expr": "platform"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "expected_value",
+                "expr": "expected_value"
+              },
+              {
+                "column": "min_numeric_value",
+                "expr": "min_numeric_value"
+              },
+              {
+                "column": "allowed_values",
+                "expr": "allowed_values"
+              },
+              {
+                "column": "baseline_severity",
+                "expr": "baseline_severity"
+              },
+              {
+                "column": "control_family",
+                "expr": "control_family"
+              },
+              {
+                "column": "compliance_status",
+                "expr": "compliance_status"
+              },
+              {
+                "column": "candidate_use_case_id",
+                "expr": "candidate_use_case_id"
+              },
+              {
+                "column": "calculated_risk_score",
+                "expr": "calculated_risk_score"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-select-1"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_parameter_compliance-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_parameter_compliance-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_parameter_compliance"
+          },
+          "position": {
+            "x": 3840,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_sda_config"
+          },
+          "position": {
+            "x": 0,
+            "y": 2970
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "s__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "s__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "s__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "s__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "s__sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "name": "s__sda_port",
+                "expr": "sda_port"
+              },
+              {
+                "name": "s__cert_thumbprint",
+                "expr": "cert_thumbprint"
+              },
+              {
+                "name": "s__frun_target",
+                "expr": "frun_target"
+              },
+              {
+                "name": "s__default_password_detected",
+                "expr": "default_password_detected"
+              },
+              {
+                "name": "s__last_password_change",
+                "expr": "last_password_change"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2970
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 3080
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3080
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "s__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-prefix-1",
+            "vw_cfg_sda_security-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1760
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_sda_approved_certs"
+          },
+          "position": {
+            "x": 0,
+            "y": 3190
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "name": "c__sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "name": "c__approved_thumbprint",
+                "expr": "approved_thumbprint"
+              },
+              {
+                "name": "c__frun_target",
+                "expr": "frun_target"
+              },
+              {
+                "name": "c__valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "name": "c__valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "name": "c__status",
+                "expr": "status"
+              },
+              {
+                "name": "c__ticket_id",
+                "expr": "ticket_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3190
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "s__sda_host",
+                "right": "c__sda_host"
+              },
+              {
+                "left": "s__cert_thumbprint",
+                "right": "c__approved_thumbprint"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-join-1",
+            "vw_cfg_sda_security-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1430
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_sda_config"
+          },
+          "position": {
+            "x": 0,
+            "y": 3300
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3300
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1870
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1540
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "wsq12__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "vw_cfg_sda_security-join-2",
+            "vw_cfg_sda_security-prefix-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((s__snapshot_date == wsq12__col0))"
+          },
+          "inputs": [
+            "vw_cfg_sda_security-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "s__snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "s__snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "s__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "s__sysid"
+              },
+              {
+                "name": "sda_host",
+                "expr": "s__sda_host"
+              },
+              {
+                "name": "sda_port",
+                "expr": "s__sda_port"
+              },
+              {
+                "name": "cert_thumbprint",
+                "expr": "s__cert_thumbprint"
+              },
+              {
+                "name": "frun_target",
+                "expr": "s__frun_target"
+              },
+              {
+                "name": "default_password_detected",
+                "expr": "s__default_password_detected"
+              },
+              {
+                "name": "last_password_change",
+                "expr": "s__last_password_change"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "approval_id",
+                "expr": "c__approval_id"
+              },
+              {
+                "name": "approved_thumbprint",
+                "expr": "c__approved_thumbprint"
+              },
+              {
+                "name": "approved_frun_target",
+                "expr": "c__frun_target"
+              },
+              {
+                "name": "approval_status",
+                "expr": "c__status"
+              },
+              {
+                "name": "sda_security_status",
+                "expr": "if((((to_boolean(s__default_password_detected) == true))), (\"DEFAULT_PASSWORD\"), if((((c__approval_id is null))), (\"UNKNOWN_CERTIFICATE\"), if((((s__cert_thumbprint != c__approved_thumbprint))), (\"CERTIFICATE_MISMATCH\"), if((((s__frun_target != c__frun_target))), (\"FRUN_TARGET_MISMATCH\"), if((((c__status != \"ACTIVE\"))), (\"CERTIFICATE_NOT_ACTIVE\"), \"COMPLIANT\")))))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-filter-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_sda_security",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "sda_host",
+                "expr": "sda_host"
+              },
+              {
+                "column": "sda_port",
+                "expr": "sda_port"
+              },
+              {
+                "column": "cert_thumbprint",
+                "expr": "cert_thumbprint"
+              },
+              {
+                "column": "frun_target",
+                "expr": "frun_target"
+              },
+              {
+                "column": "default_password_detected",
+                "expr": "default_password_detected"
+              },
+              {
+                "column": "last_password_change",
+                "expr": "last_password_change"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "column": "approved_thumbprint",
+                "expr": "approved_thumbprint"
+              },
+              {
+                "column": "approved_frun_target",
+                "expr": "approved_frun_target"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "sda_security_status",
+                "expr": "sda_security_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_sda_security-select-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_sda_security-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_sda_security-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_sda_security"
+          },
+          "position": {
+            "x": 2880,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((not (detection_status in (\"RESOLVED\", \"CLOSED\"))))"
+          },
+          "inputs": [
+            "vw_cfg_alert_operations-map-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"open_findings\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((compliance_status != \"COMPLIANT\"))"
+          },
+          "inputs": [
+            "vw_cfg_parameter_compliance-map-1"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-2"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"parameter_deviations\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-2"
+          ],
+          "position": {
+            "x": 4480,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((audit_class_status in (\"MISSING\", \"DISABLED\")))"
+          },
+          "inputs": [
+            "vw_cfg_audit_coverage-map-1"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-3"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"audit_failures\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-3"
+          ],
+          "position": {
+            "x": 4480,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((exposure_status != \"PRIVATE\"))"
+          },
+          "inputs": [
+            "vw_cfg_network_attack_surface-map-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "asset_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-4"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-pre-1"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"public_exposure_systems\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-4"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-5",
+          "type": "filter",
+          "config": {
+            "condition": "((compliance_status != \"COMPLIANT\"))"
+          },
+          "inputs": [
+            "vw_cfg_kernel_compliance-map-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"kernel_failures\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-5"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-filter-6",
+          "type": "filter",
+          "config": {
+            "condition": "((sda_security_status != \"COMPLIANT\"))"
+          },
+          "inputs": [
+            "vw_cfg_sda_security-map-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-filter-6"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "metric_name",
+                "expr": "\"sda_failures\""
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-aggregate-6"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-union-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-select-1",
+            "vw_cfg_dashboard_reconciliation-select-2",
+            "vw_cfg_dashboard_reconciliation-select-3",
+            "vw_cfg_dashboard_reconciliation-select-4",
+            "vw_cfg_dashboard_reconciliation-select-5",
+            "vw_cfg_dashboard_reconciliation-select-6"
+          ],
+          "position": {
+            "x": 4800,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_dashboard_reconciliation",
+            "assignments": [
+              {
+                "column": "metric_name",
+                "expr": "metric_name"
+              },
+              {
+                "column": "metric_value",
+                "expr": "metric_value"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-union-1"
+          ],
+          "position": {
+            "x": 5120,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_dashboard_reconciliation-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_dashboard_reconciliation-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_dashboard_reconciliation"
+          },
+          "position": {
+            "x": 5440,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 3410
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "name": "d__detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "d__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "d__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "d__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "d__actor",
+                "expr": "actor"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "name": "d__detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "name": "d__evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "name": "d__sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "name": "d__detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3410
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.cfg_detection_evidence"
+          },
+          "position": {
+            "x": 0,
+            "y": 3520
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "name": "e__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "e__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "e__evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "name": "e__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "e__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "e__event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "name": "e__evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "name": "e__integrity_hash",
+                "expr": "integrity_hash"
+              },
+              {
+                "name": "e__collected_at",
+                "expr": "collected_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3520
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__detection_id",
+                "right": "e__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-prefix-1",
+            "vw_cfg_evidence_acceptance-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1980
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "d__evidence_count",
+                "expr": "d__evidence_count"
+              },
+              {
+                "name": "arg0",
+                "expr": "e__evidence_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1650
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "d__detection_id",
+              "d__use_case_id",
+              "d__evidence_count"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-pre-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "expected_evidence",
+                "expr": "d__evidence_count"
+              },
+              {
+                "name": "actual_evidence",
+                "expr": "agg0"
+              },
+              {
+                "name": "evidence_status",
+                "expr": "if((((agg0 >= d__evidence_count))), (\"COMPLETE\"), \"INCOMPLETE\")"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-aggregate-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_evidence_acceptance",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "expected_evidence",
+                "expr": "expected_evidence"
+              },
+              {
+                "column": "actual_evidence",
+                "expr": "actual_evidence"
+              },
+              {
+                "column": "evidence_status",
+                "expr": "evidence_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_evidence_acceptance-select-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_cfg_evidence_acceptance-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_evidence_acceptance-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_evidence_acceptance"
+          },
+          "position": {
+            "x": 2240,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_gateway_file_hashes"
+          },
+          "position": {
+            "x": 0,
+            "y": 3630
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "f__snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "name": "f__snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "name": "f__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "f__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "f__file_name",
+                "expr": "file_name"
+              },
+              {
+                "name": "f__file_path",
+                "expr": "file_path"
+              },
+              {
+                "name": "f__current_hash",
+                "expr": "current_hash"
+              },
+              {
+                "name": "f__permissive_rule_found",
+                "expr": "permissive_rule_found"
+              },
+              {
+                "name": "f__file_modified_at",
+                "expr": "file_modified_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3630
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 3740
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "a__system_name",
+                "expr": "system_name"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__platform",
+                "expr": "platform"
+              },
+              {
+                "name": "a__client",
+                "expr": "client"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "a__business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "name": "a__technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__internet_adjacent",
+                "expr": "internet_adjacent"
+              },
+              {
+                "name": "a__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3740
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "f__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-prefix-1",
+            "vw_cfg_gateway_integrity-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2090
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_gateway_file_baseline"
+          },
+          "position": {
+            "x": 0,
+            "y": 3850
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "b__baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "name": "b__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "b__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "b__file_name",
+                "expr": "file_name"
+              },
+              {
+                "name": "b__approved_hash",
+                "expr": "approved_hash"
+              },
+              {
+                "name": "b__approved_version",
+                "expr": "approved_version"
+              },
+              {
+                "name": "b__approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "name": "b__effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "name": "b__active",
+                "expr": "active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3850
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "f__system_id",
+                "right": "b__system_id"
+              },
+              {
+                "left": "f__file_name",
+                "right": "b__file_name"
+              }
+            ],
+            "condition": "(b__active == true)"
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-join-1",
+            "vw_cfg_gateway_integrity-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1760
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_cfg.sap_gateway_file_hashes"
+          },
+          "position": {
+            "x": 0,
+            "y": 3960
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "snapshot_date"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3960
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2200
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1870
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "wsq12__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-join-2",
+            "vw_cfg_gateway_integrity-prefix-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1320
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((f__snapshot_date == wsq12__col0))"
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "f__snapshot_id"
+              },
+              {
+                "name": "snapshot_date",
+                "expr": "f__snapshot_date"
+              },
+              {
+                "name": "system_id",
+                "expr": "f__system_id"
+              },
+              {
+                "name": "sysid",
+                "expr": "f__sysid"
+              },
+              {
+                "name": "file_name",
+                "expr": "f__file_name"
+              },
+              {
+                "name": "file_path",
+                "expr": "f__file_path"
+              },
+              {
+                "name": "current_hash",
+                "expr": "f__current_hash"
+              },
+              {
+                "name": "permissive_rule_found",
+                "expr": "f__permissive_rule_found"
+              },
+              {
+                "name": "file_modified_at",
+                "expr": "f__file_modified_at"
+              },
+              {
+                "name": "system_name",
+                "expr": "a__system_name"
+              },
+              {
+                "name": "environment",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "business_service",
+                "expr": "a__business_service"
+              },
+              {
+                "name": "technical_owner",
+                "expr": "a__technical_owner"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "approved_hash",
+                "expr": "b__approved_hash"
+              },
+              {
+                "name": "approved_version",
+                "expr": "b__approved_version"
+              },
+              {
+                "name": "approved_by",
+                "expr": "b__approved_by"
+              },
+              {
+                "name": "gateway_status",
+                "expr": "if((((f__permissive_rule_found == true))), (\"PERMISSIVE_RULE\"), if((((b__baseline_id is null))), (\"BASELINE_MISSING\"), if((((f__current_hash != b__approved_hash))), (\"HASH_MISMATCH\"), \"COMPLIANT\")))"
+              },
+              {
+                "name": "calculated_risk_score",
+                "expr": "if((((f__permissive_rule_found == true))), (100), if((((b__baseline_id is null))), (75), if((((f__current_hash != b__approved_hash))), (95), 0)))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-filter-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_gateway_integrity",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "file_name",
+                "expr": "file_name"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "current_hash",
+                "expr": "current_hash"
+              },
+              {
+                "column": "permissive_rule_found",
+                "expr": "permissive_rule_found"
+              },
+              {
+                "column": "file_modified_at",
+                "expr": "file_modified_at"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "approved_hash",
+                "expr": "approved_hash"
+              },
+              {
+                "column": "approved_version",
+                "expr": "approved_version"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "gateway_status",
+                "expr": "gateway_status"
+              },
+              {
+                "column": "calculated_risk_score",
+                "expr": "calculated_risk_score"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_cfg_gateway_integrity-select-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_cfg_gateway_integrity-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_cfg_gateway_integrity-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_cfg_gold.vw_cfg_gateway_integrity"
+          },
+          "position": {
+            "x": 2880,
+            "y": 990
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "03:30"
+      }
+    }
+  }
+}

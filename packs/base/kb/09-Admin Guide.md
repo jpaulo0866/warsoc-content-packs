@@ -1,0 +1,168 @@
+# Admin Guide
+
+Administrative tools appear only when your account has the required role and the feature is enabled. Changes can affect other users, so confirm the target organization or user before saving.
+
+## User Management
+
+Authorized organization and platform administrators can open **User Management** from the **Admin** menu (gear icon) in the header.
+
+Use this page to:
+
+- search and filter users
+- create a user with a display name, email, and one or more available roles
+- edit a user's details and roles
+- reset a user's password and copy the temporary password
+- delete a user after reviewing the confirmation details
+
+Share temporary passwords through an approved secure channel. Deleting a user cannot be undone from WarSOC.
+
+## Role mapping
+
+Platform administrators decide which identity-provider groups or roles give which WarSOC role on **Admin Page → Role mapping**.
+
+- **Rules.** Each rule reads a claim your identity provider sends (for example `groups` from Entra ID or Okta, or `realm_access.roles` from Keycloak) and grants a portal role when the claim holds a value (**is**) or a value starting with it (**starts with**). Prefer immutable group IDs over group names. A user gets every role whose rule matches.
+- **No match, no access.** A user that no rule matches cannot sign in; the message lists the claims their account sent so you know what to map.
+- **Bootstrap mapping.** The rules at the top come from the installation configuration. They are read-only and always apply, so you can never lock every administrator out.
+- **Preview.** Paste a sample token's claims to see which roles they would get before you save.
+- **When it applies.** Changes apply at each user's next sign-in or session refresh. Select **Sign everyone else out now** to apply them at once. Personal API tokens follow their owner's current roles: removing the rule that granted them cuts the token's access immediately.
+- Your account dialog (user menu → Settings) shows each of your roles and the value that granted it.
+
+## Provisioning from your identity provider (SCIM)
+
+Platform administrators can let Entra ID, Okta or another SCIM 2.0 identity provider create, update and remove WarSOC users and groups on **Admin Page → Provisioning**.
+
+1. Enter a name and choose **Issue token**. Copy the secret now: it is shown only once.
+2. In your identity provider's provisioning settings, enter the **Tenant URL** shown on the page and the secret token, then test the connection.
+3. Assign users and groups to the WarSOC application in your identity provider.
+4. On **Role mapping**, add rules on `scim.groupExternalIds` (your identity provider's group ID, recommended), `scim.groupNames` (group name) or `scim.groups`, and preview a provisioned user's email to check the roles.
+
+- **Deactivating or deleting a user** in your identity provider signs them out of WarSOC at once and blocks their API tokens.
+- **Removing a user from a group** drops the roles that group granted at their next session refresh.
+- **Revoke a token** on the same page if it leaks; the identity provider using it is refused immediately. Every token and provisioning change appears under **Recent provisioning changes**.
+- **Read-only Users page.** When your installation uses the identity provider as its user directory, **User Management** lists the provisioned users and their roles read-only; add, change and remove users in the identity provider.
+- The **SCIM provisioning** feature toggle turns the endpoints off entirely.
+
+## Understand common roles
+
+- **WarSOCRead** provides access to Home and retained WarSOC data.
+- **OrganizationAdmin** provides organization user-management capabilities.
+- **PlatformAdmin** provides platform administration.
+- **DataEngineer** designs, deploys and rolls back Data Studio pipelines. No other role can change pipelines, and no second approval is needed. Readers and administrators see pipelines and their health read-only.
+- **Security Approver** (`SECURITY_APPROVAL`) will sign off project security approvals. It grants no edit rights on projects or components, and administrators don't get it automatically. See [Projects and Components](24-Projects%20and%20Components.md).
+
+A user can have more than one role. The role choices shown in User Management are limited to those your account is allowed to assign: organization administrators assign **WarSOCRead**, **OrganizationAdmin**, **DataEngineer** and **Security Approver**; only platform administrators assign **PlatformAdmin**, and only they can change or delete a user who holds it.
+
+## Waryn activity
+
+Organization and platform administrators can review what the Waryn assistant did in their organization. Select **Waryn Activity** in the **Admin** menu to see every tool call: who asked, which tool ran, on which dashboard, whether data masking was on, and whether the call succeeded. Filter by period (up to 90 days), user or tool. Entries are kept for 90 days.
+
+Pay attention to calls with masking **Off**: those sent unmasked dashboard data to the AI provider.
+ 
+## Personal API tokens and Headless MCP
+
+Users can generate personal API tokens (`wsk_...`) by selecting **API Tokens** in the user menu. API tokens authenticate external AI coding tools and desktop assistants against your organization's WarSOC MCP server:
+
+- Supports standard Model Context Protocol (MCP) tools for guided search, widget explanations, alert review, and case management.
+- Fully tenant-isolated and bound to the user's role and company permissions.
+- Every headless MCP tool call is recorded in **Waryn Activity** for full traceability and compliance.
+- **Connecting a client.** The **API Tokens** dialog shows the ready-to-copy setup for Claude Code and Claude Desktop, pre-filled with your organization's MCP URL and newly issued token. Other MCP clients connect over Streamable HTTP using the URL shown in the dialog and an `Authorization: Bearer` header.
+- Tokens can be set to expire in 7, 30, 90, 180, or 365 days, and can be revoked at any time.
+
+## Searchable data catalog
+
+Search, Alerts, and Waryn can query every connected security data source that records timestamps. WarSOC checks for newly onboarded sources and fields every 15 minutes, making new telemetry searchable without requiring a platform upgrade.
+
+- **Control access at the source.** Any telemetry source connected to your organization becomes searchable to users with WarSOC read access. Restrict staging or non-security datasets before onboarding them, or use **Feature toggles** to turn specific data sources off in the portal.
+- **Resilience during source maintenance.** If an upstream telemetry store is temporarily unreachable during a catalog check, WarSOC preserves the last known catalog so saved searches and scheduled alerts continue operating cleanly.
+
+## Integrations
+
+Connecting and testing a cloud account, managing enterprise ticketing & ITSM connections (Jira Cloud, ServiceNow, GitLab Issues, GitHub Issues), or activating and deactivating an integration source, requires **OrganizationAdmin** or **PlatformAdmin**. See [Integrations](08-Cloud%20Accounts.md) for the cloud access breakdown.
+
+Ticketing connections are configured under **Integrations → Ticketing & ITSM Systems**. Live API credentials (API token, personal access token, or basic auth) are securely validated against upstream provider endpoints. Once connected, analysts can dispatch alerts, cases, notebooks, and Marschall response actions directly into engineering or ITSM workflows.
+
+A cloud account connection's provider, account, and scope cannot be edited after creation. If a connection was set up with the wrong account or scope, remove it from the connection's detail page and create a new connection with the correct details.
+
+## Data Platforms
+
+On **Admin → Data Platforms**, organization and platform administrators connect the organization's own analytics platform. That is either a Databricks workspace (its URL, a SQL warehouse, the catalog that holds the WarSOC tables, and a service principal's client ID and secret or an access token) or a PostgreSQL database (host, database, user, password and TLS mode). The secret or password is stored encrypted and never shown again.
+
+- **Test** signs in, finds the warehouse, runs a query and checks the catalog, and shows each check.
+- **Use for dashboards** makes the platform the one dashboards, search and alerts read (the **Query store**). It is only possible after a passing test.
+- **Run pipelines here** makes it the platform Data Studio deploys pipelines to (**Runs pipelines**), without changing what dashboards read. Use it to let pipelines fill a new platform before you switch dashboards to it. Without it, the query store runs pipelines. Pipelines already deployed keep running, and are checked and stopped, where they were deployed.
+- Changing the platform's address, catalog or secret stops using it for dashboards and pipelines until you select them again.
+- **Setup mode.** Pipelines read your buckets with the role of the cloud account they were discovered in (Cloud Accounts page). *Manual* means WarSOC only checks what pipelines need and shows the commands; *Auto* lets WarSOC register that role in your data platform and create schemas, storage locations and secret scopes itself. In both modes you add, once per role, the trust statement Data Studio shows: WarSOC never changes your cloud permissions.
+
+- **PostgreSQL.** Dashboards read the tables your own pipelines write to the database; WarSOC only reads. It needs a few query functions in a `warsoc_sql` schema: in *Auto* mode **Test** installs them, in *Manual* mode the failed check shows the SQL to run (with **Copy SQL**). Dashboards, search, alerts, the Security Overview and Data Studio previews all read it. Pipelines run on your own Vector, which reads your buckets and writes the database: in *Auto* mode, issue a runtime token in the platform's Vector section and start Vector with the bootstrap file shown there (it picks up every deploy by itself); in *Manual* mode, download the configuration after each deploy. Set `WARSOC_POSTGRES_URL` on the Vector host to a database role that may insert into the pipeline tables. If you run Spark, choose **Spark Connect** as the pipeline runtime and enter your cluster's `sc://host:port`: WarSOC starts a run every 5 minutes, and your cluster reads the buckets and writes the database (it needs the PostgreSQL password in its `WARSOC_POSTGRES_PW` environment variable; setup shows the rest).
+
+### What each pipeline runtime runs
+
+Not every runtime runs every part of a pipeline. Data Studio marks a step it can't run with an error before you deploy, so choose the runtime that fits your sources:
+
+| | Databricks | PostgreSQL with Vector | PostgreSQL with Spark Connect |
+|---|---|---|---|
+| File layouts | One record per line, JSON array, CSV, Parquet, Avro | One record per line | One record per line, JSON array, Parquet |
+| Compression | gzip, bzip2, zstd, snappy | gzip, zstd | gzip, bzip2 |
+| Streams | Kinesis, Kafka, Event Hubs, Pub/Sub | SQS, Kafka, Event Hubs, Pub/Sub | Kafka, Event Hubs |
+| HTTP API inputs | No | Yes | No |
+| Parse, Validate, Derive, Filter, Map to table, Union, Route, Lookup | Yes | Yes | Yes |
+| Dedupe | No | Yes | Yes |
+| WarSOC table inputs, Join, Aggregate, Keep top, Select fields | Yes | No | Yes, in pipelines that read WarSOC tables |
+| Union that removes duplicates | Yes | No | Yes, in pipelines that read WarSOC tables |
+| Outputs that replace the table with the newest batch | Yes | No | No |
+| Splunk HEC outputs | Yes | No | No |
+
+On Databricks, Join, Aggregate, Keep top and a union that removes duplicates also work in a pipeline that reads files, if its output replaces the table with the newest batch. On Spark they work only in pipelines that start from WarSOC tables, and each run replaces the table in one step.
+
+The **Dataset: …** sample templates read CSV exports and replace their tables on each run, so they need Databricks.
+
+### Move dashboards to your platform
+
+Switch in two stages, so your dashboards never go empty:
+
+1. Connect the platform, **Test** it, and select **Run pipelines here**. Dashboards keep reading what they read today.
+2. Build and deploy the pipelines that fill the tables your dashboards use (Data Studio's **Dataset: …** templates load WarSOC's sample datasets, and its **Dataset views: …** templates rebuild their views). Wait until each pipeline's status shows a successful run.
+3. Select **Use for dashboards**. From then on dashboards, search, alerts and the Security Overview read only that platform: a table no pipeline has published shows as empty or as an error on the widgets that read it.
+
+To go back, select **Stop using for dashboards** (dashboards return to WarSOC's built-in data) or **Use for dashboards** on another platform. Pipelines keep running where they were deployed.
+
+See [Data Studio](22-Data%20Studio.md) for building pipelines on the platform.
+
+## Content packs
+
+Dashboards and other product content ship as **content packs**: versioned bundles you can install, upgrade, uninstall and export. Platform administrators manage them on **Admin Page → Content packs**.
+
+- **Install or upgrade.** Select **Install** (or **Upgrade** when a newer version is available). WarSOC first shows what will change: which dashboards are created, updated or removed. Nothing changes until you select **Apply**.
+- **Your changes are kept.** If you changed a dashboard that came from a pack, an upgrade never overwrites it. Your copy is kept and marked as a *fork*; from then on it is yours and the pack no longer updates it. The pack list shows how many objects are forked.
+- **Uninstall** removes the pack's dashboards you have not changed and keeps the ones you changed. A pack that another installed pack needs cannot be uninstalled until that pack is removed. WarSOC does not bring an uninstalled pack back on its own; install it again from the list when you want it.
+- **Upload** installs a pack file (`.warsocpack`) from your organization or a partner. **Export** downloads an installed pack, including your changes, to move it to another WarSOC installation.
+- **Signed packs only.** An uploaded pack installs only when it is signed by a key your installation trusts: the WarSOC release key, your own installation's key, or a key you added under **Signing and trusted keys**. A pack changed after it was signed is refused.
+- **Moving content between installations.** Export the pack on the source installation and send its file. On the target, compare the source installation's key fingerprint with its administrator through another channel (a call, not the same email), then select **Trust key** with the source's public key and upload the pack. **Revoke** a key to stop accepting new packs from it; packs already installed stay.
+- **Recent content pack changes** lists who installed, upgraded or removed which pack and when.
+
+## Feature toggles
+
+Platform administrators can turn any feature, domain, SAP module or dashboard on or off on **Admin Page → Feature toggles**.
+
+- **Scope.** Choose **Install-wide defaults** to change the default for every organization, or your organization to override the default for it only. **Inherit** removes an organization's own value so the install-wide default applies again.
+- **Domains turn off everything in them.** Turning off a domain (for example *SAP*) hides all of its modules and dashboards from navigation, the dashboard switcher, the assistant and the MCP tools; opening one of its pages shows *not found*. Turning it back on restores everything. Turning off one SAP module hides only that module.
+- **Dependencies.** Some features need others: Alerts needs Search, and Agentic triage needs Alerts and the Waryn assistant. Before you save, WarSOC lists what else turns off with your change. A feature that is on but blocked by another one says which.
+- **Data sources** (DNS, WAF, load balancer, …) hide the dashboards, widgets and Search tables that read that data.
+- **Integration catalog** turns off the catalog on the Integrations page (the cloud-account table stays when *Cloud onboarding* is on). Uninstalling a domain or SAP module content pack removes its integrations from the catalog.
+- **Inventory** (`category.inventory`) turns off the whole Inventory menu. Within it, **Projects** (`feature.projects`) also covers the Inventory Map, **Components** (`feature.components`) needs Projects, and **Security approvals** (`feature.security-approvals`) needs Projects. **Architecture discovery** (`feature.architecture-discovery`, under Projects) turns off AI discovery on project documents; documents stay. Document uploads also need file storage: without `OBJECT_STORE_BUCKET` the Documents tab says file storage is not configured.
+- **Ticketing & ITSM** (`feature.ticketing`) controls ticketing connections and external ticket creation modals across Alerts, Cases, Notebooks, and SOAR playbooks.
+- Changes apply within seconds, without a restart. **Recent toggle changes** shows who changed which toggle, for which scope, from what to what.
+
+Administration pages themselves can never be turned off.
+
+After changing a feature, verify the experience with an account that has the intended role. A feature toggle and a role can both be required, so enabling a feature does not automatically grant every user access.
+
+## Safe administration practices
+
+1. Make one focused change at a time.
+2. Review names, scope, roles, and feature state before saving.
+3. Verify the result from the affected user's perspective.
+4. Avoid changing shared dashboards during an active investigation without notifying users.
+5. Keep a separate record of approvals required by your organization.
+
+For common access and loading issues, see [Troubleshooting](10-Troubleshooting.md).

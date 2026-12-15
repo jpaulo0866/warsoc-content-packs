@@ -1,0 +1,1588 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-azure-logs",
+  "name": "Dataset: Azure logs and findings",
+  "spec": {
+    "title": "Dataset: Azure logs and findings",
+    "description": "Loads the WarSOC sample dataset Azure logs and findings (10 tables: azure_application_gateway_access_logs.application_gateway_access_logs, azure_dns_logs.dns_logs, azure_onapsis.onapsis_compliance_logs, azure_orca_alerts.orca_alerts, azure_orca_compliance.orca_compliance, azure_proxy_logs.proxy_logs, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-azure-logs",
+      "name": "Dataset: Azure logs and findings",
+      "nodes": [
+        {
+          "id": "in-application_gateway_access_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_application_gateway_access_logs/application_gateway_access_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "time_stamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "http_status",
+                "type": "bigint"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "client_ip",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "request_uri",
+                "type": "string"
+              },
+              {
+                "name": "backend_pool_name",
+                "type": "string"
+              },
+              {
+                "name": "server_routed",
+                "type": "string"
+              },
+              {
+                "name": "sent_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "received_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "time_taken",
+                "type": "double"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "client_ip_latitude",
+                "type": "double"
+              },
+              {
+                "name": "client_ip_longitude",
+                "type": "double"
+              },
+              {
+                "name": "client_ip_city",
+                "type": "string"
+              },
+              {
+                "name": "client_ip_country_code",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-application_gateway_access_logs",
+          "type": "map",
+          "inputs": [
+            "in-application_gateway_access_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "azure_application_gateway_access_logs.application_gateway_access_logs",
+            "assignments": [
+              {
+                "column": "time_stamp",
+                "expr": "time_stamp"
+              },
+              {
+                "column": "http_status",
+                "expr": "http_status"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "client_ip",
+                "expr": "client_ip"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "request_uri",
+                "expr": "request_uri"
+              },
+              {
+                "column": "backend_pool_name",
+                "expr": "backend_pool_name"
+              },
+              {
+                "column": "server_routed",
+                "expr": "server_routed"
+              },
+              {
+                "column": "sent_bytes",
+                "expr": "sent_bytes"
+              },
+              {
+                "column": "received_bytes",
+                "expr": "received_bytes"
+              },
+              {
+                "column": "time_taken",
+                "expr": "time_taken"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "client_ip_latitude",
+                "expr": "client_ip_latitude"
+              },
+              {
+                "column": "client_ip_longitude",
+                "expr": "client_ip_longitude"
+              },
+              {
+                "column": "client_ip_city",
+                "expr": "client_ip_city"
+              },
+              {
+                "column": "client_ip_country_code",
+                "expr": "client_ip_country_code"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-application_gateway_access_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-application_gateway_access_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "azure_application_gateway_access_logs.application_gateway_access_logs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-dns_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_dns_logs/dns_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "log_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_type",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "url_domain",
+                "type": "string"
+              },
+              {
+                "name": "dest_ip",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "query_count",
+                "type": "bigint"
+              },
+              {
+                "name": "record_class",
+                "type": "string"
+              },
+              {
+                "name": "flag",
+                "type": "string"
+              },
+              {
+                "name": "transport",
+                "type": "string"
+              },
+              {
+                "name": "message_type",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-dns_logs",
+          "type": "map",
+          "inputs": [
+            "in-dns_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "azure_dns_logs.dns_logs",
+            "assignments": [
+              {
+                "column": "log_ts",
+                "expr": "log_ts"
+              },
+              {
+                "column": "record_type",
+                "expr": "record_type"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "url_domain",
+                "expr": "url_domain"
+              },
+              {
+                "column": "dest_ip",
+                "expr": "dest_ip"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "query_count",
+                "expr": "query_count"
+              },
+              {
+                "column": "record_class",
+                "expr": "record_class"
+              },
+              {
+                "column": "flag",
+                "expr": "flag"
+              },
+              {
+                "column": "transport",
+                "expr": "transport"
+              },
+              {
+                "column": "message_type",
+                "expr": "message_type"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-dns_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-dns_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "azure_dns_logs.dns_logs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-onapsis_compliance_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_onapsis/onapsis_compliance_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "log_date",
+                "type": "date"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "total_control_points_count",
+                "type": "bigint"
+              },
+              {
+                "name": "passed_control_points_count",
+                "type": "bigint"
+              },
+              {
+                "name": "failed_control_points_count",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-onapsis_compliance_logs",
+          "type": "map",
+          "inputs": [
+            "in-onapsis_compliance_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "azure_onapsis.onapsis_compliance_logs",
+            "assignments": [
+              {
+                "column": "log_date",
+                "expr": "log_date"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "total_control_points_count",
+                "expr": "total_control_points_count"
+              },
+              {
+                "column": "passed_control_points_count",
+                "expr": "passed_control_points_count"
+              },
+              {
+                "column": "failed_control_points_count",
+                "expr": "failed_control_points_count"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-onapsis_compliance_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-onapsis_compliance_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "azure_onapsis.onapsis_compliance_logs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_alerts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_orca_alerts/orca_alerts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "asset_category",
+                "type": "string"
+              },
+              {
+                "name": "compliance_securitydomain",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "details",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_alerts",
+          "type": "map",
+          "inputs": [
+            "in-orca_alerts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "azure_orca_alerts.orca_alerts",
+            "assignments": [
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "asset_category",
+                "expr": "asset_category"
+              },
+              {
+                "column": "compliance_securitydomain",
+                "expr": "compliance_securitydomain"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "details",
+                "expr": "details"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_alerts",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_alerts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "azure_orca_alerts.orca_alerts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_compliance",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_orca_compliance/orca_compliance/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "priv_full_scan_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "compliance_result_updated",
+                "type": "string"
+              },
+              {
+                "name": "compliance_description",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "compliance_securitydomain",
+                "type": "string"
+              },
+              {
+                "name": "asset_type_string",
+                "type": "string"
+              },
+              {
+                "name": "compliance_policy",
+                "type": "string"
+              },
+              {
+                "name": "compliance_category",
+                "type": "string"
+              },
+              {
+                "name": "compliance_section_id",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_compliance",
+          "type": "map",
+          "inputs": [
+            "in-orca_compliance"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "azure_orca_compliance.orca_compliance",
+            "assignments": [
+              {
+                "column": "priv.full_scan_time",
+                "expr": "priv_full_scan_time"
+              },
+              {
+                "column": "compliance_result_updated",
+                "expr": "compliance_result_updated"
+              },
+              {
+                "column": "compliance_description",
+                "expr": "compliance_description"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "compliance_securitydomain",
+                "expr": "compliance_securitydomain"
+              },
+              {
+                "column": "asset_type_string",
+                "expr": "asset_type_string"
+              },
+              {
+                "column": "compliance_policy",
+                "expr": "compliance_policy"
+              },
+              {
+                "column": "compliance_category",
+                "expr": "compliance_category"
+              },
+              {
+                "column": "compliance_section_id",
+                "expr": "compliance_section_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_compliance",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_compliance"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "azure_orca_compliance.orca_compliance",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-proxy_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_proxy_logs/proxy_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "log_date",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dest_ip",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "url_domain",
+                "type": "string"
+              },
+              {
+                "name": "src_ip_latitude",
+                "type": "double"
+              },
+              {
+                "name": "src_ip_longitude",
+                "type": "double"
+              },
+              {
+                "name": "src_ip_city",
+                "type": "string"
+              },
+              {
+                "name": "src_ip_country_code",
+                "type": "string"
+              },
+              {
+                "name": "url",
+                "type": "string"
+              },
+              {
+                "name": "dest_ip_latitude",
+                "type": "double"
+              },
+              {
+                "name": "dest_ip_longitude",
+                "type": "double"
+              },
+              {
+                "name": "dest_ip_city",
+                "type": "string"
+              },
+              {
+                "name": "dest_ip_country_code",
+                "type": "string"
+              },
+              {
+                "name": "dest_port",
+                "type": "bigint"
+              },
+              {
+                "name": "vendor_action",
+                "type": "string"
+              },
+              {
+                "name": "duration",
+                "type": "bigint"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "dest_status",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-proxy_logs",
+          "type": "map",
+          "inputs": [
+            "in-proxy_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "azure_proxy_logs.proxy_logs",
+            "assignments": [
+              {
+                "column": "log_date",
+                "expr": "log_date"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "dest_ip",
+                "expr": "dest_ip"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "url_domain",
+                "expr": "url_domain"
+              },
+              {
+                "column": "src_ip_latitude",
+                "expr": "src_ip_latitude"
+              },
+              {
+                "column": "src_ip_longitude",
+                "expr": "src_ip_longitude"
+              },
+              {
+                "column": "src_ip_city",
+                "expr": "src_ip_city"
+              },
+              {
+                "column": "src_ip_country_code",
+                "expr": "src_ip_country_code"
+              },
+              {
+                "column": "url",
+                "expr": "url"
+              },
+              {
+                "column": "dest_ip_latitude",
+                "expr": "dest_ip_latitude"
+              },
+              {
+                "column": "dest_ip_longitude",
+                "expr": "dest_ip_longitude"
+              },
+              {
+                "column": "dest_ip_city",
+                "expr": "dest_ip_city"
+              },
+              {
+                "column": "dest_ip_country_code",
+                "expr": "dest_ip_country_code"
+              },
+              {
+                "column": "dest_port",
+                "expr": "dest_port"
+              },
+              {
+                "column": "vendor_action",
+                "expr": "vendor_action"
+              },
+              {
+                "column": "duration",
+                "expr": "duration"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "bytes",
+                "expr": "bytes"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "dest_status",
+                "expr": "dest_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-proxy_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-proxy_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "azure_proxy_logs.proxy_logs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-upt_alerts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_uptycs_allviews_cust_data_tables/upt_alerts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "upt_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "asset_host_name",
+                "type": "string"
+              },
+              {
+                "name": "display_name",
+                "type": "string"
+              },
+              {
+                "name": "alert_rule_name",
+                "type": "string"
+              },
+              {
+                "name": "asset_os",
+                "type": "string"
+              },
+              {
+                "name": "asset_os_version",
+                "type": "string"
+              },
+              {
+                "name": "asset_location",
+                "type": "string"
+              },
+              {
+                "name": "asset_group_name",
+                "type": "string"
+              },
+              {
+                "name": "id",
+                "type": "bigint"
+              },
+              {
+                "name": "alert_id",
+                "type": "bigint"
+              },
+              {
+                "name": "grouping_l2",
+                "type": "string"
+              },
+              {
+                "name": "grouping_l3",
+                "type": "string"
+              },
+              {
+                "name": "code",
+                "type": "string"
+              },
+              {
+                "name": "score",
+                "type": "double"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-upt_alerts",
+          "type": "map",
+          "inputs": [
+            "in-upt_alerts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "azure_uptycs_allviews_cust_data_tables.upt_alerts",
+            "assignments": [
+              {
+                "column": "upt_time",
+                "expr": "upt_time"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "asset_host_name",
+                "expr": "asset_host_name"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "alert_rule_name",
+                "expr": "alert_rule_name"
+              },
+              {
+                "column": "asset_os",
+                "expr": "asset_os"
+              },
+              {
+                "column": "asset_os_version",
+                "expr": "asset_os_version"
+              },
+              {
+                "column": "asset_location",
+                "expr": "asset_location"
+              },
+              {
+                "column": "asset_group_name",
+                "expr": "asset_group_name"
+              },
+              {
+                "column": "id",
+                "expr": "id"
+              },
+              {
+                "column": "alert_id",
+                "expr": "alert_id"
+              },
+              {
+                "column": "grouping_l2",
+                "expr": "grouping_l2"
+              },
+              {
+                "column": "grouping_l3",
+                "expr": "grouping_l3"
+              },
+              {
+                "column": "code",
+                "expr": "code"
+              },
+              {
+                "column": "score",
+                "expr": "score"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "value",
+                "expr": "value"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-upt_alerts",
+          "type": "output.table",
+          "inputs": [
+            "map-upt_alerts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "azure_uptycs_allviews_cust_data_tables.upt_alerts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-upt_risk_with_exceptions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_uptycs_allviews_cust_data_tables/upt_risk_with_exceptions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "upt_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "identifier_name",
+                "type": "string"
+              },
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "asset_group_name",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-upt_risk_with_exceptions",
+          "type": "map",
+          "inputs": [
+            "in-upt_risk_with_exceptions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions",
+            "assignments": [
+              {
+                "column": "upt_time",
+                "expr": "upt_time"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "identifier_name",
+                "expr": "identifier_name"
+              },
+              {
+                "column": "name",
+                "expr": "name"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "asset_group_name",
+                "expr": "asset_group_name"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-upt_risk_with_exceptions",
+          "type": "output.table",
+          "inputs": [
+            "map-upt_risk_with_exceptions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-vnet_flow_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_vnet_flow_logs/vnet_flow_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "log_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "ft_flow",
+                "type": "string"
+              },
+              {
+                "name": "ft_src_ip",
+                "type": "string"
+              },
+              {
+                "name": "ft_dest_ip",
+                "type": "string"
+              },
+              {
+                "name": "ft_src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "ft_dest_port",
+                "type": "bigint"
+              },
+              {
+                "name": "ft_decision",
+                "type": "string"
+              },
+              {
+                "name": "ft_protocol",
+                "type": "string"
+              },
+              {
+                "name": "ft_state",
+                "type": "string"
+              },
+              {
+                "name": "ft_rule",
+                "type": "string"
+              },
+              {
+                "name": "network_security_group",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "ft_src_ip_latitude",
+                "type": "double"
+              },
+              {
+                "name": "ft_src_ip_longitude",
+                "type": "double"
+              },
+              {
+                "name": "ft_src_ip_city",
+                "type": "string"
+              },
+              {
+                "name": "ft_src_ip_country_code",
+                "type": "string"
+              },
+              {
+                "name": "ft_bytes_sent",
+                "type": "bigint"
+              },
+              {
+                "name": "ft_bytes_received",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-vnet_flow_logs",
+          "type": "map",
+          "inputs": [
+            "in-vnet_flow_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "azure_vnet_flow_logs.vnet_flow_logs",
+            "assignments": [
+              {
+                "column": "log_time",
+                "expr": "log_time"
+              },
+              {
+                "column": "ft_flow",
+                "expr": "ft_flow"
+              },
+              {
+                "column": "ft_src_ip",
+                "expr": "ft_src_ip"
+              },
+              {
+                "column": "ft_dest_ip",
+                "expr": "ft_dest_ip"
+              },
+              {
+                "column": "ft_src_port",
+                "expr": "ft_src_port"
+              },
+              {
+                "column": "ft_dest_port",
+                "expr": "ft_dest_port"
+              },
+              {
+                "column": "ft_decision",
+                "expr": "ft_decision"
+              },
+              {
+                "column": "ft_protocol",
+                "expr": "ft_protocol"
+              },
+              {
+                "column": "ft_state",
+                "expr": "ft_state"
+              },
+              {
+                "column": "ft_rule",
+                "expr": "ft_rule"
+              },
+              {
+                "column": "network_security_group",
+                "expr": "network_security_group"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "ft_src_ip_latitude",
+                "expr": "ft_src_ip_latitude"
+              },
+              {
+                "column": "ft_src_ip_longitude",
+                "expr": "ft_src_ip_longitude"
+              },
+              {
+                "column": "ft_src_ip_city",
+                "expr": "ft_src_ip_city"
+              },
+              {
+                "column": "ft_src_ip_country_code",
+                "expr": "ft_src_ip_country_code"
+              },
+              {
+                "column": "ft_bytes_sent",
+                "expr": "ft_bytes_sent"
+              },
+              {
+                "column": "ft_bytes_received",
+                "expr": "ft_bytes_received"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-vnet_flow_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-vnet_flow_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "azure_vnet_flow_logs.vnet_flow_logs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-azure_waf_logs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "azure_waf_logs/azure_waf_logs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "time_stamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "client_ip",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "request_uri",
+                "type": "string"
+              },
+              {
+                "name": "rule_group",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "message",
+                "type": "string"
+              },
+              {
+                "name": "client_ip_latitude",
+                "type": "double"
+              },
+              {
+                "name": "client_ip_longitude",
+                "type": "double"
+              },
+              {
+                "name": "client_ip_city",
+                "type": "string"
+              },
+              {
+                "name": "client_ip_country_code",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-azure_waf_logs",
+          "type": "map",
+          "inputs": [
+            "in-azure_waf_logs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "azure_waf_logs.azure_waf_logs",
+            "assignments": [
+              {
+                "column": "time_stamp",
+                "expr": "time_stamp"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "client_ip",
+                "expr": "client_ip"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "request_uri",
+                "expr": "request_uri"
+              },
+              {
+                "column": "rule_group",
+                "expr": "rule_group"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "message",
+                "expr": "message"
+              },
+              {
+                "column": "client_ip_latitude",
+                "expr": "client_ip_latitude"
+              },
+              {
+                "column": "client_ip_longitude",
+                "expr": "client_ip_longitude"
+              },
+              {
+                "column": "client_ip_city",
+                "expr": "client_ip_city"
+              },
+              {
+                "column": "client_ip_country_code",
+                "expr": "client_ip_country_code"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-azure_waf_logs",
+          "type": "output.table",
+          "inputs": [
+            "map-azure_waf_logs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "azure_waf_logs.azure_waf_logs",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

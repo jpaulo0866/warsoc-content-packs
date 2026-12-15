@@ -1,0 +1,12 @@
+{
+  "kind": "ComponentBindingProbe",
+  "id": "aws_arn.logging.network-telemetry",
+  "name": "AWS resource account telemetry",
+  "spec": {
+    "bindingType": "aws_arn",
+    "gate": "logging",
+    "domain": "network-telemetry",
+    "description": "Account-level: when each enabled AWS telemetry source of the account that owns the resource (found through the CSPM resource inventory) last delivered events. It does not read the resource's own logging settings.",
+    "sql": "SELECT 'AWS ' || t.telemetry_type AS source, max(t.last_event_time) AS last_event_at FROM network_security.aws_network_telemetry_status t WHERE t.logging_enabled = true AND t.account_id IN (SELECT a.native_account_id FROM warsoc_cspm.cspm_resources r JOIN warsoc_cspm.cspm_cloud_accounts a ON a.cloud_account_id = r.cloud_account_id WHERE r.native_resource_id = :value AND r.cloud_provider = 'AWS') GROUP BY t.telemetry_type"
+  }
+}

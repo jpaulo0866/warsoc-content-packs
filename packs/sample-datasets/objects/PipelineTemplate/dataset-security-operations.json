@@ -1,0 +1,649 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-security-operations",
+  "name": "Dataset: Security operations and overview",
+  "spec": {
+    "title": "Dataset: Security operations and overview",
+    "description": "Loads the WarSOC sample dataset Security operations and overview (5 tables: data_security.findings, home_overview.daily_snapshots, secops.cases, threat_detection.events, threat_detection.incidents) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:45 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-security-operations",
+      "name": "Dataset: Security operations and overview",
+      "nodes": [
+        {
+          "id": "in-findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "data_security/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "data_store_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "classification",
+                "type": "string"
+              },
+              {
+                "name": "issue_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "record_count",
+                "type": "bigint"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings",
+          "type": "map",
+          "inputs": [
+            "in-findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "data_security.findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "data_store_id",
+                "expr": "data_store_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "classification",
+                "expr": "classification"
+              },
+              {
+                "column": "issue_type",
+                "expr": "issue_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "record_count",
+                "expr": "record_count"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings",
+          "type": "output.table",
+          "inputs": [
+            "map-findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "data_security.findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-daily_snapshots",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "home_overview/daily_snapshots/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "open_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "new_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "resolved_findings",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-daily_snapshots",
+          "type": "map",
+          "inputs": [
+            "in-daily_snapshots"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "home_overview.daily_snapshots",
+            "assignments": [
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account",
+                "expr": "account"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "open_findings",
+                "expr": "open_findings"
+              },
+              {
+                "column": "critical_findings",
+                "expr": "critical_findings"
+              },
+              {
+                "column": "new_findings",
+                "expr": "new_findings"
+              },
+              {
+                "column": "resolved_findings",
+                "expr": "resolved_findings"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-daily_snapshots",
+          "type": "output.table",
+          "inputs": [
+            "map-daily_snapshots"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "home_overview.daily_snapshots",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cases",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "secops/cases/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "case_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "assignee",
+                "type": "string"
+              },
+              {
+                "name": "age_days",
+                "type": "bigint"
+              },
+              {
+                "name": "sla_breached",
+                "type": "boolean"
+              },
+              {
+                "name": "opened_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cases",
+          "type": "map",
+          "inputs": [
+            "in-cases"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "secops.cases",
+            "assignments": [
+              {
+                "column": "case_id",
+                "expr": "case_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "assignee",
+                "expr": "assignee"
+              },
+              {
+                "column": "age_days",
+                "expr": "age_days"
+              },
+              {
+                "column": "sla_breached",
+                "expr": "sla_breached"
+              },
+              {
+                "column": "opened_at",
+                "expr": "opened_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cases",
+          "type": "output.table",
+          "inputs": [
+            "map-cases"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "secops.cases",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "threat_detection/events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-events",
+          "type": "map",
+          "inputs": [
+            "in-events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "threat_detection.events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-events",
+          "type": "output.table",
+          "inputs": [
+            "map-events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "threat_detection.events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-incidents",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "threat_detection/incidents/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "opened_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-incidents",
+          "type": "map",
+          "inputs": [
+            "in-incidents"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "threat_detection.incidents",
+            "assignments": [
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "opened_at",
+                "expr": "opened_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-incidents",
+          "type": "output.table",
+          "inputs": [
+            "map-incidents"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "threat_detection.incidents",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:45"
+      }
+    }
+  }
+}

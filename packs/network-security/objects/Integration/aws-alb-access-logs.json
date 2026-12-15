@@ -1,0 +1,79 @@
+{
+  "kind": "Integration",
+  "id": "aws-alb-access-logs",
+  "name": "Elastic Load Balancing access logs",
+  "spec": {
+    "name": "Elastic Load Balancing access logs",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only.",
+      "The sample package ships no ALB access logs, so this source is empty."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "ALB/NLB access logs for backend response analysis.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "object_storage"
+    ],
+    "formats": [
+      "CSV"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_http_events",
+        "purpose": "ALB/NLB access logs for backend response analysis.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "event_time",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [],
+    "mitre": [
+      "T1190"
+    ],
+    "useCases": [
+      {
+        "title": "ALB backend responses"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

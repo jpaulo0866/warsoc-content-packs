@@ -1,0 +1,118 @@
+{
+  "dash_id": "aws-network-waf",
+  "widgets": {
+    "waf-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_web_events WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS requests, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'CHALLENGE' THEN 1 END) AS challenged, count(CASE WHEN attack_type <> '' THEN 1 END) AS attacks, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high, count(DISTINCT CASE WHEN attack_type <> '' THEN src_ip END) AS attackers FROM base WHERE event_time >= :start_ts AND event_time < :end_ts), prev AS (SELECT count(*) AS requests, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'CHALLENGE' THEN 1 END) AS challenged, count(CASE WHEN attack_type <> '' THEN 1 END) AS attacks, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high, count(DISTINCT CASE WHEN attack_type <> '' THEN src_ip END) AS attackers FROM base WHERE event_time >= :prev_start_ts AND event_time < :prev_end_ts), spark AS (SELECT date_trunc('day', event_time) AS b, count(*) AS requests, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'CHALLENGE' THEN 1 END) AS challenged, count(CASE WHEN attack_type <> '' THEN 1 END) AS attacks, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high, count(DISTINCT CASE WHEN attack_type <> '' THEN src_ip END) AS attackers FROM base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, requests, blocked, challenged, attacks, high, attackers FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, requests, blocked, challenged, attacks, high, attackers FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, requests, blocked, challenged, attacks, high, attackers FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "requests",
+          "label": "Inspected requests",
+          "totalsCol": "requests",
+          "prevCol": "requests",
+          "sparkCol": "requests"
+        },
+        {
+          "id": "blocked",
+          "label": "Blocked",
+          "totalsCol": "blocked",
+          "prevCol": "blocked",
+          "sparkCol": "blocked"
+        },
+        {
+          "id": "challenged",
+          "label": "Challenged",
+          "totalsCol": "challenged",
+          "prevCol": "challenged",
+          "sparkCol": "challenged"
+        },
+        {
+          "id": "attacks",
+          "label": "Attack requests",
+          "totalsCol": "attacks",
+          "prevCol": "attacks",
+          "sparkCol": "attacks"
+        },
+        {
+          "id": "high",
+          "label": "High severity",
+          "totalsCol": "high",
+          "prevCol": "high",
+          "sparkCol": "high"
+        },
+        {
+          "id": "attackers",
+          "label": "Attacking IPs",
+          "totalsCol": "attackers",
+          "prevCol": "attackers",
+          "sparkCol": "attackers"
+        }
+      ]
+    },
+    "waf-funnel": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT stage, value, unit, definition FROM (SELECT 'Inspected requests' AS stage, (SELECT count(*) FROM network_security.ns_web_events WHERE event_time >= :start_ts AND event_time < :end_ts) AS value, 'requests' AS unit, 'Requests inspected by AWS WAF in the window' AS definition, 1 AS ord UNION ALL SELECT 'Attack-classified' AS stage, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'requests' AS unit, 'Requests matched to an attack type' AS definition, 2 AS ord UNION ALL SELECT 'Blocked or challenged' AS stage, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND action IN ('BLOCK', 'CHALLENGE') AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'requests' AS unit, 'Attack requests WAF blocked or challenged' AS definition, 3 AS ord UNION ALL SELECT 'High severity' AS stage, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND severity IN ('HIGH', 'CRITICAL') AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'requests' AS unit, 'Attack requests rated HIGH or CRITICAL' AS definition, 4 AS ord) AS stages ORDER BY ord"
+    },
+    "waf-attacks": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT attack_type AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY attack_type ORDER BY cnt DESC"
+    },
+    "waf-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'CHALLENGE' THEN 1 END) AS challenged FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "allowed",
+          "label": "Allowed"
+        },
+        {
+          "key": "blocked",
+          "label": "Blocked"
+        },
+        {
+          "key": "challenged",
+          "label": "Challenged"
+        }
+      ]
+    },
+    "waf-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT attack_type, action, host, uri, src_ip, src_country, event_time, count(*) OVER () AS _total_count FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts ORDER BY attack_type, action LIMIT @page_size OFFSET @page_offset"
+    },
+    "waf-allowed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, attack_type, severity, action, rule_name, host, uri, src_ip, src_country, response_code, count(*) OVER () AS _total_count FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND action <> 'BLOCK' AND event_time >= :start_ts AND event_time < :end_ts ORDER BY risk_score DESC, event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "waf-clients": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_ip, src_country, src_asn, count(*) AS requests, count(CASE WHEN attack_type <> '' THEN 1 END) AS attacks, count(DISTINCT attack_type) AS attack_types, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_ip, src_country, src_asn ORDER BY attacks DESC, requests DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "waf-uris": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT host, uri, http_method, count(*) AS requests, count(CASE WHEN attack_type <> '' THEN 1 END) AS attacks, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(*) OVER () AS _total_count FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY host, uri, http_method ORDER BY attacks DESC, requests DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "waf-countries": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_country AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_country ORDER BY cnt DESC LIMIT 10"
+    },
+    "waf-methods": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT http_method AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY http_method ORDER BY cnt DESC"
+    },
+    "waf-alb": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(target_response_code AS STRING) AS label, count(*) AS cnt FROM network_security.ns_http_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY target_response_code ORDER BY cnt DESC"
+    }
+  }
+}

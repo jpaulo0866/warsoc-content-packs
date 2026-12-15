@@ -1,0 +1,2987 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-network-security",
+  "name": "Dataset: AWS Network Security",
+  "spec": {
+    "title": "Dataset: AWS Network Security",
+    "description": "Loads the WarSOC sample dataset AWS Network Security (11 tables: network_security.aws_network_accounts, network_security.aws_network_assets, network_security.aws_network_config, network_security.aws_network_telemetry_status, network_security.ns_dns_events, network_security.ns_findings, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:15 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-network-security",
+      "name": "Dataset: AWS Network Security",
+      "nodes": [
+        {
+          "id": "in-aws_network_accounts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/aws_network_accounts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "account_name",
+                "type": "string"
+              },
+              {
+                "name": "account_alias",
+                "type": "string"
+              },
+              {
+                "name": "organization_id",
+                "type": "string"
+              },
+              {
+                "name": "ou_id",
+                "type": "string"
+              },
+              {
+                "name": "ou_name",
+                "type": "string"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "account_type",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "contact",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "onboarded",
+                "type": "boolean"
+              },
+              {
+                "name": "telemetry_status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-aws_network_accounts",
+          "type": "map",
+          "inputs": [
+            "in-aws_network_accounts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "network_security.aws_network_accounts",
+            "assignments": [
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "account_alias",
+                "expr": "account_alias"
+              },
+              {
+                "column": "organization_id",
+                "expr": "organization_id"
+              },
+              {
+                "column": "ou_id",
+                "expr": "ou_id"
+              },
+              {
+                "column": "ou_name",
+                "expr": "ou_name"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "contact",
+                "expr": "contact"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "onboarded",
+                "expr": "onboarded"
+              },
+              {
+                "column": "telemetry_status",
+                "expr": "telemetry_status"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-aws_network_accounts",
+          "type": "output.table",
+          "inputs": [
+            "map-aws_network_accounts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "network_security.aws_network_accounts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-aws_network_assets",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/aws_network_assets/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "availability_zone",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_arn",
+                "type": "string"
+              },
+              {
+                "name": "resource_name",
+                "type": "string"
+              },
+              {
+                "name": "vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "subnet_id",
+                "type": "string"
+              },
+              {
+                "name": "eni_id",
+                "type": "string"
+              },
+              {
+                "name": "private_ip",
+                "type": "string"
+              },
+              {
+                "name": "public_ip",
+                "type": "string"
+              },
+              {
+                "name": "ipv6_address",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "dns_name",
+                "type": "string"
+              },
+              {
+                "name": "internet_exposed",
+                "type": "boolean"
+              },
+              {
+                "name": "managed_service",
+                "type": "boolean"
+              },
+              {
+                "name": "state",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "application",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-aws_network_assets",
+          "type": "map",
+          "inputs": [
+            "in-aws_network_assets"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "network_security.aws_network_assets",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "availability_zone",
+                "expr": "availability_zone"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_arn",
+                "expr": "resource_arn"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "vpc_id",
+                "expr": "vpc_id"
+              },
+              {
+                "column": "subnet_id",
+                "expr": "subnet_id"
+              },
+              {
+                "column": "eni_id",
+                "expr": "eni_id"
+              },
+              {
+                "column": "private_ip",
+                "expr": "private_ip"
+              },
+              {
+                "column": "public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "column": "ipv6_address",
+                "expr": "ipv6_address"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "dns_name",
+                "expr": "dns_name"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "column": "managed_service",
+                "expr": "managed_service"
+              },
+              {
+                "column": "state",
+                "expr": "state"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "application",
+                "expr": "application"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-aws_network_assets",
+          "type": "output.table",
+          "inputs": [
+            "map-aws_network_assets"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "network_security.aws_network_assets",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-aws_network_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/aws_network_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "config_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_name",
+                "type": "string"
+              },
+              {
+                "name": "vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "subnet_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_name",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "from_port",
+                "type": "bigint"
+              },
+              {
+                "name": "to_port",
+                "type": "bigint"
+              },
+              {
+                "name": "source_cidr",
+                "type": "string"
+              },
+              {
+                "name": "destination_cidr",
+                "type": "string"
+              },
+              {
+                "name": "source_resource",
+                "type": "string"
+              },
+              {
+                "name": "destination_resource",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "priority",
+                "type": "bigint"
+              },
+              {
+                "name": "route_target",
+                "type": "string"
+              },
+              {
+                "name": "internet_accessible",
+                "type": "boolean"
+              },
+              {
+                "name": "cross_account",
+                "type": "boolean"
+              },
+              {
+                "name": "logging_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "encryption_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "configuration_status",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_changed",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-aws_network_config",
+          "type": "map",
+          "inputs": [
+            "in-aws_network_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "network_security.aws_network_config",
+            "assignments": [
+              {
+                "column": "config_id",
+                "expr": "config_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "vpc_id",
+                "expr": "vpc_id"
+              },
+              {
+                "column": "subnet_id",
+                "expr": "subnet_id"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "rule_name",
+                "expr": "rule_name"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "from_port",
+                "expr": "from_port"
+              },
+              {
+                "column": "to_port",
+                "expr": "to_port"
+              },
+              {
+                "column": "source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "column": "destination_cidr",
+                "expr": "destination_cidr"
+              },
+              {
+                "column": "source_resource",
+                "expr": "source_resource"
+              },
+              {
+                "column": "destination_resource",
+                "expr": "destination_resource"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "route_target",
+                "expr": "route_target"
+              },
+              {
+                "column": "internet_accessible",
+                "expr": "internet_accessible"
+              },
+              {
+                "column": "cross_account",
+                "expr": "cross_account"
+              },
+              {
+                "column": "logging_enabled",
+                "expr": "logging_enabled"
+              },
+              {
+                "column": "encryption_enabled",
+                "expr": "encryption_enabled"
+              },
+              {
+                "column": "configuration_status",
+                "expr": "configuration_status"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "last_changed",
+                "expr": "last_changed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-aws_network_config",
+          "type": "output.table",
+          "inputs": [
+            "map-aws_network_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "network_security.aws_network_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-aws_network_telemetry_status",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/aws_network_telemetry_status/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "telemetry_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "telemetry_type",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "logging_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "ingestion_status",
+                "type": "string"
+              },
+              {
+                "name": "last_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_checked",
+                "type": "timestamp"
+              },
+              {
+                "name": "coverage_percentage",
+                "type": "double"
+              },
+              {
+                "name": "gap_reason",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-aws_network_telemetry_status",
+          "type": "map",
+          "inputs": [
+            "in-aws_network_telemetry_status"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "network_security.aws_network_telemetry_status",
+            "assignments": [
+              {
+                "column": "telemetry_id",
+                "expr": "telemetry_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "telemetry_type",
+                "expr": "telemetry_type"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "logging_enabled",
+                "expr": "logging_enabled"
+              },
+              {
+                "column": "ingestion_status",
+                "expr": "ingestion_status"
+              },
+              {
+                "column": "last_event_time",
+                "expr": "last_event_time"
+              },
+              {
+                "column": "last_checked",
+                "expr": "last_checked"
+              },
+              {
+                "column": "coverage_percentage",
+                "expr": "coverage_percentage"
+              },
+              {
+                "column": "gap_reason",
+                "expr": "gap_reason"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-aws_network_telemetry_status",
+          "type": "output.table",
+          "inputs": [
+            "map-aws_network_telemetry_status"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "network_security.aws_network_telemetry_status",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_dns_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_dns_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolver_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "query_name",
+                "type": "string"
+              },
+              {
+                "name": "query_type",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "string"
+              },
+              {
+                "name": "resolved_ip",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "threat_category",
+                "type": "string"
+              },
+              {
+                "name": "source_vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_product",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_dns_events",
+          "type": "map",
+          "inputs": [
+            "in-ns_dns_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "network_security.ns_dns_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "resolver_id",
+                "expr": "resolver_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_asset_id",
+                "expr": "src_asset_id"
+              },
+              {
+                "column": "query_name",
+                "expr": "query_name"
+              },
+              {
+                "column": "query_type",
+                "expr": "query_type"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "resolved_ip",
+                "expr": "resolved_ip"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "threat_category",
+                "expr": "threat_category"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "source_vendor"
+              },
+              {
+                "column": "source_product",
+                "expr": "source_product"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_dns_events",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_dns_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "network_security.ns_dns_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "source_finding_id",
+                "type": "string"
+              },
+              {
+                "name": "source_vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_product",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "finding_category",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "threat_ip",
+                "type": "string"
+              },
+              {
+                "name": "threat_domain",
+                "type": "string"
+              },
+              {
+                "name": "attack_tactic",
+                "type": "string"
+              },
+              {
+                "name": "attack_technique",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "occurrence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "remediation",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "correlation_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_findings",
+          "type": "map",
+          "inputs": [
+            "in-ns_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "network_security.ns_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "source_finding_id",
+                "expr": "source_finding_id"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "source_vendor"
+              },
+              {
+                "column": "source_product",
+                "expr": "source_product"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "finding_category",
+                "expr": "finding_category"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "vpc_id",
+                "expr": "vpc_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "threat_ip",
+                "expr": "threat_ip"
+              },
+              {
+                "column": "threat_domain",
+                "expr": "threat_domain"
+              },
+              {
+                "column": "attack_tactic",
+                "expr": "attack_tactic"
+              },
+              {
+                "column": "attack_technique",
+                "expr": "attack_technique"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "occurrence_count",
+                "expr": "occurrence_count"
+              },
+              {
+                "column": "remediation",
+                "expr": "remediation"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "correlation_id",
+                "expr": "correlation_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "network_security.ns_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_firewall_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_firewall_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "firewall_id",
+                "type": "string"
+              },
+              {
+                "name": "firewall_name",
+                "type": "string"
+              },
+              {
+                "name": "firewall_vendor",
+                "type": "string"
+              },
+              {
+                "name": "firewall_product",
+                "type": "string"
+              },
+              {
+                "name": "firewall_policy",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_name",
+                "type": "string"
+              },
+              {
+                "name": "rule_group",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "src_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "application",
+                "type": "string"
+              },
+              {
+                "name": "signature_id",
+                "type": "string"
+              },
+              {
+                "name": "signature_name",
+                "type": "string"
+              },
+              {
+                "name": "threat_category",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "tls_sni",
+                "type": "string"
+              },
+              {
+                "name": "tls_version",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_firewall_events",
+          "type": "map",
+          "inputs": [
+            "in-ns_firewall_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "network_security.ns_firewall_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "vpc_id",
+                "expr": "vpc_id"
+              },
+              {
+                "column": "firewall_id",
+                "expr": "firewall_id"
+              },
+              {
+                "column": "firewall_name",
+                "expr": "firewall_name"
+              },
+              {
+                "column": "firewall_vendor",
+                "expr": "firewall_vendor"
+              },
+              {
+                "column": "firewall_product",
+                "expr": "firewall_product"
+              },
+              {
+                "column": "firewall_policy",
+                "expr": "firewall_policy"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "rule_name",
+                "expr": "rule_name"
+              },
+              {
+                "column": "rule_group",
+                "expr": "rule_group"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "src_asset_id",
+                "expr": "src_asset_id"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "dst_asset_id",
+                "expr": "dst_asset_id"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "application",
+                "expr": "application"
+              },
+              {
+                "column": "signature_id",
+                "expr": "signature_id"
+              },
+              {
+                "column": "signature_name",
+                "expr": "signature_name"
+              },
+              {
+                "column": "threat_category",
+                "expr": "threat_category"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "tls_sni",
+                "expr": "tls_sni"
+              },
+              {
+                "column": "tls_version",
+                "expr": "tls_version"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_firewall_events",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_firewall_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "network_security.ns_firewall_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_flows",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_flows/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "availability_zone",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "start_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "end_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "subnet_id",
+                "type": "string"
+              },
+              {
+                "name": "interface_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "src_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "src_account_id",
+                "type": "string"
+              },
+              {
+                "name": "src_vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "src_country",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_account_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_vpc_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_country",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "protocol_number",
+                "type": "bigint"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "traffic_scope",
+                "type": "string"
+              },
+              {
+                "name": "packets",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "tcp_flags",
+                "type": "string"
+              },
+              {
+                "name": "connection_state",
+                "type": "string"
+              },
+              {
+                "name": "source_vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_product",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "traffic_path",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "ingestion_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_flows",
+          "type": "map",
+          "inputs": [
+            "in-ns_flows"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "network_security.ns_flows",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "availability_zone",
+                "expr": "availability_zone"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "start_time",
+                "expr": "start_time"
+              },
+              {
+                "column": "end_time",
+                "expr": "end_time"
+              },
+              {
+                "column": "vpc_id",
+                "expr": "vpc_id"
+              },
+              {
+                "column": "subnet_id",
+                "expr": "subnet_id"
+              },
+              {
+                "column": "interface_id",
+                "expr": "interface_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "src_asset_id",
+                "expr": "src_asset_id"
+              },
+              {
+                "column": "src_account_id",
+                "expr": "src_account_id"
+              },
+              {
+                "column": "src_vpc_id",
+                "expr": "src_vpc_id"
+              },
+              {
+                "column": "src_country",
+                "expr": "src_country"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "dst_asset_id",
+                "expr": "dst_asset_id"
+              },
+              {
+                "column": "dst_account_id",
+                "expr": "dst_account_id"
+              },
+              {
+                "column": "dst_vpc_id",
+                "expr": "dst_vpc_id"
+              },
+              {
+                "column": "dst_country",
+                "expr": "dst_country"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "protocol_number",
+                "expr": "protocol_number"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "traffic_scope",
+                "expr": "traffic_scope"
+              },
+              {
+                "column": "packets",
+                "expr": "packets"
+              },
+              {
+                "column": "bytes",
+                "expr": "bytes"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "tcp_flags",
+                "expr": "tcp_flags"
+              },
+              {
+                "column": "connection_state",
+                "expr": "connection_state"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "source_vendor"
+              },
+              {
+                "column": "source_product",
+                "expr": "source_product"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "traffic_path",
+                "expr": "traffic_path"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "ingestion_time",
+                "expr": "ingestion_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_flows",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_flows"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "network_security.ns_flows",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_http_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_http_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "http_event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_product",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "load_balancer_id",
+                "type": "string"
+              },
+              {
+                "name": "load_balancer_name",
+                "type": "string"
+              },
+              {
+                "name": "listener_id",
+                "type": "string"
+              },
+              {
+                "name": "target_group_id",
+                "type": "string"
+              },
+              {
+                "name": "target_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "src_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "scheme",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "uri",
+                "type": "string"
+              },
+              {
+                "name": "query_string",
+                "type": "string"
+              },
+              {
+                "name": "http_version",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "referer",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "target_response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "request_processing_time",
+                "type": "double"
+              },
+              {
+                "name": "target_processing_time",
+                "type": "double"
+              },
+              {
+                "name": "response_processing_time",
+                "type": "double"
+              },
+              {
+                "name": "received_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "sent_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "tls_cipher",
+                "type": "string"
+              },
+              {
+                "name": "tls_protocol",
+                "type": "string"
+              },
+              {
+                "name": "trace_id",
+                "type": "string"
+              },
+              {
+                "name": "waf_event_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "ingestion_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_http_events",
+          "type": "map",
+          "inputs": [
+            "in-ns_http_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "network_security.ns_http_events",
+            "assignments": [
+              {
+                "column": "http_event_id",
+                "expr": "http_event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "source_vendor"
+              },
+              {
+                "column": "source_product",
+                "expr": "source_product"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "load_balancer_id",
+                "expr": "load_balancer_id"
+              },
+              {
+                "column": "load_balancer_name",
+                "expr": "load_balancer_name"
+              },
+              {
+                "column": "listener_id",
+                "expr": "listener_id"
+              },
+              {
+                "column": "target_group_id",
+                "expr": "target_group_id"
+              },
+              {
+                "column": "target_id",
+                "expr": "target_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "src_asset_id",
+                "expr": "src_asset_id"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "dst_asset_id",
+                "expr": "dst_asset_id"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "scheme",
+                "expr": "scheme"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "uri",
+                "expr": "uri"
+              },
+              {
+                "column": "query_string",
+                "expr": "query_string"
+              },
+              {
+                "column": "http_version",
+                "expr": "http_version"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "referer",
+                "expr": "referer"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "target_response_code",
+                "expr": "target_response_code"
+              },
+              {
+                "column": "request_processing_time",
+                "expr": "request_processing_time"
+              },
+              {
+                "column": "target_processing_time",
+                "expr": "target_processing_time"
+              },
+              {
+                "column": "response_processing_time",
+                "expr": "response_processing_time"
+              },
+              {
+                "column": "received_bytes",
+                "expr": "received_bytes"
+              },
+              {
+                "column": "sent_bytes",
+                "expr": "sent_bytes"
+              },
+              {
+                "column": "tls_cipher",
+                "expr": "tls_cipher"
+              },
+              {
+                "column": "tls_protocol",
+                "expr": "tls_protocol"
+              },
+              {
+                "column": "trace_id",
+                "expr": "trace_id"
+              },
+              {
+                "column": "waf_event_id",
+                "expr": "waf_event_id"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "ingestion_time",
+                "expr": "ingestion_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_http_events",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_http_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "network_security.ns_http_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_threat_intelligence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_threat_intelligence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "indicator_type",
+                "type": "string"
+              },
+              {
+                "name": "indicator_value",
+                "type": "string"
+              },
+              {
+                "name": "threat_type",
+                "type": "string"
+              },
+              {
+                "name": "threat_family",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "expiration_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_threat_intelligence",
+          "type": "map",
+          "inputs": [
+            "in-ns_threat_intelligence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "network_security.ns_threat_intelligence",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "indicator_type",
+                "expr": "indicator_type"
+              },
+              {
+                "column": "indicator_value",
+                "expr": "indicator_value"
+              },
+              {
+                "column": "threat_type",
+                "expr": "threat_type"
+              },
+              {
+                "column": "threat_family",
+                "expr": "threat_family"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "expiration_time",
+                "expr": "expiration_time"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_threat_intelligence",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_threat_intelligence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "network_security.ns_threat_intelligence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ns_web_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "network_security/ns_web_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "web_acl_id",
+                "type": "string"
+              },
+              {
+                "name": "web_acl_name",
+                "type": "string"
+              },
+              {
+                "name": "protected_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "protected_resource_type",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_country",
+                "type": "string"
+              },
+              {
+                "name": "src_asn",
+                "type": "bigint"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "uri",
+                "type": "string"
+              },
+              {
+                "name": "query_string",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "referer",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_name",
+                "type": "string"
+              },
+              {
+                "name": "rule_group",
+                "type": "string"
+              },
+              {
+                "name": "attack_type",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "ja3_fingerprint",
+                "type": "string"
+              },
+              {
+                "name": "ja4_fingerprint",
+                "type": "string"
+              },
+              {
+                "name": "bot_category",
+                "type": "string"
+              },
+              {
+                "name": "labels",
+                "type": "string"
+              },
+              {
+                "name": "request_size",
+                "type": "bigint"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "source_vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_product",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ns_web_events",
+          "type": "map",
+          "inputs": [
+            "in-ns_web_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "network_security.ns_web_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "web_acl_id",
+                "expr": "web_acl_id"
+              },
+              {
+                "column": "web_acl_name",
+                "expr": "web_acl_name"
+              },
+              {
+                "column": "protected_resource_id",
+                "expr": "protected_resource_id"
+              },
+              {
+                "column": "protected_resource_type",
+                "expr": "protected_resource_type"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_country",
+                "expr": "src_country"
+              },
+              {
+                "column": "src_asn",
+                "expr": "src_asn"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "uri",
+                "expr": "uri"
+              },
+              {
+                "column": "query_string",
+                "expr": "query_string"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "referer",
+                "expr": "referer"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "rule_name",
+                "expr": "rule_name"
+              },
+              {
+                "column": "rule_group",
+                "expr": "rule_group"
+              },
+              {
+                "column": "attack_type",
+                "expr": "attack_type"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "ja3_fingerprint",
+                "expr": "ja3_fingerprint"
+              },
+              {
+                "column": "ja4_fingerprint",
+                "expr": "ja4_fingerprint"
+              },
+              {
+                "column": "bot_category",
+                "expr": "bot_category"
+              },
+              {
+                "column": "labels",
+                "expr": "labels"
+              },
+              {
+                "column": "request_size",
+                "expr": "request_size"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "source_vendor"
+              },
+              {
+                "column": "source_product",
+                "expr": "source_product"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ns_web_events",
+          "type": "output.table",
+          "inputs": [
+            "map-ns_web_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "network_security.ns_web_events",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:15"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "AlertFeed",
+  "id": "iam-findings",
+  "name": "Identity findings",
+  "spec": {
+    "name": "Identity findings",
+    "domain": "iam-pam",
+    "domainLabel": "IAM and PAM",
+    "integration": "microsoft-entra-id",
+    "plans": [
+      "aws-credential-revocation"
+    ],
+    "simulationEntry": "entity",
+    "lookbackDays": 120,
+    "sql": "SELECT finding_id AS alert_id, title, severity, rule_id, CASE WHEN finding_category ILIKE '%privil%' THEN 'T1078.004' ELSE 'T1078' END AS mitre, 'user' AS entity_type, coalesce(identity_id, account_id) AS entity_value, coalesce(resource_id, account_id) AS asset, CAST(NULL AS STRING) AS source_ip, first_seen_at AS first_seen, last_seen_at AS last_seen, CAST(NULL AS DOUBLE) AS confidence, status AS source_status, recommended_action AS description FROM iam.iam_findings WHERE resolved_at IS NULL",
+    "description": "Unresolved identity findings: privileged, dormant, risky and misconfigured accounts across the identity providers and PAM.",
+    "dashboards": [
+      "identity-risk",
+      "iam-*",
+      "identity-*"
+    ]
+  }
+}

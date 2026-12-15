@@ -1,0 +1,668 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-warsoc-mock-gold-2",
+  "name": "Dataset views: warsoc_mock_gold (2 of 2)",
+  "spec": {
+    "title": "Dataset views: warsoc_mock_gold (2 of 2)",
+    "description": "Derives 3 views of the WarSOC sample dataset schema warsoc_mock_gold (warsoc_mock_gold.sap_detection_evidence, warsoc_mock_gold.sap_security_correlations, warsoc_mock_gold.sap_use_case_catalog) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. Run it after Dataset views: warsoc_mock_gold (1 of 2), whose views it reads. It runs daily at 04:15 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-warsoc-mock-gold-2",
+      "name": "Dataset views: warsoc_mock_gold (2 of 2)",
+      "nodes": [
+        {
+          "id": "sap_detection_evidence-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_gold.sap_security_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_detection_evidence-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "global_evidence_id",
+                "expr": "(concat(global_detection_id, \":EVENT\"))"
+              },
+              {
+                "name": "global_detection_id",
+                "expr": "global_detection_id"
+              },
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "evidence_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "evidence_type",
+                "expr": "\"EVENT\""
+              },
+              {
+                "name": "field_name",
+                "expr": "\"detection_summary\""
+              },
+              {
+                "name": "observed_value",
+                "expr": "detection_summary"
+              },
+              {
+                "name": "expected_value",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "evidence_summary",
+                "expr": "\"Primary source detection event\""
+              },
+              {
+                "name": "raw_event_reference",
+                "expr": "global_detection_id"
+              },
+              {
+                "name": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_detection_evidence-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_detection_evidence-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_gold.sap_security_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_detection_evidence-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "global_evidence_id",
+                "expr": "(concat(global_detection_id, \":RULE\"))"
+              },
+              {
+                "name": "global_detection_id",
+                "expr": "global_detection_id"
+              },
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "evidence_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "evidence_type",
+                "expr": "\"POLICY\""
+              },
+              {
+                "name": "field_name",
+                "expr": "\"violation_reason\""
+              },
+              {
+                "name": "observed_value",
+                "expr": "violation_reason"
+              },
+              {
+                "name": "expected_value",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "evidence_summary",
+                "expr": "\"Canonical rule condition matched\""
+              },
+              {
+                "name": "raw_event_reference",
+                "expr": "global_detection_id"
+              },
+              {
+                "name": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_detection_evidence-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_detection_evidence-union-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "sap_detection_evidence-select-1",
+            "sap_detection_evidence-select-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_detection_evidence-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_gold.sap_detection_evidence",
+            "assignments": [
+              {
+                "column": "global_evidence_id",
+                "expr": "global_evidence_id"
+              },
+              {
+                "column": "global_detection_id",
+                "expr": "global_detection_id"
+              },
+              {
+                "column": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_time",
+                "expr": "evidence_time"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "field_name",
+                "expr": "field_name"
+              },
+              {
+                "column": "observed_value",
+                "expr": "observed_value"
+              },
+              {
+                "column": "expected_value",
+                "expr": "expected_value"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "raw_event_reference",
+                "expr": "raw_event_reference"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_detection_evidence-union-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_detection_evidence-out",
+          "type": "output.table",
+          "inputs": [
+            "sap_detection_evidence-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_gold.sap_detection_evidence"
+          },
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_security_correlations-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "sap_security_correlations-onerow-1",
+          "type": "rank",
+          "config": {
+            "orderBy": [
+              {
+                "field": "identity_id"
+              }
+            ],
+            "keep": 1
+          },
+          "inputs": [
+            "sap_security_correlations-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "sap_security_correlations-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "(false)"
+          },
+          "inputs": [
+            "sap_security_correlations-onerow-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_security_correlations-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "correlation_id",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "correlation_type",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "correlation_name",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "primary_detection_id",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "related_detection_ids",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "module_codes",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "system_ids",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "entity_ids",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "correlation_start",
+                "expr": "to_timestamp(null)"
+              },
+              {
+                "name": "correlation_end",
+                "expr": "to_timestamp(null)"
+              },
+              {
+                "name": "correlation_score",
+                "expr": "to_bigint(null)"
+              },
+              {
+                "name": "severity",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "correlation_summary",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "status",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "created_at",
+                "expr": "to_timestamp(null)"
+              },
+              {
+                "name": "updated_at",
+                "expr": "to_timestamp(null)"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_security_correlations-filter-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_security_correlations-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_gold.sap_security_correlations",
+            "assignments": [
+              {
+                "column": "correlation_id",
+                "expr": "correlation_id"
+              },
+              {
+                "column": "correlation_type",
+                "expr": "correlation_type"
+              },
+              {
+                "column": "correlation_name",
+                "expr": "correlation_name"
+              },
+              {
+                "column": "primary_detection_id",
+                "expr": "primary_detection_id"
+              },
+              {
+                "column": "related_detection_ids",
+                "expr": "related_detection_ids"
+              },
+              {
+                "column": "module_codes",
+                "expr": "module_codes"
+              },
+              {
+                "column": "system_ids",
+                "expr": "system_ids"
+              },
+              {
+                "column": "entity_ids",
+                "expr": "entity_ids"
+              },
+              {
+                "column": "correlation_start",
+                "expr": "correlation_start"
+              },
+              {
+                "column": "correlation_end",
+                "expr": "correlation_end"
+              },
+              {
+                "column": "correlation_score",
+                "expr": "correlation_score"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "correlation_summary",
+                "expr": "correlation_summary"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_security_correlations-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_security_correlations-out",
+          "type": "output.table",
+          "inputs": [
+            "sap_security_correlations-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_gold.sap_security_correlations"
+          },
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_gold.sap_security_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "arg0",
+                "expr": "severity"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_use_case_catalog-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "module_code",
+              "use_case_id",
+              "use_case_name"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_use_case_catalog-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "use_case_id",
+                "expr": "(concat((concat(module_code, \":\")), use_case_id))"
+              },
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "description",
+                "expr": "\"Canonical cross-module detection use case\""
+              },
+              {
+                "name": "default_severity",
+                "expr": "agg0"
+              },
+              {
+                "name": "u__",
+                "expr": "\"\""
+              },
+              {
+                "name": "u_15_minutes_",
+                "expr": "\"15 minutes\""
+              },
+              {
+                "name": "u_ACTIVE_",
+                "expr": "\"ACTIVE\""
+              },
+              {
+                "name": "u_GOLD_v1_",
+                "expr": "\"GOLD-v1\""
+              },
+              {
+                "name": "u_Detection_Engineering_",
+                "expr": "\"Detection Engineering\""
+              },
+              {
+                "name": "updated_at",
+                "expr": "now()"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_use_case_catalog-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_gold.sap_use_case_catalog",
+            "assignments": [
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "default_severity",
+                "expr": "default_severity"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_use_case_catalog-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "sap_use_case_catalog-out",
+          "type": "output.table",
+          "inputs": [
+            "sap_use_case_catalog-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_gold.sap_use_case_catalog"
+          },
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "04:15"
+      }
+    }
+  }
+}

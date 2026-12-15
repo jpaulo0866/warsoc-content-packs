@@ -1,0 +1,204 @@
+{
+  "kind": "Integration",
+  "id": "appsec-github-advanced-security",
+  "name": "GitHub Advanced Security",
+  "spec": {
+    "name": "GitHub Advanced Security",
+    "domain": "application-security",
+    "domainLabel": "Application Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "appsec-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "REST code scanning, secret scanning, Dependabot, SARIF; licensing, permissions, API versions, rate limits, and hidden secret values apply.",
+      "13 of the 20 warsoc_appsec tables ship only header rows, so several dashboards report coverage gaps."
+    ],
+    "vendor": "GitHub",
+    "description": "Code scanning, secret scanning and Dependabot findings from GitHub Advanced Security normalized into canonical application-security findings and instances.",
+    "sourceType": "saas_api",
+    "ingestion": [
+      "rest_api",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "SARIF"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 336,
+    "tables": [
+      {
+        "table": "warsoc_appsec.appsec_finding",
+        "purpose": "Canonical findings, deduplicated by canonical_key across tools.",
+        "keyFields": [
+          "finding_id",
+          "canonical_key",
+          "source_finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_seen_at",
+        "relationships": [
+          "cwe_id → CWE",
+          "cve_id → CVE",
+          "package_id → package"
+        ],
+        "qualityRules": [
+          "secret literals and full source snippets are never stored"
+        ]
+      },
+      {
+        "table": "warsoc_appsec.appsec_finding_instance",
+        "purpose": "Redacted source locations per finding.",
+        "keyFields": [
+          "finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "updated_at",
+        "sensitiveFields": [
+          "file paths only; no source snippets"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "code_scanning_alerts[].most_recent_instance.location.path",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_instance (redacted path)",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "code_scanning_alerts[].most_recent_instance.location.start_line",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_instance (line)",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "code_scanning_alerts[].number",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "source_finding_id",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "code_scanning_alerts[].rule.id",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "source_finding_id",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "code_scanning_alerts[].rule.security_severity_level",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "severity",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "code_scanning_alerts[].state",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "status",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "repository",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_project_id",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "secret_scanning_alerts[].number",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "source_finding_id",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "secret_scanning_alerts[].push_protection_bypassed",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "raw attribute (retained)",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "secret_scanning_alerts[].secret_type_display_name",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_type",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "secret_scanning_alerts[].state",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "status",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "vendor",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_id",
+        "availability": "sample_only",
+        "sourceObject": "github_advanced_security",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1195.002",
+      "T1552.001"
+    ],
+    "useCases": [
+      {
+        "title": "SAST"
+      },
+      {
+        "title": "SCA and open source"
+      },
+      {
+        "title": "Secrets detection"
+      },
+      {
+        "title": "DAST and API security"
+      },
+      {
+        "title": "IaC and cloud configuration"
+      },
+      {
+        "title": "Container image security"
+      },
+      {
+        "title": "SBOM and supply chain"
+      },
+      {
+        "title": "Vulnerability remediation"
+      },
+      {
+        "title": "DevSecOps quality gates"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_appsec_backend_implementation/raw_vendor_samples/github_advanced_security.json",
+    "references": [
+      "backend/docs/application-security.md",
+      "backend/assets/warsoc_appsec_backend_implementation/docs/vendor_mappings_and_caveats.md"
+    ]
+  }
+}

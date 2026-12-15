@@ -1,0 +1,123 @@
+{
+  "dash_id": "sap-logdet-abap",
+  "widgets": {
+    "abap-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT user_id) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT user_id) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-logon-rate": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(CASE WHEN outcome IN ('SUCCESS', 'FAILURE') THEN 1 END), 0) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND event_category = 'authentication' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(CASE WHEN outcome IN ('SUCCESS', 'FAILURE') THEN 1 END), 0) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND event_category = 'authentication' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-transactions": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND transaction_code IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND transaction_code IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-runtime-errors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-job-failures": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%job%' OR action LIKE '%JOB%') AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%job%' OR action LIKE '%JOB%') AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-rfc-failures": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%rfc%' OR sap_component LIKE '%RFC%') AND (outcome = 'FAILURE' OR outcome = 'DENIED') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%rfc%' OR sap_component LIKE '%RFC%') AND (outcome = 'FAILURE' OR outcome = 'DENIED') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-logons": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "success",
+          "label": "Success",
+          "color": "#16a34a"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) AS success, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND event_category = 'authentication' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-transactions-chart": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(transaction_code, 'Unknown') AS label, count(*) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND transaction_code IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC LIMIT 15"
+    },
+    "abap-programs": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(program, 'Unknown') AS label, count(*) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND program IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC LIMIT 15"
+    },
+    "abap-errors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        },
+        {
+          "key": "high",
+          "label": "High/Critical",
+          "color": "#ea580c"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-jobs": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(outcome, 'UNKNOWN') AS label, count(*) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%job%' OR action LIKE '%JOB%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC"
+    },
+    "abap-rfc-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, src_ip, dst_ip, program, action, outcome, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND (event_category LIKE '%rfc%' OR sap_component LIKE '%RFC%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "abap-icm": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "success",
+          "label": "Success",
+          "color": "#16a34a"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) AS success, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS ABAP / ICM', 'AS ABAP / ICF', 'AS ABAP Gateway') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "abap-explorer": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, user_id, sap_client, transaction_code, program, action, outcome, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%ABAP%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

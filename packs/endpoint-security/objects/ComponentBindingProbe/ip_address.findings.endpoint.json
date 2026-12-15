@@ -1,0 +1,12 @@
+{
+  "kind": "ComponentBindingProbe",
+  "id": "ip_address.findings.endpoint",
+  "name": "IP address endpoint findings",
+  "spec": {
+    "bindingType": "ip_address",
+    "gate": "findings",
+    "domain": "endpoint",
+    "description": "Open critical and high endpoint vulnerabilities and active endpoint detections on the endpoint with this IP address.",
+    "sql": "SELECT v.observation_id AS finding_id, v.cve_id AS title, upper(v.severity) AS severity, 'endpoint vulnerability' AS source, v.first_seen_at AS first_seen, '' AS link FROM warsoc_endpoint_security.edr_vulnerabilities v WHERE v.endpoint_id IN (SELECT e.endpoint_id FROM warsoc_endpoint_security.edr_endpoints e WHERE e.ip_address = :value) AND v.status = 'open' AND v.severity IN ('critical', 'high') UNION ALL SELECT d.detection_id AS finding_id, d.title AS title, upper(d.severity) AS severity, 'endpoint detection' AS source, d.event_time AS first_seen, '' AS link FROM warsoc_endpoint_security.edr_detections d WHERE d.endpoint_id IN (SELECT e.endpoint_id FROM warsoc_endpoint_security.edr_endpoints e WHERE e.ip_address = :value) AND d.status IN ('active', 'in_progress') AND d.severity IN ('critical', 'high')"
+  }
+}

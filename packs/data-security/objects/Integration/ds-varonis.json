@@ -1,0 +1,121 @@
+{
+  "kind": "Integration",
+  "id": "ds-varonis",
+  "name": "Varonis",
+  "spec": {
+    "name": "Varonis",
+    "domain": "data-security",
+    "domainLabel": "Data Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [
+      "data-security-overview"
+    ],
+    "dashboardPrefixes": [
+      "ds-dspm-",
+      "data-security-dlp-",
+      "ds-dam-",
+      "data-security-access-governance-",
+      "ds-encryption-",
+      "data-security-exfiltration-detection-",
+      "data-security-risk-attack-paths-",
+      "ds-compliance-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (source_system = synthetic); record counts are for the canonical tables, not this vendor.",
+      "Only one representative field mapping per vendor is documented; see the vendor coverage matrix for gaps."
+    ],
+    "vendor": "Varonis",
+    "description": "Data access governance and activity: Varonis varonis_alert records normalized into the warsoc_data_security model.",
+    "sourceType": "saas_api",
+    "ingestion": [
+      "rest_api",
+      "streaming"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_data_security.ds_activity_event",
+        "purpose": "Canonical activity event records.",
+        "keyFields": [
+          "source_system"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_ts"
+      },
+      {
+        "table": "warsoc_data_security.ds_entitlement",
+        "purpose": "Canonical entitlement records.",
+        "keyFields": [
+          "source_system"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "ingest_ts"
+      },
+      {
+        "table": "warsoc_data_security.ds_dlp_incident",
+        "purpose": "Canonical dlp incident records.",
+        "keyFields": [
+          "source_system"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_ts"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "alertId",
+        "canonicalTable": "ds_dlp_incident",
+        "canonicalField": "source_incident_id",
+        "availability": "direct",
+        "sourceObject": "varonis_alert",
+        "api": "DatAlert / Data Classification APIs",
+        "caveat": "Field names and API access vary by Varonis module; deployment; and license; preserve appliance/site scope."
+      }
+    ],
+    "mitre": [
+      "T1530",
+      "T1567",
+      "T1048",
+      "T1213",
+      "T1005"
+    ],
+    "useCases": [
+      {
+        "title": "DSPM"
+      },
+      {
+        "title": "DLP"
+      },
+      {
+        "title": "Database activity monitoring"
+      },
+      {
+        "title": "Access governance"
+      },
+      {
+        "title": "Encryption and key security"
+      },
+      {
+        "title": "Exfiltration detection"
+      },
+      {
+        "title": "Compliance"
+      },
+      {
+        "title": "Data risk attack paths"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_data_security/warsoc_data_security",
+    "validation": "backend/assets/warsoc_data_security/warsoc_data_security/reports/validation_report.json",
+    "references": [
+      "backend/docs/data-security.md",
+      "backend/assets/warsoc_data_security/warsoc_data_security/mappings/vendor_coverage_matrix.md"
+    ]
+  }
+}

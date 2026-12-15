@@ -1,0 +1,5926 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-endpoint-security",
+  "name": "Dataset: Endpoint Security",
+  "spec": {
+    "title": "Dataset: Endpoint Security",
+    "description": "Loads the WarSOC sample dataset Endpoint Security (40 tables: warsoc_endpoint_security.edr_agents, warsoc_endpoint_security.edr_daily_metrics, warsoc_endpoint_security.edr_detection_evidence, warsoc_endpoint_security.edr_detections, warsoc_endpoint_security.edr_endpoint_risk, warsoc_endpoint_security.edr_endpoint_sources, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-endpoint-security",
+      "name": "Dataset: Endpoint Security",
+      "nodes": [
+        {
+          "id": "in-edr_agents",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_agents/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "agent_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "source_agent_id",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "health_state",
+                "type": "string"
+              },
+              {
+                "name": "last_checkin_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "protection_enabled",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_agents",
+          "type": "map",
+          "inputs": [
+            "in-edr_agents"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_agents",
+            "assignments": [
+              {
+                "column": "agent_id",
+                "expr": "agent_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "source_agent_id",
+                "expr": "source_agent_id"
+              },
+              {
+                "column": "version",
+                "expr": "version"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "health_state",
+                "expr": "health_state"
+              },
+              {
+                "column": "last_checkin_at",
+                "expr": "last_checkin_at"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "protection_enabled",
+                "expr": "protection_enabled"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_agents",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_agents"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_agents",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_daily_metrics",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_daily_metrics/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "metric_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "metric_date",
+                "type": "date"
+              },
+              {
+                "name": "endpoint_coverage_pct",
+                "type": "double"
+              },
+              {
+                "name": "active_threats",
+                "type": "bigint"
+              },
+              {
+                "name": "incidents",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_endpoints",
+                "type": "bigint"
+              },
+              {
+                "name": "unhealthy_agents",
+                "type": "bigint"
+              },
+              {
+                "name": "mttd_minutes",
+                "type": "double"
+              },
+              {
+                "name": "mttr_minutes",
+                "type": "double"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_daily_metrics",
+          "type": "map",
+          "inputs": [
+            "in-edr_daily_metrics"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_daily_metrics",
+            "assignments": [
+              {
+                "column": "metric_id",
+                "expr": "metric_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "metric_date",
+                "expr": "metric_date"
+              },
+              {
+                "column": "endpoint_coverage_pct",
+                "expr": "endpoint_coverage_pct"
+              },
+              {
+                "column": "active_threats",
+                "expr": "active_threats"
+              },
+              {
+                "column": "incidents",
+                "expr": "incidents"
+              },
+              {
+                "column": "critical_endpoints",
+                "expr": "critical_endpoints"
+              },
+              {
+                "column": "unhealthy_agents",
+                "expr": "unhealthy_agents"
+              },
+              {
+                "column": "mttd_minutes",
+                "expr": "mttd_minutes"
+              },
+              {
+                "column": "mttr_minutes",
+                "expr": "mttr_minutes"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_daily_metrics",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_daily_metrics"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_daily_metrics",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "artifact_value",
+                "type": "string"
+              },
+              {
+                "name": "relevance",
+                "type": "string"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-edr_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "artifact_value",
+                "expr": "artifact_value"
+              },
+              {
+                "column": "relevance",
+                "expr": "relevance"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_detections",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_detections/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_detection_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_severity",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "severity_rank",
+                "type": "bigint"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "primary_mitre_technique",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_detections",
+          "type": "map",
+          "inputs": [
+            "in-edr_detections"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_detections",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_detection_id",
+                "expr": "source_detection_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "source_severity",
+                "expr": "source_severity"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "severity_rank",
+                "expr": "severity_rank"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "primary_mitre_technique",
+                "expr": "primary_mitre_technique"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_detections",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_detections"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_detections",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_endpoint_risk",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_endpoint_risk/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "risk_snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "threat_score",
+                "type": "double"
+              },
+              {
+                "name": "vulnerability_score",
+                "type": "double"
+              },
+              {
+                "name": "agent_health_score",
+                "type": "double"
+              },
+              {
+                "name": "criticality_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_band",
+                "type": "string"
+              },
+              {
+                "name": "open_detection_count",
+                "type": "bigint"
+              },
+              {
+                "name": "open_vulnerability_count",
+                "type": "bigint"
+              },
+              {
+                "name": "agent_state",
+                "type": "string"
+              },
+              {
+                "name": "calculation_version",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_endpoint_risk",
+          "type": "map",
+          "inputs": [
+            "in-edr_endpoint_risk"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoint_risk",
+            "assignments": [
+              {
+                "column": "risk_snapshot_id",
+                "expr": "risk_snapshot_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "threat_score",
+                "expr": "threat_score"
+              },
+              {
+                "column": "vulnerability_score",
+                "expr": "vulnerability_score"
+              },
+              {
+                "column": "agent_health_score",
+                "expr": "agent_health_score"
+              },
+              {
+                "column": "criticality_score",
+                "expr": "criticality_score"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "risk_band",
+                "expr": "risk_band"
+              },
+              {
+                "column": "open_detection_count",
+                "expr": "open_detection_count"
+              },
+              {
+                "column": "open_vulnerability_count",
+                "expr": "open_vulnerability_count"
+              },
+              {
+                "column": "agent_state",
+                "expr": "agent_state"
+              },
+              {
+                "column": "calculation_version",
+                "expr": "calculation_version"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_endpoint_risk",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_endpoint_risk"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoint_risk",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_endpoint_sources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_endpoint_sources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "endpoint_source_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "source_endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "source_hostname",
+                "type": "string"
+              },
+              {
+                "name": "match_method",
+                "type": "string"
+              },
+              {
+                "name": "match_confidence",
+                "type": "double"
+              },
+              {
+                "name": "is_ambiguous",
+                "type": "boolean"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_endpoint_sources",
+          "type": "map",
+          "inputs": [
+            "in-edr_endpoint_sources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoint_sources",
+            "assignments": [
+              {
+                "column": "endpoint_source_id",
+                "expr": "endpoint_source_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "source_endpoint_id",
+                "expr": "source_endpoint_id"
+              },
+              {
+                "column": "source_hostname",
+                "expr": "source_hostname"
+              },
+              {
+                "column": "match_method",
+                "expr": "match_method"
+              },
+              {
+                "column": "match_confidence",
+                "expr": "match_confidence"
+              },
+              {
+                "column": "is_ambiguous",
+                "expr": "is_ambiguous"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_endpoint_sources",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_endpoint_sources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoint_sources",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_endpoints",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_endpoints/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "os_name",
+                "type": "string"
+              },
+              {
+                "name": "os_version",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "mac_address",
+                "type": "string"
+              },
+              {
+                "name": "cloud_instance_id",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_endpoints",
+          "type": "map",
+          "inputs": [
+            "in-edr_endpoints"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoints",
+            "assignments": [
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "os_name",
+                "expr": "os_name"
+              },
+              {
+                "column": "os_version",
+                "expr": "os_version"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "mac_address",
+                "expr": "mac_address"
+              },
+              {
+                "column": "cloud_instance_id",
+                "expr": "cloud_instance_id"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_endpoints",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_endpoints"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_endpoints",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_file_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_file_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "file_name",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "file_size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "verdict",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_file_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_file_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_file_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "file_name",
+                "expr": "file_name"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "file_size_bytes",
+                "expr": "file_size_bytes"
+              },
+              {
+                "column": "verdict",
+                "expr": "verdict"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_file_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_file_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_file_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_identity_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_identity_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "logon_type",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "authentication_result",
+                "type": "string"
+              },
+              {
+                "name": "privilege_level",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_identity_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_identity_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_identity_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "logon_type",
+                "expr": "logon_type"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "authentication_result",
+                "expr": "authentication_result"
+              },
+              {
+                "column": "privilege_level",
+                "expr": "privilege_level"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_identity_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_identity_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_identity_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_incident_detections",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_incident_detections/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "incident_detection_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "relationship_type",
+                "type": "string"
+              },
+              {
+                "name": "linked_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_incident_detections",
+          "type": "map",
+          "inputs": [
+            "in-edr_incident_detections"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_incident_detections",
+            "assignments": [
+              {
+                "column": "incident_detection_id",
+                "expr": "incident_detection_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "relationship_type",
+                "expr": "relationship_type"
+              },
+              {
+                "column": "linked_at",
+                "expr": "linked_at"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_incident_detections",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_incident_detections"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_incident_detections",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_incidents",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_incidents/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_incident_id",
+                "type": "string"
+              },
+              {
+                "name": "first_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "affected_endpoint_count",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_incidents",
+          "type": "map",
+          "inputs": [
+            "in-edr_incidents"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_incidents",
+            "assignments": [
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_incident_id",
+                "expr": "source_incident_id"
+              },
+              {
+                "column": "first_event_time",
+                "expr": "first_event_time"
+              },
+              {
+                "column": "last_event_time",
+                "expr": "last_event_time"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "affected_endpoint_count",
+                "expr": "affected_endpoint_count"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_incidents",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_incidents"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_incidents",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_iocs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_iocs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ioc_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_ioc_id",
+                "type": "string"
+              },
+              {
+                "name": "indicator_type",
+                "type": "string"
+              },
+              {
+                "name": "indicator_value",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "threat_type",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_iocs",
+          "type": "map",
+          "inputs": [
+            "in-edr_iocs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_iocs",
+            "assignments": [
+              {
+                "column": "ioc_id",
+                "expr": "ioc_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_ioc_id",
+                "expr": "source_ioc_id"
+              },
+              {
+                "column": "indicator_type",
+                "expr": "indicator_type"
+              },
+              {
+                "column": "indicator_value",
+                "expr": "indicator_value"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "threat_type",
+                "expr": "threat_type"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_iocs",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_iocs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_iocs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_mitre_mapping",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_mitre_mapping/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "mapping_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "technique_id",
+                "type": "string"
+              },
+              {
+                "name": "technique_name",
+                "type": "string"
+              },
+              {
+                "name": "tactic",
+                "type": "string"
+              },
+              {
+                "name": "is_primary",
+                "type": "boolean"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_mitre_mapping",
+          "type": "map",
+          "inputs": [
+            "in-edr_mitre_mapping"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_mitre_mapping",
+            "assignments": [
+              {
+                "column": "mapping_id",
+                "expr": "mapping_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "technique_id",
+                "expr": "technique_id"
+              },
+              {
+                "column": "technique_name",
+                "expr": "technique_name"
+              },
+              {
+                "column": "tactic",
+                "expr": "tactic"
+              },
+              {
+                "column": "is_primary",
+                "expr": "is_primary"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_mitre_mapping",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_mitre_mapping"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_mitre_mapping",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_network_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_network_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "local_ip",
+                "type": "string"
+              },
+              {
+                "name": "local_port",
+                "type": "bigint"
+              },
+              {
+                "name": "remote_ip",
+                "type": "string"
+              },
+              {
+                "name": "remote_port",
+                "type": "bigint"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "bytes_sent",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_received",
+                "type": "bigint"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_network_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_network_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_network_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "local_ip",
+                "expr": "local_ip"
+              },
+              {
+                "column": "local_port",
+                "expr": "local_port"
+              },
+              {
+                "column": "remote_ip",
+                "expr": "remote_ip"
+              },
+              {
+                "column": "remote_port",
+                "expr": "remote_port"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "bytes_sent",
+                "expr": "bytes_sent"
+              },
+              {
+                "column": "bytes_received",
+                "expr": "bytes_received"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_network_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_network_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_network_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_process_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_process_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "process_name",
+                "type": "string"
+              },
+              {
+                "name": "command_line",
+                "type": "string"
+              },
+              {
+                "name": "parent_process_name",
+                "type": "string"
+              },
+              {
+                "name": "executable_path",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "pid",
+                "type": "bigint"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_process_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_process_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_process_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "process_name",
+                "expr": "process_name"
+              },
+              {
+                "column": "command_line",
+                "expr": "command_line"
+              },
+              {
+                "column": "parent_process_name",
+                "expr": "parent_process_name"
+              },
+              {
+                "column": "executable_path",
+                "expr": "executable_path"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "pid",
+                "expr": "pid"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_process_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_process_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_process_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_raw_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_raw_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_schema_version",
+                "type": "string"
+              },
+              {
+                "name": "raw_payload",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_raw_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_raw_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_raw_events",
+            "assignments": [
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "source_schema_version",
+                "expr": "source_schema_version"
+              },
+              {
+                "column": "raw_payload",
+                "expr": "raw_payload"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_raw_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_raw_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_raw_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_registry_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_registry_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_event_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "hive",
+                "type": "string"
+              },
+              {
+                "name": "key_path",
+                "type": "string"
+              },
+              {
+                "name": "value_name",
+                "type": "string"
+              },
+              {
+                "name": "value_data",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_registry_events",
+          "type": "map",
+          "inputs": [
+            "in-edr_registry_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_registry_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_event_id",
+                "expr": "source_event_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "hive",
+                "expr": "hive"
+              },
+              {
+                "column": "key_path",
+                "expr": "key_path"
+              },
+              {
+                "column": "value_name",
+                "expr": "value_name"
+              },
+              {
+                "column": "value_data",
+                "expr": "value_data"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_registry_events",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_registry_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_registry_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_response_actions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_response_actions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "action_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_action_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "action_type",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "requested_by",
+                "type": "string"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_response_actions",
+          "type": "map",
+          "inputs": [
+            "in-edr_response_actions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_response_actions",
+            "assignments": [
+              {
+                "column": "action_id",
+                "expr": "action_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_action_id",
+                "expr": "source_action_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "action_type",
+                "expr": "action_type"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_response_actions",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_response_actions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_response_actions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_security_posture",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_security_posture/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "assessment_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "control_name",
+                "type": "string"
+              },
+              {
+                "name": "framework",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "score",
+                "type": "double"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "remediation",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_security_posture",
+          "type": "map",
+          "inputs": [
+            "in-edr_security_posture"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_security_posture",
+            "assignments": [
+              {
+                "column": "assessment_id",
+                "expr": "assessment_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "framework",
+                "expr": "framework"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "score",
+                "expr": "score"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "remediation",
+                "expr": "remediation"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_security_posture",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_security_posture"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_security_posture",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-edr_vulnerabilities",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/edr_vulnerabilities/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "observation_id",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor",
+                "type": "string"
+              },
+              {
+                "name": "source_tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "record_hash",
+                "type": "string"
+              },
+              {
+                "name": "source_observation_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "cve_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "cvss_score",
+                "type": "double"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "fixed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "exploit_available",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-edr_vulnerabilities",
+          "type": "map",
+          "inputs": [
+            "in-edr_vulnerabilities"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_vulnerabilities",
+            "assignments": [
+              {
+                "column": "observation_id",
+                "expr": "observation_id"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "vendor",
+                "expr": "vendor"
+              },
+              {
+                "column": "source_tenant_id",
+                "expr": "source_tenant_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "record_hash",
+                "expr": "record_hash"
+              },
+              {
+                "column": "source_observation_id",
+                "expr": "source_observation_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "cve_id",
+                "expr": "cve_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "cvss_score",
+                "expr": "cvss_score"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "fixed_at",
+                "expr": "fixed_at"
+              },
+              {
+                "column": "exploit_available",
+                "expr": "exploit_available"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-edr_vulnerabilities",
+          "type": "output.table",
+          "inputs": [
+            "map-edr_vulnerabilities"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.edr_vulnerabilities",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_detection",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_detection/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolved_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_detection_id",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_detection",
+          "type": "map",
+          "inputs": [
+            "in-es_detection"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "detected_ts",
+                "expr": "detected_ts"
+              },
+              {
+                "column": "resolved_ts",
+                "expr": "resolved_ts"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_detection_id",
+                "expr": "source_detection_id"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_detection",
+          "type": "output.table",
+          "inputs": [
+            "map-es_detection"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_detection_artifact",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_detection_artifact/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "artifact_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "artifact_type",
+                "type": "string"
+              },
+              {
+                "name": "artifact_value",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_detection_artifact",
+          "type": "map",
+          "inputs": [
+            "in-es_detection_artifact"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_artifact",
+            "assignments": [
+              {
+                "column": "artifact_id",
+                "expr": "artifact_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "artifact_type",
+                "expr": "artifact_type"
+              },
+              {
+                "column": "artifact_value",
+                "expr": "artifact_value"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "first_seen_ts",
+                "expr": "first_seen_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_detection_artifact",
+          "type": "output.table",
+          "inputs": [
+            "map-es_detection_artifact"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_artifact",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_detection_campaign",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_detection_campaign/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "campaign_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "association_confidence",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_detection_campaign",
+          "type": "map",
+          "inputs": [
+            "in-es_detection_campaign"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_campaign",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "campaign_id",
+                "expr": "campaign_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "association_confidence",
+                "expr": "association_confidence"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_detection_campaign",
+          "type": "output.table",
+          "inputs": [
+            "map-es_detection_campaign"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_campaign",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_detection_indicator",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_detection_indicator/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "match_type",
+                "type": "string"
+              },
+              {
+                "name": "matched_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_detection_indicator",
+          "type": "map",
+          "inputs": [
+            "in-es_detection_indicator"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_indicator",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "match_type",
+                "expr": "match_type"
+              },
+              {
+                "column": "matched_ts",
+                "expr": "matched_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_detection_indicator",
+          "type": "output.table",
+          "inputs": [
+            "map-es_detection_indicator"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_indicator",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_detection_technique",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2880
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_detection_technique/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "technique_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_detection_technique",
+          "type": "map",
+          "inputs": [
+            "in-es_detection_technique"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_technique",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "technique_id",
+                "expr": "technique_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "evidence",
+                "expr": "evidence"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_detection_technique",
+          "type": "output.table",
+          "inputs": [
+            "map-es_detection_technique"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_detection_technique",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_endpoint",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3000
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_endpoint/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "device_name",
+                "type": "string"
+              },
+              {
+                "name": "os_type",
+                "type": "string"
+              },
+              {
+                "name": "os_version",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "mac_address",
+                "type": "string"
+              },
+              {
+                "name": "agent_version",
+                "type": "string"
+              },
+              {
+                "name": "managed_state",
+                "type": "string"
+              },
+              {
+                "name": "last_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_endpoint",
+          "type": "map",
+          "inputs": [
+            "in-es_endpoint"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3000
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint",
+            "assignments": [
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "device_name",
+                "expr": "device_name"
+              },
+              {
+                "column": "os_type",
+                "expr": "os_type"
+              },
+              {
+                "column": "os_version",
+                "expr": "os_version"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "mac_address",
+                "expr": "mac_address"
+              },
+              {
+                "column": "agent_version",
+                "expr": "agent_version"
+              },
+              {
+                "column": "managed_state",
+                "expr": "managed_state"
+              },
+              {
+                "column": "last_seen_ts",
+                "expr": "last_seen_ts"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_endpoint",
+          "type": "output.table",
+          "inputs": [
+            "map-es_endpoint"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3000
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_endpoint_group",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_endpoint_group/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "group_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "group_name",
+                "type": "string"
+              },
+              {
+                "name": "group_type",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_endpoint_group",
+          "type": "map",
+          "inputs": [
+            "in-es_endpoint_group"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3120
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_group",
+            "assignments": [
+              {
+                "column": "group_id",
+                "expr": "group_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "group_name",
+                "expr": "group_name"
+              },
+              {
+                "column": "group_type",
+                "expr": "group_type"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_endpoint_group",
+          "type": "output.table",
+          "inputs": [
+            "map-es_endpoint_group"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3120
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_group",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_endpoint_group_member",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_endpoint_group_member/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "group_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "membership_source",
+                "type": "string"
+              },
+              {
+                "name": "valid_from_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_endpoint_group_member",
+          "type": "map",
+          "inputs": [
+            "in-es_endpoint_group_member"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3240
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_group_member",
+            "assignments": [
+              {
+                "column": "group_id",
+                "expr": "group_id"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "membership_source",
+                "expr": "membership_source"
+              },
+              {
+                "column": "valid_from_ts",
+                "expr": "valid_from_ts"
+              },
+              {
+                "column": "valid_to_ts",
+                "expr": "valid_to_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_endpoint_group_member",
+          "type": "output.table",
+          "inputs": [
+            "map-es_endpoint_group_member"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3240
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_group_member",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_endpoint_user",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_endpoint_user/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "relationship_type",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_endpoint_user",
+          "type": "map",
+          "inputs": [
+            "in-es_endpoint_user"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3360
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_user",
+            "assignments": [
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "relationship_type",
+                "expr": "relationship_type"
+              },
+              {
+                "column": "first_seen_ts",
+                "expr": "first_seen_ts"
+              },
+              {
+                "column": "last_seen_ts",
+                "expr": "last_seen_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_endpoint_user",
+          "type": "output.table",
+          "inputs": [
+            "map-es_endpoint_user"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3360
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_endpoint_user",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_file_event",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_file_event/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "file_event_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "file_name",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "file_size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "user_principal",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_file_event",
+          "type": "map",
+          "inputs": [
+            "in-es_file_event"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3480
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_file_event",
+            "assignments": [
+              {
+                "column": "file_event_id",
+                "expr": "file_event_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "file_name",
+                "expr": "file_name"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "file_size_bytes",
+                "expr": "file_size_bytes"
+              },
+              {
+                "column": "user_principal",
+                "expr": "user_principal"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_file_event",
+          "type": "output.table",
+          "inputs": [
+            "map-es_file_event"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3480
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_file_event",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_indicator",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_indicator/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "indicator_type",
+                "type": "string"
+              },
+              {
+                "name": "indicator_value",
+                "type": "string"
+              },
+              {
+                "name": "indicator_hash",
+                "type": "string"
+              },
+              {
+                "name": "threat_type",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "valid_from_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_indicator",
+          "type": "map",
+          "inputs": [
+            "in-es_indicator"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3600
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_indicator",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "indicator_type",
+                "expr": "indicator_type"
+              },
+              {
+                "column": "indicator_value",
+                "expr": "indicator_value"
+              },
+              {
+                "column": "indicator_hash",
+                "expr": "indicator_hash"
+              },
+              {
+                "column": "threat_type",
+                "expr": "threat_type"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "valid_from_ts",
+                "expr": "valid_from_ts"
+              },
+              {
+                "column": "valid_to_ts",
+                "expr": "valid_to_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_indicator",
+          "type": "output.table",
+          "inputs": [
+            "map-es_indicator"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3600
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_indicator",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_mitre_technique",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_mitre_technique/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "technique_id",
+                "type": "string"
+              },
+              {
+                "name": "technique_name",
+                "type": "string"
+              },
+              {
+                "name": "tactic",
+                "type": "string"
+              },
+              {
+                "name": "subtechnique_of",
+                "type": "string"
+              },
+              {
+                "name": "url",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_mitre_technique",
+          "type": "map",
+          "inputs": [
+            "in-es_mitre_technique"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3720
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_mitre_technique",
+            "assignments": [
+              {
+                "column": "technique_id",
+                "expr": "technique_id"
+              },
+              {
+                "column": "technique_name",
+                "expr": "technique_name"
+              },
+              {
+                "column": "tactic",
+                "expr": "tactic"
+              },
+              {
+                "column": "subtechnique_of",
+                "expr": "subtechnique_of"
+              },
+              {
+                "column": "url",
+                "expr": "url"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_mitre_technique",
+          "type": "output.table",
+          "inputs": [
+            "map-es_mitre_technique"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3720
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_mitre_technique",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_network_event",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_network_event/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "network_event_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "local_ip",
+                "type": "string"
+              },
+              {
+                "name": "local_port",
+                "type": "bigint"
+              },
+              {
+                "name": "remote_ip",
+                "type": "string"
+              },
+              {
+                "name": "remote_port",
+                "type": "bigint"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "bytes_sent",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_received",
+                "type": "bigint"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_network_event",
+          "type": "map",
+          "inputs": [
+            "in-es_network_event"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3840
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_network_event",
+            "assignments": [
+              {
+                "column": "network_event_id",
+                "expr": "network_event_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "local_ip",
+                "expr": "local_ip"
+              },
+              {
+                "column": "local_port",
+                "expr": "local_port"
+              },
+              {
+                "column": "remote_ip",
+                "expr": "remote_ip"
+              },
+              {
+                "column": "remote_port",
+                "expr": "remote_port"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "bytes_sent",
+                "expr": "bytes_sent"
+              },
+              {
+                "column": "bytes_received",
+                "expr": "bytes_received"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_network_event",
+          "type": "output.table",
+          "inputs": [
+            "map-es_network_event"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3840
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_network_event",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_process",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_process/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "process_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "parent_process_id",
+                "type": "string"
+              },
+              {
+                "name": "pid",
+                "type": "bigint"
+              },
+              {
+                "name": "process_name",
+                "type": "string"
+              },
+              {
+                "name": "command_line",
+                "type": "string"
+              },
+              {
+                "name": "executable_path",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "user_principal",
+                "type": "string"
+              },
+              {
+                "name": "start_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "end_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_process",
+          "type": "map",
+          "inputs": [
+            "in-es_process"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3960
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_process",
+            "assignments": [
+              {
+                "column": "process_id",
+                "expr": "process_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "parent_process_id",
+                "expr": "parent_process_id"
+              },
+              {
+                "column": "pid",
+                "expr": "pid"
+              },
+              {
+                "column": "process_name",
+                "expr": "process_name"
+              },
+              {
+                "column": "command_line",
+                "expr": "command_line"
+              },
+              {
+                "column": "executable_path",
+                "expr": "executable_path"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "user_principal",
+                "expr": "user_principal"
+              },
+              {
+                "column": "start_ts",
+                "expr": "start_ts"
+              },
+              {
+                "column": "end_ts",
+                "expr": "end_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_process",
+          "type": "output.table",
+          "inputs": [
+            "map-es_process"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3960
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_process",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_registry_event",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_registry_event/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "registry_event_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "hive",
+                "type": "string"
+              },
+              {
+                "name": "key_path",
+                "type": "string"
+              },
+              {
+                "name": "value_name",
+                "type": "string"
+              },
+              {
+                "name": "value_data",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_registry_event",
+          "type": "map",
+          "inputs": [
+            "in-es_registry_event"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4080
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_registry_event",
+            "assignments": [
+              {
+                "column": "registry_event_id",
+                "expr": "registry_event_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "hive",
+                "expr": "hive"
+              },
+              {
+                "column": "key_path",
+                "expr": "key_path"
+              },
+              {
+                "column": "value_name",
+                "expr": "value_name"
+              },
+              {
+                "column": "value_data",
+                "expr": "value_data"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_registry_event",
+          "type": "output.table",
+          "inputs": [
+            "map-es_registry_event"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4080
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_registry_event",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_response_action",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_response_action/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "action_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "action_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "action_type",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "requested_by",
+                "type": "string"
+              },
+              {
+                "name": "completed_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_action_id",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_response_action",
+          "type": "map",
+          "inputs": [
+            "in-es_response_action"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4200
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_response_action",
+            "assignments": [
+              {
+                "column": "action_id",
+                "expr": "action_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "action_ts",
+                "expr": "action_ts"
+              },
+              {
+                "column": "action_type",
+                "expr": "action_type"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "column": "completed_ts",
+                "expr": "completed_ts"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_action_id",
+                "expr": "source_action_id"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_response_action",
+          "type": "output.table",
+          "inputs": [
+            "map-es_response_action"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4200
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_response_action",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_tenant",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_tenant/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_name",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_tenant",
+          "type": "map",
+          "inputs": [
+            "in-es_tenant"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4320
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_tenant",
+            "assignments": [
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "tenant_name",
+                "expr": "tenant_name"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_tenant",
+          "type": "output.table",
+          "inputs": [
+            "map-es_tenant"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4320
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_tenant",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_threat_campaign",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_threat_campaign/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "campaign_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "campaign_name",
+                "type": "string"
+              },
+              {
+                "name": "actor_name",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_threat_campaign",
+          "type": "map",
+          "inputs": [
+            "in-es_threat_campaign"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4440
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_threat_campaign",
+            "assignments": [
+              {
+                "column": "campaign_id",
+                "expr": "campaign_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "campaign_name",
+                "expr": "campaign_name"
+              },
+              {
+                "column": "actor_name",
+                "expr": "actor_name"
+              },
+              {
+                "column": "first_seen_ts",
+                "expr": "first_seen_ts"
+              },
+              {
+                "column": "last_seen_ts",
+                "expr": "last_seen_ts"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_threat_campaign",
+          "type": "output.table",
+          "inputs": [
+            "map-es_threat_campaign"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4440
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_threat_campaign",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_user",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_user/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "user_principal",
+                "type": "string"
+              },
+              {
+                "name": "display_name",
+                "type": "string"
+              },
+              {
+                "name": "email",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_user",
+          "type": "map",
+          "inputs": [
+            "in-es_user"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4560
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_user",
+            "assignments": [
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "user_principal",
+                "expr": "user_principal"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_user",
+          "type": "output.table",
+          "inputs": [
+            "map-es_user"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4560
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_user",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-es_vulnerability",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_endpoint_security/es_vulnerability/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "vulnerability_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "endpoint_id",
+                "type": "string"
+              },
+              {
+                "name": "cve_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "cvss_score",
+                "type": "double"
+              },
+              {
+                "name": "first_found_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_found_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "fixed_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-es_vulnerability",
+          "type": "map",
+          "inputs": [
+            "in-es_vulnerability"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4680
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_vulnerability",
+            "assignments": [
+              {
+                "column": "vulnerability_id",
+                "expr": "vulnerability_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "endpoint_id",
+                "expr": "endpoint_id"
+              },
+              {
+                "column": "cve_id",
+                "expr": "cve_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "cvss_score",
+                "expr": "cvss_score"
+              },
+              {
+                "column": "first_found_ts",
+                "expr": "first_found_ts"
+              },
+              {
+                "column": "last_found_ts",
+                "expr": "last_found_ts"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "fixed_ts",
+                "expr": "fixed_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-es_vulnerability",
+          "type": "output.table",
+          "inputs": [
+            "map-es_vulnerability"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4680
+          },
+          "config": {
+            "table": "warsoc_endpoint_security.es_vulnerability",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

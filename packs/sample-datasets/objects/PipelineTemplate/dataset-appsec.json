@@ -1,0 +1,1946 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-appsec",
+  "name": "Dataset: Application Security",
+  "spec": {
+    "title": "Dataset: Application Security",
+    "description": "Loads the WarSOC sample dataset Application Security (20 tables: warsoc_appsec.appsec_asset, warsoc_appsec.appsec_branch, warsoc_appsec.appsec_cve, warsoc_appsec.appsec_cwe, warsoc_appsec.appsec_finding, warsoc_appsec.appsec_finding_instance, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-appsec",
+      "name": "Dataset: Application Security",
+      "nodes": [
+        {
+          "id": "in-appsec_asset",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_asset/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_asset",
+          "type": "map",
+          "inputs": [
+            "in-appsec_asset"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_asset",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_asset",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_asset"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_asset",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_branch",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_branch/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "branch_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_branch",
+          "type": "map",
+          "inputs": [
+            "in-appsec_branch"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_branch",
+            "assignments": [
+              {
+                "column": "branch_id",
+                "expr": "branch_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_branch",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_branch"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_branch",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_cve",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_cve/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cve_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "cvss_v3_score",
+                "type": "double"
+              },
+              {
+                "name": "cvss_v3_vector",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_cve",
+          "type": "map",
+          "inputs": [
+            "in-appsec_cve"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_cve",
+            "assignments": [
+              {
+                "column": "cve_id",
+                "expr": "cve_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "cvss_v3_score",
+                "expr": "cvss_v3_score"
+              },
+              {
+                "column": "cvss_v3_vector",
+                "expr": "cvss_v3_vector"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_cve",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_cve"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_cve",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_cwe",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_cwe/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cwe_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_cwe",
+          "type": "map",
+          "inputs": [
+            "in-appsec_cwe"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_cwe",
+            "assignments": [
+              {
+                "column": "cwe_id",
+                "expr": "cwe_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_cwe",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_cwe"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_cwe",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_finding",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_finding/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cwe_id",
+                "type": "string"
+              },
+              {
+                "name": "package_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "canonical_key",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "cve_id",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_finding_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_finding",
+          "type": "map",
+          "inputs": [
+            "in-appsec_finding"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding",
+            "assignments": [
+              {
+                "column": "cwe_id",
+                "expr": "cwe_id"
+              },
+              {
+                "column": "package_id",
+                "expr": "package_id"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "canonical_key",
+                "expr": "canonical_key"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "cve_id",
+                "expr": "cve_id"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "source_finding_id",
+                "expr": "source_finding_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_finding",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_finding"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_finding_instance",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_finding_instance/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "code_snippet_hash",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "end_line",
+                "type": "bigint"
+              },
+              {
+                "name": "instance_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "start_line",
+                "type": "bigint"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_finding_instance",
+          "type": "map",
+          "inputs": [
+            "in-appsec_finding_instance"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_instance",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "code_snippet_hash",
+                "expr": "code_snippet_hash"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "end_line",
+                "expr": "end_line"
+              },
+              {
+                "column": "instance_id",
+                "expr": "instance_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "start_line",
+                "expr": "start_line"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_finding_instance",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_finding_instance"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_instance",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_finding_policy_result",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_finding_policy_result/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_policy_result_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_finding_policy_result",
+          "type": "map",
+          "inputs": [
+            "in-appsec_finding_policy_result"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_policy_result",
+            "assignments": [
+              {
+                "column": "finding_policy_result_id",
+                "expr": "finding_policy_result_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_finding_policy_result",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_finding_policy_result"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_policy_result",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_finding_status_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_finding_status_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_status_history_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_finding_status_history",
+          "type": "map",
+          "inputs": [
+            "in-appsec_finding_status_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_status_history",
+            "assignments": [
+              {
+                "column": "finding_status_history_id",
+                "expr": "finding_status_history_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_finding_status_history",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_finding_status_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_status_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_finding_tag",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_finding_tag/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_tag_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_finding_tag",
+          "type": "map",
+          "inputs": [
+            "in-appsec_finding_tag"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_tag",
+            "assignments": [
+              {
+                "column": "finding_tag_id",
+                "expr": "finding_tag_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_finding_tag",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_finding_tag"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_finding_tag",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_ingestion_run",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_ingestion_run/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_ingestion_run",
+          "type": "map",
+          "inputs": [
+            "in-appsec_ingestion_run"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_ingestion_run",
+            "assignments": [
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_ingestion_run",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_ingestion_run"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_ingestion_run",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_license",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_license/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "license_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_license",
+          "type": "map",
+          "inputs": [
+            "in-appsec_license"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_license",
+            "assignments": [
+              {
+                "column": "license_id",
+                "expr": "license_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_license",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_license"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_license",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_package",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_package/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "package_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "ecosystem",
+                "type": "string"
+              },
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "purl",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_package",
+          "type": "map",
+          "inputs": [
+            "in-appsec_package"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_package",
+            "assignments": [
+              {
+                "column": "package_id",
+                "expr": "package_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "ecosystem",
+                "expr": "ecosystem"
+              },
+              {
+                "column": "name",
+                "expr": "name"
+              },
+              {
+                "column": "version",
+                "expr": "version"
+              },
+              {
+                "column": "purl",
+                "expr": "purl"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_package",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_package"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_package",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_policy",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_policy/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_policy",
+          "type": "map",
+          "inputs": [
+            "in-appsec_policy"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_policy",
+            "assignments": [
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_policy",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_policy"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_policy",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_remediation",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_remediation/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "remediation_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_remediation",
+          "type": "map",
+          "inputs": [
+            "in-appsec_remediation"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_remediation",
+            "assignments": [
+              {
+                "column": "remediation_id",
+                "expr": "remediation_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_remediation",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_remediation"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_remediation",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_repository",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_repository/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "repository_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_repository",
+          "type": "map",
+          "inputs": [
+            "in-appsec_repository"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_repository",
+            "assignments": [
+              {
+                "column": "repository_id",
+                "expr": "repository_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_repository",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_repository"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_repository",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_sbom_component",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_sbom_component/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sbom_component_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_sbom_component",
+          "type": "map",
+          "inputs": [
+            "in-appsec_sbom_component"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_sbom_component",
+            "assignments": [
+              {
+                "column": "sbom_component_id",
+                "expr": "sbom_component_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_sbom_component",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_sbom_component"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_sbom_component",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_scan",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_scan/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scan_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_scan",
+          "type": "map",
+          "inputs": [
+            "in-appsec_scan"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_scan",
+            "assignments": [
+              {
+                "column": "scan_id",
+                "expr": "scan_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_scan",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_scan"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_scan",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_tenant",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_tenant/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "tenant_name",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_tenant",
+          "type": "map",
+          "inputs": [
+            "in-appsec_tenant"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tenant",
+            "assignments": [
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "tenant_name",
+                "expr": "tenant_name"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_tenant",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_tenant"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tenant",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_tool",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_tool/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tool_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_tool",
+          "type": "map",
+          "inputs": [
+            "in-appsec_tool"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tool",
+            "assignments": [
+              {
+                "column": "tool_id",
+                "expr": "tool_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_tool",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_tool"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tool",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-appsec_tool_project",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_appsec/appsec_tool_project/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tool_project_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-appsec_tool_project",
+          "type": "map",
+          "inputs": [
+            "in-appsec_tool_project"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tool_project",
+            "assignments": [
+              {
+                "column": "tool_project_id",
+                "expr": "tool_project_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              },
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-appsec_tool_project",
+          "type": "output.table",
+          "inputs": [
+            "map-appsec_tool_project"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_appsec.appsec_tool_project",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

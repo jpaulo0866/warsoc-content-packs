@@ -1,0 +1,311 @@
+{
+  "dash_id": "CSPM-AWS-003",
+  "widgets": {
+    "cspm-ik01": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT r.resource_id) FROM warsoc_cspm.cspm_resources AS r JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = r.cloud_account_id WHERE a.cloud_provider = 'AWS' AND r.service_name = 'IAM'",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik02": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT i.identity_id) FROM iam.identities AS i WHERE i.identity_type IN ('employee', 'contractor', 'guest')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik03": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT e.identity_id) FROM iam.iam_effective_access AS e WHERE e.is_privileged = TRUE",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik04": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT e.identity_id) FROM iam.iam_effective_access AS e JOIN iam.identities AS i ON i.identity_id = e.identity_id WHERE e.is_privileged = TRUE AND i.identity_type IN ('service', 'workload')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik05": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT ca.account_id) FROM iam.accounts AS ca WHERE ca.account_type = 'root' AND ca.mfa_registered = FALSE",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik06": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT ca.account_id) FROM iam.accounts AS ca JOIN iam.identities AS i ON i.identity_id = ca.identity_id WHERE ca.account_type IN ('user', 'human') AND ca.mfa_registered = FALSE",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik07": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT f.finding_id) FROM warsoc_cspm.cspm_findings AS f JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.status IN ('OPEN', 'IN_PROGRESS') AND (f.category = 'IAM' OR f.finding_title ILIKE '%permission%')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik08": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT ca.account_id) FROM iam.accounts AS ca WHERE ca.last_login_at IS NULL AND lower(ca.status) = 'active'",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik09": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT ca.account_id) FROM iam.accounts AS ca WHERE lower(ca.status) = 'active' AND ca.created_at < CURRENT_TIMESTAMP - INTERVAL '90' DAY",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik10": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT relationship_id) FROM warsoc_cspm.cspm_resource_relationships WHERE source_resource_id IN (SELECT resource_id FROM warsoc_cspm.cspm_resources WHERE cloud_provider = 'AWS') AND is_active = TRUE AND relationship_type IN ('TRUSTS_PRINCIPAL', 'CAN_ASSUME_ROLE')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik11": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT relationship_id) FROM warsoc_cspm.cspm_resource_relationships WHERE source_resource_id IN (SELECT resource_id FROM warsoc_cspm.cspm_resources WHERE cloud_provider = 'AWS') AND is_active = TRUE AND relationship_type = 'TRUSTS_PRINCIPAL' AND metadata ILIKE '%external%'",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik12": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT f.finding_id) FROM warsoc_cspm.cspm_findings AS f JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' AND f.severity IN ('CRITICAL', 'HIGH') AND f.status IN ('OPEN', 'IN_PROGRESS')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik13": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT e.resource_id) FROM iam.iam_effective_access AS e JOIN warsoc_cspm.cspm_resources AS r ON r.resource_id = e.resource_id JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = r.cloud_account_id WHERE a.cloud_provider = 'AWS' AND e.is_privileged = TRUE AND r.contains_sensitive_data = TRUE",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik14": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT f.finding_id) FROM warsoc_cspm.cspm_findings AS f JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' AND f.severity = 'CRITICAL' AND f.status IN ('OPEN', 'IN_PROGRESS')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik15": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT attack_path_id) FROM iam.iam_attack_paths WHERE lower(status) IN ('active', 'open') AND is_privileged_path = TRUE",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik16": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT coalesce(round(100.0 * count(DISTINCT e.identity_id) / nullif(count(DISTINCT i.identity_id), 0), 1), 0) FROM iam.identities AS i LEFT JOIN iam.iam_effective_access AS e ON e.identity_id = i.identity_id",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik17": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT coalesce(round(avg(path_risk_score), 1), 0) FROM iam.iam_attack_paths WHERE lower(status) IN ('active', 'open')",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-ik18": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT ra.remediation_id) FROM warsoc_cspm.cspm_remediation_actions AS ra JOIN warsoc_cspm.cspm_findings AS f ON f.finding_id = ra.finding_id JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' AND ra.status NOT IN ('COMPLETED', 'CLOSED') AND ra.due_at < CURRENT_TIMESTAMP",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT CAST(CURRENT_DATE AS DATE) AS bucket, 0 AS cnt"
+    },
+    "cspm-iw01": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT identity_type AS label, count(DISTINCT identity_id) AS value FROM iam.identities GROUP BY identity_type"
+    },
+    "cspm-iw02": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id AS label, count(DISTINCT ca.identity_id) AS value FROM iam.accounts AS ca GROUP BY ca.account_id ORDER BY value DESC"
+    },
+    "cspm-iw03": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.source_system AS row_label, ca.account_type AS column_label, count(DISTINCT ca.identity_id) AS value FROM iam.accounts AS ca GROUP BY ca.source_system, ca.account_type"
+    },
+    "cspm-iw04": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN i.identity_type IN ('employee', 'contractor', 'guest') THEN 'HUMAN' ELSE 'NON_HUMAN' END AS label, count(DISTINCT i.identity_id) AS value FROM iam.identities AS i GROUP BY label"
+    },
+    "cspm-iw05": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN e.is_privileged THEN 'PRIVILEGED' ELSE 'STANDARD' END AS label, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e GROUP BY label"
+    },
+    "cspm-iw06": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT i.identity_id, i.display_name, i.identity_type, i.email, i.risk_level, ca.account_id, ca.account_name, ca.account_type, ca.mfa_registered, ca.last_login_at FROM iam.identities AS i LEFT JOIN iam.accounts AS ca ON ca.identity_id = i.identity_id ORDER BY i.display_name LIMIT 100"
+    },
+    "cspm-iw07": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id AS label, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e JOIN iam.accounts AS ca ON ca.identity_id = e.identity_id WHERE e.is_privileged = TRUE GROUP BY ca.account_id ORDER BY value DESC"
+    },
+    "cspm-iw08": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ao.access_object_type AS label, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e JOIN iam.iam_assignments AS x ON x.assignment_id = e.assignment_id JOIN iam.iam_access_objects AS ao ON ao.access_object_id = x.access_object_id WHERE e.is_privileged = TRUE GROUP BY ao.access_object_type"
+    },
+    "cspm-iw09": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT p.resource_id AS label, count(DISTINCT p.permission_id) AS value FROM iam.iam_permissions AS p WHERE p.is_sensitive_permission = TRUE GROUP BY p.resource_id ORDER BY value DESC"
+    },
+    "cspm-iw10": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT p.permission_id, p.access_object_id, p.resource_id, p.action, p.effect, p.scope, p.is_wildcard_permission FROM iam.iam_permissions AS p WHERE p.is_wildcard_permission = TRUE ORDER BY p.resource_id LIMIT 100"
+    },
+    "cspm-iw11": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN p.is_wildcard_permission THEN 'WILDCARD' ELSE 'SCOPED' END AS row_label, CASE WHEN p.is_sensitive_permission THEN 'SENSITIVE' ELSE 'STANDARD' END AS column_label, count(*) AS value FROM iam.iam_permissions AS p GROUP BY row_label, column_label"
+    },
+    "cspm-iw12": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(e.calculated_at AS DATE) AS bucket, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e WHERE e.is_privileged = TRUE GROUP BY bucket ORDER BY bucket"
+    },
+    "cspm-iw13": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id AS row_label, CASE WHEN ca.mfa_registered THEN 'MFA' ELSE 'NO_MFA' END AS column_label, count(DISTINCT ca.identity_id) AS value FROM iam.accounts AS ca GROUP BY ca.account_id, column_label"
+    },
+    "cspm-iw14": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id, ca.account_name, ca.account_type, ca.mfa_registered, ca.status, ca.last_login_at FROM iam.accounts AS ca ORDER BY ca.account_id"
+    },
+    "cspm-iw15": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN last_login_at IS NULL THEN 'UNKNOWN' WHEN last_login_at < CURRENT_TIMESTAMP - INTERVAL '90' DAY THEN '90+ days' WHEN last_login_at < CURRENT_TIMESTAMP - INTERVAL '30' DAY THEN '31-90 days' ELSE '0-30 days' END AS label, count(*) AS value FROM iam.accounts GROUP BY label"
+    },
+    "cspm-iw16": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id AS label, count(*) AS value FROM iam.accounts AS ca WHERE ca.last_login_at IS NULL AND lower(ca.status) = 'active' GROUP BY ca.account_id"
+    },
+    "cspm-iw17": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.account_id, ca.account_name, ca.created_at, ca.last_login_at, ca.status FROM iam.accounts AS ca WHERE lower(ca.status) = 'active' AND ca.created_at < CURRENT_TIMESTAMP - INTERVAL '90' DAY ORDER BY ca.created_at"
+    },
+    "cspm-iw18": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM iam.iam_authentication_events WHERE mfa_used = FALSE GROUP BY bucket ORDER BY bucket"
+    },
+    "cspm-iw19": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT x.assignment_type AS label, count(DISTINCT x.assignment_id) AS value FROM iam.iam_assignments AS x WHERE lower(x.status) = 'active' GROUP BY x.assignment_type"
+    },
+    "cspm-iw20": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT i.identity_type AS label, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e JOIN iam.identities AS i ON i.identity_id = e.identity_id WHERE e.is_privileged = TRUE AND i.identity_type IN ('service', 'workload') GROUP BY i.identity_type"
+    },
+    "cspm-iw21": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT x.assignment_id, x.subject_type, x.subject_id, x.access_object_id, x.assignment_type, x.grant_source, x.approval_status, x.last_used_at FROM iam.iam_assignments AS x WHERE lower(x.status) = 'active' LIMIT 100"
+    },
+    "cspm-iw22": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ca.source_system AS row_label, ca.account_type AS column_label, count(DISTINCT ca.account_id) AS value FROM iam.accounts AS ca GROUP BY ca.source_system, ca.account_type"
+    },
+    "cspm-iw23": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT e.identity_id, i.identity_type, e.account_id, e.resource_id, e.action, e.access_level, e.is_privileged, e.is_excessive, e.access_path FROM iam.iam_effective_access AS e JOIN iam.identities AS i ON i.identity_id = e.identity_id WHERE e.is_privileged = TRUE AND i.identity_type IN ('service', 'workload') LIMIT 200"
+    },
+    "cspm-iw24": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT e.identity_id, e.account_id, e.resource_id, e.action, e.access_level, e.is_privileged, e.access_path, e.path_type, e.last_used_at FROM iam.iam_effective_access AS e LIMIT 200"
+    },
+    "cspm-iw25": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT e.identity_id, e.account_id, e.resource_id, e.action, e.access_level, e.is_privileged, e.is_excessive, e.access_path, e.path_type FROM iam.iam_effective_access AS e LIMIT 200"
+    },
+    "cspm-iw26": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT e.resource_id AS label, count(DISTINCT e.identity_id) AS value FROM iam.iam_effective_access AS e WHERE e.is_privileged = TRUE GROUP BY e.resource_id ORDER BY value DESC"
+    },
+    "cspm-iw27": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity AS label, count(DISTINCT path_finding_id) AS value FROM iam.iam_attack_path_findings WHERE lower(status) IN ('open', 'active') GROUP BY severity"
+    },
+    "cspm-iw28": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT attack_path_id AS label, path_risk_score AS value FROM iam.iam_attack_paths WHERE lower(status) IN ('active', 'open') AND is_privileged_path = TRUE ORDER BY value DESC LIMIT 20"
+    },
+    "cspm-iw29": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT target_data_classification AS row_label, access_level AS column_label, count(DISTINCT attack_path_id) AS value FROM iam.iam_attack_paths WHERE lower(status) IN ('active', 'open') GROUP BY target_data_classification, access_level"
+    },
+    "cspm-iw30": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT f.finding_id, f.identity_id, f.account_id, f.finding_type, f.severity, f.status, f.title, f.first_seen_at, f.last_seen_at FROM iam.iam_findings AS f WHERE lower(f.status) IN ('open', 'in_progress') AND f.finding_type IN ('PRIVILEGED_ACCOUNT_WITHOUT_MFA', 'DORMANT_ACCOUNT') ORDER BY f.severity, f.first_seen_at LIMIT 100"
+    },
+    "cspm-iw31": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT f.severity AS label, count(DISTINCT f.finding_id) AS value FROM warsoc_cspm.cspm_findings AS f JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' AND f.status IN ('OPEN', 'IN_PROGRESS') GROUP BY f.severity"
+    },
+    "cspm-iw32": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT o.source_integration_id AS label, count(DISTINCT o.finding_id) AS value FROM warsoc_cspm.cspm_source_observations AS o JOIN warsoc_cspm.cspm_findings AS f ON f.finding_id = o.finding_id JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' AND f.status IN ('OPEN', 'IN_PROGRESS') GROUP BY o.source_integration_id"
+    },
+    "cspm-iw33": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT cr.control_id AS row_label, cr.result AS column_label, count(*) AS value FROM iam.iam_control_results AS cr GROUP BY cr.control_id, cr.result"
+    },
+    "cspm-iw34": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ra.status AS label, f.severity AS series, count(DISTINCT ra.remediation_id) AS value FROM warsoc_cspm.cspm_remediation_actions AS ra JOIN warsoc_cspm.cspm_findings AS f ON f.finding_id = ra.finding_id JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' GROUP BY ra.status, f.severity"
+    },
+    "cspm-iw35": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT f.severity AS row_label, CASE WHEN ra.due_at < CURRENT_TIMESTAMP AND ra.status NOT IN ('COMPLETED', 'CLOSED') THEN 'OVERDUE' ELSE 'ON_TRACK' END AS column_label, count(DISTINCT ra.remediation_id) AS value FROM warsoc_cspm.cspm_remediation_actions AS ra JOIN warsoc_cspm.cspm_findings AS f ON f.finding_id = ra.finding_id JOIN warsoc_cspm.cspm_cloud_accounts AS a ON a.cloud_account_id = f.cloud_account_id WHERE a.cloud_provider = 'AWS' AND f.category = 'IAM' GROUP BY f.severity, column_label"
+    },
+    "cspm-iw36": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT f.finding_id, f.finding_type, f.severity, f.status, f.title, f.identity_id, f.account_id, f.first_seen_at, f.last_seen_at, f.detection_origin FROM iam.iam_findings AS f WHERE lower(f.status) IN ('open', 'in_progress') ORDER BY f.severity, f.first_seen_at LIMIT 100"
+    }
+  }
+}

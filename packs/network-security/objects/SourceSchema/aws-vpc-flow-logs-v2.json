@@ -1,0 +1,220 @@
+{
+  "kind": "SourceSchema",
+  "id": "aws-vpc-flow-logs-v2",
+  "name": "AWS VPC Flow Logs (default format)",
+  "spec": {
+    "title": "AWS VPC Flow Logs (default format, v2)",
+    "vendor": "AWS",
+    "description": "Space-separated text records with the 14 fields of the default flow log format, one per line, with a header line.",
+    "sourceTypes": [
+      "aws.ec2.flow-log",
+      "aws.s3.bucket",
+      "aws.s3.log-prefix"
+    ],
+    "integration": "aws-vpc-flow-logs",
+    "basis": "documented",
+    "reference": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html",
+    "container": "lines",
+    "parse": {
+      "format": "delimited",
+      "delimiter": " ",
+      "skipHeader": true,
+      "columns": [
+        {
+          "name": "version",
+          "type": "bigint"
+        },
+        {
+          "name": "account_id",
+          "type": "string"
+        },
+        {
+          "name": "interface_id",
+          "type": "string"
+        },
+        {
+          "name": "srcaddr",
+          "type": "string"
+        },
+        {
+          "name": "dstaddr",
+          "type": "string"
+        },
+        {
+          "name": "srcport",
+          "type": "bigint"
+        },
+        {
+          "name": "dstport",
+          "type": "bigint"
+        },
+        {
+          "name": "protocol",
+          "type": "bigint"
+        },
+        {
+          "name": "packets",
+          "type": "bigint"
+        },
+        {
+          "name": "bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "start",
+          "type": "bigint"
+        },
+        {
+          "name": "end",
+          "type": "bigint"
+        },
+        {
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "name": "log_status",
+          "type": "string"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "version",
+        "description": "Flow log format version (2 for the default format)."
+      },
+      {
+        "name": "account_id",
+        "description": "AWS account that owns the network interface."
+      },
+      {
+        "name": "interface_id",
+        "description": "Network interface (ENI) the traffic was recorded on."
+      },
+      {
+        "name": "srcaddr",
+        "description": "Source IPv4 or IPv6 address."
+      },
+      {
+        "name": "dstaddr",
+        "description": "Destination IPv4 or IPv6 address."
+      },
+      {
+        "name": "srcport",
+        "description": "Source port."
+      },
+      {
+        "name": "dstport",
+        "description": "Destination port."
+      },
+      {
+        "name": "protocol",
+        "description": "IANA protocol number (6 TCP, 17 UDP, 1 ICMP)."
+      },
+      {
+        "name": "packets",
+        "description": "Packets in the flow during the capture window."
+      },
+      {
+        "name": "bytes",
+        "description": "Bytes in the flow during the capture window."
+      },
+      {
+        "name": "start",
+        "description": "Start of the capture window, in Unix seconds."
+      },
+      {
+        "name": "end",
+        "description": "End of the capture window, in Unix seconds."
+      },
+      {
+        "name": "action",
+        "description": "ACCEPT or REJECT, by security groups and network ACLs."
+      },
+      {
+        "name": "log_status",
+        "description": "OK, NODATA (no traffic) or SKIPDATA (records skipped)."
+      }
+    ],
+    "example": "2 123456789012 eni-0a1b2c3d4e5f67890 10.0.1.25 203.0.113.12 49152 443 6 18 4721 1731400000 1731400060 ACCEPT OK",
+    "mappings": [
+      {
+        "table": "network_security.ns_flows",
+        "assignments": [
+          {
+            "column": "flow_id",
+            "expr": "concat(interface_id, \"-\", to_string(start), \"-\", srcaddr, \"-\", to_string(srcport), \"-\", dstaddr, \"-\", to_string(dstport), \"-\", to_string(protocol))"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "account_id",
+            "expr": "account_id"
+          },
+          {
+            "column": "event_time",
+            "expr": "from_unix(start)"
+          },
+          {
+            "column": "start_time",
+            "expr": "from_unix(start)"
+          },
+          {
+            "column": "end_time",
+            "expr": "from_unix(end)"
+          },
+          {
+            "column": "interface_id",
+            "expr": "interface_id"
+          },
+          {
+            "column": "src_ip",
+            "expr": "srcaddr"
+          },
+          {
+            "column": "src_port",
+            "expr": "srcport"
+          },
+          {
+            "column": "dst_ip",
+            "expr": "dstaddr"
+          },
+          {
+            "column": "dst_port",
+            "expr": "dstport"
+          },
+          {
+            "column": "protocol",
+            "expr": "if(protocol == 6, \"TCP\", if(protocol == 17, \"UDP\", if(protocol == 1, \"ICMP\", to_string(protocol))))"
+          },
+          {
+            "column": "protocol_number",
+            "expr": "protocol"
+          },
+          {
+            "column": "packets",
+            "expr": "packets"
+          },
+          {
+            "column": "bytes",
+            "expr": "bytes"
+          },
+          {
+            "column": "action",
+            "expr": "action"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"VPC Flow Logs\""
+          }
+        ]
+      }
+    ]
+  }
+}

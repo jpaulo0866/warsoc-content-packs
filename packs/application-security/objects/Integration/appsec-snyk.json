@@ -1,0 +1,171 @@
+{
+  "kind": "Integration",
+  "id": "appsec-snyk",
+  "name": "Snyk",
+  "spec": {
+    "name": "Snyk",
+    "domain": "application-security",
+    "domainLabel": "Application Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "appsec-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "REST org/project/issue APIs; product entitlements, pagination, and API versions vary.",
+      "13 of the 20 warsoc_appsec tables ship only header rows, so several dashboards report coverage gaps."
+    ],
+    "vendor": "Snyk",
+    "description": "SCA, container and IaC findings from Snyk normalized into canonical application-security findings and instances.",
+    "sourceType": "saas_api",
+    "ingestion": [
+      "rest_api",
+      "webhook"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 336,
+    "tables": [
+      {
+        "table": "warsoc_appsec.appsec_finding",
+        "purpose": "Canonical findings, deduplicated by canonical_key across tools.",
+        "keyFields": [
+          "finding_id",
+          "canonical_key",
+          "source_finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_seen_at",
+        "relationships": [
+          "cwe_id → CWE",
+          "cve_id → CVE",
+          "package_id → package"
+        ],
+        "qualityRules": [
+          "secret literals and full source snippets are never stored"
+        ]
+      },
+      {
+        "table": "warsoc_appsec.appsec_finding_instance",
+        "purpose": "Redacted source locations per finding.",
+        "keyFields": [
+          "finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "updated_at",
+        "sensitiveFields": [
+          "file paths only; no source snippets"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "issues[].id",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "source_finding_id",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "issues[].issueType",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_type",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "issues[].pkgName",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "package_id",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "issues[].severity",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "severity",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "issues[].version",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "package_id (version)",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "org_id",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_project_id",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "project_id",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_project_id",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "vendor",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_id",
+        "availability": "sample_only",
+        "sourceObject": "snyk_issues",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1195.002",
+      "T1552.001"
+    ],
+    "useCases": [
+      {
+        "title": "SAST"
+      },
+      {
+        "title": "SCA and open source"
+      },
+      {
+        "title": "Secrets detection"
+      },
+      {
+        "title": "DAST and API security"
+      },
+      {
+        "title": "IaC and cloud configuration"
+      },
+      {
+        "title": "Container image security"
+      },
+      {
+        "title": "SBOM and supply chain"
+      },
+      {
+        "title": "Vulnerability remediation"
+      },
+      {
+        "title": "DevSecOps quality gates"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_appsec_backend_implementation/raw_vendor_samples/snyk_issues.json",
+    "references": [
+      "backend/docs/application-security.md",
+      "backend/assets/warsoc_appsec_backend_implementation/docs/vendor_mappings_and_caveats.md"
+    ]
+  }
+}

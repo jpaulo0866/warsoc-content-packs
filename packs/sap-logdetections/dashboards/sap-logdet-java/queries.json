@@ -1,0 +1,150 @@
+{
+  "dash_id": "sap-logdet-java",
+  "widgets": {
+    "java-instances": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT instance) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS Java', 'SAP PI/PO on AS Java') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT instance) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS Java', 'SAP PI/PO on AS Java') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-auth-rate": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(*), 0) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND action IN ('AUTHENTICATE', 'LOGON') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(*), 0) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND action IN ('AUTHENTICATE', 'LOGON') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-errors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND severity IN ('ERROR', 'HIGH', 'CRITICAL') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND severity IN ('ERROR', 'HIGH', 'CRITICAL') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-messages": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-interface-failures": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND outcome = 'FAILURE' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-retries": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS Java', 'SAP PI/PO on AS Java') AND (action LIKE '%RETRY%' OR action LIKE '%QUEUE%' OR action LIKE '%BACKLOG%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS Java', 'SAP PI/PO on AS Java') AND (action LIKE '%RETRY%' OR action LIKE '%QUEUE%' OR action LIKE '%BACKLOG%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-health": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(program, 'Unknown application') AS x, sid AS y, count(CASE WHEN outcome = 'FAILURE' OR severity IN ('ERROR', 'HIGH', 'CRITICAL') THEN 1 END) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY x, y ORDER BY value DESC LIMIT 300"
+    },
+    "java-error-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "errors",
+          "label": "Errors",
+          "color": "#dc2626"
+        },
+        {
+          "key": "failures",
+          "label": "Failures",
+          "color": "#ea580c"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN severity IN ('ERROR', 'HIGH', 'CRITICAL') THEN 1 END) AS errors, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failures FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-auth": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "success",
+          "label": "Success",
+          "color": "#16a34a"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) AS success, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND action IN ('AUTHENTICATE', 'LOGON') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-deployments": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "deploy",
+          "label": "Deploy",
+          "color": "#2563eb"
+        },
+        {
+          "key": "start",
+          "label": "Start",
+          "color": "#16a34a"
+        },
+        {
+          "key": "stop",
+          "label": "Stop",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN action = 'DEPLOY' THEN 1 END) AS deploy, count(CASE WHEN action LIKE '%START%' THEN 1 END) AS start, count(CASE WHEN action LIKE '%STOP%' THEN 1 END) AS stop, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'AS Java' AND (action IN ('DEPLOY', 'START', 'STOP') OR outcome = 'FAILURE') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-interface-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "success",
+          "label": "Success",
+          "color": "#16a34a"
+        },
+        {
+          "key": "failure",
+          "label": "Failure",
+          "color": "#dc2626"
+        },
+        {
+          "key": "retry",
+          "label": "Retry",
+          "color": "#f59e0b"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) AS success, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failure, count(CASE WHEN action LIKE '%RETRY%' THEN 1 END) AS retry FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "java-interfaces": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(program, 'Unknown interface') AS interface, coalesce(src_ip, 'Unknown sender') AS sender, coalesce(dst_ip, 'Unknown receiver') AS receiver, count(*) AS volume, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failures, max(event_time) AS last_message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY interface, sender, receiver ORDER BY failures DESC, volume DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "java-flow": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(src_ip, program, 'Unknown sender') AS sender, coalesce(dst_ip, domain, 'Unknown receiver') AS receiver, count(*) AS messages, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failures, max(event_time) AS last_message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component = 'SAP PI/PO on AS Java' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sender, receiver ORDER BY messages DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "java-explorer": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, program, user_id, src_ip, dst_ip, action, outcome, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('AS Java', 'SAP PI/PO on AS Java') AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

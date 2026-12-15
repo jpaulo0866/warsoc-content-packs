@@ -1,0 +1,3438 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-cld",
+  "name": "Dataset: SAP CLD (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP CLD (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP CLD (Focused Run) (24 tables: warsoc_mock_cld.approved_cloud_regions, warsoc_mock_cld.cld_detection_evidence, warsoc_mock_cld.cld_detection_results, warsoc_mock_cld.cld_scenario_ground_truth, warsoc_mock_cld.cloud_account_inventory, warsoc_mock_cld.cloud_audit_events, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:15 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-cld",
+      "name": "Dataset: SAP CLD (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-approved_cloud_regions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/approved_cloud_regions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "approval_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "legal_basis",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-approved_cloud_regions",
+          "type": "map",
+          "inputs": [
+            "in-approved_cloud_regions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_cld.approved_cloud_regions",
+            "assignments": [
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "legal_basis",
+                "expr": "legal_basis"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-approved_cloud_regions",
+          "type": "output.table",
+          "inputs": [
+            "map-approved_cloud_regions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_cld.approved_cloud_regions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cld_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cld_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cld_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-cld_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "evidence_time",
+                "expr": "evidence_time"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cld_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-cld_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cld_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cld_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_name",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "entity_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "detection_summary",
+                "type": "string"
+              },
+              {
+                "name": "violation_reason",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cld_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-cld_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "column": "violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cld_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-cld_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cld_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cld_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "scenario_description",
+                "type": "string"
+              },
+              {
+                "name": "injected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cld_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-cld_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "scenario_description",
+                "expr": "scenario_description"
+              },
+              {
+                "column": "injected_at",
+                "expr": "injected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cld_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-cld_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cld_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_account_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_account_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_name",
+                "type": "string"
+              },
+              {
+                "name": "organization_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "default_region",
+                "type": "string"
+              },
+              {
+                "name": "owner_email",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_account_inventory",
+          "type": "map",
+          "inputs": [
+            "in-cloud_account_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_account_inventory",
+            "assignments": [
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "organization_id",
+                "expr": "organization_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "default_region",
+                "expr": "default_region"
+              },
+              {
+                "column": "owner_email",
+                "expr": "owner_email"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_account_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_account_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_account_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_audit_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_audit_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "user_identity",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "event_source",
+                "type": "string"
+              },
+              {
+                "name": "event_name",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "request_parameters",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_audit_events",
+          "type": "map",
+          "inputs": [
+            "in-cloud_audit_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_audit_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "user_identity",
+                "expr": "user_identity"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "event_source",
+                "expr": "event_source"
+              },
+              {
+                "column": "event_name",
+                "expr": "event_name"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "request_parameters",
+                "expr": "request_parameters"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_audit_events",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_audit_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_audit_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_iam_policies",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_iam_policies/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "role_id",
+                "type": "string"
+              },
+              {
+                "name": "role_name",
+                "type": "string"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "permissions",
+                "type": "string"
+              },
+              {
+                "name": "resource_scope",
+                "type": "string"
+              },
+              {
+                "name": "effect",
+                "type": "string"
+              },
+              {
+                "name": "is_managed_policy",
+                "type": "boolean"
+              },
+              {
+                "name": "admin_level",
+                "type": "string"
+              },
+              {
+                "name": "last_updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_iam_policies",
+          "type": "map",
+          "inputs": [
+            "in-cloud_iam_policies"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_iam_policies",
+            "assignments": [
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "role_id",
+                "expr": "role_id"
+              },
+              {
+                "column": "role_name",
+                "expr": "role_name"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "permissions",
+                "expr": "permissions"
+              },
+              {
+                "column": "resource_scope",
+                "expr": "resource_scope"
+              },
+              {
+                "column": "effect",
+                "expr": "effect"
+              },
+              {
+                "column": "is_managed_policy",
+                "expr": "is_managed_policy"
+              },
+              {
+                "column": "admin_level",
+                "expr": "admin_level"
+              },
+              {
+                "column": "last_updated_at",
+                "expr": "last_updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_iam_policies",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_iam_policies"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_iam_policies",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_iam_roles",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_iam_roles/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "role_id",
+                "type": "string"
+              },
+              {
+                "name": "role_name",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "role_type",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "owner_email",
+                "type": "string"
+              },
+              {
+                "name": "is_service_role",
+                "type": "boolean"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_iam_roles",
+          "type": "map",
+          "inputs": [
+            "in-cloud_iam_roles"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_iam_roles",
+            "assignments": [
+              {
+                "column": "role_id",
+                "expr": "role_id"
+              },
+              {
+                "column": "role_name",
+                "expr": "role_name"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "role_type",
+                "expr": "role_type"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "owner_email",
+                "expr": "owner_email"
+              },
+              {
+                "column": "is_service_role",
+                "expr": "is_service_role"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_iam_roles",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_iam_roles"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_iam_roles",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_identity_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_identity_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "user_identity",
+                "type": "string"
+              },
+              {
+                "name": "user_email",
+                "type": "string"
+              },
+              {
+                "name": "identity_type",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_access_scope",
+                "type": "string"
+              },
+              {
+                "name": "privilege_level",
+                "type": "string"
+              },
+              {
+                "name": "owner_manager",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_identity_catalog",
+          "type": "map",
+          "inputs": [
+            "in-cloud_identity_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_identity_catalog",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "user_identity",
+                "expr": "user_identity"
+              },
+              {
+                "column": "user_email",
+                "expr": "user_email"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "sap_access_scope",
+                "expr": "sap_access_scope"
+              },
+              {
+                "column": "privilege_level",
+                "expr": "privilege_level"
+              },
+              {
+                "column": "owner_manager",
+                "expr": "owner_manager"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_identity_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_identity_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_identity_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_network_flows",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_network_flows/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "src_cluster_id",
+                "type": "string"
+              },
+              {
+                "name": "src_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_domain",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "duration_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "connection_state",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_network_flows",
+          "type": "map",
+          "inputs": [
+            "in-cloud_network_flows"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_network_flows",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "src_cluster_id",
+                "expr": "src_cluster_id"
+              },
+              {
+                "column": "src_asset_id",
+                "expr": "src_asset_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_domain",
+                "expr": "dst_domain"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "duration_ms",
+                "expr": "duration_ms"
+              },
+              {
+                "column": "connection_state",
+                "expr": "connection_state"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_network_flows",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_network_flows"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_network_flows",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cloud_user_home_country",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/cloud_user_home_country/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "profile_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "user_identity",
+                "type": "string"
+              },
+              {
+                "name": "home_country_code",
+                "type": "string"
+              },
+              {
+                "name": "usual_regions",
+                "type": "string"
+              },
+              {
+                "name": "approved_countries",
+                "type": "string"
+              },
+              {
+                "name": "profile_start_date",
+                "type": "date"
+              },
+              {
+                "name": "last_updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cloud_user_home_country",
+          "type": "map",
+          "inputs": [
+            "in-cloud_user_home_country"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_user_home_country",
+            "assignments": [
+              {
+                "column": "profile_id",
+                "expr": "profile_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "user_identity",
+                "expr": "user_identity"
+              },
+              {
+                "column": "home_country_code",
+                "expr": "home_country_code"
+              },
+              {
+                "column": "usual_regions",
+                "expr": "usual_regions"
+              },
+              {
+                "column": "approved_countries",
+                "expr": "approved_countries"
+              },
+              {
+                "column": "profile_start_date",
+                "expr": "profile_start_date"
+              },
+              {
+                "column": "last_updated_at",
+                "expr": "last_updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cloud_user_home_country",
+          "type": "output.table",
+          "inputs": [
+            "map-cloud_user_home_country"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_cld.cloud_user_home_country",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_admin_baseline",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_admin_baseline/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "baseline_id",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "user_email",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approval_ticket",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_admin_baseline",
+          "type": "map",
+          "inputs": [
+            "in-databricks_admin_baseline"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_admin_baseline",
+            "assignments": [
+              {
+                "column": "baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "user_email",
+                "expr": "user_email"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approval_ticket",
+                "expr": "approval_ticket"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_admin_baseline",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_admin_baseline"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_admin_baseline",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_approved_egress",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_approved_egress/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "egress_rule_id",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "cidr_pattern",
+                "type": "string"
+              },
+              {
+                "name": "domain_pattern",
+                "type": "string"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "business_purpose",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_approved_egress",
+          "type": "map",
+          "inputs": [
+            "in-databricks_approved_egress"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_approved_egress",
+            "assignments": [
+              {
+                "column": "egress_rule_id",
+                "expr": "egress_rule_id"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "cidr_pattern",
+                "expr": "cidr_pattern"
+              },
+              {
+                "column": "domain_pattern",
+                "expr": "domain_pattern"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "business_purpose",
+                "expr": "business_purpose"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_approved_egress",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_approved_egress"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_approved_egress",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_audit_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_audit_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "audit_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "action_name",
+                "type": "string"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "cluster_id",
+                "type": "string"
+              },
+              {
+                "name": "notebook_path",
+                "type": "string"
+              },
+              {
+                "name": "run_id",
+                "type": "string"
+              },
+              {
+                "name": "run_start",
+                "type": "string"
+              },
+              {
+                "name": "run_end",
+                "type": "string"
+              },
+              {
+                "name": "response_status",
+                "type": "string"
+              },
+              {
+                "name": "request_details",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_audit_log",
+          "type": "map",
+          "inputs": [
+            "in-databricks_audit_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_audit_log",
+            "assignments": [
+              {
+                "column": "audit_event_id",
+                "expr": "audit_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "action_name",
+                "expr": "action_name"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "cluster_id",
+                "expr": "cluster_id"
+              },
+              {
+                "column": "notebook_path",
+                "expr": "notebook_path"
+              },
+              {
+                "column": "run_id",
+                "expr": "run_id"
+              },
+              {
+                "column": "run_start",
+                "expr": "run_start"
+              },
+              {
+                "column": "run_end",
+                "expr": "run_end"
+              },
+              {
+                "column": "response_status",
+                "expr": "response_status"
+              },
+              {
+                "column": "request_details",
+                "expr": "request_details"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_audit_log",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_audit_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_audit_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_cluster_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_cluster_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cluster_snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "cluster_id",
+                "type": "string"
+              },
+              {
+                "name": "cluster_name",
+                "type": "string"
+              },
+              {
+                "name": "cluster_state",
+                "type": "string"
+              },
+              {
+                "name": "creator_user_name",
+                "type": "string"
+              },
+              {
+                "name": "node_type_id",
+                "type": "string"
+              },
+              {
+                "name": "driver_node_type_id",
+                "type": "string"
+              },
+              {
+                "name": "num_workers",
+                "type": "bigint"
+              },
+              {
+                "name": "public_ip",
+                "type": "string"
+              },
+              {
+                "name": "ip_access_list_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "enable_elastic_disk",
+                "type": "boolean"
+              },
+              {
+                "name": "cluster_policy_id",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_cluster_config",
+          "type": "map",
+          "inputs": [
+            "in-databricks_cluster_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_cluster_config",
+            "assignments": [
+              {
+                "column": "cluster_snapshot_id",
+                "expr": "cluster_snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "cluster_id",
+                "expr": "cluster_id"
+              },
+              {
+                "column": "cluster_name",
+                "expr": "cluster_name"
+              },
+              {
+                "column": "cluster_state",
+                "expr": "cluster_state"
+              },
+              {
+                "column": "creator_user_name",
+                "expr": "creator_user_name"
+              },
+              {
+                "column": "node_type_id",
+                "expr": "node_type_id"
+              },
+              {
+                "column": "driver_node_type_id",
+                "expr": "driver_node_type_id"
+              },
+              {
+                "column": "num_workers",
+                "expr": "num_workers"
+              },
+              {
+                "column": "public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "column": "ip_access_list_enabled",
+                "expr": "ip_access_list_enabled"
+              },
+              {
+                "column": "enable_elastic_disk",
+                "expr": "enable_elastic_disk"
+              },
+              {
+                "column": "cluster_policy_id",
+                "expr": "cluster_policy_id"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_cluster_config",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_cluster_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_cluster_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_cluster_nodes",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_cluster_nodes/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "node_record_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "string"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "cluster_id",
+                "type": "string"
+              },
+              {
+                "name": "node_id",
+                "type": "string"
+              },
+              {
+                "name": "node_role",
+                "type": "string"
+              },
+              {
+                "name": "private_ip",
+                "type": "string"
+              },
+              {
+                "name": "public_ip",
+                "type": "string"
+              },
+              {
+                "name": "cloud_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "node_state",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_cluster_nodes",
+          "type": "map",
+          "inputs": [
+            "in-databricks_cluster_nodes"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_cluster_nodes",
+            "assignments": [
+              {
+                "column": "node_record_id",
+                "expr": "node_record_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "cluster_id",
+                "expr": "cluster_id"
+              },
+              {
+                "column": "node_id",
+                "expr": "node_id"
+              },
+              {
+                "column": "node_role",
+                "expr": "node_role"
+              },
+              {
+                "column": "private_ip",
+                "expr": "private_ip"
+              },
+              {
+                "column": "public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "column": "cloud_asset_id",
+                "expr": "cloud_asset_id"
+              },
+              {
+                "column": "node_state",
+                "expr": "node_state"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_cluster_nodes",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_cluster_nodes"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_cluster_nodes",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_group_members",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_group_members/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "membership_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "group_name",
+                "type": "string"
+              },
+              {
+                "name": "user_email",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "added_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "added_by",
+                "type": "string"
+              },
+              {
+                "name": "provisioning_ticket",
+                "type": "string"
+              },
+              {
+                "name": "membership_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_group_members",
+          "type": "map",
+          "inputs": [
+            "in-databricks_group_members"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_group_members",
+            "assignments": [
+              {
+                "column": "membership_id",
+                "expr": "membership_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "group_name",
+                "expr": "group_name"
+              },
+              {
+                "column": "user_email",
+                "expr": "user_email"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "added_at",
+                "expr": "added_at"
+              },
+              {
+                "column": "added_by",
+                "expr": "added_by"
+              },
+              {
+                "column": "provisioning_ticket",
+                "expr": "provisioning_ticket"
+              },
+              {
+                "column": "membership_status",
+                "expr": "membership_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_group_members",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_group_members"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_group_members",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-databricks_workspaces",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/databricks_workspaces/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "workspace_id",
+                "type": "string"
+              },
+              {
+                "name": "workspace_name",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "private_link_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "owner_email",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-databricks_workspaces",
+          "type": "map",
+          "inputs": [
+            "in-databricks_workspaces"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_workspaces",
+            "assignments": [
+              {
+                "column": "workspace_id",
+                "expr": "workspace_id"
+              },
+              {
+                "column": "workspace_name",
+                "expr": "workspace_name"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "private_link_enabled",
+                "expr": "private_link_enabled"
+              },
+              {
+                "column": "owner_email",
+                "expr": "owner_email"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-databricks_workspaces",
+          "type": "output.table",
+          "inputs": [
+            "map-databricks_workspaces"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_cld.databricks_workspaces",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-geoip_enrichment",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/geoip_enrichment/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "country_code",
+                "type": "string"
+              },
+              {
+                "name": "country_name",
+                "type": "string"
+              },
+              {
+                "name": "city",
+                "type": "string"
+              },
+              {
+                "name": "latitude",
+                "type": "double"
+              },
+              {
+                "name": "longitude",
+                "type": "double"
+              },
+              {
+                "name": "asn",
+                "type": "string"
+              },
+              {
+                "name": "is_vpn",
+                "type": "boolean"
+              },
+              {
+                "name": "is_tor",
+                "type": "boolean"
+              },
+              {
+                "name": "updated_at",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-geoip_enrichment",
+          "type": "map",
+          "inputs": [
+            "in-geoip_enrichment"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_cld.geoip_enrichment",
+            "assignments": [
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "country_code",
+                "expr": "country_code"
+              },
+              {
+                "column": "country_name",
+                "expr": "country_name"
+              },
+              {
+                "column": "city",
+                "expr": "city"
+              },
+              {
+                "column": "latitude",
+                "expr": "latitude"
+              },
+              {
+                "column": "longitude",
+                "expr": "longitude"
+              },
+              {
+                "column": "asn",
+                "expr": "asn"
+              },
+              {
+                "column": "is_vpn",
+                "expr": "is_vpn"
+              },
+              {
+                "column": "is_tor",
+                "expr": "is_tor"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-geoip_enrichment",
+          "type": "output.table",
+          "inputs": [
+            "map-geoip_enrichment"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_cld.geoip_enrichment",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_compute_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/orca_compute_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "private_ip",
+                "type": "string"
+              },
+              {
+                "name": "public_ip",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "state",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_compute_inventory",
+          "type": "map",
+          "inputs": [
+            "in-orca_compute_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_compute_inventory",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "private_ip",
+                "expr": "private_ip"
+              },
+              {
+                "column": "public_ip",
+                "expr": "public_ip"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "state",
+                "expr": "state"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_compute_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_compute_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_compute_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_iam_posture",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/orca_iam_posture/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "posture_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "iam_role_id",
+                "type": "string"
+              },
+              {
+                "name": "iam_role",
+                "type": "string"
+              },
+              {
+                "name": "wildcard_permission",
+                "type": "boolean"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "finding_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_iam_posture",
+          "type": "map",
+          "inputs": [
+            "in-orca_iam_posture"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_iam_posture",
+            "assignments": [
+              {
+                "column": "posture_id",
+                "expr": "posture_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "iam_role_id",
+                "expr": "iam_role_id"
+              },
+              {
+                "column": "iam_role",
+                "expr": "iam_role"
+              },
+              {
+                "column": "wildcard_permission",
+                "expr": "wildcard_permission"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "finding_status",
+                "expr": "finding_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_iam_posture",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_iam_posture"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_iam_posture",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_network_exposure",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/orca_network_exposure/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exposure_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "security_group_id",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "port_from",
+                "type": "bigint"
+              },
+              {
+                "name": "port_to",
+                "type": "bigint"
+              },
+              {
+                "name": "source_cidr",
+                "type": "string"
+              },
+              {
+                "name": "destination_cidr",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "rule_action",
+                "type": "string"
+              },
+              {
+                "name": "internet_exposed",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_network_exposure",
+          "type": "map",
+          "inputs": [
+            "in-orca_network_exposure"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_network_exposure",
+            "assignments": [
+              {
+                "column": "exposure_id",
+                "expr": "exposure_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "security_group_id",
+                "expr": "security_group_id"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "port_from",
+                "expr": "port_from"
+              },
+              {
+                "column": "port_to",
+                "expr": "port_to"
+              },
+              {
+                "column": "source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "column": "destination_cidr",
+                "expr": "destination_cidr"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "rule_action",
+                "expr": "rule_action"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_network_exposure",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_network_exposure"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_network_exposure",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-orca_storage_posture",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/orca_storage_posture/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "bucket_name",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "storage_type",
+                "type": "string"
+              },
+              {
+                "name": "public_read",
+                "type": "boolean"
+              },
+              {
+                "name": "public_write",
+                "type": "boolean"
+              },
+              {
+                "name": "encryption_status",
+                "type": "string"
+              },
+              {
+                "name": "kms_key_id",
+                "type": "string"
+              },
+              {
+                "name": "versioning_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "last_modified_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-orca_storage_posture",
+          "type": "map",
+          "inputs": [
+            "in-orca_storage_posture"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_storage_posture",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "bucket_name",
+                "expr": "bucket_name"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "storage_type",
+                "expr": "storage_type"
+              },
+              {
+                "column": "public_read",
+                "expr": "public_read"
+              },
+              {
+                "column": "public_write",
+                "expr": "public_write"
+              },
+              {
+                "column": "encryption_status",
+                "expr": "encryption_status"
+              },
+              {
+                "column": "kms_key_id",
+                "expr": "kms_key_id"
+              },
+              {
+                "column": "versioning_enabled",
+                "expr": "versioning_enabled"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "last_modified_at",
+                "expr": "last_modified_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-orca_storage_posture",
+          "type": "output.table",
+          "inputs": [
+            "map-orca_storage_posture"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_cld.orca_storage_posture",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-terraform_state_resources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_cld/terraform_state_resources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "state_record_id",
+                "type": "string"
+              },
+              {
+                "name": "state_snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "workspace_name",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_address",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "tags",
+                "type": "string"
+              },
+              {
+                "name": "configuration_hash",
+                "type": "string"
+              },
+              {
+                "name": "state_version",
+                "type": "bigint"
+              },
+              {
+                "name": "last_applied_at",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-terraform_state_resources",
+          "type": "map",
+          "inputs": [
+            "in-terraform_state_resources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_cld.terraform_state_resources",
+            "assignments": [
+              {
+                "column": "state_record_id",
+                "expr": "state_record_id"
+              },
+              {
+                "column": "state_snapshot_date",
+                "expr": "state_snapshot_date"
+              },
+              {
+                "column": "workspace_name",
+                "expr": "workspace_name"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_address",
+                "expr": "resource_address"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "tags",
+                "expr": "tags"
+              },
+              {
+                "column": "configuration_hash",
+                "expr": "configuration_hash"
+              },
+              {
+                "column": "state_version",
+                "expr": "state_version"
+              },
+              {
+                "column": "last_applied_at",
+                "expr": "last_applied_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-terraform_state_resources",
+          "type": "output.table",
+          "inputs": [
+            "map-terraform_state_resources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_cld.terraform_state_resources",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:15"
+      }
+    }
+  }
+}

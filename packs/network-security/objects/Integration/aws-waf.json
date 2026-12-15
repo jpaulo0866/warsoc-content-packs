@@ -1,0 +1,95 @@
+{
+  "kind": "Integration",
+  "id": "aws-waf",
+  "name": "AWS WAF",
+  "spec": {
+    "name": "AWS WAF",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "WAF request logs with rule matches, actions and labels.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "object_storage",
+      "streaming"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_web_events",
+        "purpose": "WAF request logs with rule matches, actions and labels.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "event_time",
+        "sourceColumn": "source_product",
+        "sourceValue": "AWS_WAF",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "httpRequest/rules/action",
+        "canonicalTable": "ns_web_events",
+        "canonicalField": "HTTP/rule/attack/action fields",
+        "availability": "normalized",
+        "sourceObject": "AWS WAF",
+        "caveat": "Normalize attack_type"
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1595.002",
+      "T1498"
+    ],
+    "useCases": [
+      {
+        "title": "WAF investigation"
+      },
+      {
+        "title": "SQL injection and exploit attempts"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

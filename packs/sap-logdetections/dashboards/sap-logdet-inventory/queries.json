@@ -1,0 +1,153 @@
+{
+  "dash_id": "sap-logdet-inventory",
+  "widgets": {
+    "inventory-sids": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sid) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT sid) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-reporting-components": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sid || ':' || sap_component) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT sid || ':' || sap_component) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-active-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT user_id) FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT user_id) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-errors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-delayed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.file_manifest WHERE last_event_time < :start_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', last_event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.file_manifest WHERE 1 = 1 AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-health-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid AS y, sap_component AS x, count(CASE WHEN outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS value FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid, sap_component ORDER BY sid, sap_component"
+    },
+    "inventory-health-cards": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT i.sid, i.environment, i.region, i.criticality, i.components AS inventory_components, e.sap_component, coalesce(e.host, 'No observed host') AS hostname, CASE WHEN count(CASE WHEN e.severity = 'CRITICAL' THEN 1 END) > 0 THEN 'Critical' WHEN count(CASE WHEN e.outcome = 'FAILURE' OR e.severity = 'HIGH' THEN 1 END) > 0 THEN 'At risk' WHEN count(e.event_id) = 0 THEN 'No telemetry' ELSE 'Healthy' END AS health_status, count(e.event_id) AS events, count(CASE WHEN e.outcome = 'FAILURE' OR e.severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS operational_errors, max(e.event_time) AS last_seen, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.sid_inventory AS i LEFT JOIN warsoc_sap_logdet.warsoc_sap_events AS e ON e.sid = i.sid AND e.event_time >= :start_ts AND e.event_time < :end_ts WHERE 1 = 1 AND @filters GROUP BY i.sid, i.environment, i.region, i.criticality, i.components, e.sap_component, e.host, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host ORDER BY CASE health_status WHEN 'Critical' THEN 1 WHEN 'At risk' THEN 2 WHEN 'No telemetry' THEN 3 ELSE 4 END, operational_errors DESC, last_seen DESC, i.sid, e.sap_component, e.host LIMIT @page_size OFFSET @page_offset"
+    },
+    "inventory-component-health": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT i.sid, i.environment, i.region, i.criticality, i.components AS inventory_components, e.sap_component, coalesce(e.host, 'No observed host') AS hostname, CASE WHEN count(CASE WHEN e.severity = 'CRITICAL' THEN 1 END) > 0 THEN 'Critical' WHEN count(CASE WHEN e.outcome = 'FAILURE' OR e.severity = 'HIGH' THEN 1 END) > 0 THEN 'At risk' WHEN count(e.event_id) = 0 THEN 'No telemetry' ELSE 'Healthy' END AS health_status, count(e.event_id) AS events, count(CASE WHEN e.outcome = 'FAILURE' OR e.severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS operational_errors, max(e.event_time) AS last_seen, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.sid_inventory AS i LEFT JOIN warsoc_sap_logdet.warsoc_sap_events AS e ON e.sid = i.sid AND e.event_time >= :start_ts AND e.event_time < :end_ts WHERE 1 = 1 AND @filters GROUP BY i.sid, i.environment, i.region, i.criticality, i.components, e.sap_component, e.host, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host ORDER BY CASE health_status WHEN 'Critical' THEN 1 WHEN 'At risk' THEN 2 WHEN 'No telemetry' THEN 3 ELSE 4 END, operational_errors DESC, last_seen DESC, i.sid, e.sap_component, e.host LIMIT @page_size OFFSET @page_offset"
+    },
+    "inventory-activity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "abap",
+          "label": "ABAP",
+          "color": "#2563eb"
+        },
+        {
+          "key": "hana",
+          "label": "HANA",
+          "color": "#16a34a"
+        },
+        {
+          "key": "java",
+          "label": "Java",
+          "color": "#9333ea"
+        },
+        {
+          "key": "connectivity",
+          "label": "Connectivity",
+          "color": "#ea580c"
+        },
+        {
+          "key": "platform",
+          "label": "Platform",
+          "color": "#64748b"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN sap_component LIKE '%ABAP%' THEN 1 END) AS abap, count(CASE WHEN sap_component = 'SAP HANA' THEN 1 END) AS hana, count(CASE WHEN sap_component LIKE '%Java%' THEN 1 END) AS java, count(CASE WHEN sap_component IN ('SAP Web Dispatcher', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') THEN 1 END) AS connectivity, count(CASE WHEN sap_component NOT LIKE '%ABAP%' AND sap_component <> 'SAP HANA' AND sap_component NOT LIKE '%Java%' AND sap_component NOT IN ('SAP Web Dispatcher', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') THEN 1 END) AS platform FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-error-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "failures",
+          "label": "Failures",
+          "color": "#dc2626"
+        },
+        {
+          "key": "high_critical",
+          "label": "High/Critical",
+          "color": "#ea580c"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN outcome = 'FAILURE' THEN 1 END) AS failures, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high_critical FROM warsoc_sap_logdet.warsoc_sap_events WHERE (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-environments": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT environment AS label, count(DISTINCT sid) AS value FROM warsoc_sap_logdet.sid_inventory WHERE 1 = 1 AND @filters GROUP BY environment ORDER BY value DESC"
+    },
+    "inventory-attention": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid, environment, count(*) AS errors, count(DISTINCT sap_component) AS components, max(event_time) AS last_event, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE (outcome = 'FAILURE' OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid, environment ORDER BY errors DESC, last_event DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "inventory-changes": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "transport",
+          "label": "Transport",
+          "color": "#2563eb"
+        },
+        {
+          "key": "configuration",
+          "label": "Configuration",
+          "color": "#9333ea"
+        },
+        {
+          "key": "lifecycle",
+          "label": "Lifecycle",
+          "color": "#ea580c"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN event_category = 'transport' THEN 1 END) AS transport, count(CASE WHEN event_category IN ('change', 'configuration') THEN 1 END) AS configuration, count(CASE WHEN event_category = 'lifecycle' THEN 1 END) AS lifecycle FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_category IN ('change', 'configuration', 'transport', 'lifecycle') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "inventory-relationships": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(src_ip, host, 'Unknown source') AS source, coalesce(domain, dst_ip, host, 'Unknown target') AS target, count(*) AS relationship_events, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE (src_ip IS NOT NULL OR dst_ip IS NOT NULL OR domain IS NOT NULL) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY source, target ORDER BY relationship_events DESC, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "inventory-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT i.sid, i.environment, i.region, i.criticality, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host, i.components, count(DISTINCT e.sap_component) AS observed_components, count(e.event_id) AS log_events, count(CASE WHEN e.outcome = 'FAILURE' OR e.severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS operational_errors, max(e.event_time) AS last_log_event, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.sid_inventory AS i LEFT JOIN warsoc_sap_logdet.warsoc_sap_events AS e ON e.sid = i.sid AND e.event_time >= :start_ts AND e.event_time < :end_ts WHERE 1 = 1 AND @filters GROUP BY i.sid, i.environment, i.region, i.criticality, i.abap_hosts, i.ascs_host, i.hana_host, i.java_host, i.webdisp_host, i.components ORDER BY operational_errors DESC, i.sid LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "kind": "Integration",
+  "id": "edr-sentinelone-singularity",
+  "name": "SentinelOne Singularity",
+  "spec": {
+    "name": "SentinelOne Singularity",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "endpoint-security-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (vendor = synthetic); record counts are for the canonical tables, not this vendor."
+    ],
+    "vendor": "SentinelOne",
+    "description": "SentinelOne Singularity endpoints, agent health, detections, incidents, evidence and response actions normalized into the vendor-neutral es_*/edr_* model.",
+    "sourceType": "agent",
+    "ingestion": [
+      "rest_api",
+      "streaming",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "CSV"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_endpoint_security.edr_detections",
+        "purpose": "Endpoint detections with ATT&CK technique and source-native detection ID.",
+        "keyFields": [
+          "detection_id",
+          "source_detection_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "relationships": [
+          "endpoint_id → edr_agents",
+          "incident_id → edr_incidents"
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_agents",
+        "purpose": "Agent inventory and health; unknown telemetry stays unknown.",
+        "keyFields": [
+          "endpoint_id",
+          "source_agent_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_checkin_at"
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_process_events",
+        "purpose": "Process telemetry for investigation and hunting.",
+        "keyFields": [
+          "event_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sensitiveFields": [
+          "command_line"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "endpoint_id",
+        "availability": "direct",
+        "api": "GET /web/api/v2.1/agents",
+        "caveat": "UUID is account/site scoped; preserve scope columns in production."
+      },
+      {
+        "sourceField": "computerName",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "hostname",
+        "availability": "optional",
+        "api": "GET /web/api/v2.1/agents",
+        "caveat": "May be empty for decommissioned agents."
+      },
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_detection",
+        "canonicalField": "source_detection_id",
+        "availability": "direct",
+        "api": "GET /web/api/v2.1/threats",
+        "caveat": "Threat ID differs from incident/storyline ID."
+      },
+      {
+        "sourceField": "severity",
+        "canonicalTable": "es_detection",
+        "canonicalField": "severity",
+        "availability": "direct",
+        "api": "GET /web/api/v2.1/threats",
+        "caveat": "Severity mapping should be configuration-driven."
+      },
+      {
+        "sourceField": "processUid",
+        "canonicalTable": "es_process",
+        "canonicalField": "process_id",
+        "availability": "direct",
+        "api": "Threat/Deep Visibility APIs",
+        "caveat": "Deep Visibility retention and licensing affect process history."
+      },
+      {
+        "sourceField": "dstIp",
+        "canonicalTable": "es_network_event",
+        "canonicalField": "remote_ip",
+        "availability": "optional",
+        "api": "Deep Visibility events",
+        "caveat": "Destination domain may not be resolved."
+      },
+      {
+        "sourceField": "cveId",
+        "canonicalTable": "es_vulnerability",
+        "canonicalField": "cve_id",
+        "availability": "direct",
+        "api": "Ranger / Vulnerability module",
+        "caveat": "Module availability varies by package and agent."
+      },
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_response_action",
+        "canonicalField": "source_action_id",
+        "availability": "optional",
+        "api": "POST /web/api/v2.1/agents/actions",
+        "caveat": "Action status may be returned separately from request."
+      },
+      {
+        "sourceField": "value",
+        "canonicalTable": "es_indicator",
+        "canonicalField": "indicator_value",
+        "availability": "normalized",
+        "api": "Threat Intelligence / IOC API",
+        "caveat": "IOC type normalization required."
+      },
+      {
+        "sourceField": "mitreTechnique",
+        "canonicalTable": "es_mitre_technique",
+        "canonicalField": "technique_id",
+        "availability": "direct",
+        "api": "Threats / Deep Visibility",
+        "caveat": "MITRE mapping is not universal across event types."
+      }
+    ],
+    "mitre": [
+      "T1059",
+      "T1003",
+      "T1021",
+      "T1055",
+      "T1486",
+      "T1547"
+    ],
+    "useCases": [
+      {
+        "title": "Executive posture"
+      },
+      {
+        "title": "Detection operations"
+      },
+      {
+        "title": "Risk and exposure"
+      },
+      {
+        "title": "Vulnerability exposure"
+      },
+      {
+        "title": "MITRE ATT&CK coverage"
+      },
+      {
+        "title": "Response and containment"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security",
+    "validation": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/validation/validate_package.py",
+    "references": [
+      "backend/docs/endpoint-security.md",
+      "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/README.md"
+    ]
+  }
+}

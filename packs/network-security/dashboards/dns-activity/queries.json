@@ -1,0 +1,138 @@
+{
+  "dash_id": "dns-activity",
+  "widgets": {
+    "stat-total-requests": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :prev_start_ts AND log_ts < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_ts) AS bucket, count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-requests-per-minute": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :prev_start_ts AND log_ts < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_ts) AS bucket, count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY bucket ORDER BY bucket",
+      "derive": "per_minute",
+      "unit": "/min"
+    },
+    "stat-distinct-domains": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT url_domain) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters",
+      "previous_sql": "SELECT count(DISTINCT url_domain) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :prev_start_ts AND log_ts < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_ts) AS bucket, count(DISTINCT url_domain) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-distinct-clients": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT src_ip) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters",
+      "previous_sql": "SELECT count(DISTINCT src_ip) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :prev_start_ts AND log_ts < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_ts) AS bucket, count(DISTINCT src_ip) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-traffic-type": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN record_type IN ('A', 'AAAA', 'PTR', 'CNAME', 'MX') THEN record_type ELSE 'Other' END AS label, count(*) AS value FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY CASE WHEN record_type IN ('A', 'AAAA', 'PTR', 'CNAME', 'MX') THEN record_type ELSE 'Other' END ORDER BY value DESC"
+    },
+    "trend-dns-queries": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "A",
+          "label": "A"
+        },
+        {
+          "key": "AAAA",
+          "label": "AAAA"
+        },
+        {
+          "key": "PTR",
+          "label": "PTR"
+        },
+        {
+          "key": "CNAME",
+          "label": "CNAME"
+        },
+        {
+          "key": "MX",
+          "label": "MX"
+        },
+        {
+          "key": "Other",
+          "label": "Other"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', log_ts) AS bucket, sum(CASE WHEN record_type = 'A' THEN 1 ELSE 0 END) AS \"A\", sum(CASE WHEN record_type = 'AAAA' THEN 1 ELSE 0 END) AS \"AAAA\", sum(CASE WHEN record_type = 'PTR' THEN 1 ELSE 0 END) AS \"PTR\", sum(CASE WHEN record_type = 'CNAME' THEN 1 ELSE 0 END) AS \"CNAME\", sum(CASE WHEN record_type = 'MX' THEN 1 ELSE 0 END) AS \"MX\", sum(CASE WHEN record_type IS NULL OR record_type NOT IN ('A', 'AAAA', 'PTR', 'CNAME', 'MX') THEN 1 ELSE 0 END) AS \"Other\" FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY date_trunc('hour', log_ts) ORDER BY bucket"
+    },
+    "rank-dns": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "url",
+          "label": "URL",
+          "panels": [
+            {
+              "title": "Total Requests",
+              "sql": "SELECT url_domain AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND url_domain IS NOT NULL AND url_domain <> '' AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "PTR Requests",
+              "sql": "SELECT url_domain AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND url_domain IS NOT NULL AND url_domain <> '' AND record_type = 'PTR' AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "source_ip",
+          "label": "Source IPs",
+          "panels": [
+            {
+              "title": "Total Requests",
+              "sql": "SELECT src_ip AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "PTR Requests",
+              "sql": "SELECT src_ip AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND record_type = 'PTR' AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "source_port",
+          "label": "Source Ports",
+          "panels": [
+            {
+              "title": "Total Requests",
+              "sql": "SELECT CAST(src_port AS STRING) AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND src_port IS NOT NULL AND @filters GROUP BY CAST(src_port AS STRING) ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "PTR Requests",
+              "sql": "SELECT CAST(src_port AS STRING) AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND src_port IS NOT NULL AND record_type = 'PTR' AND @filters GROUP BY CAST(src_port AS STRING) ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "destination_ip",
+          "label": "Dest IPs",
+          "panels": [
+            {
+              "title": "Total Requests",
+              "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "PTR Requests",
+              "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND dest_ip IS NOT NULL AND dest_ip <> '' AND record_type = 'PTR' AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "dns-details-grid": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(log_ts AS STRING) AS timestamp, coalesce(host, '-') AS host, coalesce(src_ip, '-') AS source_ip, CAST(src_port AS STRING) AS source_port, coalesce(url_domain, '-') AS url_domain, CAST(query_count AS STRING) AS query_count, coalesce(record_class, '-') AS record_class, coalesce(record_type, '-') AS record_type, coalesce(flag, '-') AS flag, coalesce(transport, '-') AS transport, coalesce(dest_ip, '-') AS destination_ip, coalesce(message_type, '-') AS message_type, count(*) OVER () AS _total_count FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters ORDER BY log_ts DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

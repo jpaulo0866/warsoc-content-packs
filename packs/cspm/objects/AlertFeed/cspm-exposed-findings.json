@@ -1,0 +1,23 @@
+{
+  "kind": "AlertFeed",
+  "id": "cspm-exposed-findings",
+  "name": "Exposed and exploitable cloud findings",
+  "spec": {
+    "name": "Exposed and exploitable cloud findings",
+    "domain": "cloud-security-posture",
+    "domainLabel": "Cloud Security Posture",
+    "integration": "aws-accounts",
+    "plans": [
+      "aws-host-quarantine"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT finding_id AS alert_id, finding_title AS title, severity, policy_id AS rule_id, CASE WHEN internet_exposed THEN 'T1190' ELSE 'T1078.004' END AS mitre, 'host' AS entity_type, resource_id AS entity_value, resource_id AS asset, CAST(NULL AS STRING) AS source_ip, first_seen_at AS first_seen, last_seen_at AS last_seen, risk_score / 100.0 AS confidence, status AS source_status, remediation_summary AS description FROM warsoc_cspm.cspm_findings WHERE status = 'OPEN' AND severity IN ('CRITICAL', 'HIGH') AND internet_exposed AND exploitable",
+    "description": "Open critical and high cloud posture findings on internet-exposed, exploitable resources across AWS, Azure and GCP.",
+    "dashboards": [
+      "CSPM-GLOBAL-001",
+      "CSPM-*",
+      "AZ-CSPM-*",
+      "GCP-CSPM-*"
+    ]
+  }
+}

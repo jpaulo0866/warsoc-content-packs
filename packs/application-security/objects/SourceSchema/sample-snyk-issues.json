@@ -1,0 +1,78 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-snyk-issues",
+  "name": "Snyk issues",
+  "spec": {
+    "title": "Snyk issues (sample-based)",
+    "vendor": "Snyk",
+    "description": "Fields seen in WarSOC's synthetic Snyk sample: the objects of its issues array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "appsec-snyk",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "issues",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "pkg_name",
+          "type": "string",
+          "path": "pkgName"
+        },
+        {
+          "name": "issue_type",
+          "type": "string",
+          "path": "issueType"
+        },
+        {
+          "name": "identifiers_cve",
+          "type": "string",
+          "path": "identifiers.CVE[0]"
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "path": "version"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "path": "id"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "path": "severity"
+        }
+      ]
+    },
+    "example": "{\"pkgName\": \"org.apache.logging.log4j:log4j-core\", \"issueType\": \"VULN\", \"identifiers\": {\"CVE\": [\"CVE-2021-44228\"]}, \"version\": \"2.14.1\", \"id\": \"snyk-issue-3001\", \"severity\": \"critical\"}",
+    "mappings": [
+      {
+        "table": "warsoc_appsec.appsec_finding",
+        "assignments": [
+          {
+            "column": "source_finding_id",
+            "expr": "id"
+          },
+          {
+            "column": "finding_type",
+            "expr": "issue_type"
+          },
+          {
+            "column": "package_id",
+            "expr": "pkg_name"
+          },
+          {
+            "column": "severity",
+            "expr": "severity"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

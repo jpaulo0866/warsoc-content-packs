@@ -1,0 +1,68 @@
+{
+  "dash_id": "command-center",
+  "widgets": {
+    "panel-1786494336962-0": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT compliance_securitydomain AS domain, count(CASE WHEN compliance_result_updated = 'PASS' THEN 1 END) AS pass_count, count(CASE WHEN compliance_result_updated = 'FAIL' THEN 1 END) AS fail_count, count(CASE WHEN compliance_result_updated = 'UNSCORED' THEN 1 END) AS unscored_count FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_securitydomain IS NOT NULL AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') GROUP BY compliance_securitydomain ORDER BY domain"
+    },
+    "panel-1786494500644-1": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH known_policies AS (SELECT 'WarSOC NIST 800-53' AS policy_name UNION ALL SELECT 'WarSOC PCI-DSS' UNION ALL SELECT 'WarSOC SOX Controls' UNION ALL SELECT 'WarSOC GDPR'), actuals AS (SELECT policy_name, round(avg(CASE WHEN total_control_points_count > 0 THEN passed_control_points_count * 100.0 / total_control_points_count ELSE 0 END), 1) AS pct FROM azure_onapsis.onapsis_compliance_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND status <> 'RUNNING' GROUP BY policy_name) SELECT k.policy_name AS label, coalesce(a.pct, 0.0) AS value FROM known_policies AS k LEFT JOIN actuals AS a ON k.policy_name = a.policy_name ORDER BY value DESC"
+    },
+    "panel-1786494593009-2": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT risk_level AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND risk_level IS NOT NULL GROUP BY risk_level ORDER BY cnt DESC"
+    },
+    "panel-1786494705745-3": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "hostname",
+          "label": "Top Hosts",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT hostname AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT hostname AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "cve",
+          "label": "Top CVEs",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT cve AS label, count(DISTINCT hostname) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY cve ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT cve AS label, count(DISTINCT hostname) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY cve ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "package_name",
+          "label": "Top Packages",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT package_name AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY package_name ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT package_name AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY package_name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

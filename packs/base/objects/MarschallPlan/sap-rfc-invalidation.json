@@ -1,0 +1,63 @@
+{
+  "kind": "MarschallPlan",
+  "id": "sap-rfc-invalidation",
+  "name": "SAP RFC Destination Severing",
+  "spec": {
+    "name": "SAP RFC Destination Severing",
+    "category": "SAP security",
+    "domains": [
+      "sap-security"
+    ],
+    "purpose": "Disable a trusted RFC destination that an attacker uses to pivot between SAP systems.",
+    "trigger": "RFC lateral movement or a compromised SAP system with outgoing trusted destinations.",
+    "severityTrigger": "CRITICAL",
+    "targetType": "sap_rfc_dest",
+    "targetLabel": "RFC destination or source system",
+    "requiredEvidence": [
+      "RFC detection showing the path",
+      "Systems reachable through the destination"
+    ],
+    "preconditions": [
+      "Interfaces depending on the destination are known",
+      "Change window or emergency change approved"
+    ],
+    "steps": [
+      {
+        "name": "Show RFC path and affected systems",
+        "type": "sap_rfc",
+        "description": "Lists the trust path and dependent interfaces.",
+        "rollback": ""
+      },
+      {
+        "name": "Disable destination in SM59",
+        "type": "sap_rfc",
+        "description": "Sets the destination inactive and rotates its trusted credentials.",
+        "rollback": "Reactivate the destination with new credentials."
+      },
+      {
+        "name": "Verify the connection is inactive",
+        "type": "sap_rfc",
+        "description": "Runs a connection test that must fail.",
+        "rollback": ""
+      },
+      {
+        "name": "Record SM20 audit entry",
+        "type": "sap_audit",
+        "description": "Logs the isolation event in the Security Audit Log.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "dual",
+      "approverRoles": [
+        "WarSOCAdmin",
+        "OrganizationAdmin"
+      ],
+      "note": "SAP basis owner and SOC lead both approve."
+    },
+    "dryRunRequired": true,
+    "blastRadius": true,
+    "verification": "The destination's connection test fails and no RFC calls arrive over it.",
+    "estimatedSecs": 25
+  }
+}

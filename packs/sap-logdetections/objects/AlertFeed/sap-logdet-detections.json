@@ -1,0 +1,20 @@
+{
+  "kind": "AlertFeed",
+  "id": "sap-logdet-detections",
+  "name": "SAP logfile detections (LogDetections)",
+  "spec": {
+    "name": "SAP logfile detections (LogDetections)",
+    "domain": "sap-security",
+    "domainLabel": "SAP Security",
+    "plans": [
+      "sap-user-lockout"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT event_id AS alert_id, detection_title AS title, detection_severity AS severity, detection_id AS rule_id, CASE split_part(detection_id, '-', 1) WHEN 'UAS' THEN 'T1110' WHEN 'AUT' THEN 'T1078.003' WHEN 'RFC' THEN 'T1021' WHEN 'DAT' THEN 'T1005' WHEN 'TRN' THEN 'T1195' WHEN 'ABP' THEN 'T1059' WHEN 'HDB' THEN 'T1078' WHEN 'WEB' THEN 'T1190' WHEN 'JOB' THEN 'T1053' WHEN 'INT' THEN 'T1565' WHEN 'CFG' THEN 'T1562' WHEN 'GRC' THEN 'T1078' WHEN 'NET' THEN 'T1071' WHEN 'XDR' THEN 'T1059' WHEN 'CLD' THEN 'T1530' WHEN 'UBA' THEN 'T1078' WHEN 'CMP' THEN 'T1562' WHEN 'SCI' THEN 'T1078' ELSE 'T1078' END AS mitre, CASE WHEN user_id IS NOT NULL AND user_id <> '' THEN 'user' WHEN src_ip IS NOT NULL AND src_ip <> '' THEN 'ip' ELSE 'sid' END AS entity_type, CASE WHEN user_id IS NOT NULL AND user_id <> '' THEN user_id WHEN src_ip IS NOT NULL AND src_ip <> '' THEN src_ip ELSE sid END AS entity_value, host AS asset, src_ip AS source_ip, event_time AS first_seen, event_time AS last_seen, 0.9 AS confidence, outcome AS source_status, sid || ' ' || sap_component || ' (' || source_id || '): ' || coalesce(message, '') AS description FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL",
+    "description": "Detections found in the normalized SAP logfiles of every SAP system: audit, gateway, ICM, Web Dispatcher, HANA, Java, transport, network and configuration logs.",
+    "dashboards": [
+      "sap-logdet-module-matrix",
+      "sap-logdet-*"
+    ]
+  }
+}

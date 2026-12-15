@@ -1,0 +1,3104 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-abp",
+  "name": "Dataset: SAP ABP (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP ABP (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP ABP (Focused Run) (22 tables: warsoc_mock_abp._import_metadata, warsoc_mock_abp.sap_abap_source_scans, warsoc_mock_abp.sap_abp_detection_evidence, warsoc_mock_abp.sap_abp_detection_results, warsoc_mock_abp.sap_abp_scenario_ground_truth, warsoc_mock_abp.sap_approved_os_paths, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:15 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-abp",
+      "name": "Dataset: SAP ABP (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-_import_metadata",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/_import_metadata/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "metadata_key",
+                "type": "string"
+              },
+              {
+                "name": "metadata_value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-_import_metadata",
+          "type": "map",
+          "inputs": [
+            "in-_import_metadata"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_abp._import_metadata",
+            "assignments": [
+              {
+                "column": "metadata_key",
+                "expr": "metadata_key"
+              },
+              {
+                "column": "metadata_value",
+                "expr": "metadata_value"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-_import_metadata",
+          "type": "output.table",
+          "inputs": [
+            "map-_import_metadata"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_abp._import_metadata",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_abap_source_scans",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_abap_source_scans/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "source_scan_id",
+                "type": "string"
+              },
+              {
+                "name": "scan_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "include_name",
+                "type": "string"
+              },
+              {
+                "name": "package_name",
+                "type": "string"
+              },
+              {
+                "name": "source_hash",
+                "type": "string"
+              },
+              {
+                "name": "line_count",
+                "type": "bigint"
+              },
+              {
+                "name": "source_text",
+                "type": "string"
+              },
+              {
+                "name": "scanner_status",
+                "type": "string"
+              },
+              {
+                "name": "transport_request",
+                "type": "string"
+              },
+              {
+                "name": "developer",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_abap_source_scans",
+          "type": "map",
+          "inputs": [
+            "in-sap_abap_source_scans"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abap_source_scans",
+            "assignments": [
+              {
+                "column": "source_scan_id",
+                "expr": "source_scan_id"
+              },
+              {
+                "column": "scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "include_name",
+                "expr": "include_name"
+              },
+              {
+                "column": "package_name",
+                "expr": "package_name"
+              },
+              {
+                "column": "source_hash",
+                "expr": "source_hash"
+              },
+              {
+                "column": "line_count",
+                "expr": "line_count"
+              },
+              {
+                "column": "source_text",
+                "expr": "source_text"
+              },
+              {
+                "column": "scanner_status",
+                "expr": "scanner_status"
+              },
+              {
+                "column": "transport_request",
+                "expr": "transport_request"
+              },
+              {
+                "column": "developer",
+                "expr": "developer"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_abap_source_scans",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_abap_source_scans"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abap_source_scans",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_abp_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_abp_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "entity_type",
+                "type": "string"
+              },
+              {
+                "name": "entity_value",
+                "type": "string"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_abp_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-sap_abp_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "column": "entity_value",
+                "expr": "entity_value"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_abp_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_abp_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_abp_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_abp_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "first_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "event_count",
+                "type": "bigint"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "exception_match",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_abp_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-sap_abp_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_time",
+                "expr": "detection_time"
+              },
+              {
+                "column": "first_event_time",
+                "expr": "first_event_time"
+              },
+              {
+                "column": "last_event_time",
+                "expr": "last_event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "event_count",
+                "expr": "event_count"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "exception_match",
+                "expr": "exception_match"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_abp_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_abp_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_abp_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_abp_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ground_truth_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "scenario_notes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_abp_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-sap_abp_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "ground_truth_id",
+                "expr": "ground_truth_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "scenario_notes",
+                "expr": "scenario_notes"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_abp_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_abp_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_abp_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_approved_os_paths",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_approved_os_paths/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "path_rule_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "path_prefix",
+                "type": "string"
+              },
+              {
+                "name": "allowed_operations",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "business_reason",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_approved_os_paths",
+          "type": "map",
+          "inputs": [
+            "in-sap_approved_os_paths"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_approved_os_paths",
+            "assignments": [
+              {
+                "column": "path_rule_id",
+                "expr": "path_rule_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "path_prefix",
+                "expr": "path_prefix"
+              },
+              {
+                "column": "allowed_operations",
+                "expr": "allowed_operations"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "business_reason",
+                "expr": "business_reason"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_approved_os_paths",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_approved_os_paths"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_approved_os_paths",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_approved_outbound",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_approved_outbound/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "allowlist_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "approved_domain",
+                "type": "string"
+              },
+              {
+                "name": "approved_program",
+                "type": "string"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "business_reason",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_approved_outbound",
+          "type": "map",
+          "inputs": [
+            "in-sap_approved_outbound"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_approved_outbound",
+            "assignments": [
+              {
+                "column": "allowlist_id",
+                "expr": "allowlist_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "approved_domain",
+                "expr": "approved_domain"
+              },
+              {
+                "column": "approved_program",
+                "expr": "approved_program"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "business_reason",
+                "expr": "business_reason"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_approved_outbound",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_approved_outbound"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_approved_outbound",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "system_name",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "component",
+                "type": "string"
+              },
+              {
+                "name": "business_domain",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "timezone",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "component",
+                "expr": "component"
+              },
+              {
+                "column": "business_domain",
+                "expr": "business_domain"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "timezone",
+                "expr": "timezone"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_atc_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_atc_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "scan_id",
+                "type": "string"
+              },
+              {
+                "name": "scan_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "check_week",
+                "type": "date"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "package_name",
+                "type": "string"
+              },
+              {
+                "name": "check_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "priority",
+                "type": "bigint"
+              },
+              {
+                "name": "line_number",
+                "type": "bigint"
+              },
+              {
+                "name": "message",
+                "type": "string"
+              },
+              {
+                "name": "related_table",
+                "type": "string"
+              },
+              {
+                "name": "authorization_object",
+                "type": "string"
+              },
+              {
+                "name": "source_extract",
+                "type": "string"
+              },
+              {
+                "name": "dynamic_input",
+                "type": "boolean"
+              },
+              {
+                "name": "finding_status",
+                "type": "string"
+              },
+              {
+                "name": "exemption_id",
+                "type": "string"
+              },
+              {
+                "name": "transport_request",
+                "type": "string"
+              },
+              {
+                "name": "developer",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_atc_findings",
+          "type": "map",
+          "inputs": [
+            "in-sap_atc_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_atc_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "scan_id",
+                "expr": "scan_id"
+              },
+              {
+                "column": "scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "column": "check_week",
+                "expr": "check_week"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "package_name",
+                "expr": "package_name"
+              },
+              {
+                "column": "check_id",
+                "expr": "check_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "line_number",
+                "expr": "line_number"
+              },
+              {
+                "column": "message",
+                "expr": "message"
+              },
+              {
+                "column": "related_table",
+                "expr": "related_table"
+              },
+              {
+                "column": "authorization_object",
+                "expr": "authorization_object"
+              },
+              {
+                "column": "source_extract",
+                "expr": "source_extract"
+              },
+              {
+                "column": "dynamic_input",
+                "expr": "dynamic_input"
+              },
+              {
+                "column": "finding_status",
+                "expr": "finding_status"
+              },
+              {
+                "column": "exemption_id",
+                "expr": "exemption_id"
+              },
+              {
+                "column": "transport_request",
+                "expr": "transport_request"
+              },
+              {
+                "column": "developer",
+                "expr": "developer"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_atc_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_atc_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_atc_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_dataset_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_dataset_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "dataset_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "logical_file_name",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "operation",
+                "type": "string"
+              },
+              {
+                "name": "bytes_processed",
+                "type": "bigint"
+              },
+              {
+                "name": "application_server",
+                "type": "string"
+              },
+              {
+                "name": "success",
+                "type": "boolean"
+              },
+              {
+                "name": "approved_path_match",
+                "type": "boolean"
+              },
+              {
+                "name": "transport_request",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_dataset_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_dataset_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_dataset_events",
+            "assignments": [
+              {
+                "column": "dataset_event_id",
+                "expr": "dataset_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "logical_file_name",
+                "expr": "logical_file_name"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "operation",
+                "expr": "operation"
+              },
+              {
+                "column": "bytes_processed",
+                "expr": "bytes_processed"
+              },
+              {
+                "column": "application_server",
+                "expr": "application_server"
+              },
+              {
+                "column": "success",
+                "expr": "success"
+              },
+              {
+                "column": "approved_path_match",
+                "expr": "approved_path_match"
+              },
+              {
+                "column": "transport_request",
+                "expr": "transport_request"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_dataset_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_dataset_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_dataset_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_icm_outbound_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_icm_outbound_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "http_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "calling_program",
+                "type": "string"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "target_url",
+                "type": "string"
+              },
+              {
+                "name": "target_domain",
+                "type": "string"
+              },
+              {
+                "name": "target_ip",
+                "type": "string"
+              },
+              {
+                "name": "target_port",
+                "type": "bigint"
+              },
+              {
+                "name": "response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_sent",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_received",
+                "type": "bigint"
+              },
+              {
+                "name": "tls_used",
+                "type": "boolean"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "correlation_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_icm_outbound_log",
+          "type": "map",
+          "inputs": [
+            "in-sap_icm_outbound_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_icm_outbound_log",
+            "assignments": [
+              {
+                "column": "http_event_id",
+                "expr": "http_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "calling_program",
+                "expr": "calling_program"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "target_url",
+                "expr": "target_url"
+              },
+              {
+                "column": "target_domain",
+                "expr": "target_domain"
+              },
+              {
+                "column": "target_ip",
+                "expr": "target_ip"
+              },
+              {
+                "column": "target_port",
+                "expr": "target_port"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "bytes_sent",
+                "expr": "bytes_sent"
+              },
+              {
+                "column": "bytes_received",
+                "expr": "bytes_received"
+              },
+              {
+                "column": "tls_used",
+                "expr": "tls_used"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "correlation_id",
+                "expr": "correlation_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_icm_outbound_log",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_icm_outbound_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_icm_outbound_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_identity_master",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_identity_master/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "display_name",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "manager",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_identity_master",
+          "type": "map",
+          "inputs": [
+            "in-sap_identity_master"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_identity_master",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "privileged",
+                "expr": "privileged"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "manager",
+                "expr": "manager"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_identity_master",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_identity_master"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_identity_master",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_logical_file_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_logical_file_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "config_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "logical_file_name",
+                "type": "string"
+              },
+              {
+                "name": "logical_path_name",
+                "type": "string"
+              },
+              {
+                "name": "physical_path_template",
+                "type": "string"
+              },
+              {
+                "name": "operating_system",
+                "type": "string"
+              },
+              {
+                "name": "client_dependent",
+                "type": "boolean"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "change_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_logical_file_config",
+          "type": "map",
+          "inputs": [
+            "in-sap_logical_file_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_logical_file_config",
+            "assignments": [
+              {
+                "column": "config_id",
+                "expr": "config_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "logical_file_name",
+                "expr": "logical_file_name"
+              },
+              {
+                "column": "logical_path_name",
+                "expr": "logical_path_name"
+              },
+              {
+                "column": "physical_path_template",
+                "expr": "physical_path_template"
+              },
+              {
+                "column": "operating_system",
+                "expr": "operating_system"
+              },
+              {
+                "column": "client_dependent",
+                "expr": "client_dependent"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "change_time",
+                "expr": "change_time"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_logical_file_config",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_logical_file_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_logical_file_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_os_command_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_os_command_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "command_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "call_type",
+                "type": "string"
+              },
+              {
+                "name": "command_name",
+                "type": "string"
+              },
+              {
+                "name": "command_arguments",
+                "type": "string"
+              },
+              {
+                "name": "os_user",
+                "type": "string"
+              },
+              {
+                "name": "host_name",
+                "type": "string"
+              },
+              {
+                "name": "exit_code",
+                "type": "bigint"
+              },
+              {
+                "name": "approved",
+                "type": "boolean"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              },
+              {
+                "name": "success",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_os_command_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_os_command_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_os_command_events",
+            "assignments": [
+              {
+                "column": "command_event_id",
+                "expr": "command_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "call_type",
+                "expr": "call_type"
+              },
+              {
+                "column": "command_name",
+                "expr": "command_name"
+              },
+              {
+                "column": "command_arguments",
+                "expr": "command_arguments"
+              },
+              {
+                "column": "os_user",
+                "expr": "os_user"
+              },
+              {
+                "column": "host_name",
+                "expr": "host_name"
+              },
+              {
+                "column": "exit_code",
+                "expr": "exit_code"
+              },
+              {
+                "column": "approved",
+                "expr": "approved"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "column": "success",
+                "expr": "success"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_os_command_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_os_command_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_os_command_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_program_blacklist",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_program_blacklist/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "blacklist_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "reason_category",
+                "type": "string"
+              },
+              {
+                "name": "decommission_date",
+                "type": "date"
+              },
+              {
+                "name": "effective_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "effective_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "replacement_program",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_program_blacklist",
+          "type": "map",
+          "inputs": [
+            "in-sap_program_blacklist"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_program_blacklist",
+            "assignments": [
+              {
+                "column": "blacklist_id",
+                "expr": "blacklist_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "reason_category",
+                "expr": "reason_category"
+              },
+              {
+                "column": "decommission_date",
+                "expr": "decommission_date"
+              },
+              {
+                "column": "effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "column": "effective_to",
+                "expr": "effective_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "replacement_program",
+                "expr": "replacement_program"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_program_blacklist",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_program_blacklist"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_program_blacklist",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_program_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_program_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "program_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "program_type",
+                "type": "string"
+              },
+              {
+                "name": "package_name",
+                "type": "string"
+              },
+              {
+                "name": "namespace_type",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              },
+              {
+                "name": "production_reachable",
+                "type": "boolean"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "last_changed",
+                "type": "string"
+              },
+              {
+                "name": "source_hash",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_program_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_program_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_program_catalog",
+            "assignments": [
+              {
+                "column": "program_id",
+                "expr": "program_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "program_type",
+                "expr": "program_type"
+              },
+              {
+                "column": "package_name",
+                "expr": "package_name"
+              },
+              {
+                "column": "namespace_type",
+                "expr": "namespace_type"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              },
+              {
+                "column": "production_reachable",
+                "expr": "production_reachable"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "last_changed",
+                "expr": "last_changed"
+              },
+              {
+                "column": "source_hash",
+                "expr": "source_hash"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_program_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_program_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_program_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_secret_patterns",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_secret_patterns/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "pattern_id",
+                "type": "string"
+              },
+              {
+                "name": "pattern_name",
+                "type": "string"
+              },
+              {
+                "name": "regex_pattern",
+                "type": "string"
+              },
+              {
+                "name": "secret_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "updated_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_secret_patterns",
+          "type": "map",
+          "inputs": [
+            "in-sap_secret_patterns"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_secret_patterns",
+            "assignments": [
+              {
+                "column": "pattern_id",
+                "expr": "pattern_id"
+              },
+              {
+                "column": "pattern_name",
+                "expr": "pattern_name"
+              },
+              {
+                "column": "regex_pattern",
+                "expr": "regex_pattern"
+              },
+              {
+                "column": "secret_type",
+                "expr": "secret_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              },
+              {
+                "column": "version",
+                "expr": "version"
+              },
+              {
+                "column": "updated_time",
+                "expr": "updated_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_secret_patterns",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_secret_patterns"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_secret_patterns",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_sensitive_tables",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_sensitive_tables/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "table_id",
+                "type": "string"
+              },
+              {
+                "name": "table_name",
+                "type": "string"
+              },
+              {
+                "name": "data_domain",
+                "type": "string"
+              },
+              {
+                "name": "sensitivity",
+                "type": "string"
+              },
+              {
+                "name": "required_auth_object",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_sensitive_tables",
+          "type": "map",
+          "inputs": [
+            "in-sap_sensitive_tables"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_sensitive_tables",
+            "assignments": [
+              {
+                "column": "table_id",
+                "expr": "table_id"
+              },
+              {
+                "column": "table_name",
+                "expr": "table_name"
+              },
+              {
+                "column": "data_domain",
+                "expr": "data_domain"
+              },
+              {
+                "column": "sensitivity",
+                "expr": "sensitivity"
+              },
+              {
+                "column": "required_auth_object",
+                "expr": "required_auth_object"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_sensitive_tables",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_sensitive_tables"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_sensitive_tables",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_shortdump_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_shortdump_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "dump_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "runtime_error",
+                "type": "string"
+              },
+              {
+                "name": "exception_class",
+                "type": "string"
+              },
+              {
+                "name": "termination_point",
+                "type": "string"
+              },
+              {
+                "name": "work_process",
+                "type": "string"
+              },
+              {
+                "name": "application_server",
+                "type": "string"
+              },
+              {
+                "name": "memory_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "source_channel",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "support_package_activity",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_shortdump_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_shortdump_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_shortdump_events",
+            "assignments": [
+              {
+                "column": "dump_id",
+                "expr": "dump_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "runtime_error",
+                "expr": "runtime_error"
+              },
+              {
+                "column": "exception_class",
+                "expr": "exception_class"
+              },
+              {
+                "column": "termination_point",
+                "expr": "termination_point"
+              },
+              {
+                "column": "work_process",
+                "expr": "work_process"
+              },
+              {
+                "column": "application_server",
+                "expr": "application_server"
+              },
+              {
+                "column": "memory_bytes",
+                "expr": "memory_bytes"
+              },
+              {
+                "column": "source_channel",
+                "expr": "source_channel"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "support_package_activity",
+                "expr": "support_package_activity"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_shortdump_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_shortdump_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_shortdump_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_source_pattern_matches",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_source_pattern_matches/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "match_id",
+                "type": "string"
+              },
+              {
+                "name": "match_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_scan_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "pattern_id",
+                "type": "string"
+              },
+              {
+                "name": "line_number",
+                "type": "bigint"
+              },
+              {
+                "name": "matched_excerpt",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "disposition",
+                "type": "string"
+              },
+              {
+                "name": "credential_rotated",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_source_pattern_matches",
+          "type": "map",
+          "inputs": [
+            "in-sap_source_pattern_matches"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_source_pattern_matches",
+            "assignments": [
+              {
+                "column": "match_id",
+                "expr": "match_id"
+              },
+              {
+                "column": "match_time",
+                "expr": "match_time"
+              },
+              {
+                "column": "source_scan_id",
+                "expr": "source_scan_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "pattern_id",
+                "expr": "pattern_id"
+              },
+              {
+                "column": "line_number",
+                "expr": "line_number"
+              },
+              {
+                "column": "matched_excerpt",
+                "expr": "matched_excerpt"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "disposition",
+                "expr": "disposition"
+              },
+              {
+                "column": "credential_rotated",
+                "expr": "credential_rotated"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_source_pattern_matches",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_source_pattern_matches"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_source_pattern_matches",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_stad_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_stad_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "execution_type",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "response_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "cpu_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "db_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "success",
+                "type": "boolean"
+              },
+              {
+                "name": "transport_request",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_stad_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_stad_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_stad_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "execution_type",
+                "expr": "execution_type"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "response_time_ms",
+                "expr": "response_time_ms"
+              },
+              {
+                "column": "cpu_time_ms",
+                "expr": "cpu_time_ms"
+              },
+              {
+                "column": "db_time_ms",
+                "expr": "db_time_ms"
+              },
+              {
+                "column": "success",
+                "expr": "success"
+              },
+              {
+                "column": "transport_request",
+                "expr": "transport_request"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_stad_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_stad_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_stad_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_threat_intel_indicators",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_abp/sap_threat_intel_indicators/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "indicator_type",
+                "type": "string"
+              },
+              {
+                "name": "indicator_value",
+                "type": "string"
+              },
+              {
+                "name": "threat_type",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_threat_intel_indicators",
+          "type": "map",
+          "inputs": [
+            "in-sap_threat_intel_indicators"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_threat_intel_indicators",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "indicator_type",
+                "expr": "indicator_type"
+              },
+              {
+                "column": "indicator_value",
+                "expr": "indicator_value"
+              },
+              {
+                "column": "threat_type",
+                "expr": "threat_type"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_threat_intel_indicators",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_threat_intel_indicators"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_abp.sap_threat_intel_indicators",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:15"
+      }
+    }
+  }
+}

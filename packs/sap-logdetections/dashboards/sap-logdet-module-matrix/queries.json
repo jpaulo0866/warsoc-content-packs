@@ -1,0 +1,96 @@
+{
+  "dash_id": "sap-logdet-module-matrix",
+  "widgets": {
+    "logdet-total-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "logdet-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT detection_id) FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT detection_id) AS cnt FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "logdet-high-risk": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE severity IN ('HIGH', 'CRITICAL') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE severity IN ('HIGH', 'CRITICAL') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "logdet-systems": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sid) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT sid) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-summary": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT split_part(detection_id, '-', 1) AS label, count(DISTINCT detection_id) AS value FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC"
+    },
+    "sid-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid AS label, count(DISTINCT detection_id) AS value FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid ORDER BY value DESC"
+    },
+    "sid-health": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid AS x, sap_component AS y, (count(CASE WHEN severity = 'CRITICAL' THEN 1 END) * 3 + count(CASE WHEN severity = 'HIGH' THEN 1 END) * 2 + count(CASE WHEN severity = 'MEDIUM' THEN 1 END)) AS value FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid, sap_component ORDER BY value DESC"
+    },
+    "sid-health-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT health_status AS label, count(*) AS value FROM (SELECT sid, CASE WHEN count(CASE WHEN severity = 'CRITICAL' THEN 1 END) > 0 THEN 'Critical' WHEN count(CASE WHEN severity = 'HIGH' THEN 1 END) > 0 THEN 'At risk' ELSE 'Healthy' END AS health_status FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid) AS health GROUP BY health_status ORDER BY value DESC"
+    },
+    "top-sid-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid || ' \u00b7 ' || coalesce(host, 'Unknown host') || ' \u00b7 ' || detection_id AS label, count(*) AS value FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY label ORDER BY value DESC LIMIT 12"
+    },
+    "module-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": {
+        "critical": "#991b1b",
+        "high": "#ea580c",
+        "medium": "#f59e0b",
+        "low": "#64748b"
+      },
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical",
+          "color": "#991b1b"
+        },
+        {
+          "key": "high",
+          "label": "High",
+          "color": "#ea580c"
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "low",
+          "label": "Low",
+          "color": "#64748b"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN severity = 'MEDIUM' THEN 1 END) AS medium, count(CASE WHEN severity = 'LOW' THEN 1 END) AS low FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, environment, split_part(detection_id, '-', 1) AS module_code, detection_id, detection_title, source_id, event_category, action, outcome, severity, user_id, src_ip, raw_file, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

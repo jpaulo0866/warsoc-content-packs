@@ -1,0 +1,78 @@
+{
+  "kind": "Integration",
+  "id": "sap-frun-uas",
+  "name": "SAP Focused Run — User Activity Security",
+  "spec": {
+    "name": "SAP Focused Run — User Activity Security",
+    "domain": "sap-security",
+    "domainLabel": "SAP Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "sap-uas-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Field mappings live in the module's schema and metadata files; this card lists the detection table only."
+    ],
+    "vendor": "SAP",
+    "module": "UAS",
+    "description": "SAP Focused Run User Activity Security (UAS) module package: audit, configuration and activity data from SAP systems with WarSOC detections and evidence.",
+    "sourceType": "file_import",
+    "ingestion": [
+      "file_import",
+      "rest_api",
+      "syslog"
+    ],
+    "formats": [
+      "CSV",
+      "JSON",
+      "Syslog"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "sap_frun.uas_detection_results",
+        "purpose": "UAS detection results with severity, entity and use case.",
+        "keyFields": [
+          "detection_id",
+          "system_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "alert_time",
+        "relationships": [
+          "sap_frun.*_detection_evidence → evidence per detection",
+          "cross-module Gold views (ADR-0008)"
+        ],
+        "qualityRules": [
+          "fixed-date package rolled toward now (ADR-0005)"
+        ]
+      }
+    ],
+    "mappings": [],
+    "detectionModules": [
+      "UAS"
+    ],
+    "mitre": [
+      "T1078",
+      "T1110"
+    ],
+    "useCases": [
+      {
+        "title": "Module detections and evidence"
+      },
+      {
+        "title": "Cross-module correlation"
+      },
+      {
+        "title": "SAP baselines and entity context"
+      }
+    ],
+    "samplePackage": "backend/assets/sap_frun_uas_dataset",
+    "references": [
+      "docs/SAP_FRUN_UAS_Full_Sample_Dataset_and_Data_Structure/"
+    ]
+  }
+}

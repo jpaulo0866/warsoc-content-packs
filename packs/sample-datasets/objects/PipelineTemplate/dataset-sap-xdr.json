@@ -1,0 +1,3374 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-xdr",
+  "name": "Dataset: SAP XDR (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP XDR (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP XDR (Focused Run) (24 tables: warsoc_mock_xdr.crowdstrike_alerts, warsoc_mock_xdr.cyberark_auth_log, warsoc_mock_xdr.endpoint_device_inventory, warsoc_mock_xdr.fiori_access_log, warsoc_mock_xdr.geoip_enrichment, warsoc_mock_xdr.logserv_netflow, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:45 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-xdr",
+      "name": "Dataset: SAP XDR (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-crowdstrike_alerts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/crowdstrike_alerts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "alert_id",
+                "type": "string"
+              },
+              {
+                "name": "alert_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "tactic",
+                "type": "string"
+              },
+              {
+                "name": "technique",
+                "type": "string"
+              },
+              {
+                "name": "process_name",
+                "type": "string"
+              },
+              {
+                "name": "process_path",
+                "type": "string"
+              },
+              {
+                "name": "command_line",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "detection_name",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-crowdstrike_alerts",
+          "type": "map",
+          "inputs": [
+            "in-crowdstrike_alerts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.crowdstrike_alerts",
+            "assignments": [
+              {
+                "column": "alert_id",
+                "expr": "alert_id"
+              },
+              {
+                "column": "alert_time",
+                "expr": "alert_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "tactic",
+                "expr": "tactic"
+              },
+              {
+                "column": "technique",
+                "expr": "technique"
+              },
+              {
+                "column": "process_name",
+                "expr": "process_name"
+              },
+              {
+                "column": "process_path",
+                "expr": "process_path"
+              },
+              {
+                "column": "command_line",
+                "expr": "command_line"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-crowdstrike_alerts",
+          "type": "output.table",
+          "inputs": [
+            "map-crowdstrike_alerts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.crowdstrike_alerts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-cyberark_auth_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/cyberark_auth_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "auth_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "auth_type",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "target_system",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-cyberark_auth_log",
+          "type": "map",
+          "inputs": [
+            "in-cyberark_auth_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.cyberark_auth_log",
+            "assignments": [
+              {
+                "column": "auth_event_id",
+                "expr": "auth_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "auth_type",
+                "expr": "auth_type"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-cyberark_auth_log",
+          "type": "output.table",
+          "inputs": [
+            "map-cyberark_auth_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.cyberark_auth_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-endpoint_device_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/endpoint_device_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "device_type",
+                "type": "string"
+              },
+              {
+                "name": "operating_system",
+                "type": "string"
+              },
+              {
+                "name": "managed_status",
+                "type": "string"
+              },
+              {
+                "name": "edr_status",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-endpoint_device_inventory",
+          "type": "map",
+          "inputs": [
+            "in-endpoint_device_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.endpoint_device_inventory",
+            "assignments": [
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "device_type",
+                "expr": "device_type"
+              },
+              {
+                "column": "operating_system",
+                "expr": "operating_system"
+              },
+              {
+                "column": "managed_status",
+                "expr": "managed_status"
+              },
+              {
+                "column": "edr_status",
+                "expr": "edr_status"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-endpoint_device_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-endpoint_device_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.endpoint_device_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-fiori_access_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/fiori_access_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "access_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "resource_path",
+                "type": "string"
+              },
+              {
+                "name": "http_status",
+                "type": "string"
+              },
+              {
+                "name": "auth_result",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-fiori_access_log",
+          "type": "map",
+          "inputs": [
+            "in-fiori_access_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.fiori_access_log",
+            "assignments": [
+              {
+                "column": "access_event_id",
+                "expr": "access_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "resource_path",
+                "expr": "resource_path"
+              },
+              {
+                "column": "http_status",
+                "expr": "http_status"
+              },
+              {
+                "column": "auth_result",
+                "expr": "auth_result"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-fiori_access_log",
+          "type": "output.table",
+          "inputs": [
+            "map-fiori_access_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.fiori_access_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-geoip_enrichment",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/geoip_enrichment/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "country_code",
+                "type": "string"
+              },
+              {
+                "name": "country_name",
+                "type": "string"
+              },
+              {
+                "name": "city",
+                "type": "string"
+              },
+              {
+                "name": "latitude",
+                "type": "double"
+              },
+              {
+                "name": "longitude",
+                "type": "double"
+              },
+              {
+                "name": "asn",
+                "type": "string"
+              },
+              {
+                "name": "is_vpn",
+                "type": "boolean"
+              },
+              {
+                "name": "is_tor",
+                "type": "boolean"
+              },
+              {
+                "name": "updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-geoip_enrichment",
+          "type": "map",
+          "inputs": [
+            "in-geoip_enrichment"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.geoip_enrichment",
+            "assignments": [
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "country_code",
+                "expr": "country_code"
+              },
+              {
+                "column": "country_name",
+                "expr": "country_name"
+              },
+              {
+                "column": "city",
+                "expr": "city"
+              },
+              {
+                "column": "latitude",
+                "expr": "latitude"
+              },
+              {
+                "column": "longitude",
+                "expr": "longitude"
+              },
+              {
+                "column": "asn",
+                "expr": "asn"
+              },
+              {
+                "column": "is_vpn",
+                "expr": "is_vpn"
+              },
+              {
+                "column": "is_tor",
+                "expr": "is_tor"
+              },
+              {
+                "column": "updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-geoip_enrichment",
+          "type": "output.table",
+          "inputs": [
+            "map-geoip_enrichment"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.geoip_enrichment",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_netflow",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/logserv_netflow/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "tcp_flags",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "bytes_total",
+                "type": "bigint"
+              },
+              {
+                "name": "duration_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "connection_state",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_netflow",
+          "type": "map",
+          "inputs": [
+            "in-logserv_netflow"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.logserv_netflow",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "tcp_flags",
+                "expr": "tcp_flags"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "bytes_total",
+                "expr": "bytes_total"
+              },
+              {
+                "column": "duration_ms",
+                "expr": "duration_ms"
+              },
+              {
+                "column": "connection_state",
+                "expr": "connection_state"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_netflow",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_netflow"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.logserv_netflow",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_proxy_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/logserv_proxy_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "proxy_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_url",
+                "type": "string"
+              },
+              {
+                "name": "dst_domain",
+                "type": "string"
+              },
+              {
+                "name": "method",
+                "type": "string"
+              },
+              {
+                "name": "http_status",
+                "type": "string"
+              },
+              {
+                "name": "bytes_sent",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_received",
+                "type": "bigint"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_proxy_events",
+          "type": "map",
+          "inputs": [
+            "in-logserv_proxy_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.logserv_proxy_events",
+            "assignments": [
+              {
+                "column": "proxy_event_id",
+                "expr": "proxy_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "dst_url",
+                "expr": "dst_url"
+              },
+              {
+                "column": "dst_domain",
+                "expr": "dst_domain"
+              },
+              {
+                "column": "method",
+                "expr": "method"
+              },
+              {
+                "column": "http_status",
+                "expr": "http_status"
+              },
+              {
+                "column": "bytes_sent",
+                "expr": "bytes_sent"
+              },
+              {
+                "column": "bytes_received",
+                "expr": "bytes_received"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_proxy_events",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_proxy_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.logserv_proxy_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-onapsis_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/onapsis_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "cvss_score",
+                "type": "double"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "component",
+                "type": "string"
+              },
+              {
+                "name": "cve_id",
+                "type": "string"
+              },
+              {
+                "name": "exploit_available",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "date"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-onapsis_findings",
+          "type": "map",
+          "inputs": [
+            "in-onapsis_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.onapsis_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "cvss_score",
+                "expr": "cvss_score"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "component",
+                "expr": "component"
+              },
+              {
+                "column": "cve_id",
+                "expr": "cve_id"
+              },
+              {
+                "column": "exploit_available",
+                "expr": "exploit_available"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-onapsis_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-onapsis_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.onapsis_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_active_sessions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_active_sessions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "session_snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "session_start",
+                "type": "string"
+              },
+              {
+                "name": "last_activity_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "logon_type",
+                "type": "string"
+              },
+              {
+                "name": "is_external",
+                "type": "boolean"
+              },
+              {
+                "name": "session_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_active_sessions",
+          "type": "map",
+          "inputs": [
+            "in-sap_active_sessions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_active_sessions",
+            "assignments": [
+              {
+                "column": "session_snapshot_id",
+                "expr": "session_snapshot_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "session_start",
+                "expr": "session_start"
+              },
+              {
+                "column": "last_activity_at",
+                "expr": "last_activity_at"
+              },
+              {
+                "column": "logon_type",
+                "expr": "logon_type"
+              },
+              {
+                "column": "is_external",
+                "expr": "is_external"
+              },
+              {
+                "column": "session_status",
+                "expr": "session_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_active_sessions",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_active_sessions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_active_sessions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "asset_class",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_audit_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_audit_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "message_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "table_name",
+                "type": "string"
+              },
+              {
+                "name": "record_count",
+                "type": "bigint"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "details",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_audit_log",
+          "type": "map",
+          "inputs": [
+            "in-sap_audit_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_audit_log",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "message_id",
+                "expr": "message_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "table_name",
+                "expr": "table_name"
+              },
+              {
+                "column": "record_count",
+                "expr": "record_count"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "details",
+                "expr": "details"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_audit_log",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_audit_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_audit_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_basis_admin_ip_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_basis_admin_ip_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "history_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_user",
+                "type": "string"
+              },
+              {
+                "name": "known_ip",
+                "type": "string"
+              },
+              {
+                "name": "country",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "date"
+              },
+              {
+                "name": "last_seen",
+                "type": "date"
+              },
+              {
+                "name": "observation_count",
+                "type": "bigint"
+              },
+              {
+                "name": "is_trusted",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_basis_admin_ip_history",
+          "type": "map",
+          "inputs": [
+            "in-sap_basis_admin_ip_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_basis_admin_ip_history",
+            "assignments": [
+              {
+                "column": "history_id",
+                "expr": "history_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "known_ip",
+                "expr": "known_ip"
+              },
+              {
+                "column": "country",
+                "expr": "country"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "observation_count",
+                "expr": "observation_count"
+              },
+              {
+                "column": "is_trusted",
+                "expr": "is_trusted"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_basis_admin_ip_history",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_basis_admin_ip_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_basis_admin_ip_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_host_ip_map",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_host_ip_map/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "host_ip",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "host_role",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_host_ip_map",
+          "type": "map",
+          "inputs": [
+            "in-sap_host_ip_map"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_host_ip_map",
+            "assignments": [
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "host_role",
+                "expr": "host_role"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_host_ip_map",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_host_ip_map"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_host_ip_map",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_privileged_user_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_privileged_user_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sap_user",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "privilege_type",
+                "type": "string"
+              },
+              {
+                "name": "privileged_score",
+                "type": "bigint"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "role_name",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_privileged_user_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_privileged_user_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_privileged_user_catalog",
+            "assignments": [
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "privilege_type",
+                "expr": "privilege_type"
+              },
+              {
+                "column": "privileged_score",
+                "expr": "privileged_score"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "role_name",
+                "expr": "role_name"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_privileged_user_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_privileged_user_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_privileged_user_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_stad_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_stad_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "stad_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "response_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "records_processed",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_stad_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_stad_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_stad_events",
+            "assignments": [
+              {
+                "column": "stad_event_id",
+                "expr": "stad_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "response_time_ms",
+                "expr": "response_time_ms"
+              },
+              {
+                "column": "records_processed",
+                "expr": "records_processed"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_stad_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_stad_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_stad_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_user_home_country",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/sap_user_home_country/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sap_user",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "home_country_code",
+                "type": "string"
+              },
+              {
+                "name": "usual_region",
+                "type": "string"
+              },
+              {
+                "name": "profile_start_date",
+                "type": "date"
+              },
+              {
+                "name": "last_updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_user_home_country",
+          "type": "map",
+          "inputs": [
+            "in-sap_user_home_country"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_user_home_country",
+            "assignments": [
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "home_country_code",
+                "expr": "home_country_code"
+              },
+              {
+                "column": "usual_region",
+                "expr": "usual_region"
+              },
+              {
+                "column": "profile_start_date",
+                "expr": "profile_start_date"
+              },
+              {
+                "column": "last_updated_at",
+                "expr": "last_updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_user_home_country",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_user_home_country"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.sap_user_home_country",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-threat_intel_domains",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/threat_intel_domains/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "bigint"
+              },
+              {
+                "name": "campaign",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "date"
+              },
+              {
+                "name": "last_seen",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-threat_intel_domains",
+          "type": "map",
+          "inputs": [
+            "in-threat_intel_domains"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.threat_intel_domains",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "campaign",
+                "expr": "campaign"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-threat_intel_domains",
+          "type": "output.table",
+          "inputs": [
+            "map-threat_intel_domains"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.threat_intel_domains",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uptycs_device_posture",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/uptycs_device_posture/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "posture_id",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "scan_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_cve_count",
+                "type": "bigint"
+              },
+              {
+                "name": "high_cve_count",
+                "type": "bigint"
+              },
+              {
+                "name": "is_rooted",
+                "type": "boolean"
+              },
+              {
+                "name": "malware_present",
+                "type": "boolean"
+              },
+              {
+                "name": "endpoint_protection_status",
+                "type": "string"
+              },
+              {
+                "name": "risk_reasons",
+                "type": "string"
+              },
+              {
+                "name": "posture_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uptycs_device_posture",
+          "type": "map",
+          "inputs": [
+            "in-uptycs_device_posture"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_device_posture",
+            "assignments": [
+              {
+                "column": "posture_id",
+                "expr": "posture_id"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "critical_cve_count",
+                "expr": "critical_cve_count"
+              },
+              {
+                "column": "high_cve_count",
+                "expr": "high_cve_count"
+              },
+              {
+                "column": "is_rooted",
+                "expr": "is_rooted"
+              },
+              {
+                "column": "malware_present",
+                "expr": "malware_present"
+              },
+              {
+                "column": "endpoint_protection_status",
+                "expr": "endpoint_protection_status"
+              },
+              {
+                "column": "risk_reasons",
+                "expr": "risk_reasons"
+              },
+              {
+                "column": "posture_status",
+                "expr": "posture_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uptycs_device_posture",
+          "type": "output.table",
+          "inputs": [
+            "map-uptycs_device_posture"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_device_posture",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uptycs_file_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/uptycs_file_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "file_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "operation",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "file_name",
+                "type": "string"
+              },
+              {
+                "name": "file_size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "source_process",
+                "type": "string"
+              },
+              {
+                "name": "classification",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uptycs_file_events",
+          "type": "map",
+          "inputs": [
+            "in-uptycs_file_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_file_events",
+            "assignments": [
+              {
+                "column": "file_event_id",
+                "expr": "file_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "operation",
+                "expr": "operation"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "file_name",
+                "expr": "file_name"
+              },
+              {
+                "column": "file_size_bytes",
+                "expr": "file_size_bytes"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "source_process",
+                "expr": "source_process"
+              },
+              {
+                "column": "classification",
+                "expr": "classification"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uptycs_file_events",
+          "type": "output.table",
+          "inputs": [
+            "map-uptycs_file_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_file_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uptycs_process_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/uptycs_process_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "process_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              },
+              {
+                "name": "parent_process",
+                "type": "string"
+              },
+              {
+                "name": "parent_pid",
+                "type": "bigint"
+              },
+              {
+                "name": "process_name",
+                "type": "string"
+              },
+              {
+                "name": "process_id",
+                "type": "string"
+              },
+              {
+                "name": "process_path",
+                "type": "string"
+              },
+              {
+                "name": "cmdline",
+                "type": "string"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "signature_status",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "threat_category",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uptycs_process_events",
+          "type": "map",
+          "inputs": [
+            "in-uptycs_process_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_process_events",
+            "assignments": [
+              {
+                "column": "process_event_id",
+                "expr": "process_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "parent_process",
+                "expr": "parent_process"
+              },
+              {
+                "column": "parent_pid",
+                "expr": "parent_pid"
+              },
+              {
+                "column": "process_name",
+                "expr": "process_name"
+              },
+              {
+                "column": "process_id",
+                "expr": "process_id"
+              },
+              {
+                "column": "process_path",
+                "expr": "process_path"
+              },
+              {
+                "column": "cmdline",
+                "expr": "cmdline"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "signature_status",
+                "expr": "signature_status"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "threat_category",
+                "expr": "threat_category"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uptycs_process_events",
+          "type": "output.table",
+          "inputs": [
+            "map-uptycs_process_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_process_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-xdr_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/xdr_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-xdr_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-xdr_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "evidence_time",
+                "expr": "evidence_time"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-xdr_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-xdr_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-xdr_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/xdr_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_name",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_user",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "entity_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "detection_summary",
+                "type": "string"
+              },
+              {
+                "name": "violation_reason",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-xdr_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-xdr_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "column": "violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-xdr_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-xdr_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-xdr_identity_map",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/xdr_identity_map/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_user",
+                "type": "string"
+              },
+              {
+                "name": "sam_account_name",
+                "type": "string"
+              },
+              {
+                "name": "email",
+                "type": "string"
+              },
+              {
+                "name": "cyberark_user",
+                "type": "string"
+              },
+              {
+                "name": "proxy_user",
+                "type": "string"
+              },
+              {
+                "name": "employee_type",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "manager_id",
+                "type": "string"
+              },
+              {
+                "name": "home_country",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-xdr_identity_map",
+          "type": "map",
+          "inputs": [
+            "in-xdr_identity_map"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_identity_map",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "sam_account_name",
+                "expr": "sam_account_name"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "cyberark_user",
+                "expr": "cyberark_user"
+              },
+              {
+                "column": "proxy_user",
+                "expr": "proxy_user"
+              },
+              {
+                "column": "employee_type",
+                "expr": "employee_type"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "manager_id",
+                "expr": "manager_id"
+              },
+              {
+                "column": "home_country",
+                "expr": "home_country"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-xdr_identity_map",
+          "type": "output.table",
+          "inputs": [
+            "map-xdr_identity_map"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_identity_map",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-xdr_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_xdr/xdr_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "scenario_description",
+                "type": "string"
+              },
+              {
+                "name": "injected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-xdr_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-xdr_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "scenario_description",
+                "expr": "scenario_description"
+              },
+              {
+                "column": "injected_at",
+                "expr": "injected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-xdr_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-xdr_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:45"
+      }
+    }
+  }
+}

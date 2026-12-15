@@ -1,0 +1,188 @@
+{
+  "dash_id": "waf-activity",
+  "widgets": {
+    "stat-waf-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-waf-allowed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Allowed' AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND action = 'Allowed' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Allowed' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-waf-blocked": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND action = 'Blocked' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-waf-matched": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Matched' AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND action = 'Matched' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(*) AS value FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Matched' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "rank-waf-top": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "client_ip",
+          "label": "Client IPs",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT client_ip AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND client_ip IS NOT NULL AND @filters GROUP BY client_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "blocked",
+              "title": "Top Blocked Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT client_ip AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND client_ip IS NOT NULL AND @filters GROUP BY client_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "hostname",
+          "label": "Hosts",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT hostname AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND hostname IS NOT NULL AND @filters GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "blocked",
+              "title": "Top Blocked Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT hostname AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND hostname IS NOT NULL AND @filters GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "request_uri",
+          "label": "Request URIs",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT request_uri AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND request_uri IS NOT NULL AND @filters GROUP BY request_uri ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "blocked",
+              "title": "Top Blocked Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT request_uri AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND request_uri IS NOT NULL AND @filters GROUP BY request_uri ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "rule_group",
+          "label": "Rules",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT rule_group AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND rule_group IS NOT NULL AND @filters GROUP BY rule_group ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "blocked",
+              "title": "Top Blocked Requests",
+              "abbreviateCenter": true,
+              "sql": "SELECT rule_group AS label, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND action = 'Blocked' AND rule_group IS NOT NULL AND @filters GROUP BY rule_group ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "band-waf-categories": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "general-rules",
+          "label": "General"
+        },
+        {
+          "key": "application-attack-sqli",
+          "label": "SQL Injection"
+        },
+        {
+          "key": "application-attack-xss",
+          "label": "XSS"
+        },
+        {
+          "key": "application-attack-rce",
+          "label": "RCE"
+        },
+        {
+          "key": "application-attack-lfi",
+          "label": "LFI"
+        },
+        {
+          "key": "application-attack-rfi",
+          "label": "RFI"
+        },
+        {
+          "key": "application-attack-php",
+          "label": "PHP"
+        },
+        {
+          "key": "application-attack-nodejs",
+          "label": "Node.js"
+        },
+        {
+          "key": "application-attack-session-fixation",
+          "label": "Session Fixation"
+        },
+        {
+          "key": "application-attack-java",
+          "label": "Java"
+        },
+        {
+          "key": "application-attack-generic",
+          "label": "Generic Attack"
+        },
+        {
+          "key": "protocol-attack",
+          "label": "Protocol Attack"
+        },
+        {
+          "key": "protocol-enforcement",
+          "label": "Protocol Enforcement"
+        },
+        {
+          "key": "method-enforcement",
+          "label": "Method Enforcement"
+        },
+        {
+          "key": "scanner-detection",
+          "label": "Scanner Detection"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', time_stamp) AS bucket, lower(regexp_replace(rule_group, '^REQUEST-[0-9]+-', '')) AS rule_group, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp BETWEEN :start_ts AND :end_ts AND rule_group IS NOT NULL AND @filters GROUP BY date_trunc('day', time_stamp), lower(regexp_replace(rule_group, '^REQUEST-[0-9]+-', '')) ORDER BY bucket"
+    },
+    "map-waf-threats": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT client_ip_latitude AS lat, client_ip_longitude AS lon, client_ip AS ip, coalesce(client_ip_city, '-') AS city, coalesce(client_ip_country_code, '-') AS country_code, count(*) AS connection_count FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND client_ip IS NOT NULL AND client_ip <> '' AND client_ip_latitude IS NOT NULL AND client_ip_longitude IS NOT NULL AND @filters GROUP BY client_ip_latitude, client_ip_longitude, client_ip, client_ip_city, client_ip_country_code HAVING connection_count > 0 ORDER BY connection_count DESC LIMIT 500"
+    },
+    "grid-waf-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT time_stamp, hostname, client_ip AS source_ip, rule_id, rule_group, message, request_uri, action, count(*) OVER () AS _total_count FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters ORDER BY time_stamp DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "kind": "SourceSchema",
+  "id": "gcp-https-load-balancer-logs",
+  "name": "Google Cloud HTTP(S) Load Balancing logs",
+  "spec": {
+    "title": "Google Cloud external HTTP(S) Load Balancing and Cloud Armor logs",
+    "vendor": "Google",
+    "description": "Requests an external Application Load Balancer served, with the Cloud Armor verdict, as a log sink writes them to a Cloud Storage bucket: one LogEntry JSON object per line.",
+    "sourceTypes": [
+      "gcp.logging.sink",
+      "gcp.storage.bucket",
+      "gcp.pubsub.subscription"
+    ],
+    "basis": "documented",
+    "reference": "https://cloud.google.com/load-balancing/docs/https/https-logging-monitoring",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "insert_id",
+          "type": "string",
+          "path": "insertId"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "path": "timestamp"
+        },
+        {
+          "name": "project_id",
+          "type": "string",
+          "path": "resource.labels.project_id"
+        },
+        {
+          "name": "forwarding_rule",
+          "type": "string",
+          "path": "resource.labels.forwarding_rule_name"
+        },
+        {
+          "name": "url_map",
+          "type": "string",
+          "path": "resource.labels.url_map_name"
+        },
+        {
+          "name": "backend_service",
+          "type": "string",
+          "path": "resource.labels.backend_service_name"
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "path": "httpRequest.requestMethod"
+        },
+        {
+          "name": "request_url",
+          "type": "string",
+          "path": "httpRequest.requestUrl"
+        },
+        {
+          "name": "status",
+          "type": "bigint",
+          "path": "httpRequest.status"
+        },
+        {
+          "name": "request_size",
+          "type": "bigint",
+          "path": "httpRequest.requestSize"
+        },
+        {
+          "name": "response_size",
+          "type": "bigint",
+          "path": "httpRequest.responseSize"
+        },
+        {
+          "name": "remote_ip",
+          "type": "string",
+          "path": "httpRequest.remoteIp"
+        },
+        {
+          "name": "user_agent",
+          "type": "string",
+          "path": "httpRequest.userAgent"
+        },
+        {
+          "name": "referer",
+          "type": "string",
+          "path": "httpRequest.referer"
+        },
+        {
+          "name": "latency",
+          "type": "string",
+          "path": "httpRequest.latency"
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "path": "httpRequest.protocol"
+        },
+        {
+          "name": "status_details",
+          "type": "string",
+          "path": "jsonPayload.statusDetails"
+        },
+        {
+          "name": "policy_name",
+          "type": "string",
+          "path": "jsonPayload.enforcedSecurityPolicy.name"
+        },
+        {
+          "name": "policy_outcome",
+          "type": "string",
+          "path": "jsonPayload.enforcedSecurityPolicy.outcome"
+        },
+        {
+          "name": "policy_priority",
+          "type": "bigint",
+          "path": "jsonPayload.enforcedSecurityPolicy.priority"
+        },
+        {
+          "name": "policy_rule_ids",
+          "type": "string",
+          "path": "jsonPayload.enforcedSecurityPolicy.preconfiguredExprIds[0]"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "forwarding_rule",
+        "description": "Load balancer's forwarding rule."
+      },
+      {
+        "name": "url_map",
+        "description": "URL map that routed the request."
+      },
+      {
+        "name": "backend_service",
+        "description": "Backend service that served it."
+      },
+      {
+        "name": "request_url",
+        "description": "Full request URL."
+      },
+      {
+        "name": "status",
+        "description": "Status code returned."
+      },
+      {
+        "name": "request_size",
+        "description": "Bytes received from the client."
+      },
+      {
+        "name": "response_size",
+        "description": "Bytes sent to the client."
+      },
+      {
+        "name": "remote_ip",
+        "description": "Client address."
+      },
+      {
+        "name": "latency",
+        "description": "Total latency, such as 0.042s."
+      },
+      {
+        "name": "status_details",
+        "description": "Why the load balancer returned the status (response_sent_by_backend, denied_by_security_policy, …)."
+      },
+      {
+        "name": "policy_name",
+        "description": "Cloud Armor policy that evaluated the request."
+      },
+      {
+        "name": "policy_outcome",
+        "description": "ACCEPT or DENY by Cloud Armor."
+      },
+      {
+        "name": "policy_priority",
+        "description": "Priority of the matching Cloud Armor rule."
+      },
+      {
+        "name": "policy_rule_ids",
+        "description": "First preconfigured WAF rule that matched."
+      }
+    ],
+    "example": "{\"insertId\": \"lb-5e6f7a\", \"jsonPayload\": {\"@type\": \"type.googleapis.com/google.cloud.loadbalancing.type.LoadBalancerLogEntry\", \"statusDetails\": \"denied_by_security_policy\", \"enforcedSecurityPolicy\": {\"name\": \"prod-armor\", \"outcome\": \"DENY\", \"priority\": 1000, \"configuredAction\": \"DENY\", \"preconfiguredExprIds\": [\"owasp-crs-v030301-id942100-sqli\"]}}, \"httpRequest\": {\"requestMethod\": \"GET\", \"requestUrl\": \"https://shop.example.com/search?q=1%27%20OR%201=1\", \"requestSize\": \"312\", \"status\": 403, \"responseSize\": \"180\", \"userAgent\": \"curl/8.5.0\", \"remoteIp\": \"198.51.100.23\", \"latency\": \"0.004s\", \"protocol\": \"HTTP/1.1\"}, \"resource\": {\"type\": \"http_load_balancer\", \"labels\": {\"project_id\": \"prod-project\", \"forwarding_rule_name\": \"shop-https-rule\", \"url_map_name\": \"shop-map\", \"backend_service_name\": \"shop-backend\", \"zone\": \"global\"}}, \"timestamp\": \"2026-11-12T08:15:30.000000Z\", \"severity\": \"WARNING\", \"logName\": \"projects/prod-project/logs/requests\"}",
+    "mappings": [
+      {
+        "table": "network_security.ns_http_events",
+        "assignments": [
+          {
+            "column": "http_event_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"GCP\""
+          },
+          {
+            "column": "account_id",
+            "expr": "project_id"
+          },
+          {
+            "column": "event_time",
+            "expr": "timestamp"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"Google\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"Cloud Load Balancing\""
+          },
+          {
+            "column": "source_event_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "load_balancer_id",
+            "expr": "url_map"
+          },
+          {
+            "column": "load_balancer_name",
+            "expr": "forwarding_rule"
+          },
+          {
+            "column": "target_group_id",
+            "expr": "backend_service"
+          },
+          {
+            "column": "src_ip",
+            "expr": "remote_ip"
+          },
+          {
+            "column": "http_method",
+            "expr": "method"
+          },
+          {
+            "column": "scheme",
+            "expr": "split_part(request_url, \":\", 1)"
+          },
+          {
+            "column": "host",
+            "expr": "regex_extract(request_url, \"^[a-z]+://([^/:?]+)\", 1)"
+          },
+          {
+            "column": "uri",
+            "expr": "regex_extract(request_url, \"^[a-z]+://[^/]+([^?]*)\", 1)"
+          },
+          {
+            "column": "query_string",
+            "expr": "regex_extract(request_url, \"\\\\?(.*)$\", 1)"
+          },
+          {
+            "column": "http_version",
+            "expr": "protocol"
+          },
+          {
+            "column": "user_agent",
+            "expr": "user_agent"
+          },
+          {
+            "column": "referer",
+            "expr": "referer"
+          },
+          {
+            "column": "response_code",
+            "expr": "status"
+          },
+          {
+            "column": "received_bytes",
+            "expr": "request_size"
+          },
+          {
+            "column": "sent_bytes",
+            "expr": "response_size"
+          }
+        ]
+      },
+      {
+        "table": "network_security.ns_web_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"GCP\""
+          },
+          {
+            "column": "account_id",
+            "expr": "project_id"
+          },
+          {
+            "column": "event_time",
+            "expr": "timestamp"
+          },
+          {
+            "column": "web_acl_id",
+            "expr": "policy_name"
+          },
+          {
+            "column": "web_acl_name",
+            "expr": "policy_name"
+          },
+          {
+            "column": "protected_resource_id",
+            "expr": "backend_service"
+          },
+          {
+            "column": "protected_resource_type",
+            "expr": "\"http_load_balancer\""
+          },
+          {
+            "column": "src_ip",
+            "expr": "remote_ip"
+          },
+          {
+            "column": "http_method",
+            "expr": "method"
+          },
+          {
+            "column": "host",
+            "expr": "regex_extract(request_url, \"^[a-z]+://([^/:?]+)\", 1)"
+          },
+          {
+            "column": "uri",
+            "expr": "regex_extract(request_url, \"^[a-z]+://[^/]+([^?]*)\", 1)"
+          },
+          {
+            "column": "query_string",
+            "expr": "regex_extract(request_url, \"\\\\?(.*)$\", 1)"
+          },
+          {
+            "column": "user_agent",
+            "expr": "user_agent"
+          },
+          {
+            "column": "referer",
+            "expr": "referer"
+          },
+          {
+            "column": "rule_id",
+            "expr": "coalesce(policy_rule_ids, to_string(policy_priority))"
+          },
+          {
+            "column": "action",
+            "expr": "if(policy_outcome == \"DENY\", \"BLOCK\", \"ALLOW\")"
+          },
+          {
+            "column": "response_code",
+            "expr": "status"
+          },
+          {
+            "column": "request_size",
+            "expr": "request_size"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"Google\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"Cloud Armor\""
+          }
+        ]
+      }
+    ]
+  }
+}

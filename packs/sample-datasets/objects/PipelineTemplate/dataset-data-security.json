@@ -1,0 +1,2746 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-data-security",
+  "name": "Dataset: Data Security",
+  "spec": {
+    "title": "Dataset: Data Security",
+    "description": "Loads the WarSOC sample dataset Data Security (20 tables: warsoc_data_security.ds_access_review, warsoc_data_security.ds_activity_event, warsoc_data_security.ds_attack_path, warsoc_data_security.ds_attack_path_edge, warsoc_data_security.ds_classification_finding, warsoc_data_security.ds_compliance_control, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-data-security",
+      "name": "Dataset: Data Security",
+      "nodes": [
+        {
+          "id": "in-ds_access_review",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_access_review/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "review_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "entitlement_id",
+                "type": "string"
+              },
+              {
+                "name": "reviewer_id",
+                "type": "string"
+              },
+              {
+                "name": "review_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "decision",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_access_review",
+          "type": "map",
+          "inputs": [
+            "in-ds_access_review"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_access_review",
+            "assignments": [
+              {
+                "column": "review_id",
+                "expr": "review_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "entitlement_id",
+                "expr": "entitlement_id"
+              },
+              {
+                "column": "reviewer_id",
+                "expr": "reviewer_id"
+              },
+              {
+                "column": "review_ts",
+                "expr": "review_ts"
+              },
+              {
+                "column": "decision",
+                "expr": "decision"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_access_review",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_access_review"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_access_review",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_activity_event",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_activity_event/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "activity_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "activity_type",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "bytes_transferred",
+                "type": "bigint"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_activity_event",
+          "type": "map",
+          "inputs": [
+            "in-ds_activity_event"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_activity_event",
+            "assignments": [
+              {
+                "column": "activity_id",
+                "expr": "activity_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "activity_type",
+                "expr": "activity_type"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "bytes_transferred",
+                "expr": "bytes_transferred"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_activity_event",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_activity_event"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_activity_event",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_attack_path",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_attack_path/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "path_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "start_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "start_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "target_object_id",
+                "type": "string"
+              },
+              {
+                "name": "path_score",
+                "type": "double"
+              },
+              {
+                "name": "path_status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_attack_path",
+          "type": "map",
+          "inputs": [
+            "in-ds_attack_path"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_attack_path",
+            "assignments": [
+              {
+                "column": "path_id",
+                "expr": "path_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "start_identity_id",
+                "expr": "start_identity_id"
+              },
+              {
+                "column": "start_asset_id",
+                "expr": "start_asset_id"
+              },
+              {
+                "column": "target_object_id",
+                "expr": "target_object_id"
+              },
+              {
+                "column": "path_score",
+                "expr": "path_score"
+              },
+              {
+                "column": "path_status",
+                "expr": "path_status"
+              },
+              {
+                "column": "first_seen_ts",
+                "expr": "first_seen_ts"
+              },
+              {
+                "column": "last_seen_ts",
+                "expr": "last_seen_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_attack_path",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_attack_path"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_attack_path",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_attack_path_edge",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_attack_path_edge/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "edge_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "path_id",
+                "type": "string"
+              },
+              {
+                "name": "from_node",
+                "type": "string"
+              },
+              {
+                "name": "to_node",
+                "type": "string"
+              },
+              {
+                "name": "edge_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_ref",
+                "type": "string"
+              },
+              {
+                "name": "risk_contribution",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_attack_path_edge",
+          "type": "map",
+          "inputs": [
+            "in-ds_attack_path_edge"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_attack_path_edge",
+            "assignments": [
+              {
+                "column": "edge_id",
+                "expr": "edge_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "path_id",
+                "expr": "path_id"
+              },
+              {
+                "column": "from_node",
+                "expr": "from_node"
+              },
+              {
+                "column": "to_node",
+                "expr": "to_node"
+              },
+              {
+                "column": "edge_type",
+                "expr": "edge_type"
+              },
+              {
+                "column": "evidence_ref",
+                "expr": "evidence_ref"
+              },
+              {
+                "column": "risk_contribution",
+                "expr": "risk_contribution"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_attack_path_edge",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_attack_path_edge"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_attack_path_edge",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_classification_finding",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_classification_finding/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "element_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "classifier",
+                "type": "string"
+              },
+              {
+                "name": "classification",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "double"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_finding_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_classification_finding",
+          "type": "map",
+          "inputs": [
+            "in-ds_classification_finding"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_classification_finding",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "element_id",
+                "expr": "element_id"
+              },
+              {
+                "column": "detected_ts",
+                "expr": "detected_ts"
+              },
+              {
+                "column": "classifier",
+                "expr": "classifier"
+              },
+              {
+                "column": "classification",
+                "expr": "classification"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_finding_id",
+                "expr": "source_finding_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_classification_finding",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_classification_finding"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_classification_finding",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_compliance_control",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_compliance_control/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "framework",
+                "type": "string"
+              },
+              {
+                "name": "control_ref",
+                "type": "string"
+              },
+              {
+                "name": "control_name",
+                "type": "string"
+              },
+              {
+                "name": "requirement",
+                "type": "string"
+              },
+              {
+                "name": "owner_id",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_compliance_control",
+          "type": "map",
+          "inputs": [
+            "in-ds_compliance_control"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_compliance_control",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "framework",
+                "expr": "framework"
+              },
+              {
+                "column": "control_ref",
+                "expr": "control_ref"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "requirement",
+                "expr": "requirement"
+              },
+              {
+                "column": "owner_id",
+                "expr": "owner_id"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_compliance_control",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_compliance_control"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_compliance_control",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_compliance_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_compliance_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "collected_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "evidence_uri",
+                "type": "string"
+              },
+              {
+                "name": "expires_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_compliance_evidence",
+          "type": "map",
+          "inputs": [
+            "in-ds_compliance_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_compliance_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "collected_ts",
+                "expr": "collected_ts"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "evidence_uri",
+                "expr": "evidence_uri"
+              },
+              {
+                "column": "expires_ts",
+                "expr": "expires_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_compliance_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_compliance_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_compliance_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_data_asset",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_data_asset/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "classification",
+                "type": "string"
+              },
+              {
+                "name": "owner_id",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "last_scan_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_data_asset",
+          "type": "map",
+          "inputs": [
+            "in-ds_data_asset"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_asset",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "classification",
+                "expr": "classification"
+              },
+              {
+                "column": "owner_id",
+                "expr": "owner_id"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "last_scan_ts",
+                "expr": "last_scan_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_data_asset",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_data_asset"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_asset",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_data_element",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_data_element/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "element_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "element_name",
+                "type": "string"
+              },
+              {
+                "name": "data_type",
+                "type": "string"
+              },
+              {
+                "name": "sensitivity",
+                "type": "string"
+              },
+              {
+                "name": "regulatory_tags",
+                "type": "string"
+              },
+              {
+                "name": "sample_hash",
+                "type": "string"
+              },
+              {
+                "name": "discovery_confidence",
+                "type": "double"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_data_element",
+          "type": "map",
+          "inputs": [
+            "in-ds_data_element"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_element",
+            "assignments": [
+              {
+                "column": "element_id",
+                "expr": "element_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "element_name",
+                "expr": "element_name"
+              },
+              {
+                "column": "data_type",
+                "expr": "data_type"
+              },
+              {
+                "column": "sensitivity",
+                "expr": "sensitivity"
+              },
+              {
+                "column": "regulatory_tags",
+                "expr": "regulatory_tags"
+              },
+              {
+                "column": "sample_hash",
+                "expr": "sample_hash"
+              },
+              {
+                "column": "discovery_confidence",
+                "expr": "discovery_confidence"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_data_element",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_data_element"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_element",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_data_object",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_data_object/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "store_id",
+                "type": "string"
+              },
+              {
+                "name": "object_path",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "record_count",
+                "type": "bigint"
+              },
+              {
+                "name": "classification",
+                "type": "string"
+              },
+              {
+                "name": "pii_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "phi_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "pci_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "last_access_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_data_object",
+          "type": "map",
+          "inputs": [
+            "in-ds_data_object"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_object",
+            "assignments": [
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "store_id",
+                "expr": "store_id"
+              },
+              {
+                "column": "object_path",
+                "expr": "object_path"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "size_bytes",
+                "expr": "size_bytes"
+              },
+              {
+                "column": "record_count",
+                "expr": "record_count"
+              },
+              {
+                "column": "classification",
+                "expr": "classification"
+              },
+              {
+                "column": "pii_flag",
+                "expr": "pii_flag"
+              },
+              {
+                "column": "phi_flag",
+                "expr": "phi_flag"
+              },
+              {
+                "column": "pci_flag",
+                "expr": "pci_flag"
+              },
+              {
+                "column": "last_access_ts",
+                "expr": "last_access_ts"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_data_object",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_data_object"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_object",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_data_store",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_data_store/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "store_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "store_type",
+                "type": "string"
+              },
+              {
+                "name": "endpoint",
+                "type": "string"
+              },
+              {
+                "name": "encryption_state",
+                "type": "string"
+              },
+              {
+                "name": "kms_key_id",
+                "type": "string"
+              },
+              {
+                "name": "public_exposure_state",
+                "type": "string"
+              },
+              {
+                "name": "retention_days",
+                "type": "bigint"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_data_store",
+          "type": "map",
+          "inputs": [
+            "in-ds_data_store"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_store",
+            "assignments": [
+              {
+                "column": "store_id",
+                "expr": "store_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "store_type",
+                "expr": "store_type"
+              },
+              {
+                "column": "endpoint",
+                "expr": "endpoint"
+              },
+              {
+                "column": "encryption_state",
+                "expr": "encryption_state"
+              },
+              {
+                "column": "kms_key_id",
+                "expr": "kms_key_id"
+              },
+              {
+                "column": "public_exposure_state",
+                "expr": "public_exposure_state"
+              },
+              {
+                "column": "retention_days",
+                "expr": "retention_days"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_data_store",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_data_store"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_data_store",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_dlp_incident",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_dlp_incident/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "incident_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "channel",
+                "type": "string"
+              },
+              {
+                "name": "destination",
+                "type": "string"
+              },
+              {
+                "name": "action_taken",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_incident_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_dlp_incident",
+          "type": "map",
+          "inputs": [
+            "in-ds_dlp_incident"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_dlp_incident",
+            "assignments": [
+              {
+                "column": "incident_id",
+                "expr": "incident_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "channel",
+                "expr": "channel"
+              },
+              {
+                "column": "destination",
+                "expr": "destination"
+              },
+              {
+                "column": "action_taken",
+                "expr": "action_taken"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_incident_id",
+                "expr": "source_incident_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_dlp_incident",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_dlp_incident"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_dlp_incident",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_dlp_policy",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_dlp_policy/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "channel",
+                "type": "string"
+              },
+              {
+                "name": "condition_expression",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_dlp_policy",
+          "type": "map",
+          "inputs": [
+            "in-ds_dlp_policy"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_dlp_policy",
+            "assignments": [
+              {
+                "column": "policy_id",
+                "expr": "policy_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "channel",
+                "expr": "channel"
+              },
+              {
+                "column": "condition_expression",
+                "expr": "condition_expression"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_dlp_policy",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_dlp_policy"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_dlp_policy",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_encryption_key",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_encryption_key/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "key_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "key_alias",
+                "type": "string"
+              },
+              {
+                "name": "algorithm",
+                "type": "string"
+              },
+              {
+                "name": "key_state",
+                "type": "string"
+              },
+              {
+                "name": "rotation_period_days",
+                "type": "bigint"
+              },
+              {
+                "name": "last_rotated_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "next_rotation_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "hsm_backed",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_encryption_key",
+          "type": "map",
+          "inputs": [
+            "in-ds_encryption_key"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_encryption_key",
+            "assignments": [
+              {
+                "column": "key_id",
+                "expr": "key_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "key_alias",
+                "expr": "key_alias"
+              },
+              {
+                "column": "algorithm",
+                "expr": "algorithm"
+              },
+              {
+                "column": "key_state",
+                "expr": "key_state"
+              },
+              {
+                "column": "rotation_period_days",
+                "expr": "rotation_period_days"
+              },
+              {
+                "column": "last_rotated_ts",
+                "expr": "last_rotated_ts"
+              },
+              {
+                "column": "next_rotation_ts",
+                "expr": "next_rotation_ts"
+              },
+              {
+                "column": "hsm_backed",
+                "expr": "hsm_backed"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_encryption_key",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_encryption_key"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_encryption_key",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_entitlement",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_entitlement/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "entitlement_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "access_level",
+                "type": "string"
+              },
+              {
+                "name": "access_path",
+                "type": "string"
+              },
+              {
+                "name": "granted_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "expires_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_used_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "approval_state",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_entitlement",
+          "type": "map",
+          "inputs": [
+            "in-ds_entitlement"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_entitlement",
+            "assignments": [
+              {
+                "column": "entitlement_id",
+                "expr": "entitlement_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "access_level",
+                "expr": "access_level"
+              },
+              {
+                "column": "access_path",
+                "expr": "access_path"
+              },
+              {
+                "column": "granted_ts",
+                "expr": "granted_ts"
+              },
+              {
+                "column": "expires_ts",
+                "expr": "expires_ts"
+              },
+              {
+                "column": "last_used_ts",
+                "expr": "last_used_ts"
+              },
+              {
+                "column": "approval_state",
+                "expr": "approval_state"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_entitlement",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_entitlement"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_entitlement",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_exfiltration_signal",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_exfiltration_signal/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "signal_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "activity_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "signal_type",
+                "type": "string"
+              },
+              {
+                "name": "score",
+                "type": "double"
+              },
+              {
+                "name": "destination",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_signal_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_exfiltration_signal",
+          "type": "map",
+          "inputs": [
+            "in-ds_exfiltration_signal"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_exfiltration_signal",
+            "assignments": [
+              {
+                "column": "signal_id",
+                "expr": "signal_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "activity_id",
+                "expr": "activity_id"
+              },
+              {
+                "column": "detected_ts",
+                "expr": "detected_ts"
+              },
+              {
+                "column": "signal_type",
+                "expr": "signal_type"
+              },
+              {
+                "column": "score",
+                "expr": "score"
+              },
+              {
+                "column": "destination",
+                "expr": "destination"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_signal_id",
+                "expr": "source_signal_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_exfiltration_signal",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_exfiltration_signal"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_exfiltration_signal",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_governance_exception",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_governance_exception/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "requested_by",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "start_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "end_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_governance_exception",
+          "type": "map",
+          "inputs": [
+            "in-ds_governance_exception"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_governance_exception",
+            "assignments": [
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "start_ts",
+                "expr": "start_ts"
+              },
+              {
+                "column": "end_ts",
+                "expr": "end_ts"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_governance_exception",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_governance_exception"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_governance_exception",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_identity",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_identity/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "principal",
+                "type": "string"
+              },
+              {
+                "name": "display_name",
+                "type": "string"
+              },
+              {
+                "name": "identity_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_identity",
+          "type": "map",
+          "inputs": [
+            "in-ds_identity"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_identity",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "principal",
+                "expr": "principal"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_identity",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_identity"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_identity",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_key_usage",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_key_usage/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "usage_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "key_id",
+                "type": "string"
+              },
+              {
+                "name": "store_id",
+                "type": "string"
+              },
+              {
+                "name": "usage_type",
+                "type": "string"
+              },
+              {
+                "name": "event_ts",
+                "type": "timestamp"
+              },
+              {
+                "name": "principal",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_key_usage",
+          "type": "map",
+          "inputs": [
+            "in-ds_key_usage"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_key_usage",
+            "assignments": [
+              {
+                "column": "usage_id",
+                "expr": "usage_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "key_id",
+                "expr": "key_id"
+              },
+              {
+                "column": "store_id",
+                "expr": "store_id"
+              },
+              {
+                "column": "usage_type",
+                "expr": "usage_type"
+              },
+              {
+                "column": "event_ts",
+                "expr": "event_ts"
+              },
+              {
+                "column": "principal",
+                "expr": "principal"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_key_usage",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_key_usage"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_key_usage",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-ds_tenant",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_data_security/ds_tenant/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_name",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "ingest_ts",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-ds_tenant",
+          "type": "map",
+          "inputs": [
+            "in-ds_tenant"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_tenant",
+            "assignments": [
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "tenant_name",
+                "expr": "tenant_name"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "ingest_ts",
+                "expr": "ingest_ts"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-ds_tenant",
+          "type": "output.table",
+          "inputs": [
+            "map-ds_tenant"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_data_security.ds_tenant",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "kind": "SourceSchema",
+  "id": "gcp-cloud-audit-logs",
+  "name": "Google Cloud Audit Logs",
+  "spec": {
+    "title": "Google Cloud Audit Logs",
+    "vendor": "Google",
+    "description": "Admin Activity, Data Access and System Event audit log entries as a log sink writes them to a Cloud Storage bucket: one LogEntry JSON object per line.",
+    "sourceTypes": [
+      "gcp.logging.sink",
+      "gcp.storage.bucket",
+      "gcp.pubsub.subscription"
+    ],
+    "basis": "documented",
+    "reference": "https://cloud.google.com/logging/docs/audit/understanding-audit-logs",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "insert_id",
+          "type": "string",
+          "path": "insertId"
+        },
+        {
+          "name": "log_name",
+          "type": "string",
+          "path": "logName"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "path": "timestamp"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "path": "severity"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "path": "resource.type"
+        },
+        {
+          "name": "project_id",
+          "type": "string",
+          "path": "resource.labels.project_id"
+        },
+        {
+          "name": "service_name",
+          "type": "string",
+          "path": "protoPayload.serviceName"
+        },
+        {
+          "name": "method_name",
+          "type": "string",
+          "path": "protoPayload.methodName"
+        },
+        {
+          "name": "resource_name",
+          "type": "string",
+          "path": "protoPayload.resourceName"
+        },
+        {
+          "name": "principal_email",
+          "type": "string",
+          "path": "protoPayload.authenticationInfo.principalEmail"
+        },
+        {
+          "name": "caller_ip",
+          "type": "string",
+          "path": "protoPayload.requestMetadata.callerIp"
+        },
+        {
+          "name": "user_agent",
+          "type": "string",
+          "path": "protoPayload.requestMetadata.callerSuppliedUserAgent"
+        },
+        {
+          "name": "status_code",
+          "type": "bigint",
+          "path": "protoPayload.status.code"
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "path": "protoPayload.status.message"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "insert_id",
+        "description": "Unique ID of the log entry."
+      },
+      {
+        "name": "log_name",
+        "description": "projects/<p>/logs/cloudaudit.googleapis.com%2Factivity, …%2Fdata_access, …"
+      },
+      {
+        "name": "timestamp",
+        "description": "When the call happened (UTC)."
+      },
+      {
+        "name": "severity",
+        "description": "NOTICE for admin activity, INFO for data access, ERROR for failures."
+      },
+      {
+        "name": "resource_type",
+        "description": "Monitored resource type, such as gce_instance or gcs_bucket."
+      },
+      {
+        "name": "project_id",
+        "description": "Project of the resource."
+      },
+      {
+        "name": "service_name",
+        "description": "API service, such as compute.googleapis.com."
+      },
+      {
+        "name": "method_name",
+        "description": "API method, such as v1.compute.instances.insert."
+      },
+      {
+        "name": "resource_name",
+        "description": "Resource the call touched."
+      },
+      {
+        "name": "principal_email",
+        "description": "Caller's account (user or service account)."
+      },
+      {
+        "name": "caller_ip",
+        "description": "Caller's IP address (private or gce-internal-ip for internal calls)."
+      },
+      {
+        "name": "user_agent",
+        "description": "Caller's agent."
+      },
+      {
+        "name": "status_code",
+        "description": "gRPC status code; empty or 0 when the call succeeded."
+      },
+      {
+        "name": "status_message",
+        "description": "Error message of a failed call."
+      }
+    ],
+    "example": "{\"protoPayload\": {\"@type\": \"type.googleapis.com/google.cloud.audit.AuditLog\", \"status\": {}, \"authenticationInfo\": {\"principalEmail\": \"alice@example.com\"}, \"requestMetadata\": {\"callerIp\": \"198.51.100.23\", \"callerSuppliedUserAgent\": \"google-cloud-sdk gcloud/492.0.0\"}, \"serviceName\": \"compute.googleapis.com\", \"methodName\": \"v1.compute.instances.insert\", \"resourceName\": \"projects/prod-project/zones/europe-west4-a/instances/web-01\"}, \"insertId\": \"-abc123def456\", \"resource\": {\"type\": \"gce_instance\", \"labels\": {\"project_id\": \"prod-project\", \"zone\": \"europe-west4-a\", \"instance_id\": \"1234567890123456789\"}}, \"timestamp\": \"2026-11-12T08:15:30.123456Z\", \"severity\": \"NOTICE\", \"logName\": \"projects/prod-project/logs/cloudaudit.googleapis.com%2Factivity\", \"receiveTimestamp\": \"2026-11-12T08:15:31.000000Z\"}",
+    "mappings": [
+      {
+        "table": "warsoc_mock_cld.cloud_audit_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "event_time",
+            "expr": "timestamp"
+          },
+          {
+            "column": "event_date",
+            "expr": "to_string(to_date(timestamp))"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"GCP\""
+          },
+          {
+            "column": "account_id",
+            "expr": "project_id"
+          },
+          {
+            "column": "identity_id",
+            "expr": "principal_email"
+          },
+          {
+            "column": "user_identity",
+            "expr": "principal_email"
+          },
+          {
+            "column": "src_ip",
+            "expr": "caller_ip"
+          },
+          {
+            "column": "event_source",
+            "expr": "split_part(service_name, \".\", 1)"
+          },
+          {
+            "column": "event_name",
+            "expr": "method_name"
+          },
+          {
+            "column": "resource_id",
+            "expr": "resource_name"
+          },
+          {
+            "column": "result",
+            "expr": "if(coalesce(status_code, 0) == 0, \"SUCCESS\", \"FAILURE\")"
+          },
+          {
+            "column": "user_agent",
+            "expr": "user_agent"
+          }
+        ]
+      }
+    ]
+  }
+}

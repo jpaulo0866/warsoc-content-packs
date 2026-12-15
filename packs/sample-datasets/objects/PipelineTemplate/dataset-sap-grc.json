@@ -1,0 +1,2937 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-grc",
+  "name": "Dataset: SAP GRC (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP GRC (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP GRC (Focused Run) (21 tables: warsoc_mock_grc._import_metadata, warsoc_mock_grc.grc_detection_evidence, warsoc_mock_grc.grc_detection_results, warsoc_mock_grc.grc_firefighter_sessions, warsoc_mock_grc.grc_identity_catalog, warsoc_mock_grc.grc_materiality_thresholds, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-grc",
+      "name": "Dataset: SAP GRC (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-_import_metadata",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/_import_metadata/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "metadata_key",
+                "type": "string"
+              },
+              {
+                "name": "metadata_value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-_import_metadata",
+          "type": "map",
+          "inputs": [
+            "in-_import_metadata"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_grc._import_metadata",
+            "assignments": [
+              {
+                "column": "metadata_key",
+                "expr": "metadata_key"
+              },
+              {
+                "column": "metadata_value",
+                "expr": "metadata_value"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-_import_metadata",
+          "type": "output.table",
+          "inputs": [
+            "map-_import_metadata"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_grc._import_metadata",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              },
+              {
+                "name": "integrity_hash",
+                "type": "string"
+              },
+              {
+                "name": "collected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-grc_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "integrity_hash",
+                "expr": "integrity_hash"
+              },
+              {
+                "column": "collected_at",
+                "expr": "collected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_name",
+                "type": "string"
+              },
+              {
+                "name": "detection_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "subject_type",
+                "type": "string"
+              },
+              {
+                "name": "subject_id",
+                "type": "string"
+              },
+              {
+                "name": "actor_or_user",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "confidence_score",
+                "type": "bigint"
+              },
+              {
+                "name": "detection_status",
+                "type": "string"
+              },
+              {
+                "name": "evidence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "sla_due_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "detection_reason",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-grc_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "column": "detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "column": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "column": "actor_or_user",
+                "expr": "actor_or_user"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "column": "detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_firefighter_sessions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_firefighter_sessions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "firefighter_id",
+                "type": "string"
+              },
+              {
+                "name": "requestor",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "session_start",
+                "type": "timestamp"
+              },
+              {
+                "name": "session_end",
+                "type": "timestamp"
+              },
+              {
+                "name": "reason_code",
+                "type": "string"
+              },
+              {
+                "name": "ticket_id",
+                "type": "string"
+              },
+              {
+                "name": "controller_id",
+                "type": "string"
+              },
+              {
+                "name": "session_status",
+                "type": "string"
+              },
+              {
+                "name": "activity_count",
+                "type": "bigint"
+              },
+              {
+                "name": "log_review_status",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_firefighter_sessions",
+          "type": "map",
+          "inputs": [
+            "in-grc_firefighter_sessions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_firefighter_sessions",
+            "assignments": [
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "firefighter_id",
+                "expr": "firefighter_id"
+              },
+              {
+                "column": "requestor",
+                "expr": "requestor"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "session_start",
+                "expr": "session_start"
+              },
+              {
+                "column": "session_end",
+                "expr": "session_end"
+              },
+              {
+                "column": "reason_code",
+                "expr": "reason_code"
+              },
+              {
+                "column": "ticket_id",
+                "expr": "ticket_id"
+              },
+              {
+                "column": "controller_id",
+                "expr": "controller_id"
+              },
+              {
+                "column": "session_status",
+                "expr": "session_status"
+              },
+              {
+                "column": "activity_count",
+                "expr": "activity_count"
+              },
+              {
+                "column": "log_review_status",
+                "expr": "log_review_status"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_firefighter_sessions",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_firefighter_sessions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_firefighter_sessions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_identity_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_identity_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "manager_id",
+                "type": "string"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "critical_user",
+                "type": "boolean"
+              },
+              {
+                "name": "executive_title",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_identity_catalog",
+          "type": "map",
+          "inputs": [
+            "in-grc_identity_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_identity_catalog",
+            "assignments": [
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "manager_id",
+                "expr": "manager_id"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "privileged",
+                "expr": "privileged"
+              },
+              {
+                "column": "critical_user",
+                "expr": "critical_user"
+              },
+              {
+                "column": "executive_title",
+                "expr": "executive_title"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_identity_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_identity_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_identity_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_materiality_thresholds",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_materiality_thresholds/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "threshold_id",
+                "type": "string"
+              },
+              {
+                "name": "business_process",
+                "type": "string"
+              },
+              {
+                "name": "document_type",
+                "type": "string"
+              },
+              {
+                "name": "currency",
+                "type": "string"
+              },
+              {
+                "name": "threshold_amount",
+                "type": "string"
+              },
+              {
+                "name": "critical_amount",
+                "type": "string"
+              },
+              {
+                "name": "effective_from",
+                "type": "string"
+              },
+              {
+                "name": "effective_to",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_materiality_thresholds",
+          "type": "map",
+          "inputs": [
+            "in-grc_materiality_thresholds"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_materiality_thresholds",
+            "assignments": [
+              {
+                "column": "threshold_id",
+                "expr": "threshold_id"
+              },
+              {
+                "column": "business_process",
+                "expr": "business_process"
+              },
+              {
+                "column": "document_type",
+                "expr": "document_type"
+              },
+              {
+                "column": "currency",
+                "expr": "currency"
+              },
+              {
+                "column": "threshold_amount",
+                "expr": "threshold_amount"
+              },
+              {
+                "column": "critical_amount",
+                "expr": "critical_amount"
+              },
+              {
+                "column": "effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "column": "effective_to",
+                "expr": "effective_to"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_materiality_thresholds",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_materiality_thresholds"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_materiality_thresholds",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_process_control_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_process_control_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "result_id",
+                "type": "string"
+              },
+              {
+                "name": "test_date",
+                "type": "date"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "control_name",
+                "type": "string"
+              },
+              {
+                "name": "business_process",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_rating",
+                "type": "string"
+              },
+              {
+                "name": "test_result",
+                "type": "string"
+              },
+              {
+                "name": "failure_count",
+                "type": "bigint"
+              },
+              {
+                "name": "population_count",
+                "type": "bigint"
+              },
+              {
+                "name": "control_owner",
+                "type": "string"
+              },
+              {
+                "name": "test_run_id",
+                "type": "string"
+              },
+              {
+                "name": "upgrade_window",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_process_control_results",
+          "type": "map",
+          "inputs": [
+            "in-grc_process_control_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_process_control_results",
+            "assignments": [
+              {
+                "column": "result_id",
+                "expr": "result_id"
+              },
+              {
+                "column": "test_date",
+                "expr": "test_date"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "business_process",
+                "expr": "business_process"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "risk_rating",
+                "expr": "risk_rating"
+              },
+              {
+                "column": "test_result",
+                "expr": "test_result"
+              },
+              {
+                "column": "failure_count",
+                "expr": "failure_count"
+              },
+              {
+                "column": "population_count",
+                "expr": "population_count"
+              },
+              {
+                "column": "control_owner",
+                "expr": "control_owner"
+              },
+              {
+                "column": "test_run_id",
+                "expr": "test_run_id"
+              },
+              {
+                "column": "upgrade_window",
+                "expr": "upgrade_window"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_process_control_results",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_process_control_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_process_control_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_request_completions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_request_completions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "request_id",
+                "type": "string"
+              },
+              {
+                "name": "requestor",
+                "type": "string"
+              },
+              {
+                "name": "approved_role",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "request_type",
+                "type": "string"
+              },
+              {
+                "name": "sod_simulation_run",
+                "type": "string"
+              },
+              {
+                "name": "sod_result",
+                "type": "string"
+              },
+              {
+                "name": "workflow_status",
+                "type": "string"
+              },
+              {
+                "name": "completion_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "provisioning_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_request_completions",
+          "type": "map",
+          "inputs": [
+            "in-grc_request_completions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_request_completions",
+            "assignments": [
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              },
+              {
+                "column": "requestor",
+                "expr": "requestor"
+              },
+              {
+                "column": "approved_role",
+                "expr": "approved_role"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "request_type",
+                "expr": "request_type"
+              },
+              {
+                "column": "sod_simulation_run",
+                "expr": "sod_simulation_run"
+              },
+              {
+                "column": "sod_result",
+                "expr": "sod_result"
+              },
+              {
+                "column": "workflow_status",
+                "expr": "workflow_status"
+              },
+              {
+                "column": "completion_time",
+                "expr": "completion_time"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "provisioning_status",
+                "expr": "provisioning_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_request_completions",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_request_completions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_request_completions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-grc_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/grc_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "scenario_name",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "primary_source_table",
+                "type": "string"
+              },
+              {
+                "name": "primary_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection_id",
+                "type": "string"
+              },
+              {
+                "name": "seed_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "validation_notes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-grc_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-grc_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "column": "primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "column": "seed_time",
+                "expr": "seed_time"
+              },
+              {
+                "column": "validation_notes",
+                "expr": "validation_notes"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-grc_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-grc_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_grc.grc_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-open_emergency_tickets",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/open_emergency_tickets/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ticket_id",
+                "type": "string"
+              },
+              {
+                "name": "requestor",
+                "type": "string"
+              },
+              {
+                "name": "firefighter_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "approved_start",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_end",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "reason_code",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-open_emergency_tickets",
+          "type": "map",
+          "inputs": [
+            "in-open_emergency_tickets"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_grc.open_emergency_tickets",
+            "assignments": [
+              {
+                "column": "ticket_id",
+                "expr": "ticket_id"
+              },
+              {
+                "column": "requestor",
+                "expr": "requestor"
+              },
+              {
+                "column": "firefighter_id",
+                "expr": "firefighter_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "approved_start",
+                "expr": "approved_start"
+              },
+              {
+                "column": "approved_end",
+                "expr": "approved_end"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "reason_code",
+                "expr": "reason_code"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-open_emergency_tickets",
+          "type": "output.table",
+          "inputs": [
+            "map-open_emergency_tickets"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_grc.open_emergency_tickets",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "system_name",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "business_service",
+                "type": "string"
+              },
+              {
+                "name": "business_owner",
+                "type": "string"
+              },
+              {
+                "name": "technical_owner",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_audit_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_audit_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "event_class",
+                "type": "string"
+              },
+              {
+                "name": "event_action",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_audit_log",
+          "type": "map",
+          "inputs": [
+            "in-sap_audit_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_audit_log",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "event_class",
+                "expr": "event_class"
+              },
+              {
+                "column": "event_action",
+                "expr": "event_action"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_audit_log",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_audit_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_audit_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_change_documents",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_change_documents/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "change_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "userid",
+                "type": "string"
+              },
+              {
+                "name": "objectclas",
+                "type": "string"
+              },
+              {
+                "name": "objectid",
+                "type": "string"
+              },
+              {
+                "name": "tabname",
+                "type": "string"
+              },
+              {
+                "name": "fname",
+                "type": "string"
+              },
+              {
+                "name": "change_type",
+                "type": "string"
+              },
+              {
+                "name": "value_old",
+                "type": "string"
+              },
+              {
+                "name": "value_new",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "request_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_change_documents",
+          "type": "map",
+          "inputs": [
+            "in-sap_change_documents"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_change_documents",
+            "assignments": [
+              {
+                "column": "change_id",
+                "expr": "change_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "userid",
+                "expr": "userid"
+              },
+              {
+                "column": "objectclas",
+                "expr": "objectclas"
+              },
+              {
+                "column": "objectid",
+                "expr": "objectid"
+              },
+              {
+                "column": "tabname",
+                "expr": "tabname"
+              },
+              {
+                "column": "fname",
+                "expr": "fname"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "value_old",
+                "expr": "value_old"
+              },
+              {
+                "column": "value_new",
+                "expr": "value_new"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_change_documents",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_change_documents"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_change_documents",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_critical_users",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_critical_users/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "critical_user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "executive_title",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "risk_tier",
+                "type": "string"
+              },
+              {
+                "name": "owner_contact",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              },
+              {
+                "name": "last_certified",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_critical_users",
+          "type": "map",
+          "inputs": [
+            "in-sap_critical_users"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_critical_users",
+            "assignments": [
+              {
+                "column": "critical_user_id",
+                "expr": "critical_user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "executive_title",
+                "expr": "executive_title"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "risk_tier",
+                "expr": "risk_tier"
+              },
+              {
+                "column": "owner_contact",
+                "expr": "owner_contact"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              },
+              {
+                "column": "last_certified",
+                "expr": "last_certified"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_critical_users",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_critical_users"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_critical_users",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_fi_document_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_fi_document_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "company_code",
+                "type": "string"
+              },
+              {
+                "name": "document_number",
+                "type": "string"
+              },
+              {
+                "name": "fiscal_year",
+                "type": "string"
+              },
+              {
+                "name": "document_type",
+                "type": "string"
+              },
+              {
+                "name": "posting_amount",
+                "type": "string"
+              },
+              {
+                "name": "currency",
+                "type": "string"
+              },
+              {
+                "name": "amount_usd",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "vendor_id",
+                "type": "string"
+              },
+              {
+                "name": "posting_status",
+                "type": "string"
+              },
+              {
+                "name": "automatic_posting",
+                "type": "string"
+              },
+              {
+                "name": "reference_key",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_fi_document_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_fi_document_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_fi_document_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "company_code",
+                "expr": "company_code"
+              },
+              {
+                "column": "document_number",
+                "expr": "document_number"
+              },
+              {
+                "column": "fiscal_year",
+                "expr": "fiscal_year"
+              },
+              {
+                "column": "document_type",
+                "expr": "document_type"
+              },
+              {
+                "column": "posting_amount",
+                "expr": "posting_amount"
+              },
+              {
+                "column": "currency",
+                "expr": "currency"
+              },
+              {
+                "column": "amount_usd",
+                "expr": "amount_usd"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "vendor_id",
+                "expr": "vendor_id"
+              },
+              {
+                "column": "posting_status",
+                "expr": "posting_status"
+              },
+              {
+                "column": "automatic_posting",
+                "expr": "automatic_posting"
+              },
+              {
+                "column": "reference_key",
+                "expr": "reference_key"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_fi_document_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_fi_document_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_fi_document_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_grc_mitigating_controls",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_grc_mitigating_controls/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "conflict_id",
+                "type": "string"
+              },
+              {
+                "name": "control_description",
+                "type": "string"
+              },
+              {
+                "name": "control_owner",
+                "type": "string"
+              },
+              {
+                "name": "last_reviewed",
+                "type": "string"
+              },
+              {
+                "name": "next_review_due",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "evidence_reference",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_grc_mitigating_controls",
+          "type": "map",
+          "inputs": [
+            "in-sap_grc_mitigating_controls"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_mitigating_controls",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "conflict_id",
+                "expr": "conflict_id"
+              },
+              {
+                "column": "control_description",
+                "expr": "control_description"
+              },
+              {
+                "column": "control_owner",
+                "expr": "control_owner"
+              },
+              {
+                "column": "last_reviewed",
+                "expr": "last_reviewed"
+              },
+              {
+                "column": "next_review_due",
+                "expr": "next_review_due"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "evidence_reference",
+                "expr": "evidence_reference"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_grc_mitigating_controls",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_grc_mitigating_controls"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_mitigating_controls",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_grc_sod_rules",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_grc_sod_rules/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "conflict_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_name",
+                "type": "string"
+              },
+              {
+                "name": "business_process",
+                "type": "string"
+              },
+              {
+                "name": "function_1",
+                "type": "string"
+              },
+              {
+                "name": "function_1_tcodes",
+                "type": "string"
+              },
+              {
+                "name": "function_2",
+                "type": "string"
+              },
+              {
+                "name": "function_2_tcodes",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "fraud_relevant",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_grc_sod_rules",
+          "type": "map",
+          "inputs": [
+            "in-sap_grc_sod_rules"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_sod_rules",
+            "assignments": [
+              {
+                "column": "conflict_id",
+                "expr": "conflict_id"
+              },
+              {
+                "column": "risk_id",
+                "expr": "risk_id"
+              },
+              {
+                "column": "risk_name",
+                "expr": "risk_name"
+              },
+              {
+                "column": "business_process",
+                "expr": "business_process"
+              },
+              {
+                "column": "function_1",
+                "expr": "function_1"
+              },
+              {
+                "column": "function_1_tcodes",
+                "expr": "function_1_tcodes"
+              },
+              {
+                "column": "function_2",
+                "expr": "function_2"
+              },
+              {
+                "column": "function_2_tcodes",
+                "expr": "function_2_tcodes"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "fraud_relevant",
+                "expr": "fraud_relevant"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_grc_sod_rules",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_grc_sod_rules"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_sod_rules",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_grc_user_conflicts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_grc_user_conflicts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "assignment_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "conflict_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "conflict_status",
+                "type": "string"
+              },
+              {
+                "name": "source_roles",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_grc_user_conflicts",
+          "type": "map",
+          "inputs": [
+            "in-sap_grc_user_conflicts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_user_conflicts",
+            "assignments": [
+              {
+                "column": "assignment_id",
+                "expr": "assignment_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "conflict_id",
+                "expr": "conflict_id"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "conflict_status",
+                "expr": "conflict_status"
+              },
+              {
+                "column": "source_roles",
+                "expr": "source_roles"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_grc_user_conflicts",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_grc_user_conflicts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_grc_user_conflicts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_role_assignments_delta",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_role_assignments_delta/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "assignment_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "assignment_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "role_name",
+                "type": "string"
+              },
+              {
+                "name": "change_type",
+                "type": "string"
+              },
+              {
+                "name": "assigned_by",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "request_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_role_assignments_delta",
+          "type": "map",
+          "inputs": [
+            "in-sap_role_assignments_delta"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_role_assignments_delta",
+            "assignments": [
+              {
+                "column": "assignment_event_id",
+                "expr": "assignment_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "assignment_date",
+                "expr": "assignment_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "role_name",
+                "expr": "role_name"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "assigned_by",
+                "expr": "assigned_by"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_role_assignments_delta",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_role_assignments_delta"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_role_assignments_delta",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_stad_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_stad_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "task_type",
+                "type": "string"
+              },
+              {
+                "name": "response_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_stad_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_stad_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_stad_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "task_type",
+                "expr": "task_type"
+              },
+              {
+                "column": "response_time_ms",
+                "expr": "response_time_ms"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_stad_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_stad_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_stad_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_workflow_completions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_grc/sap_workflow_completions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "wi_id",
+                "type": "string"
+              },
+              {
+                "name": "reference_key",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "task_type",
+                "type": "string"
+              },
+              {
+                "name": "workflow_name",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "approver",
+                "type": "string"
+              },
+              {
+                "name": "completion_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "approval_level",
+                "type": "string"
+              },
+              {
+                "name": "workflow_amount",
+                "type": "string"
+              },
+              {
+                "name": "currency",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_workflow_completions",
+          "type": "map",
+          "inputs": [
+            "in-sap_workflow_completions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_workflow_completions",
+            "assignments": [
+              {
+                "column": "wi_id",
+                "expr": "wi_id"
+              },
+              {
+                "column": "reference_key",
+                "expr": "reference_key"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "task_type",
+                "expr": "task_type"
+              },
+              {
+                "column": "workflow_name",
+                "expr": "workflow_name"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "approver",
+                "expr": "approver"
+              },
+              {
+                "column": "completion_time",
+                "expr": "completion_time"
+              },
+              {
+                "column": "approval_level",
+                "expr": "approval_level"
+              },
+              {
+                "column": "workflow_amount",
+                "expr": "workflow_amount"
+              },
+              {
+                "column": "currency",
+                "expr": "currency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_workflow_completions",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_workflow_completions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_grc.sap_workflow_completions",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

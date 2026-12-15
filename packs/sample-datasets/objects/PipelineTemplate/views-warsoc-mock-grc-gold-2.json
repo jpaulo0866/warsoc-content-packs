@@ -1,0 +1,1086 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-warsoc-mock-grc-gold-2",
+  "name": "Dataset views: warsoc_mock_grc_gold (2 of 2)",
+  "spec": {
+    "title": "Dataset views: warsoc_mock_grc_gold (2 of 2)",
+    "description": "Derives 4 views of the WarSOC sample dataset schema warsoc_mock_grc_gold (warsoc_mock_grc_gold.vw_grc_evidence_integrity, warsoc_mock_grc_gold.vw_grc_orphan_evidence, warsoc_mock_grc_gold.vw_grc_validation_results, warsoc_mock_grc_gold.vw_grc_validation_summary) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. Run it after Dataset views: warsoc_mock_grc_bronze, Dataset views: warsoc_mock_grc_gold (1 of 2), whose views it reads. It runs daily at 04:45 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-warsoc-mock-grc-gold-2",
+      "name": "Dataset views: warsoc_mock_grc_gold (2 of 2)",
+      "nodes": [
+        {
+          "id": "vw_grc_evidence_integrity-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_all_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "d__detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "name": "d__event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__client",
+                "expr": "client"
+              },
+              {
+                "name": "d__user_id",
+                "expr": "user_id"
+              },
+              {
+                "name": "d__entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "name": "d__entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "name": "d__violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "name": "d__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "d__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "d__status",
+                "expr": "status"
+              },
+              {
+                "name": "d__assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "name": "d__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "d__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "d__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "d__updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_bronze.grc_detection_evidence"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "name": "e__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "e__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "e__evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "name": "e__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "e__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "e__event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "name": "e__evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "name": "e__integrity_hash",
+                "expr": "integrity_hash"
+              },
+              {
+                "name": "e__collected_at",
+                "expr": "collected_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__detection_id",
+                "right": "e__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-prefix-1",
+            "vw_grc_evidence_integrity-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "arg0",
+                "expr": "e__evidence_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "d__detection_id",
+              "d__use_case_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-pre-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "evidence_status",
+                "expr": "if((((agg0 == 0))), (\"MISSING\"), \"COMPLETE\")"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-aggregate-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_evidence_integrity",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "evidence_status",
+                "expr": "evidence_status"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_evidence_integrity-select-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_evidence_integrity-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_grc_evidence_integrity-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_evidence_integrity"
+          },
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_bronze.grc_detection_evidence"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "name": "e__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "e__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "e__evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "name": "e__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "e__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "e__event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "name": "e__evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "name": "e__integrity_hash",
+                "expr": "integrity_hash"
+              },
+              {
+                "name": "e__collected_at",
+                "expr": "collected_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_bronze.grc_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "name": "d__detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__sysid",
+                "expr": "sysid"
+              },
+              {
+                "name": "d__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "d__subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "name": "d__subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "name": "d__actor_or_user",
+                "expr": "actor_or_user"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "name": "d__detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "name": "d__evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "name": "d__sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "name": "d__detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "e__detection_id",
+                "right": "d__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-prefix-1",
+            "vw_grc_orphan_evidence-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((d__detection_id is null))"
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "evidence_id",
+                "expr": "e__evidence_id"
+              },
+              {
+                "name": "detection_id",
+                "expr": "e__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "e__use_case_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-filter-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_orphan_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_orphan_evidence-select-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_orphan_evidence-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_grc_orphan_evidence-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_orphan_evidence"
+          },
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_bronze.grc_scenario_ground_truth"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "g__scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "name": "g__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "g__scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "name": "g__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "g__primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "name": "g__primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "name": "g__expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "name": "g__expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "name": "g__expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "name": "g__seed_time",
+                "expr": "seed_time"
+              },
+              {
+                "name": "g__validation_notes",
+                "expr": "validation_notes"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_all_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "d__detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "name": "d__event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__client",
+                "expr": "client"
+              },
+              {
+                "name": "d__user_id",
+                "expr": "user_id"
+              },
+              {
+                "name": "d__entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "name": "d__entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "name": "d__violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "name": "d__source_table",
+                "expr": "source_table"
+              },
+              {
+                "name": "d__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "d__status",
+                "expr": "status"
+              },
+              {
+                "name": "d__assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "name": "d__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "d__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "d__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "d__updated_at",
+                "expr": "updated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "g__expected_detection_id",
+                "right": "d__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-prefix-1",
+            "vw_grc_validation_results-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "scenario_id",
+                "expr": "g__scenario_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "g__use_case_id"
+              },
+              {
+                "name": "scenario_name",
+                "expr": "g__scenario_name"
+              },
+              {
+                "name": "primary_source_table",
+                "expr": "g__primary_source_table"
+              },
+              {
+                "name": "primary_record_id",
+                "expr": "g__primary_record_id"
+              },
+              {
+                "name": "expected_detection",
+                "expr": "g__expected_detection"
+              },
+              {
+                "name": "expected_severity",
+                "expr": "g__expected_severity"
+              },
+              {
+                "name": "expected_detection_id",
+                "expr": "g__expected_detection_id"
+              },
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "actual_severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "risk_score",
+                "expr": "d__risk_score"
+              },
+              {
+                "name": "validation_result",
+                "expr": "if((((((g__expected_detection == true)) and ((d__detection_id is not null))))), (\"TRUE_POSITIVE\"), if((((((g__expected_detection == true)) and ((d__detection_id is null))))), (\"FALSE_NEGATIVE\"), if((((((g__expected_detection == false)) and ((d__detection_id is not null))))), (\"FALSE_POSITIVE\"), \"TRUE_NEGATIVE\")))"
+              },
+              {
+                "name": "severity_mismatch",
+                "expr": "if((((((d__detection_id is not null)) and ((upper(g__expected_severity) != upper(d__severity)))))), (true), false)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_validation_results",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "column": "primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "column": "primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "actual_severity",
+                "expr": "actual_severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "validation_result",
+                "expr": "validation_result"
+              },
+              {
+                "column": "severity_mismatch",
+                "expr": "severity_mismatch"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_validation_results-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_grc_validation_results-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_validation_results"
+          },
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_validation_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "validation_result",
+                "expr": "validation_result"
+              },
+              {
+                "name": "arg1",
+                "expr": "if((((severity_mismatch == true))), (1), 0)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_results-map-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_grc_validation_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "validation_result"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "sum",
+                "field": "arg1"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_summary-pre-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_grc_validation_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "validation_result",
+                "expr": "validation_result"
+              },
+              {
+                "name": "scenario_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "severity_mismatches",
+                "expr": "agg1"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_grc_validation_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_validation_summary",
+            "assignments": [
+              {
+                "column": "validation_result",
+                "expr": "validation_result"
+              },
+              {
+                "column": "scenario_count",
+                "expr": "scenario_count"
+              },
+              {
+                "column": "severity_mismatches",
+                "expr": "severity_mismatches"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_grc_validation_summary-select-1"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_grc_validation_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_grc_validation_summary-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_grc_gold.vw_grc_validation_summary"
+          },
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "04:45"
+      }
+    }
+  }
+}

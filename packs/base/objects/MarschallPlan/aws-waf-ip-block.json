@@ -1,0 +1,63 @@
+{
+  "kind": "MarschallPlan",
+  "id": "aws-waf-ip-block",
+  "name": "AWS WAF Emergency IP Block",
+  "spec": {
+    "name": "AWS WAF Emergency IP Block",
+    "category": "Web application",
+    "domains": [
+      "network-security",
+      "threat-intelligence"
+    ],
+    "purpose": "Stop an active web attack by adding the malicious source to the emergency WAF IP set.",
+    "trigger": "Confirmed malicious IP, SQL injection, exploit attempt or WAF attack burst.",
+    "severityTrigger": "HIGH",
+    "targetType": "ip_address",
+    "targetLabel": "IPv4 or IPv6 address",
+    "requiredEvidence": [
+      "WAF or flow evidence from the IP",
+      "Threat-intelligence match or confidence above threshold"
+    ],
+    "preconditions": [
+      "The IP is not a known partner, scanner or CDN range",
+      "Threat-intelligence confidence is verified"
+    ],
+    "steps": [
+      {
+        "name": "Verify threat-intelligence confidence",
+        "type": "warsoc_ti",
+        "description": "Checks the IP against curated indicators and allow lists.",
+        "rollback": ""
+      },
+      {
+        "name": "Show affected applications",
+        "type": "aws_waf",
+        "description": "Lists web ACLs and applications that saw the IP.",
+        "rollback": ""
+      },
+      {
+        "name": "Add IP to WarSOC_Emergency_Block IPSet",
+        "type": "aws_waf",
+        "description": "Appends the /32 or /128 to the emergency IP set.",
+        "rollback": "Remove the IP from the emergency IP set."
+      },
+      {
+        "name": "Verify blocking",
+        "type": "aws_waf",
+        "description": "Confirms new requests from the IP are blocked.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "single",
+      "approverRoles": [
+        "WarSOCAdmin"
+      ],
+      "note": "On-call SOC lead approves."
+    },
+    "dryRunRequired": true,
+    "blastRadius": false,
+    "verification": "WAF logs show BLOCK for the IP.",
+    "estimatedSecs": 10
+  }
+}

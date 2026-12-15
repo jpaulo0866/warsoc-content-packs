@@ -1,0 +1,195 @@
+{
+  "kind": "SourceSchema",
+  "id": "azure-key-vault-audit-logs",
+  "name": "Azure Key Vault audit logs",
+  "spec": {
+    "title": "Azure Key Vault audit logs",
+    "vendor": "Microsoft",
+    "description": "Key Vault data and management operations (category AuditEvent) as a diagnostic setting writes them to a storage account: one JSON record per line.",
+    "sourceTypes": [
+      "azure.keyvault.vault",
+      "azure.monitor.diagnostic-setting",
+      "azure.storage.container",
+      "azure.storage.account"
+    ],
+    "basis": "documented",
+    "reference": "https://learn.microsoft.com/azure/key-vault/general/logging",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "time",
+          "type": "timestamp"
+        },
+        {
+          "name": "resource_id",
+          "type": "string",
+          "path": "resourceId"
+        },
+        {
+          "name": "operation_name",
+          "type": "string",
+          "path": "operationName"
+        },
+        {
+          "name": "result_type",
+          "type": "string",
+          "path": "resultType"
+        },
+        {
+          "name": "result_signature",
+          "type": "string",
+          "path": "resultSignature"
+        },
+        {
+          "name": "caller_ip",
+          "type": "string",
+          "path": "callerIpAddress"
+        },
+        {
+          "name": "correlation_id",
+          "type": "string",
+          "path": "correlationId"
+        },
+        {
+          "name": "object_id",
+          "type": "string",
+          "path": "identity.claim.oid"
+        },
+        {
+          "name": "upn",
+          "type": "string",
+          "path": "identity.claim.upn"
+        },
+        {
+          "name": "app_id",
+          "type": "string",
+          "path": "identity.claim.appid"
+        },
+        {
+          "name": "request_id",
+          "type": "string",
+          "path": "properties.id"
+        },
+        {
+          "name": "client_info",
+          "type": "string",
+          "path": "properties.clientInfo"
+        },
+        {
+          "name": "http_status",
+          "type": "bigint",
+          "path": "properties.httpStatusCode"
+        },
+        {
+          "name": "request_uri",
+          "type": "string",
+          "path": "properties.requestUri"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "operation_name",
+        "description": "Key Vault operation, such as SecretGet, KeyDecrypt or VaultPut."
+      },
+      {
+        "name": "result_signature",
+        "description": "HTTP status text: OK, Forbidden, Unauthorized, …"
+      },
+      {
+        "name": "caller_ip",
+        "description": "Caller's IP address."
+      },
+      {
+        "name": "object_id",
+        "description": "Object ID of the caller."
+      },
+      {
+        "name": "upn",
+        "description": "Caller's UPN, for users."
+      },
+      {
+        "name": "app_id",
+        "description": "Caller's application ID."
+      },
+      {
+        "name": "request_id",
+        "description": "The item's identifier (a secret, key or certificate URI)."
+      },
+      {
+        "name": "http_status",
+        "description": "HTTP status code."
+      },
+      {
+        "name": "request_uri",
+        "description": "URI of the request."
+      }
+    ],
+    "example": "{\"time\": \"2026-11-12T08:15:30.1234567Z\", \"resourceId\": \"/SUBSCRIPTIONS/00000000-1111-2222-3333-444444444444/RESOURCEGROUPS/PROD-RG/PROVIDERS/MICROSOFT.KEYVAULT/VAULTS/PROD-KV\", \"operationName\": \"SecretGet\", \"operationVersion\": \"7.4\", \"category\": \"AuditEvent\", \"resultType\": \"Success\", \"resultSignature\": \"OK\", \"durationMs\": \"12\", \"callerIpAddress\": \"10.1.2.3\", \"correlationId\": \"d1e2f3a4-0000-1111-2222-333344445555\", \"identity\": {\"claim\": {\"oid\": \"11111111-2222-3333-4444-555555555555\", \"upn\": \"alice@example.com\", \"appid\": \"04b07795-8ddb-461a-bbee-02f9e1bf7b46\"}}, \"properties\": {\"id\": \"https://prod-kv.vault.azure.net/secrets/db-password\", \"clientInfo\": \"azsdk-net-Security.KeyVault.Secrets/4.6.0\", \"httpStatusCode\": 200, \"requestUri\": \"https://prod-kv.vault.azure.net/secrets/db-password?api-version=7.4\", \"isAccessPolicyMatch\": true}}",
+    "mappings": [
+      {
+        "table": "warsoc_mock_cld.cloud_audit_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "md5(concat(correlation_id, \"-\", operation_name, \"-\", to_string(time)))"
+          },
+          {
+            "column": "event_time",
+            "expr": "time"
+          },
+          {
+            "column": "event_date",
+            "expr": "to_string(to_date(time))"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AZURE\""
+          },
+          {
+            "column": "account_id",
+            "expr": "lower(split_part(resource_id, \"/\", 3))"
+          },
+          {
+            "column": "identity_id",
+            "expr": "object_id"
+          },
+          {
+            "column": "user_identity",
+            "expr": "coalesce(upn, app_id, object_id)"
+          },
+          {
+            "column": "src_ip",
+            "expr": "caller_ip"
+          },
+          {
+            "column": "event_source",
+            "expr": "\"keyvault\""
+          },
+          {
+            "column": "event_name",
+            "expr": "operation_name"
+          },
+          {
+            "column": "resource_id",
+            "expr": "coalesce(request_id, resource_id)"
+          },
+          {
+            "column": "result",
+            "expr": "if(result_type == \"Success\", \"SUCCESS\", \"FAILURE\")"
+          },
+          {
+            "column": "session_id",
+            "expr": "correlation_id"
+          },
+          {
+            "column": "user_agent",
+            "expr": "client_info"
+          }
+        ]
+      }
+    ]
+  }
+}

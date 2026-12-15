@@ -1,0 +1,171 @@
+{
+  "kind": "Integration",
+  "id": "appsec-generic-sarif",
+  "name": "Generic SARIF",
+  "spec": {
+    "name": "Generic SARIF",
+    "domain": "application-security",
+    "domainLabel": "Application Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "appsec-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "SARIF 2.1.0 artifact; rule metadata may be optional.",
+      "13 of the 20 warsoc_appsec tables ship only header rows, so several dashboards report coverage gaps."
+    ],
+    "vendor": "Any SARIF 2.1.0 tool",
+    "description": "Static analysis results findings from Generic SARIF normalized into canonical application-security findings and instances.",
+    "sourceType": "file_import",
+    "ingestion": [
+      "file_import",
+      "object_storage"
+    ],
+    "formats": [
+      "SARIF"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 336,
+    "tables": [
+      {
+        "table": "warsoc_appsec.appsec_finding",
+        "purpose": "Canonical findings, deduplicated by canonical_key across tools.",
+        "keyFields": [
+          "finding_id",
+          "canonical_key",
+          "source_finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_seen_at",
+        "relationships": [
+          "cwe_id → CWE",
+          "cve_id → CVE",
+          "package_id → package"
+        ],
+        "qualityRules": [
+          "secret literals and full source snippets are never stored"
+        ]
+      },
+      {
+        "table": "warsoc_appsec.appsec_finding_instance",
+        "purpose": "Redacted source locations per finding.",
+        "keyFields": [
+          "finding_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "updated_at",
+        "sensitiveFields": [
+          "file paths only; no source snippets"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "runs[].results[].level",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "severity",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].results[].locations[].physicalLocation.artifactLocation.uri",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_instance (redacted path)",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].results[].locations[].physicalLocation.region.startLine",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "finding_instance (line)",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].results[].message.text",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "raw attribute (retained)",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].results[].ruleId",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "title",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].tool.driver.name",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "tool_id",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "runs[].tool.driver.version",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "raw attribute (retained)",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      },
+      {
+        "sourceField": "version",
+        "canonicalTable": "appsec_finding",
+        "canonicalField": "raw attribute (retained)",
+        "availability": "sample_only",
+        "sourceObject": "generic_sarif",
+        "caveat": "Field seen in the illustrative raw sample; the adapter mapping is not certified."
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1195.002",
+      "T1552.001"
+    ],
+    "useCases": [
+      {
+        "title": "SAST"
+      },
+      {
+        "title": "SCA and open source"
+      },
+      {
+        "title": "Secrets detection"
+      },
+      {
+        "title": "DAST and API security"
+      },
+      {
+        "title": "IaC and cloud configuration"
+      },
+      {
+        "title": "Container image security"
+      },
+      {
+        "title": "SBOM and supply chain"
+      },
+      {
+        "title": "Vulnerability remediation"
+      },
+      {
+        "title": "DevSecOps quality gates"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_appsec_backend_implementation/raw_vendor_samples/generic_sarif.json",
+    "references": [
+      "backend/docs/application-security.md",
+      "backend/assets/warsoc_appsec_backend_implementation/docs/vendor_mappings_and_caveats.md"
+    ]
+  }
+}

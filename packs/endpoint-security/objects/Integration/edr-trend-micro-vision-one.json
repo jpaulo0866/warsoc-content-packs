@@ -1,0 +1,190 @@
+{
+  "kind": "Integration",
+  "id": "edr-trend-micro-vision-one",
+  "name": "Trend Micro Vision One",
+  "spec": {
+    "name": "Trend Micro Vision One",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "endpoint-security-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (vendor = synthetic); record counts are for the canonical tables, not this vendor."
+    ],
+    "vendor": "Trend Micro",
+    "description": "Trend Micro Vision One endpoints, agent health, detections, incidents, evidence and response actions normalized into the vendor-neutral es_*/edr_* model.",
+    "sourceType": "agent",
+    "ingestion": [
+      "rest_api",
+      "streaming",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "CSV"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_endpoint_security.edr_detections",
+        "purpose": "Endpoint detections with ATT&CK technique and source-native detection ID.",
+        "keyFields": [
+          "detection_id",
+          "source_detection_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "relationships": [
+          "endpoint_id → edr_agents",
+          "incident_id → edr_incidents"
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_agents",
+        "purpose": "Agent inventory and health; unknown telemetry stays unknown.",
+        "keyFields": [
+          "endpoint_id",
+          "source_agent_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_checkin_at"
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_process_events",
+        "purpose": "Process telemetry for investigation and hunting.",
+        "keyFields": [
+          "event_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sensitiveFields": [
+          "command_line"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "endpointGuid",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "endpoint_id",
+        "availability": "direct",
+        "api": "GET /v3.0/endpointSecurity/endpoints",
+        "caveat": "GUID is stable within tenant; API version/region matters."
+      },
+      {
+        "sourceField": "hostName",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "hostname",
+        "availability": "optional",
+        "api": "GET /v3.0/endpointSecurity/endpoints",
+        "caveat": "Hostname may be localized or missing."
+      },
+      {
+        "sourceField": "eventId",
+        "canonicalTable": "es_detection",
+        "canonicalField": "source_detection_id",
+        "availability": "direct",
+        "api": "GET /v3.0/workbench/alerts",
+        "caveat": "Workbench and XDR alert IDs have different lifecycles."
+      },
+      {
+        "sourceField": "severity",
+        "canonicalTable": "es_detection",
+        "canonicalField": "severity",
+        "availability": "normalized",
+        "api": "GET /v3.0/workbench/alerts",
+        "caveat": "Normalize vendor severity labels; confirm tenant policy."
+      },
+      {
+        "sourceField": "processName",
+        "canonicalTable": "es_process",
+        "canonicalField": "process_name",
+        "availability": "optional",
+        "api": "Endpoint activity API",
+        "caveat": "Process detail availability depends on endpoint telemetry policy."
+      },
+      {
+        "sourceField": "destinationDomain",
+        "canonicalTable": "es_network_event",
+        "canonicalField": "domain",
+        "availability": "optional",
+        "api": "Endpoint activity API",
+        "caveat": "Destination may be represented only as IP."
+      },
+      {
+        "sourceField": "cve",
+        "canonicalTable": "es_vulnerability",
+        "canonicalField": "cve_id",
+        "availability": "optional",
+        "api": "Attack Surface Risk Management API",
+        "caveat": "ASM module and entitlement may be required."
+      },
+      {
+        "sourceField": "actionId",
+        "canonicalTable": "es_response_action",
+        "canonicalField": "source_action_id",
+        "availability": "direct",
+        "api": "Response action API",
+        "caveat": "Some response actions are policy-gated."
+      },
+      {
+        "sourceField": "indicatorValue",
+        "canonicalTable": "es_indicator",
+        "canonicalField": "indicator_value",
+        "availability": "direct",
+        "api": "Threat Intelligence API",
+        "caveat": "Indicator confidence and TTL are not always populated."
+      },
+      {
+        "sourceField": "mitreId",
+        "canonicalTable": "es_mitre_technique",
+        "canonicalField": "technique_id",
+        "availability": "optional",
+        "api": "Workbench / XDR API",
+        "caveat": "MITRE enrichment is optional and versioned."
+      }
+    ],
+    "mitre": [
+      "T1059",
+      "T1003",
+      "T1021",
+      "T1055",
+      "T1486",
+      "T1547"
+    ],
+    "useCases": [
+      {
+        "title": "Executive posture"
+      },
+      {
+        "title": "Detection operations"
+      },
+      {
+        "title": "Risk and exposure"
+      },
+      {
+        "title": "Vulnerability exposure"
+      },
+      {
+        "title": "MITRE ATT&CK coverage"
+      },
+      {
+        "title": "Response and containment"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security",
+    "validation": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/validation/validate_package.py",
+    "references": [
+      "backend/docs/endpoint-security.md",
+      "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/README.md"
+    ]
+  }
+}

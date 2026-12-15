@@ -1,0 +1,265 @@
+{
+  "kind": "SourceSchema",
+  "id": "aws-waf-logs",
+  "name": "AWS WAF logs",
+  "spec": {
+    "title": "AWS WAF logs",
+    "vendor": "AWS",
+    "description": "One JSON object per line for each inspected web request, as WAF delivers its logs to S3, CloudWatch Logs or Firehose.",
+    "sourceTypes": [
+      "aws.wafv2.logging-config",
+      "aws.s3.bucket",
+      "aws.s3.log-prefix",
+      "aws.firehose.delivery-stream"
+    ],
+    "integration": "aws-waf",
+    "basis": "documented",
+    "reference": "https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "timestamp_ms",
+          "type": "bigint",
+          "path": "timestamp"
+        },
+        {
+          "name": "format_version",
+          "type": "bigint",
+          "path": "formatVersion"
+        },
+        {
+          "name": "web_acl_id",
+          "type": "string",
+          "path": "webaclId"
+        },
+        {
+          "name": "terminating_rule_id",
+          "type": "string",
+          "path": "terminatingRuleId"
+        },
+        {
+          "name": "terminating_rule_type",
+          "type": "string",
+          "path": "terminatingRuleType"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "path": "action"
+        },
+        {
+          "name": "http_source_name",
+          "type": "string",
+          "path": "httpSourceName"
+        },
+        {
+          "name": "http_source_id",
+          "type": "string",
+          "path": "httpSourceId"
+        },
+        {
+          "name": "client_ip",
+          "type": "string",
+          "path": "httpRequest.clientIp"
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "path": "httpRequest.country"
+        },
+        {
+          "name": "uri",
+          "type": "string",
+          "path": "httpRequest.uri"
+        },
+        {
+          "name": "args",
+          "type": "string",
+          "path": "httpRequest.args"
+        },
+        {
+          "name": "http_version",
+          "type": "string",
+          "path": "httpRequest.httpVersion"
+        },
+        {
+          "name": "http_method",
+          "type": "string",
+          "path": "httpRequest.httpMethod"
+        },
+        {
+          "name": "request_id",
+          "type": "string",
+          "path": "httpRequest.requestId"
+        },
+        {
+          "name": "ja3_fingerprint",
+          "type": "string",
+          "path": "ja3Fingerprint"
+        },
+        {
+          "name": "ja4_fingerprint",
+          "type": "string",
+          "path": "ja4Fingerprint"
+        },
+        {
+          "name": "response_code_sent",
+          "type": "bigint",
+          "path": "responseCodeSent"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "timestamp_ms",
+        "description": "When the request was inspected, in Unix milliseconds."
+      },
+      {
+        "name": "web_acl_id",
+        "description": "ARN of the web ACL."
+      },
+      {
+        "name": "terminating_rule_id",
+        "description": "Rule that decided the action (Default_Action when none matched)."
+      },
+      {
+        "name": "terminating_rule_type",
+        "description": "REGULAR, RATE_BASED, GROUP or MANAGED_RULE_GROUP."
+      },
+      {
+        "name": "action",
+        "description": "ALLOW, BLOCK, COUNT, CAPTCHA or CHALLENGE."
+      },
+      {
+        "name": "http_source_name",
+        "description": "Protected resource kind: ALB, APIGW, CF, APPSYNC, …"
+      },
+      {
+        "name": "http_source_id",
+        "description": "ID of the protected resource."
+      },
+      {
+        "name": "client_ip",
+        "description": "Client address."
+      },
+      {
+        "name": "country",
+        "description": "Client's country (ISO 3166 alpha-2)."
+      },
+      {
+        "name": "uri",
+        "description": "Request path."
+      },
+      {
+        "name": "args",
+        "description": "Query string."
+      },
+      {
+        "name": "http_method",
+        "description": "HTTP method."
+      },
+      {
+        "name": "request_id",
+        "description": "Request ID of the protected resource."
+      },
+      {
+        "name": "ja3_fingerprint",
+        "description": "JA3 TLS fingerprint."
+      },
+      {
+        "name": "ja4_fingerprint",
+        "description": "JA4 TLS fingerprint."
+      },
+      {
+        "name": "response_code_sent",
+        "description": "Status code WAF returned for a custom response."
+      }
+    ],
+    "example": "{\"timestamp\": 1731399330123, \"formatVersion\": 1, \"webaclId\": \"arn:aws:wafv2:us-east-1:123456789012:regional/webacl/prod-web/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111\", \"terminatingRuleId\": \"AWS-AWSManagedRulesSQLiRuleSet\", \"terminatingRuleType\": \"MANAGED_RULE_GROUP\", \"action\": \"BLOCK\", \"httpSourceName\": \"ALB\", \"httpSourceId\": \"123456789012-app/web-prod/50dc6c495c0c9188\", \"ruleGroupList\": [], \"httpRequest\": {\"clientIp\": \"198.51.100.23\", \"country\": \"NL\", \"headers\": [{\"name\": \"Host\", \"value\": \"shop.example.com\"}], \"uri\": \"/search\", \"args\": \"q=1%27%20OR%201=1\", \"httpVersion\": \"HTTP/1.1\", \"httpMethod\": \"GET\", \"requestId\": \"1-67333a12-0123456789abcdef01234567\"}, \"ja3Fingerprint\": \"2aef69b4ba1938c3a400de4188743185\"}",
+    "mappings": [
+      {
+        "table": "network_security.ns_web_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "request_id"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "event_time",
+            "expr": "from_unix(to_bigint(timestamp_ms / 1000))"
+          },
+          {
+            "column": "web_acl_id",
+            "expr": "web_acl_id"
+          },
+          {
+            "column": "web_acl_name",
+            "expr": "split_part(web_acl_id, \"/\", 3)"
+          },
+          {
+            "column": "protected_resource_id",
+            "expr": "http_source_id"
+          },
+          {
+            "column": "protected_resource_type",
+            "expr": "http_source_name"
+          },
+          {
+            "column": "src_ip",
+            "expr": "client_ip"
+          },
+          {
+            "column": "src_country",
+            "expr": "country"
+          },
+          {
+            "column": "http_method",
+            "expr": "http_method"
+          },
+          {
+            "column": "uri",
+            "expr": "uri"
+          },
+          {
+            "column": "query_string",
+            "expr": "args"
+          },
+          {
+            "column": "rule_id",
+            "expr": "terminating_rule_id"
+          },
+          {
+            "column": "action",
+            "expr": "action"
+          },
+          {
+            "column": "response_code",
+            "expr": "response_code_sent"
+          },
+          {
+            "column": "ja3_fingerprint",
+            "expr": "ja3_fingerprint"
+          },
+          {
+            "column": "ja4_fingerprint",
+            "expr": "ja4_fingerprint"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"WAF\""
+          }
+        ]
+      }
+    ]
+  }
+}

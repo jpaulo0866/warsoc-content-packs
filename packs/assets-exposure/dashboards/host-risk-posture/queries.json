@@ -1,0 +1,121 @@
+{
+  "dash_id": "host-risk-posture",
+  "widgets": {
+    "stat-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', upt_time) AS bucket, count(*) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-risks": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', upt_time) AS bucket, count(*) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "trend-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "CRITICAL",
+          "label": "Critical"
+        },
+        {
+          "key": "HIGH",
+          "label": "High"
+        },
+        {
+          "key": "MEDIUM",
+          "label": "Medium"
+        },
+        {
+          "key": "LOW",
+          "label": "Low"
+        },
+        {
+          "key": "UNCLASSIFIED",
+          "label": "Unclassified"
+        }
+      ],
+      "sql": "WITH combined AS (SELECT upt_time, upper(coalesce(severity, 'UNCLASSIFIED')) AS sev, severity FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts UNION ALL SELECT upt_time, upper(coalesce(severity, 'UNCLASSIFIED')) AS sev, severity FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts) SELECT date_trunc('day', upt_time) AS bucket, sum(CASE WHEN sev = 'CRITICAL' THEN 1 ELSE 0 END) AS \"CRITICAL\", sum(CASE WHEN sev = 'HIGH' THEN 1 ELSE 0 END) AS \"HIGH\", sum(CASE WHEN sev = 'MEDIUM' THEN 1 ELSE 0 END) AS \"MEDIUM\", sum(CASE WHEN sev = 'LOW' THEN 1 ELSE 0 END) AS \"LOW\", sum(CASE WHEN sev NOT IN ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW') THEN 1 ELSE 0 END) AS \"UNCLASSIFIED\" FROM combined WHERE 1 = 1 AND @filters GROUP BY date_trunc('day', upt_time) ORDER BY bucket"
+    },
+    "rank-picker": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "asset_host_name",
+          "label": "Top Assets",
+          "panels": [
+            {
+              "title": "Event Count",
+              "centerSubtitle": "Events",
+              "sql": "WITH combined_assets AS (SELECT asset_host_name AS asset, severity FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND asset_host_name IS NOT NULL AND asset_host_name <> '' UNION ALL SELECT identifier_name AS asset, severity FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND identifier_name IS NOT NULL AND identifier_name <> '') SELECT asset AS label, count(*) AS cnt FROM combined_assets WHERE 1 = 1 AND @filters GROUP BY asset ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Unique Assets",
+              "centerSubtitle": "Assets",
+              "sql": "WITH combined_assets AS (SELECT asset_host_name AS asset, severity FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND asset_host_name IS NOT NULL AND asset_host_name <> '' UNION ALL SELECT identifier_name AS asset, severity FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND identifier_name IS NOT NULL AND identifier_name <> '') SELECT asset AS label, count(DISTINCT asset) AS cnt FROM combined_assets WHERE 1 = 1 AND @filters GROUP BY asset ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "alert_rule_name",
+          "label": "Top Detections",
+          "panels": [
+            {
+              "title": "Event Count",
+              "centerSubtitle": "Events",
+              "sql": "SELECT coalesce(display_name, alert_rule_name) AS label, count(*) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND coalesce(display_name, alert_rule_name) IS NOT NULL AND trim(coalesce(display_name, alert_rule_name)) <> '' AND @filters GROUP BY coalesce(display_name, alert_rule_name) ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Unique Assets",
+              "centerSubtitle": "Assets",
+              "sql": "SELECT coalesce(display_name, alert_rule_name) AS label, count(DISTINCT asset_host_name) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND coalesce(display_name, alert_rule_name) IS NOT NULL AND trim(coalesce(display_name, alert_rule_name)) <> '' AND @filters GROUP BY coalesce(display_name, alert_rule_name) ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "name",
+          "label": "Top Risks",
+          "panels": [
+            {
+              "title": "Event Count",
+              "centerSubtitle": "Events",
+              "sql": "SELECT name AS label, count(*) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND name IS NOT NULL AND trim(name) <> '' AND @filters GROUP BY name ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Unique Assets",
+              "centerSubtitle": "Assets",
+              "sql": "SELECT name AS label, count(DISTINCT identifier_name) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts AND name IS NOT NULL AND trim(name) <> '' AND @filters GROUP BY name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "asset_os",
+          "label": "Top OS",
+          "panels": [
+            {
+              "title": "Event Count",
+              "centerSubtitle": "Events",
+              "sql": "SELECT asset_os AS label, count(*) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND asset_os IS NOT NULL AND trim(asset_os) <> '' AND @filters GROUP BY asset_os ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Unique Assets",
+              "centerSubtitle": "Assets",
+              "sql": "SELECT asset_os AS label, count(DISTINCT asset_host_name) AS cnt FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts AND asset_os IS NOT NULL AND trim(asset_os) <> '' AND @filters GROUP BY asset_os ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "grid-alerts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH combined_data AS (SELECT CAST(upt_time AS STRING) AS timestamp, upper(coalesce(severity, 'UNCLASSIFIED')) AS severity, 'Detection' AS alert_type, coalesce(display_name, alert_rule_name, '-') AS alert_name, coalesce(asset_host_name, '-') AS asset, coalesce(CAST(id AS STRING), '-') AS event_id, coalesce(CAST(alert_id AS STRING), '-') AS alert_id, coalesce(alert_rule_name, '-') AS rule_name, coalesce(grouping_l3, grouping_l2, '-') AS description, coalesce(grouping_l2, '-') AS mitre_tactic, coalesce(grouping_l3, '-') AS mitre_technique, coalesce(code, '-') AS alert_code, coalesce(asset_group_name, '-') AS asset_group, coalesce(asset_os, '-') AS asset_os, coalesce(asset_os_version, '-') AS os_version, coalesce(asset_location, '-') AS location, CAST(score AS STRING) AS risk_score, coalesce(status, '-') AS alert_status, coalesce(CAST(value AS STRING), '-') AS key_value, CAST(created_at AS STRING) AS created_at, upt_time FROM azure_uptycs_allviews_cust_data_tables.upt_alerts WHERE upt_time >= :start_ts AND upt_time < :end_ts UNION ALL SELECT CAST(upt_time AS STRING) AS timestamp, upper(coalesce(severity, 'UNCLASSIFIED')) AS severity, 'Risk' AS alert_type, coalesce(name, '-') AS alert_name, coalesce(identifier_name, '-') AS asset, '-' AS event_id, coalesce(CAST(identifier_name AS STRING), '-') AS alert_id, coalesce(name, '-') AS rule_name, coalesce(description, '-') AS description, '-' AS mitre_tactic, '-' AS mitre_technique, '-' AS alert_code, coalesce(asset_group_name, '-') AS asset_group, '-' AS asset_os, '-' AS os_version, '-' AS location, '-' AS risk_score, coalesce(status, '-') AS alert_status, '-' AS key_value, CAST(created_at AS STRING) AS created_at, upt_time FROM azure_uptycs_allviews_cust_data_tables.upt_risk_with_exceptions WHERE upt_time >= :start_ts AND upt_time < :end_ts) SELECT timestamp, severity, alert_type, alert_name, asset, event_id, alert_id, rule_name, description, mitre_tactic, mitre_technique, alert_code, asset_group, asset_os, os_version, location, risk_score, alert_status, key_value, created_at, count(*) OVER () AS _total_count FROM combined_data WHERE 1 = 1 AND @filters ORDER BY upt_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

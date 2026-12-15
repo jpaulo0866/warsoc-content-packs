@@ -1,0 +1,101 @@
+{
+  "dash_id": "endpoint-security-mitre-coverage",
+  "widgets": {
+    "tactics": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT tactic) FROM es_base",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT tactic) FROM es_base",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CAST(observed_at AS DATE) AS bucket, count(*) AS value FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "techniques": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT technique_id) FROM es_base",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT technique_id) FROM es_base",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CAST(observed_at AS DATE) AS bucket, count(*) AS value FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "mapped-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT detection_id) FROM es_base",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CAST(observed_at AS DATE) AS bucket, count(*) AS value FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "high-confidence": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT technique_id) FROM es_base WHERE confidence >= 80",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT count(DISTINCT technique_id) FROM es_base WHERE confidence >= 80",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CAST(observed_at AS DATE) AS bucket, count(*) AS value FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "tactic-breakdown": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT coalesce(tactic, 'unknown') AS label, count(DISTINCT detection_id) AS cnt FROM es_base GROUP BY label ORDER BY cnt DESC"
+    },
+    "technique-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT tactic, technique_id, technique_name, count(DISTINCT detection_id) AS detection_count, avg(confidence) AS average_confidence, count(*) OVER () AS _total_count FROM es_base GROUP BY tactic, technique_id, technique_name ORDER BY detection_count DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "technique-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "techniques",
+          "label": "Techniques"
+        }
+      ],
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CAST(observed_at AS DATE) AS bucket, count(*) AS techniques FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "top-techniques": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Top techniques by endpoint",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT technique_id AS label, count(DISTINCT detection_id) AS cnt FROM es_base GROUP BY technique_id ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "technique-confidence": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT CASE WHEN confidence >= 80 THEN 'High confidence' WHEN confidence >= 50 THEN 'Medium confidence' ELSE 'Low confidence' END AS label, count(*) AS cnt FROM es_base WHERE observed_at >= :start_ts AND observed_at < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "technique-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT coalesce(d.severity, 'unknown') AS label, count(DISTINCT m.detection_id) AS cnt FROM es_base AS m LEFT JOIN warsoc_endpoint_security.edr_detections AS d ON m.customer_id = d.customer_id AND m.detection_id = d.detection_id WHERE m.observed_at >= :start_ts AND m.observed_at < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "technique-endpoints": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Endpoints mapped to ATT&CK",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT m.technique_name AS label, count(DISTINCT d.endpoint_id) AS cnt FROM es_base AS m LEFT JOIN warsoc_endpoint_security.edr_detections AS d ON m.customer_id = d.customer_id AND m.detection_id = d.detection_id WHERE m.observed_at >= :start_ts AND m.observed_at < :end_ts GROUP BY m.technique_name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "mitre-evidence": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_mitre_mapping WHERE 1 = 1 AND @filters) SELECT m.technique_id, m.technique_name, m.tactic, m.detection_id, d.endpoint_id, d.severity, m.confidence, m.observed_at, e.evidence_type, e.artifact_value, count(*) OVER () AS _total_count FROM es_base AS m LEFT JOIN warsoc_endpoint_security.edr_detections AS d ON m.customer_id = d.customer_id AND m.detection_id = d.detection_id LEFT JOIN warsoc_endpoint_security.edr_detection_evidence AS e ON m.customer_id = e.customer_id AND m.detection_id = e.detection_id WHERE m.observed_at >= :start_ts AND m.observed_at < :end_ts ORDER BY m.confidence DESC, m.observed_at DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

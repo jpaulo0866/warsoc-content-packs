@@ -1,0 +1,240 @@
+{
+  "dash_id": "sap-dat-sensitive-data-privacy",
+  "widgets": {
+    "datp-reads": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#dc2626" },
+      "current_sql": "SELECT count(*) FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.audit_timestamp) AS bucket, count(*) AS cnt FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-rows": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#7c3aed" },
+      "current_sql": "SELECT coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.audit_timestamp) AS bucket, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS cnt FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-clients": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#ea580c" },
+      "current_sql": "SELECT count(DISTINCT h.client_program) FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.audit_timestamp) AS bucket, count(DISTINCT h.client_program) AS cnt FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#2563eb" },
+      "current_sql": "SELECT count(DISTINCT h.user_name) FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.audit_timestamp) AS bucket, count(DISTINCT h.user_name) AS cnt FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "approved",
+          "label": "Approved direct reads",
+          "color": "#16a34a"
+        },
+        { "key": "external", "label": "External reads", "color": "#dc2626" },
+        { "key": "bulk", "label": "Bulk reads", "color": "#f59e0b" }
+      ],
+      "sql": "SELECT date_trunc('hour', h.audit_timestamp) AS bucket, count(CASE WHEN upper(coalesce(h.client_program, '')) IN ('ABAP AS', 'DBI INTERFACE', 'SQLDBC CLIENT') THEN 1 END) AS approved, count(CASE WHEN upper(coalesce(h.client_program, '')) NOT IN ('ABAP AS', 'DBI INTERFACE', 'SQLDBC CLIENT') THEN 1 END) AS external, count(CASE WHEN CAST(h.rows_returned AS BIGINT) >= 10000 THEN 1 END) AS bulk FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-client-ranking": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.client_program, CASE WHEN upper(h.client_program) IN ('ABAP AS', 'DBI INTERFACE', 'SQLDBC CLIENT') THEN 'APPROVED' ELSE 'UNAPPROVED' END AS approval_status, count(*) AS query_count, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS rows_returned, count(DISTINCT h.user_name) AS users, count(DISTINCT h.client_ip) AS source_ips, count(DISTINCT h.table_name) AS sensitive_tables, count(DISTINCT h.sysid) AS production_databases, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY h.client_program, approval_status ORDER BY rows_returned DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-heatmap": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.client_program, h.table_name, count(*) AS query_count, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS rows_returned, count(DISTINCT h.user_name) AS users, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY h.client_program, h.table_name ORDER BY rows_returned DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-rows-dist": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN CAST(h.rows_returned AS BIGINT) < 100 THEN '1-99' WHEN CAST(h.rows_returned AS BIGINT) < 1000 THEN '100-999' WHEN CAST(h.rows_returned AS BIGINT) < 10000 THEN '1,000-9,999' WHEN CAST(h.rows_returned AS BIGINT) < 100000 THEN '10,000-99,999' ELSE '100,000 OR MORE' END AS row_bucket, CASE WHEN upper(h.client_program) IN ('ABAP AS', 'DBI INTERFACE', 'SQLDBC CLIENT') THEN 'APPROVED' ELSE 'UNAPPROVED' END AS approval_status, count(*) AS queries, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS rows_returned, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY row_bucket, approval_status ORDER BY rows_returned DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-domains": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(c.data_domain, 'GENERAL') AS data_domain, count(*) AS query_count, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS rows_returned, count(DISTINCT h.user_name) AS users, max(c.sensitivity) AS highest_sensitivity, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY coalesce(c.data_domain, 'GENERAL') ORDER BY rows_returned DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-timeline": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.audit_timestamp, h.user_name, h.sysid, h.client_program, h.table_name, h.rows_returned, h.client_ip, h.statement_type, h.success, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts ORDER BY h.audit_timestamp LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-compliance": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.client_program, CASE WHEN upper(h.client_program) IN ('ABAP AS', 'DBI INTERFACE', 'SQLDBC CLIENT') THEN 'APPROVED CLIENT' ELSE 'UNAPPROVED CLIENT' END AS compliance_status, count(*) AS queries, count(DISTINCT h.user_name) AS users, count(DISTINCT h.table_name) AS tables, coalesce(sum(CAST(h.rows_returned AS BIGINT)), 0) AS rows_returned, count(*) OVER () AS _total_count FROM warsoc_mock_dat.hana_audit_trail AS h JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON c.object_type = 'TABLE' AND upper(c.object_name) = upper(h.table_name) WHERE h.action_name = 'EXECUTE' AND h.statement_type = 'SELECT' AND h.success = TRUE AND h.audit_timestamp >= :start_ts AND h.audit_timestamp < :end_ts GROUP BY h.client_program, compliance_status ORDER BY rows_returned DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT d.detection_id, d.detection_time, d.first_event_time, d.last_event_time, d.use_case_id, d.title, d.severity, d.risk_score, d.sysid, d.user_name, d.source_event_id, d.event_count, d.status, d.allowlist_match, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_dat_detection_results AS d WHERE d.use_case_id = 'DAT-004' AND d.detection_time >= :start_ts AND d.detection_time < :end_ts ORDER BY CASE upper(d.severity) WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, CAST(d.risk_score AS DOUBLE) DESC, d.detection_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-hr-kpi": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#dc2626" },
+      "current_sql": "SELECT count(*) FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE h.infotype IN ('0008', '0014', '0041', '0009', '0027', '0289') AND NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.event_time) AS bucket, count(*) AS cnt FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-hr-employees": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#7c3aed" },
+      "current_sql": "SELECT count(DISTINCT h.personnel_number_hash) FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE h.infotype IN ('0008', '0014', '0041', '0009', '0027', '0289') AND NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.event_time) AS bucket, count(DISTINCT h.personnel_number_hash) AS cnt FROM warsoc_mock_dat.sap_hr_infotype_access AS h WHERE h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-hr-exports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#ea580c" },
+      "current_sql": "SELECT count(*) FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE upper(h.access_type) = 'EXPORT' AND NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.event_time) AS bucket, count(*) AS cnt FROM warsoc_mock_dat.sap_hr_infotype_access AS h WHERE upper(h.access_type) = 'EXPORT' AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-hr-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#2563eb" },
+      "current_sql": "SELECT count(DISTINCT h.user_name) FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', h.event_time) AS bucket, count(DISTINCT h.user_name) AS cnt FROM warsoc_mock_dat.sap_hr_infotype_access AS h WHERE h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-hr-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        { "key": "salary", "label": "Basic pay", "color": "#dc2626" },
+        { "key": "bank", "label": "Bank details", "color": "#ea580c" },
+        {
+          "key": "recurring",
+          "label": "Recurring payments",
+          "color": "#f59e0b"
+        },
+        { "key": "other", "label": "Other compensation", "color": "#7c3aed" },
+        { "key": "exports", "label": "Exports", "color": "#111827" }
+      ],
+      "sql": "SELECT date_trunc('hour', h.event_time) AS bucket, count(CASE WHEN h.infotype = '0008' THEN 1 END) AS salary, count(CASE WHEN h.infotype = '0009' THEN 1 END) AS bank, count(CASE WHEN h.infotype = '0014' THEN 1 END) AS recurring, count(CASE WHEN h.infotype NOT IN ('0008', '0009', '0014') THEN 1 END) AS other, count(CASE WHEN upper(h.access_type) = 'EXPORT' THEN 1 END) AS exports FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-hr-infotypes": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.infotype, CASE h.infotype WHEN '0008' THEN 'Basic pay' WHEN '0014' THEN 'Recurring payments/deductions' WHEN '0009' THEN 'Bank details' WHEN '0041' THEN 'Date specifications' WHEN '0027' THEN 'Cost distribution' ELSE 'Compensation data' END AS infotype_description, count(*) AS access_events, count(DISTINCT h.personnel_number_hash) AS employees, count(CASE WHEN upper(h.access_type) = 'EXPORT' THEN 1 END) AS export_count, count(DISTINCT h.user_name) AS users, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY h.infotype ORDER BY employees DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-hr-departments": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(i.department, 'UNKNOWN') AS department, h.infotype, count(DISTINCT h.personnel_number_hash) AS employees, count(*) AS access_events, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY department, h.infotype ORDER BY employees DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-hr-population": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN count(DISTINCT h.personnel_number_hash) = 1 THEN '1 employee' WHEN count(DISTINCT h.personnel_number_hash) <= 10 THEN '2-10' WHEN count(DISTINCT h.personnel_number_hash) < 100 THEN '11-99' WHEN count(DISTINCT h.personnel_number_hash) < 1000 THEN '100-999' ELSE '1,000 or more' END AS population_bucket, count(*) AS access_events, count(DISTINCT h.personnel_number_hash) AS employees, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_hr_infotype_access AS h LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = h.sysid AND i.user_name = h.user_name WHERE NOT regexp_like(coalesce(i.department, 'UNKNOWN'), 'HR|PAYROLL|COMPENSATION|PEOPLE.?OPS', 'i') AND h.approved_exception = FALSE AND h.event_time >= :start_ts AND h.event_time < :end_ts GROUP BY h.event_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-hr-exceptions": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT h.user_name, h.infotype, h.sysid, CASE WHEN h.approved_exception = TRUE THEN 'Valid' ELSE 'None' END AS validity, h.access_type, CASE WHEN h.approved_exception = TRUE THEN 'Compliant' ELSE 'Unauthorized' END AS status, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_hr_infotype_access AS h WHERE h.event_time >= :start_ts AND h.event_time < :end_ts ORDER BY h.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-pd-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#dc2626" },
+      "current_sql": "SELECT count(*) FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.event_time >= :start_ts AND p.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', p.event_time) AS bucket, count(*) AS cnt FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-pd-records": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#7c3aed" },
+      "current_sql": "SELECT coalesce(sum(CAST(p.record_count AS BIGINT)), 0) FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.event_time >= :start_ts AND p.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', p.event_time) AS bucket, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS cnt FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-pd-anomalies": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#f59e0b" },
+      "current_sql": "SELECT count(*) FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_dat_user_baselines AS b ON b.sysid = p.sysid AND b.user_name = p.user_name AND b.object_name = p.data_object AND b.metric_type = 'DATA_ACCESS' AND b.window_days = 30 WHERE p.event_time >= :start_ts AND p.event_time < :end_ts AND ((b.avg_value > 0 AND p.record_count / b.avg_value > 3) OR b.user_name IS NULL)",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', p.event_time) AS bucket, count(*) AS cnt FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_dat_user_baselines AS b ON b.sysid = p.sysid AND b.user_name = p.user_name AND b.object_name = p.data_object AND b.metric_type = 'DATA_ACCESS' AND b.window_days = 30 WHERE p.event_time >= :start_ts AND p.event_time < :end_ts AND ((b.avg_value > 0 AND p.record_count / b.avg_value > 3) OR b.user_name IS NULL) GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-pd-exports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": { "sparkline": "#ea580c" },
+      "current_sql": "SELECT coalesce(sum(CAST(p.record_count AS BIGINT)), 0) FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.exported = TRUE AND p.event_time >= :start_ts AND p.event_time < :end_ts",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', p.event_time) AS bucket, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS cnt FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.exported = TRUE AND p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-pd-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        { "key": "normal", "label": "Normal access", "color": "#16a34a" },
+        {
+          "key": "anomaly",
+          "label": "More than 3x baseline",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "critical",
+          "label": "More than 10x baseline",
+          "color": "#dc2626"
+        },
+        {
+          "key": "first_seen",
+          "label": "First-ever access",
+          "color": "#7c3aed"
+        },
+        { "key": "exports", "label": "Export activity", "color": "#111827" }
+      ],
+      "sql": "SELECT date_trunc('hour', p.event_time) AS bucket, count(CASE WHEN b.avg_value > 0 AND p.record_count / b.avg_value <= 3 THEN 1 END) AS normal, count(CASE WHEN b.avg_value > 0 AND p.record_count / b.avg_value > 3 AND p.record_count / b.avg_value <= 10 THEN 1 END) AS anomaly, count(CASE WHEN b.avg_value > 0 AND p.record_count / b.avg_value > 10 THEN 1 END) AS critical, count(CASE WHEN b.user_name IS NULL THEN 1 END) AS first_seen, count(CASE WHEN p.exported = TRUE THEN 1 END) AS exports FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_dat_user_baselines AS b ON b.sysid = p.sysid AND b.user_name = p.user_name AND b.object_name = p.data_object AND b.metric_type = 'DATA_ACCESS' AND b.window_days = 30 WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "datp-pd-ranking": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT p.data_object, c.data_domain, c.sensitivity, count(*) AS access_events, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS records_accessed, count(DISTINCT p.user_name) AS users, count(DISTINCT CASE WHEN b.user_name IS NULL THEN p.user_name END) AS first_time_users, coalesce(sum(CASE WHEN p.exported = TRUE THEN CAST(p.record_count AS BIGINT) ELSE 0 END), 0) AS exported_records, count(CASE WHEN p.purpose_code IS NULL OR p.lawful_basis IS NULL THEN 1 END) AS missing_privacy_context, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_sensitive_object_catalog AS c ON upper(c.object_name) = upper(p.data_object) LEFT JOIN warsoc_mock_dat.sap_dat_user_baselines AS b ON b.sysid = p.sysid AND b.user_name = p.user_name AND b.object_name = p.data_object AND b.metric_type = 'DATA_ACCESS' AND b.window_days = 30 WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY p.data_object, c.data_domain, c.sensitivity ORDER BY records_accessed DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-pd-purpose": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN p.dsar_ticket IS NOT NULL THEN 'DSAR-linked activity' WHEN p.purpose_code IS NOT NULL AND p.lawful_basis IS NOT NULL THEN 'Valid purpose and lawful basis' WHEN p.purpose_code IS NOT NULL THEN 'Purpose present, lawful basis missing' WHEN p.lawful_basis IS NOT NULL THEN 'Lawful basis present, purpose missing' ELSE 'No privacy context' END AS privacy_context, count(*) AS events, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS records, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_personal_data_access AS p WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY privacy_context ORDER BY records DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-pd-departments": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(i.department, 'UNKNOWN') AS department, count(*) AS access_events, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS records_accessed, count(CASE WHEN p.exported = TRUE THEN 1 END) AS export_events, count(CASE WHEN p.purpose_code IS NULL THEN 1 END) AS missing_purpose, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_identity_master AS i ON i.sysid = p.sysid AND i.user_name = p.user_name WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY department ORDER BY records_accessed DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-pd-ratios": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN b.user_name IS NULL THEN 'No established baseline' WHEN p.record_count / b.avg_value <= 3 THEN 'Within baseline to 3x' WHEN p.record_count / b.avg_value <= 5 THEN '3-5 times' WHEN p.record_count / b.avg_value <= 10 THEN '5-10 times' ELSE 'More than 10 times' END AS ratio_bucket, count(*) AS events, coalesce(sum(CAST(p.record_count AS BIGINT)), 0) AS records, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_personal_data_access AS p LEFT JOIN warsoc_mock_dat.sap_dat_user_baselines AS b ON b.sysid = p.sysid AND b.user_name = p.user_name AND b.object_name = p.data_object AND b.metric_type = 'DATA_ACCESS' AND b.window_days = 30 WHERE p.event_time >= :start_ts AND p.event_time < :end_ts GROUP BY ratio_bucket ORDER BY records DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-pd-queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT d.detection_id, d.detection_time, d.first_event_time, d.last_event_time, d.use_case_id, d.title, d.severity, d.risk_score, d.sysid, d.user_name, d.source_event_id, d.event_count, d.status, d.allowlist_match, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_dat_detection_results AS d WHERE d.use_case_id = 'DAT-020' AND d.detection_time >= :start_ts AND d.detection_time < :end_ts ORDER BY CASE upper(d.severity) WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, CAST(d.risk_score AS DOUBLE) DESC, d.detection_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "datp-hr-queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT d.detection_id, d.detection_time, d.first_event_time, d.last_event_time, d.use_case_id, d.title, d.severity, d.risk_score, d.sysid, d.user_name, d.source_event_id, d.event_count, d.status, d.allowlist_match, count(*) OVER () AS _total_count FROM warsoc_mock_dat.sap_dat_detection_results AS d WHERE d.use_case_id = 'DAT-007' AND d.detection_time >= :start_ts AND d.detection_time < :end_ts ORDER BY CASE upper(d.severity) WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, CAST(d.risk_score AS DOUBLE) DESC, d.detection_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

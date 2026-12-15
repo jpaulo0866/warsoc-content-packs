@@ -1,0 +1,96 @@
+{
+  "dash_id": "sap-logdet-log-explorer",
+  "widgets": {
+    "explorer-matches": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-sids": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sid) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT sid) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-users": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT user_id) FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT user_id) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE user_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-components": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sap_component) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT sap_component) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-failures": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE outcome IN ('FAILURE', 'DENIED') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE outcome IN ('FAILURE', 'DENIED') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-raw": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT 100.0 * count(CASE WHEN raw_file IS NOT NULL THEN 1 END) / nullif(count(*), 0) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, 100.0 * count(CASE WHEN raw_file IS NOT NULL THEN 1 END) / nullif(count(*), 0) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-timeline": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "events",
+          "label": "Events",
+          "color": "#2563eb"
+        },
+        {
+          "key": "failures",
+          "label": "Failures",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS events, count(CASE WHEN outcome IN ('FAILURE', 'DENIED') THEN 1 END) AS failures FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-summary": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "events",
+          "label": "Events",
+          "color": "#2563eb"
+        },
+        {
+          "key": "failures",
+          "label": "Failures",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS events, count(CASE WHEN outcome IN ('FAILURE', 'DENIED') THEN 1 END) AS failures FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "explorer-correlation": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid, host, user_id, src_ip, dst_ip, count(*) AS correlated_events, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid, host, user_id, src_ip, dst_ip ORDER BY correlated_events DESC, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "explorer-results": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, event_id, sid, host, sap_component, user_id, src_ip, dst_ip, action, outcome, severity, message, raw_file, raw_line_number, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "explorer-saved": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid, source_id, sap_component, relative_file, format, record_count, first_event_time, last_event_time, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.file_manifest WHERE 1 = 1 AND @filters ORDER BY last_event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

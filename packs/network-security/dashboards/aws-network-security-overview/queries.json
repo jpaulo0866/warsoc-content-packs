@@ -1,0 +1,177 @@
+{
+  "dash_id": "aws-network-security-overview",
+  "widgets": {
+    "ov-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH d AS (SELECT DISTINCT date_trunc('day', event_time) AS b FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(*) FROM network_security.aws_network_assets) AS assets, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND last_seen >= :start_ts AND last_seen < :end_ts) AS critical, (SELECT count(*) FROM network_security.ns_flows WHERE dst_ip IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'IP') AND event_time >= :start_ts AND event_time < :end_ts) AS threat_matches, (SELECT round(avg(coverage_percentage), 1) FROM network_security.aws_network_telemetry_status) AS coverage, (SELECT count(*) FROM network_security.ns_flows WHERE traffic_scope = 'CROSS_ACCOUNT' AND event_time >= :start_ts AND event_time < :end_ts) AS cross_account UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(*) FROM network_security.aws_network_assets) AS assets, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND last_seen >= :prev_start_ts AND last_seen < :prev_end_ts) AS critical, (SELECT count(*) FROM network_security.ns_flows WHERE dst_ip IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'IP') AND event_time >= :prev_start_ts AND event_time < :prev_end_ts) AS threat_matches, (SELECT round(avg(coverage_percentage), 1) FROM network_security.aws_network_telemetry_status) AS coverage, (SELECT count(*) FROM network_security.ns_flows WHERE traffic_scope = 'CROSS_ACCOUNT' AND event_time >= :prev_start_ts AND event_time < :prev_end_ts) AS cross_account UNION ALL SELECT 'sparkline' AS _section, CAST(d.b AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(*) FROM network_security.aws_network_assets) AS assets, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND date_trunc('day', last_seen) = d.b) AS critical, (SELECT count(*) FROM network_security.ns_flows WHERE dst_ip IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'IP') AND date_trunc('day', event_time) = d.b) AS threat_matches, (SELECT round(avg(coverage_percentage), 1) FROM network_security.aws_network_telemetry_status) AS coverage, (SELECT count(*) FROM network_security.ns_flows WHERE traffic_scope = 'CROSS_ACCOUNT' AND date_trunc('day', event_time) = d.b) AS cross_account FROM d ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "accounts",
+          "label": "AWS accounts",
+          "totalsCol": "accounts",
+          "prevCol": "accounts",
+          "sparkCol": "accounts"
+        },
+        {
+          "id": "assets",
+          "label": "Network assets",
+          "totalsCol": "assets",
+          "prevCol": "assets",
+          "sparkCol": "assets"
+        },
+        {
+          "id": "exposed",
+          "label": "Internet-exposed assets",
+          "totalsCol": "exposed",
+          "prevCol": "exposed",
+          "sparkCol": "exposed"
+        },
+        {
+          "id": "critical",
+          "label": "Critical findings",
+          "totalsCol": "critical",
+          "prevCol": "critical",
+          "sparkCol": "critical"
+        },
+        {
+          "id": "threat_matches",
+          "label": "Threat-intel matches",
+          "totalsCol": "threat_matches",
+          "prevCol": "threat_matches",
+          "sparkCol": "threat_matches"
+        },
+        {
+          "id": "coverage",
+          "label": "Telemetry coverage %",
+          "totalsCol": "coverage",
+          "prevCol": "coverage",
+          "sparkCol": "coverage"
+        },
+        {
+          "id": "cross_account",
+          "label": "Cross-account flows",
+          "totalsCol": "cross_account",
+          "prevCol": "cross_account",
+          "sparkCol": "cross_account"
+        }
+      ]
+    },
+    "ov-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY severity ORDER BY cnt DESC"
+    },
+    "ov-finding-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN severity NOT IN ('CRITICAL', 'HIGH') THEN 1 END) AS other FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "other",
+          "label": "Medium and low"
+        }
+      ]
+    },
+    "ov-category": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT finding_category AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY finding_category ORDER BY cnt DESC"
+    },
+    "ov-region": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT region AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY region ORDER BY cnt DESC"
+    },
+    "ov-threat-funnel": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT stage, value, unit, definition FROM (SELECT 'Network events' AS stage, (SELECT (SELECT count(*) FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_firewall_events WHERE event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_dns_events WHERE event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_web_events WHERE event_time >= :start_ts AND event_time < :end_ts)) AS value, 'events' AS unit, 'Flows, firewall, DNS and WAF events in the window' AS definition, 1 AS ord UNION ALL SELECT 'Security events' AS stage, (SELECT (SELECT count(*) FROM network_security.ns_flows WHERE action = 'REJECT' AND event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_firewall_events WHERE (action = 'BLOCK' OR event_type IN ('ALERT', 'THREAT')) AND event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_dns_events WHERE action = 'BLOCK' AND event_time >= :start_ts AND event_time < :end_ts) + (SELECT count(*) FROM network_security.ns_web_events WHERE action IN ('BLOCK', 'CHALLENGE') AND event_time >= :start_ts AND event_time < :end_ts)) AS value, 'events' AS unit, 'Rejected flows, firewall alerts and blocks, DNS blocks and WAF blocks or challenges' AS definition, 2 AS ord UNION ALL SELECT 'Findings' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'Network findings last seen in the window' AS definition, 3 AS ord UNION ALL SELECT 'Critical findings' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'Findings with CRITICAL severity' AS definition, 4 AS ord) AS stages ORDER BY ord"
+    },
+    "ov-layers": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "firewall",
+          "label": "Network Firewall",
+          "panels": [
+            {
+              "title": "Firewall events by action",
+              "sql": "SELECT action AS label, count(*) AS cnt FROM network_security.ns_firewall_events WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY action ORDER BY cnt DESC"
+            },
+            {
+              "title": "Firewall events by type",
+              "sql": "SELECT event_type AS label, count(*) AS cnt FROM network_security.ns_firewall_events WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY event_type ORDER BY cnt DESC"
+            }
+          ]
+        },
+        {
+          "key": "waf",
+          "label": "WAF",
+          "panels": [
+            {
+              "title": "Attack types",
+              "sql": "SELECT attack_type AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY attack_type ORDER BY cnt DESC"
+            },
+            {
+              "title": "WAF actions",
+              "sql": "SELECT action AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY action ORDER BY cnt DESC"
+            }
+          ]
+        },
+        {
+          "key": "dns",
+          "label": "DNS",
+          "panels": [
+            {
+              "title": "Response codes",
+              "sql": "SELECT response_code AS label, count(*) AS cnt FROM network_security.ns_dns_events WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY response_code ORDER BY cnt DESC"
+            },
+            {
+              "title": "Query types",
+              "sql": "SELECT query_type AS label, count(*) AS cnt FROM network_security.ns_dns_events WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY query_type ORDER BY cnt DESC"
+            }
+          ]
+        },
+        {
+          "key": "traffic",
+          "label": "Traffic",
+          "panels": [
+            {
+              "title": "Flows by scope",
+              "sql": "SELECT traffic_scope AS label, count(*) AS cnt FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY traffic_scope ORDER BY cnt DESC"
+            },
+            {
+              "title": "Flows by action",
+              "sql": "SELECT action AS label, count(*) AS cnt FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY action ORDER BY cnt DESC"
+            }
+          ]
+        }
+      ]
+    },
+    "ov-account-risk": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT a.account_id, a.account_name, a.ou_name, a.telemetry_status, count(f.finding_id) AS findings, count(CASE WHEN f.severity = 'CRITICAL' THEN 1 END) AS critical_findings, round(max(f.risk_score), 0) AS max_risk_score, count(*) OVER () AS _total_count FROM network_security.aws_network_accounts AS a LEFT JOIN network_security.ns_findings AS f ON f.account_id = a.account_id AND f.last_seen >= :start_ts AND f.last_seen < :end_ts WHERE 1 = 1 AND @filters GROUP BY a.account_id, a.account_name, a.ou_name, a.telemetry_status ORDER BY critical_findings DESC, findings DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "ov-top-findings": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT last_seen, severity, finding_category, title, account_id, region, src_ip, round(risk_score, 0) AS risk_score, source_product, count(*) OVER () AS _total_count FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND severity IN ('CRITICAL', 'HIGH') AND last_seen >= :start_ts AND last_seen < :end_ts ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END, risk_score DESC, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "ov-telemetry-gaps": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT t.account_id, a.account_name, t.region, t.telemetry_type, t.ingestion_status, t.gap_reason, t.coverage_percentage, t.last_event_time, count(*) OVER () AS _total_count FROM network_security.aws_network_telemetry_status AS t LEFT JOIN network_security.aws_network_accounts AS a ON a.account_id = t.account_id WHERE 1 = 1 AND @filters AND t.ingestion_status <> 'HEALTHY' ORDER BY t.risk_score DESC, t.account_id LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

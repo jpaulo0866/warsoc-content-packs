@@ -1,0 +1,120 @@
+{
+  "kind": "Integration",
+  "id": "aws-network-inventory",
+  "name": "AWS network inventory and configuration",
+  "spec": {
+    "name": "AWS network inventory and configuration",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "Accounts, VPCs, subnets, security groups, NACLs, routes, endpoints and peering from AWS APIs and AWS Config.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "rest_api"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.aws_network_config",
+        "purpose": "Accounts, VPCs, subnets, security groups, NACLs, routes, endpoints and peering from AWS APIs and AWS Config.",
+        "keyFields": [
+          "resource_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_seen",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_assets",
+        "purpose": "Network assets with internal references.",
+        "keyFields": [
+          "resource_id",
+          "account_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_seen"
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "IpPermissions",
+        "canonicalTable": "aws_network_config",
+        "canonicalField": "direction/protocol/ports/CIDR",
+        "availability": "normalized",
+        "sourceObject": "Security Groups",
+        "caveat": "One canonical row per normalized rule"
+      },
+      {
+        "sourceField": "Entries",
+        "canonicalTable": "aws_network_config",
+        "canonicalField": "direction/protocol/ports/CIDR/action",
+        "availability": "normalized",
+        "sourceObject": "NACL",
+        "caveat": "Normalize allow/deny entries"
+      },
+      {
+        "sourceField": "Routes/attachments",
+        "canonicalTable": "aws_network_config",
+        "canonicalField": "route_target/cross_account",
+        "availability": "normalized",
+        "sourceObject": "Route Tables / Peering / TGW",
+        "caveat": "Network path configuration"
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1599"
+    ],
+    "useCases": [
+      {
+        "title": "Internet exposure (configured)"
+      },
+      {
+        "title": "Configuration-change impact"
+      },
+      {
+        "title": "Telemetry blind spots"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

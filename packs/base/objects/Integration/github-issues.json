@@ -1,0 +1,109 @@
+{
+  "kind": "Integration",
+  "id": "github-issues",
+  "name": "GitHub Issues",
+  "spec": {
+    "name": "GitHub Issues",
+    "domain": "response-ticketing",
+    "domainLabel": "Ticketing & ITSM",
+    "maturity": "available",
+    "demoActivation": true,
+    "dashboards": [
+      "secops",
+      "command-center"
+    ],
+    "dashboardPrefixes": [],
+    "limitations": [
+      "Configure live credentials (API token or personal access token) in the Ticketing & ITSM Systems section for live REST API communication."
+    ],
+    "vendor": "GitHub",
+    "description": "Engineering remediation issues, security labels and comment synchronization with GitHub repositories (REST API v3).",
+    "sourceType": "ticketing",
+    "ingestion": [
+      "rest_api",
+      "webhook"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectionProvider": "github",
+    "connectPath": "/integrations#ticketing-connections",
+    "tables": [],
+    "mappings": [
+      {
+        "sourceField": "title",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "title",
+        "availability": "direct",
+        "api": "GitHub REST API v3"
+      },
+      {
+        "sourceField": "body",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "description",
+        "availability": "direct",
+        "api": "GitHub REST API v3"
+      },
+      {
+        "sourceField": "labels[]",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "severity",
+        "availability": "normalized",
+        "transformation": "priority:critical..low labels <-> critical/high/medium/low",
+        "api": "GitHub REST API v3"
+      },
+      {
+        "sourceField": "state",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "status",
+        "availability": "normalized",
+        "transformation": "open/closed <-> open/resolved",
+        "api": "GitHub REST API v3"
+      },
+      {
+        "sourceField": "assignee.login",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "assignee",
+        "availability": "direct",
+        "api": "GitHub REST API v3"
+      },
+      {
+        "sourceField": "comments[]",
+        "canonicalTable": "ticketing.ticket",
+        "canonicalField": "comments",
+        "availability": "direct",
+        "api": "GitHub REST API v3"
+      }
+    ],
+    "useCases": [
+      {
+        "title": "1-click ticket from Detections Queue & Scheduled Alerts",
+        "description": "Create or link an issue with alert context, MITRE technique, entity and evidence."
+      },
+      {
+        "title": "Auto-create tickets on Alert breach",
+        "description": "Route breached scheduled alerts or critical/high queue alerts to your issue tracker automatically."
+      },
+      {
+        "title": "Bi-directional Case synchronization",
+        "description": "Sync status, assignee and responder comments between WarSOC Cases and external tickets."
+      },
+      {
+        "title": "Export Investigation Notebooks",
+        "description": "Turn notebook queries, results and Waryn takeaways into a structured remediation issue."
+      },
+      {
+        "title": "Marschall Action change requests",
+        "description": "Open change/approval tickets for response runs with dry-run steps and blast-radius preview."
+      },
+      {
+        "title": "Detection Detail remediation tracking",
+        "description": "Open a tracking ticket directly from any SAP or domain detection workbench finding."
+      }
+    ],
+    "references": [
+      "backend/docs/ticketing.md",
+      "docs/adr/0154-ticketing-systems-integration.md"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "MarschallPlan",
+  "id": "sap-user-lockout",
+  "name": "SAP Technical User Lockdown",
+  "spec": {
+    "name": "SAP Technical User Lockdown",
+    "category": "SAP security",
+    "domains": [
+      "sap-security"
+    ],
+    "purpose": "Lock a compromised or abused SAP user and end its sessions across production clients.",
+    "trigger": "Compromised SAP user, credential spray, or UAS baseline deviation.",
+    "severityTrigger": "HIGH",
+    "targetType": "sap_user",
+    "targetLabel": "SAP user name",
+    "requiredEvidence": [
+      "UAS or AUT detection for the user",
+      "Active session or logon evidence"
+    ],
+    "preconditions": [
+      "User is not a firefighter or emergency account in use",
+      "SAP system owner is reachable"
+    ],
+    "steps": [
+      {
+        "name": "Show user risk and active sessions",
+        "type": "sap_sm04",
+        "description": "Reads the user's risk score and SM04 sessions.",
+        "rollback": ""
+      },
+      {
+        "name": "Lock user in production clients",
+        "type": "sap_su01",
+        "description": "Calls BAPI_USER_LOCK through the secured RFC gateway.",
+        "rollback": "Unlock the user with BAPI_USER_UNLOCK."
+      },
+      {
+        "name": "Sever active sessions",
+        "type": "sap_session",
+        "description": "Ends the user's SAP GUI and RFC sessions.",
+        "rollback": ""
+      },
+      {
+        "name": "Verify blocked access",
+        "type": "warsoc_detection",
+        "description": "Confirms new logons fail with a locked-user reason.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "single",
+      "approverRoles": [
+        "OrganizationAdmin"
+      ],
+      "note": "SAP system owner approves."
+    },
+    "dryRunRequired": true,
+    "blastRadius": true,
+    "verification": "SM20 shows failed logons with reason 'user locked'.",
+    "estimatedSecs": 20
+  }
+}

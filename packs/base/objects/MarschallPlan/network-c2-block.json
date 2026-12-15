@@ -1,0 +1,56 @@
+{
+  "kind": "MarschallPlan",
+  "id": "network-c2-block",
+  "name": "Network C2 Block",
+  "spec": {
+    "name": "Network C2 Block",
+    "category": "Network",
+    "domains": [
+      "network-security",
+      "endpoint-security"
+    ],
+    "purpose": "Block command-and-control traffic at the network firewall and DNS firewall.",
+    "trigger": "C2 beacon, DNS tunnelling or a threat-intelligence match on outbound traffic.",
+    "severityTrigger": "HIGH",
+    "targetType": "ip_address",
+    "targetLabel": "C2 IP or domain",
+    "requiredEvidence": [
+      "Outbound flow or DNS evidence",
+      "Threat-intelligence match"
+    ],
+    "preconditions": [
+      "The destination is not a shared SaaS or CDN address"
+    ],
+    "steps": [
+      {
+        "name": "Add destination to Network Firewall deny list",
+        "type": "aws_network_firewall",
+        "description": "Adds a stateful drop rule for the destination.",
+        "rollback": "Remove the drop rule."
+      },
+      {
+        "name": "Add domain to DNS Firewall block list",
+        "type": "aws_route53_dns_firewall",
+        "description": "Blocks resolution of the related domains.",
+        "rollback": "Remove the domains from the block list."
+      },
+      {
+        "name": "Verify no further beacons",
+        "type": "warsoc_detection",
+        "description": "Confirms no accepted flows to the destination.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "single",
+      "approverRoles": [
+        "WarSOCAdmin"
+      ],
+      "note": "SOC lead approves."
+    },
+    "dryRunRequired": true,
+    "blastRadius": false,
+    "verification": "Firewall and DNS logs show the destination blocked.",
+    "estimatedSecs": 15
+  }
+}

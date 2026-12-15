@@ -1,0 +1,73 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-trend-micro-vision-one",
+  "name": "Trend Micro Vision One workbench alerts",
+  "spec": {
+    "title": "Trend Micro Vision One workbench alerts (sample-based)",
+    "vendor": "Trend Micro",
+    "description": "Fields seen in WarSOC's synthetic Trend Micro sample (GET /v3.0/workbench/alerts): the objects of its records array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "edr-trend-micro-vision-one",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "records",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "string",
+          "path": "eventId"
+        },
+        {
+          "name": "endpoint_guid",
+          "type": "string",
+          "path": "endpointGuid"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "path": "severity"
+        },
+        {
+          "name": "workbench_name",
+          "type": "string",
+          "path": "workbenchName"
+        }
+      ]
+    },
+    "example": "{\"eventId\": \"TM-30001\", \"endpointGuid\": \"END-001\", \"severity\": \"high\", \"workbenchName\": \"Credential access activity\"}",
+    "mappings": [
+      {
+        "table": "warsoc_endpoint_security.es_detection",
+        "assignments": [
+          {
+            "column": "source_detection_id",
+            "expr": "event_id"
+          },
+          {
+            "column": "severity",
+            "expr": "severity"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_endpoint",
+        "assignments": [
+          {
+            "column": "endpoint_id",
+            "expr": "endpoint_guid"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

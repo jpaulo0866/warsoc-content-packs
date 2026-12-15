@@ -1,0 +1,22 @@
+{
+  "kind": "AlertFeed",
+  "id": "data-exfiltration-signals",
+  "name": "Data exfiltration signals",
+  "spec": {
+    "name": "Data exfiltration signals",
+    "domain": "data-security",
+    "domainLabel": "Data Security",
+    "integration": "ds-netskope",
+    "plans": [
+      "data-exfil-containment"
+    ],
+    "simulationEntry": "",
+    "sql": "SELECT signal_id AS alert_id, 'Exfiltration signal: ' || replace(signal_type, '_', ' ') AS title, CASE WHEN score >= 90 THEN 'critical' WHEN score >= 75 THEN 'high' WHEN score >= 50 THEN 'medium' ELSE 'low' END AS severity, signal_type AS rule_id, 'T1567' AS mitre, 'user' AS entity_type, identity_id AS entity_value, object_id AS asset, CAST(NULL AS STRING) AS source_ip, detected_ts AS first_seen, detected_ts AS last_seen, CAST(score AS DOUBLE) / 100.0 AS confidence, status AS source_status, 'Destination: ' || coalesce(destination, 'unknown') AS description FROM warsoc_data_security.ds_exfiltration_signal",
+    "description": "Exfiltration signals scored by the Data Security package: unusual transfer volume, destination or identity behaviour around sensitive data.",
+    "dashboards": [
+      "data-security-exfiltration-detection-risk-overview",
+      "data-security-exfiltration-detection-*",
+      "data-security-*"
+    ]
+  }
+}

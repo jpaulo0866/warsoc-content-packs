@@ -1,0 +1,2499 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-net",
+  "name": "Dataset: SAP NET (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP NET (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP NET (Focused Run) (19 tables: warsoc_mock_net.logserv_arp, warsoc_mock_net.logserv_dns, warsoc_mock_net.logserv_dpi, warsoc_mock_net.logserv_netflow, warsoc_mock_net.logserv_nfs_audit, warsoc_mock_net.logserv_proxy_log, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-net",
+      "name": "Dataset: SAP NET (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-logserv_arp",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_arp/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "arp_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "vlan_id",
+                "type": "string"
+              },
+              {
+                "name": "sensor_ip",
+                "type": "string"
+              },
+              {
+                "name": "operation",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "mac_address",
+                "type": "string"
+              },
+              {
+                "name": "previous_mac",
+                "type": "string"
+              },
+              {
+                "name": "is_gratuitous",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_arp",
+          "type": "map",
+          "inputs": [
+            "in-logserv_arp"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_arp",
+            "assignments": [
+              {
+                "column": "arp_event_id",
+                "expr": "arp_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "vlan_id",
+                "expr": "vlan_id"
+              },
+              {
+                "column": "sensor_ip",
+                "expr": "sensor_ip"
+              },
+              {
+                "column": "operation",
+                "expr": "operation"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "mac_address",
+                "expr": "mac_address"
+              },
+              {
+                "column": "previous_mac",
+                "expr": "previous_mac"
+              },
+              {
+                "column": "is_gratuitous",
+                "expr": "is_gratuitous"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_arp",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_arp"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_arp",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_dns",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_dns/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "dns_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "resolver_ip",
+                "type": "string"
+              },
+              {
+                "name": "queried_domain",
+                "type": "string"
+              },
+              {
+                "name": "query_type",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "string"
+              },
+              {
+                "name": "response_ip",
+                "type": "string"
+              },
+              {
+                "name": "query_length",
+                "type": "bigint"
+              },
+              {
+                "name": "answer_count",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_total",
+                "type": "bigint"
+              },
+              {
+                "name": "sensor_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_dns",
+          "type": "map",
+          "inputs": [
+            "in-logserv_dns"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_dns",
+            "assignments": [
+              {
+                "column": "dns_event_id",
+                "expr": "dns_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "resolver_ip",
+                "expr": "resolver_ip"
+              },
+              {
+                "column": "queried_domain",
+                "expr": "queried_domain"
+              },
+              {
+                "column": "query_type",
+                "expr": "query_type"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "response_ip",
+                "expr": "response_ip"
+              },
+              {
+                "column": "query_length",
+                "expr": "query_length"
+              },
+              {
+                "column": "answer_count",
+                "expr": "answer_count"
+              },
+              {
+                "column": "bytes_total",
+                "expr": "bytes_total"
+              },
+              {
+                "column": "sensor_id",
+                "expr": "sensor_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_dns",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_dns"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_dns",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_dpi",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_dpi/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "dpi_event_id",
+                "type": "string"
+              },
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "protocol_signature",
+                "type": "string"
+              },
+              {
+                "name": "application",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "bigint"
+              },
+              {
+                "name": "payload_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_dpi",
+          "type": "map",
+          "inputs": [
+            "in-logserv_dpi"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_dpi",
+            "assignments": [
+              {
+                "column": "dpi_event_id",
+                "expr": "dpi_event_id"
+              },
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "protocol_signature",
+                "expr": "protocol_signature"
+              },
+              {
+                "column": "application",
+                "expr": "application"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "payload_bytes",
+                "expr": "payload_bytes"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_dpi",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_dpi"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_dpi",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_netflow",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_netflow/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "tcp_flags",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_total",
+                "type": "bigint"
+              },
+              {
+                "name": "packets",
+                "type": "bigint"
+              },
+              {
+                "name": "duration_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "sensor_id",
+                "type": "string"
+              },
+              {
+                "name": "src_zone",
+                "type": "string"
+              },
+              {
+                "name": "dst_zone",
+                "type": "string"
+              },
+              {
+                "name": "connection_state",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_netflow",
+          "type": "map",
+          "inputs": [
+            "in-logserv_netflow"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_netflow",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "tcp_flags",
+                "expr": "tcp_flags"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "bytes_total",
+                "expr": "bytes_total"
+              },
+              {
+                "column": "packets",
+                "expr": "packets"
+              },
+              {
+                "column": "duration_ms",
+                "expr": "duration_ms"
+              },
+              {
+                "column": "sensor_id",
+                "expr": "sensor_id"
+              },
+              {
+                "column": "src_zone",
+                "expr": "src_zone"
+              },
+              {
+                "column": "dst_zone",
+                "expr": "dst_zone"
+              },
+              {
+                "column": "connection_state",
+                "expr": "connection_state"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_netflow",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_netflow"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_netflow",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_nfs_audit",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_nfs_audit/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "nfs_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "export_path",
+                "type": "string"
+              },
+              {
+                "name": "operation",
+                "type": "string"
+              },
+              {
+                "name": "file_path",
+                "type": "string"
+              },
+              {
+                "name": "bytes_transferred",
+                "type": "bigint"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "process_name",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_nfs_audit",
+          "type": "map",
+          "inputs": [
+            "in-logserv_nfs_audit"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_nfs_audit",
+            "assignments": [
+              {
+                "column": "nfs_event_id",
+                "expr": "nfs_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "export_path",
+                "expr": "export_path"
+              },
+              {
+                "column": "operation",
+                "expr": "operation"
+              },
+              {
+                "column": "file_path",
+                "expr": "file_path"
+              },
+              {
+                "column": "bytes_transferred",
+                "expr": "bytes_transferred"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "process_name",
+                "expr": "process_name"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_nfs_audit",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_nfs_audit"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_nfs_audit",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_proxy_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_proxy_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "proxy_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "proxy_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "url",
+                "type": "string"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "http_status",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_proxy_log",
+          "type": "map",
+          "inputs": [
+            "in-logserv_proxy_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_proxy_log",
+            "assignments": [
+              {
+                "column": "proxy_event_id",
+                "expr": "proxy_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "proxy_ip",
+                "expr": "proxy_ip"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "url",
+                "expr": "url"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "http_status",
+                "expr": "http_status"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_proxy_log",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_proxy_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_proxy_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-logserv_tls_telemetry",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/logserv_tls_telemetry/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tls_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "flow_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "tls_version",
+                "type": "string"
+              },
+              {
+                "name": "cipher_suite",
+                "type": "string"
+              },
+              {
+                "name": "sni",
+                "type": "string"
+              },
+              {
+                "name": "certificate_subject",
+                "type": "string"
+              },
+              {
+                "name": "certificate_issuer",
+                "type": "string"
+              },
+              {
+                "name": "certificate_valid",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-logserv_tls_telemetry",
+          "type": "map",
+          "inputs": [
+            "in-logserv_tls_telemetry"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_tls_telemetry",
+            "assignments": [
+              {
+                "column": "tls_event_id",
+                "expr": "tls_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "tls_version",
+                "expr": "tls_version"
+              },
+              {
+                "column": "cipher_suite",
+                "expr": "cipher_suite"
+              },
+              {
+                "column": "sni",
+                "expr": "sni"
+              },
+              {
+                "column": "certificate_subject",
+                "expr": "certificate_subject"
+              },
+              {
+                "column": "certificate_issuer",
+                "expr": "certificate_issuer"
+              },
+              {
+                "column": "certificate_valid",
+                "expr": "certificate_valid"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-logserv_tls_telemetry",
+          "type": "output.table",
+          "inputs": [
+            "map-logserv_tls_telemetry"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_net.logserv_tls_telemetry",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-net_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/net_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-net_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-net_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "evidence_time",
+                "expr": "evidence_time"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-net_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-net_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-net_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/net_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_name",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "destination_ip",
+                "type": "string"
+              },
+              {
+                "name": "entity_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "detection_summary",
+                "type": "string"
+              },
+              {
+                "name": "violation_reason",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-net_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-net_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "destination_ip",
+                "expr": "destination_ip"
+              },
+              {
+                "column": "entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "column": "violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-net_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-net_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-net_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/net_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "scenario_description",
+                "type": "string"
+              },
+              {
+                "name": "injected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-net_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-net_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "scenario_description",
+                "expr": "scenario_description"
+              },
+              {
+                "column": "injected_at",
+                "expr": "injected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-net_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-net_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_net.net_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-network_egress_controls",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/network_egress_controls/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "control_type",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "cidr",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-network_egress_controls",
+          "type": "map",
+          "inputs": [
+            "in-network_egress_controls"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_net.network_egress_controls",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "control_type",
+                "expr": "control_type"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "cidr",
+                "expr": "cidr"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-network_egress_controls",
+          "type": "output.table",
+          "inputs": [
+            "map-network_egress_controls"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_net.network_egress_controls",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-network_gateway_map",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/network_gateway_map/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "vlan_id",
+                "type": "string"
+              },
+              {
+                "name": "gateway_ip",
+                "type": "string"
+              },
+              {
+                "name": "expected_mac",
+                "type": "string"
+              },
+              {
+                "name": "site",
+                "type": "string"
+              },
+              {
+                "name": "is_redundant_vip",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-network_gateway_map",
+          "type": "map",
+          "inputs": [
+            "in-network_gateway_map"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_net.network_gateway_map",
+            "assignments": [
+              {
+                "column": "vlan_id",
+                "expr": "vlan_id"
+              },
+              {
+                "column": "gateway_ip",
+                "expr": "gateway_ip"
+              },
+              {
+                "column": "expected_mac",
+                "expr": "expected_mac"
+              },
+              {
+                "column": "site",
+                "expr": "site"
+              },
+              {
+                "column": "is_redundant_vip",
+                "expr": "is_redundant_vip"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-network_gateway_map",
+          "type": "output.table",
+          "inputs": [
+            "map-network_gateway_map"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_net.network_gateway_map",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_approved_peers",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/sap_approved_peers/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "peer_rule_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "purpose",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_approved_peers",
+          "type": "map",
+          "inputs": [
+            "in-sap_approved_peers"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_approved_peers",
+            "assignments": [
+              {
+                "column": "peer_rule_id",
+                "expr": "peer_rule_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "purpose",
+                "expr": "purpose"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_approved_peers",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_approved_peers"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_approved_peers",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "asset_class",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_flow_baseline",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/sap_flow_baseline/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "baseline_id",
+                "type": "string"
+              },
+              {
+                "name": "src_system_id",
+                "type": "string"
+              },
+              {
+                "name": "dst_system_id",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "window_minutes",
+                "type": "bigint"
+              },
+              {
+                "name": "avg_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "p95_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "p99_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "sample_days",
+                "type": "bigint"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_flow_baseline",
+          "type": "map",
+          "inputs": [
+            "in-sap_flow_baseline"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_flow_baseline",
+            "assignments": [
+              {
+                "column": "baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "column": "src_system_id",
+                "expr": "src_system_id"
+              },
+              {
+                "column": "dst_system_id",
+                "expr": "dst_system_id"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "window_minutes",
+                "expr": "window_minutes"
+              },
+              {
+                "column": "avg_bytes",
+                "expr": "avg_bytes"
+              },
+              {
+                "column": "p95_bytes",
+                "expr": "p95_bytes"
+              },
+              {
+                "column": "p99_bytes",
+                "expr": "p99_bytes"
+              },
+              {
+                "column": "sample_days",
+                "expr": "sample_days"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_flow_baseline",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_flow_baseline"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_flow_baseline",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_host_ip_map",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/sap_host_ip_map/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "host_ip",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "host_role",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "vlan_id",
+                "type": "string"
+              },
+              {
+                "name": "gateway_ip",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_host_ip_map",
+          "type": "map",
+          "inputs": [
+            "in-sap_host_ip_map"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_host_ip_map",
+            "assignments": [
+              {
+                "column": "host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "host_role",
+                "expr": "host_role"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "vlan_id",
+                "expr": "vlan_id"
+              },
+              {
+                "column": "gateway_ip",
+                "expr": "gateway_ip"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_host_ip_map",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_host_ip_map"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_host_ip_map",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_port_allocations",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/sap_port_allocations/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "allocation_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "host_ip",
+                "type": "string"
+              },
+              {
+                "name": "port_from",
+                "type": "bigint"
+              },
+              {
+                "name": "port_to",
+                "type": "bigint"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "is_standard",
+                "type": "boolean"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_port_allocations",
+          "type": "map",
+          "inputs": [
+            "in-sap_port_allocations"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_port_allocations",
+            "assignments": [
+              {
+                "column": "allocation_id",
+                "expr": "allocation_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "column": "port_from",
+                "expr": "port_from"
+              },
+              {
+                "column": "port_to",
+                "expr": "port_to"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "is_standard",
+                "expr": "is_standard"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_port_allocations",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_port_allocations"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_net.sap_port_allocations",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-threat_intel_domains",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/threat_intel_domains/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "threat_score",
+                "type": "bigint"
+              },
+              {
+                "name": "confidence",
+                "type": "bigint"
+              },
+              {
+                "name": "registered_date",
+                "type": "date"
+              },
+              {
+                "name": "first_seen",
+                "type": "date"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-threat_intel_domains",
+          "type": "map",
+          "inputs": [
+            "in-threat_intel_domains"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_net.threat_intel_domains",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "threat_score",
+                "expr": "threat_score"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "registered_date",
+                "expr": "registered_date"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-threat_intel_domains",
+          "type": "output.table",
+          "inputs": [
+            "map-threat_intel_domains"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_net.threat_intel_domains",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-threat_intel_ips",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_net/threat_intel_ips/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "indicator_id",
+                "type": "string"
+              },
+              {
+                "name": "ip_address",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "tag",
+                "type": "string"
+              },
+              {
+                "name": "threat_score",
+                "type": "bigint"
+              },
+              {
+                "name": "confidence",
+                "type": "bigint"
+              },
+              {
+                "name": "first_seen",
+                "type": "date"
+              },
+              {
+                "name": "last_seen",
+                "type": "date"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-threat_intel_ips",
+          "type": "map",
+          "inputs": [
+            "in-threat_intel_ips"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_net.threat_intel_ips",
+            "assignments": [
+              {
+                "column": "indicator_id",
+                "expr": "indicator_id"
+              },
+              {
+                "column": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "tag",
+                "expr": "tag"
+              },
+              {
+                "column": "threat_score",
+                "expr": "threat_score"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-threat_intel_ips",
+          "type": "output.table",
+          "inputs": [
+            "map-threat_intel_ips"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_net.threat_intel_ips",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "dash_id": "aws-network-inventory",
+  "widgets": {
+    "inv-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS assets, count(CASE WHEN resource_type = 'VPC' THEN 1 END) AS vpcs, count(CASE WHEN resource_type = 'SUBNET' THEN 1 END) AS subnets, count(CASE WHEN resource_type = 'EC2' THEN 1 END) AS instances, count(CASE WHEN internet_exposed THEN 1 END) AS exposed, count(CASE WHEN criticality = 'CRITICAL' THEN 1 END) AS critical FROM base) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, assets, vpcs, subnets, instances, exposed, critical FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, assets, vpcs, subnets, instances, exposed, critical FROM cur ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "assets",
+          "label": "Network assets",
+          "totalsCol": "assets",
+          "prevCol": "assets",
+          "sparkCol": "assets"
+        },
+        {
+          "id": "vpcs",
+          "label": "VPCs",
+          "totalsCol": "vpcs",
+          "prevCol": "vpcs",
+          "sparkCol": "vpcs"
+        },
+        {
+          "id": "subnets",
+          "label": "Subnets",
+          "totalsCol": "subnets",
+          "prevCol": "subnets",
+          "sparkCol": "subnets"
+        },
+        {
+          "id": "instances",
+          "label": "EC2 instances",
+          "totalsCol": "instances",
+          "prevCol": "instances",
+          "sparkCol": "instances"
+        },
+        {
+          "id": "exposed",
+          "label": "Internet-exposed",
+          "totalsCol": "exposed",
+          "prevCol": "exposed",
+          "sparkCol": "exposed"
+        },
+        {
+          "id": "critical",
+          "label": "Critical assets",
+          "totalsCol": "critical",
+          "prevCol": "critical",
+          "sparkCol": "critical"
+        }
+      ]
+    },
+    "inv-type": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT resource_type AS label, count(*) AS cnt FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters GROUP BY resource_type ORDER BY cnt DESC"
+    },
+    "inv-criticality": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(nullif(criticality, ''), 'UNCLASSIFIED') AS label, count(*) AS cnt FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters GROUP BY label ORDER BY cnt DESC"
+    },
+    "inv-region": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT region AS label, count(*) AS cnt FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters GROUP BY region ORDER BY cnt DESC"
+    },
+    "inv-topology": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT source_id, source_label, source_type, target_id, target_label, target_type, is_privileged, resource_criticality FROM (SELECT 'acct:' || v.account_id AS source_id, coalesce(a.account_name, v.account_id) AS source_label, 'Account' AS source_type, 'vpc:' || v.resource_id AS target_id, v.resource_id AS target_label, 'VPC' AS target_type, FALSE AS is_privileged, '' AS resource_criticality FROM network_security.aws_network_assets AS v LEFT JOIN network_security.aws_network_accounts AS a ON a.account_id = v.account_id WHERE v.resource_type = 'VPC' UNION ALL SELECT 'vpc:' || s.vpc_id, s.vpc_id, 'VPC', 'subnet:' || s.resource_id, s.resource_id, 'Subnet', FALSE, '' FROM network_security.aws_network_assets AS s WHERE s.resource_type = 'SUBNET' UNION ALL SELECT 'subnet:' || e.subnet_id, e.subnet_id, 'Subnet', 'asset:' || e.asset_id, coalesce(nullif(e.resource_name, ''), e.resource_id), e.resource_type, e.internet_exposed, coalesce(nullif(e.criticality, ''), '') FROM network_security.aws_network_assets AS e WHERE e.resource_type IN ('EC2', 'ALB') AND (e.internet_exposed OR e.criticality IN ('CRITICAL', 'HIGH'))) AS topology LIMIT 500"
+    },
+    "inv-assets": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT asset_id, account_id, region, resource_type, resource_id, resource_name, vpc_id, subnet_id, private_ip, public_ip, internet_exposed, criticality, application, owner, count(*) OVER () AS _total_count FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters ORDER BY CASE criticality WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, internet_exposed DESC, asset_id LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

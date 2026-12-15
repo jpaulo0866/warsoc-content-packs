@@ -1,0 +1,103 @@
+{
+  "dash_id": "aws-network-configuration",
+  "widgets": {
+    "cfg-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.aws_network_config WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS items, count(CASE WHEN configuration_status <> 'COMPLIANT' THEN 1 END) AS non_compliant, count(CASE WHEN internet_accessible THEN 1 END) AS internet, count(CASE WHEN direction = 'INGRESS' AND (from_port IN (22, 3389, 5985, 5986) OR from_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017)) THEN 1 END) AS admin_db, count(CASE WHEN resource_type = 'SECURITY_GROUP' THEN 1 END) AS sg_rules, count(CASE WHEN risk_score >= 70 THEN 1 END) AS high_risk FROM base) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, items, non_compliant, internet, admin_db, sg_rules, high_risk FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, items, non_compliant, internet, admin_db, sg_rules, high_risk FROM cur ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "items",
+          "label": "Rules and routes",
+          "totalsCol": "items",
+          "prevCol": "items",
+          "sparkCol": "items"
+        },
+        {
+          "id": "non_compliant",
+          "label": "Non-compliant",
+          "totalsCol": "non_compliant",
+          "prevCol": "non_compliant",
+          "sparkCol": "non_compliant"
+        },
+        {
+          "id": "internet",
+          "label": "Internet-accessible",
+          "totalsCol": "internet",
+          "prevCol": "internet",
+          "sparkCol": "internet"
+        },
+        {
+          "id": "admin_db",
+          "label": "Admin and database ingress",
+          "totalsCol": "admin_db",
+          "prevCol": "admin_db",
+          "sparkCol": "admin_db"
+        },
+        {
+          "id": "sg_rules",
+          "label": "Security group rules",
+          "totalsCol": "sg_rules",
+          "prevCol": "sg_rules",
+          "sparkCol": "sg_rules"
+        },
+        {
+          "id": "high_risk",
+          "label": "High risk (score \u2265 70)",
+          "totalsCol": "high_risk",
+          "prevCol": "high_risk",
+          "sparkCol": "high_risk"
+        }
+      ]
+    },
+    "cfg-type": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT resource_type AS label, count(*) AS cnt FROM network_security.aws_network_config WHERE 1 = 1 AND @filters AND risk_score >= 50 GROUP BY resource_type ORDER BY cnt DESC"
+    },
+    "cfg-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT configuration_status AS label, count(*) AS cnt FROM network_security.aws_network_config WHERE 1 = 1 AND @filters GROUP BY configuration_status ORDER BY cnt DESC"
+    },
+    "cfg-changes": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', last_changed) AS bucket, count(CASE WHEN resource_type = 'SECURITY_GROUP' THEN 1 END) AS sg, count(CASE WHEN resource_type = 'NACL' THEN 1 END) AS nacl, count(CASE WHEN resource_type = 'ROUTE_TABLE' THEN 1 END) AS routes FROM network_security.aws_network_config WHERE 1 = 1 AND @filters AND last_changed >= :start_ts AND last_changed < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "sg",
+          "label": "Security groups"
+        },
+        {
+          "key": "nacl",
+          "label": "NACLs"
+        },
+        {
+          "key": "routes",
+          "label": "Route tables"
+        }
+      ]
+    },
+    "cfg-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT resource_type, direction, protocol, CASE WHEN from_port = to_port THEN CAST(from_port AS STRING) ELSE CAST(from_port AS STRING) || '-' || CAST(to_port AS STRING) END AS ports, account_id, region, resource_id, rule_name, count(*) OVER () AS _total_count FROM network_security.aws_network_config WHERE 1 = 1 AND @filters ORDER BY resource_type, direction LIMIT @page_size OFFSET @page_offset"
+    },
+    "cfg-admin-db": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, resource_id, rule_name, direction, protocol, CASE WHEN from_port = to_port THEN CAST(from_port AS STRING) ELSE CAST(from_port AS STRING) || '-' || CAST(to_port AS STRING) END AS ports, source_cidr, internet_accessible, round(risk_score, 0) AS risk_score, CASE WHEN from_port IN (22, 3389, 5985, 5986) THEN 'Administrative' ELSE 'Database' END AS service_class, count(*) OVER () AS _total_count FROM network_security.aws_network_config WHERE 1 = 1 AND @filters AND resource_type = 'SECURITY_GROUP' AND direction = 'INGRESS' AND (from_port IN (22, 3389, 5985, 5986) OR from_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017)) ORDER BY internet_accessible DESC, risk_score DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "cfg-observed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT c.account_id, c.resource_id, c.rule_name, c.vpc_id, c.protocol, c.from_port, c.to_port, c.source_cidr, count(f.flow_id) AS observed_flows, count(CASE WHEN f.action = 'ACCEPT' THEN 1 END) AS accepted, count(CASE WHEN f.action = 'REJECT' THEN 1 END) AS rejected, count(*) OVER () AS _total_count FROM network_security.aws_network_config AS c LEFT JOIN network_security.ns_flows AS f ON f.vpc_id = c.vpc_id AND f.dst_port BETWEEN c.from_port AND c.to_port AND f.protocol = c.protocol AND f.event_time >= :start_ts AND f.event_time < :end_ts WHERE 1 = 1 AND @filters AND c.resource_type = 'SECURITY_GROUP' AND c.direction = 'INGRESS' GROUP BY c.account_id, c.resource_id, c.rule_name, c.vpc_id, c.protocol, c.from_port, c.to_port, c.source_cidr ORDER BY observed_flows, c.account_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "cfg-explorer": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT config_id, account_id, region, resource_type, resource_id, resource_name, vpc_id, rule_name, direction, protocol, from_port, to_port, source_cidr, destination_cidr, route_target, internet_accessible, cross_account, logging_enabled, configuration_status, round(risk_score, 0) AS risk_score, last_changed, count(*) OVER () AS _total_count FROM network_security.aws_network_config WHERE 1 = 1 AND @filters ORDER BY risk_score DESC, last_changed DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

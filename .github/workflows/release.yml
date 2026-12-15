@@ -1,0 +1,76 @@
+name: release
+
+# Pushes to main that change a pack publish a content release: one signed archive per pack plus
+# catalog.json, tagged content-YYYY.MM.DD.N. WarSOC installs read the latest release (ADR-0198).
+# Secrets: CONTENT_PACK_RELEASE_KEY (ed25519-seed:<base64>, the WarSOC release key) and
+# WARSOC_DEMO_READ_TOKEN (read access to the validator in jpaulo0866/warsoc-demo).
+
+on:
+  push:
+    branches: [main]
+    paths: ["packs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: content
+      - uses: actions/checkout@v4
+        with:
+          repository: jpaulo0866/warsoc-demo
+          token: ${{ secrets.WARSOC_DEMO_READ_TOKEN }}
+          path: warsoc-demo
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: warsoc-demo/backend/go.mod
+          cache-dependency-path: warsoc-demo/backend/go.sum
+      - name: Previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern catalog.json --dir "$RUNNER_TEMP/prev" 2>/dev/null; then
+            echo "PREVIOUS=-previous $RUNNER_TEMP/prev/catalog.json" >> "$GITHUB_ENV"
+          fi
+      - name: Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day="content-$(date -u +%Y.%m.%d)"
+          n=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq "[.[] | select(.tagName | startswith(\"$day.\"))] | length")
+          echo "TAG=$day.$((n + 1))" >> "$GITHUB_ENV"
+      - name: Build and sign
+        working-directory: warsoc-demo/backend
+        env:
+          CONTENT_PACK_RELEASE_KEY: ${{ secrets.CONTENT_PACK_RELEASE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$CONTENT_PACK_RELEASE_KEY" > "$RUNNER_TEMP/release.key"
+          go run ./src/golang/cmd/contentpack validate -src "$GITHUB_WORKSPACE/content/packs"
+          go run ./src/golang/cmd/contentpack release -src "$GITHUB_WORKSPACE/content/packs" -out "$RUNNER_TEMP/dist" \
+            -tag "$TAG" -key "$RUNNER_TEMP/release.key" $PREVIOUS
+          rm -f "$RUNNER_TEMP/release.key"
+      - name: Skip when no pack changed
+        run: |
+          if [ -f "$RUNNER_TEMP/prev/catalog.json" ] && \
+             [ "$(jq -c '[.packs[] | [.id, .digest]] | sort' "$RUNNER_TEMP/prev/catalog.json")" = "$(jq -c '[.packs[] | [.id, .digest]] | sort' "$RUNNER_TEMP/dist/catalog.json")" ]; then
+            echo "No pack changed since the latest release."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+      - name: Publish
+        if: env.SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(jq -r '.packs[] | "- \(.id) \(.version)"' "$RUNNER_TEMP/dist/catalog.json")
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "$notes" "$RUNNER_TEMP"/dist/*

@@ -1,0 +1,5164 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-uba",
+  "name": "Dataset: SAP UBA (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP UBA (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP UBA (Focused Run) (34 tables: warsoc_mock_uba.hr_user_context, warsoc_mock_uba.sap_business_object_access_daily, warsoc_mock_uba.sap_module_sensitivity, warsoc_mock_uba.sap_peer_group_membership, warsoc_mock_uba.sap_peer_tcode_stats, warsoc_mock_uba.sap_pending_payments, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:45 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-uba",
+      "name": "Dataset: SAP UBA (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-hr_user_context",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/hr_user_context/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "context_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "resignation_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "resignation_date",
+                "type": "date"
+              },
+              {
+                "name": "notice_start_date",
+                "type": "date"
+              },
+              {
+                "name": "schedule_change_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "travel_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "role_change_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "project_onboarding_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "employee_tenure_days",
+                "type": "bigint"
+              },
+              {
+                "name": "last_updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hr_user_context",
+          "type": "map",
+          "inputs": [
+            "in-hr_user_context"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_uba.hr_user_context",
+            "assignments": [
+              {
+                "column": "context_id",
+                "expr": "context_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "resignation_flag",
+                "expr": "resignation_flag"
+              },
+              {
+                "column": "resignation_date",
+                "expr": "resignation_date"
+              },
+              {
+                "column": "notice_start_date",
+                "expr": "notice_start_date"
+              },
+              {
+                "column": "schedule_change_flag",
+                "expr": "schedule_change_flag"
+              },
+              {
+                "column": "travel_flag",
+                "expr": "travel_flag"
+              },
+              {
+                "column": "role_change_flag",
+                "expr": "role_change_flag"
+              },
+              {
+                "column": "project_onboarding_flag",
+                "expr": "project_onboarding_flag"
+              },
+              {
+                "column": "employee_tenure_days",
+                "expr": "employee_tenure_days"
+              },
+              {
+                "column": "last_updated_at",
+                "expr": "last_updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hr_user_context",
+          "type": "output.table",
+          "inputs": [
+            "map-hr_user_context"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_uba.hr_user_context",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_business_object_access_daily",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_business_object_access_daily/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "access_metric_id",
+                "type": "string"
+              },
+              {
+                "name": "access_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "object_key",
+                "type": "string"
+              },
+              {
+                "name": "daily_access_count",
+                "type": "bigint"
+              },
+              {
+                "name": "role_daily_allowance",
+                "type": "bigint"
+              },
+              {
+                "name": "consecutive_days_over_threshold",
+                "type": "bigint"
+              },
+              {
+                "name": "sensitive_data_flag",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_business_object_access_daily",
+          "type": "map",
+          "inputs": [
+            "in-sap_business_object_access_daily"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_business_object_access_daily",
+            "assignments": [
+              {
+                "column": "access_metric_id",
+                "expr": "access_metric_id"
+              },
+              {
+                "column": "access_date",
+                "expr": "access_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "object_key",
+                "expr": "object_key"
+              },
+              {
+                "column": "daily_access_count",
+                "expr": "daily_access_count"
+              },
+              {
+                "column": "role_daily_allowance",
+                "expr": "role_daily_allowance"
+              },
+              {
+                "column": "consecutive_days_over_threshold",
+                "expr": "consecutive_days_over_threshold"
+              },
+              {
+                "column": "sensitive_data_flag",
+                "expr": "sensitive_data_flag"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_business_object_access_daily",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_business_object_access_daily"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_business_object_access_daily",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_module_sensitivity",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_module_sensitivity/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "module_prefix",
+                "type": "string"
+              },
+              {
+                "name": "module_name",
+                "type": "string"
+              },
+              {
+                "name": "sensitivity_class",
+                "type": "string"
+              },
+              {
+                "name": "data_domain",
+                "type": "string"
+              },
+              {
+                "name": "first_access_risk_weight",
+                "type": "bigint"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_module_sensitivity",
+          "type": "map",
+          "inputs": [
+            "in-sap_module_sensitivity"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_module_sensitivity",
+            "assignments": [
+              {
+                "column": "module_prefix",
+                "expr": "module_prefix"
+              },
+              {
+                "column": "module_name",
+                "expr": "module_name"
+              },
+              {
+                "column": "sensitivity_class",
+                "expr": "sensitivity_class"
+              },
+              {
+                "column": "data_domain",
+                "expr": "data_domain"
+              },
+              {
+                "column": "first_access_risk_weight",
+                "expr": "first_access_risk_weight"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_module_sensitivity",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_module_sensitivity"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_module_sensitivity",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_peer_group_membership",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_peer_group_membership/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "membership_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "peer_group",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "job_role",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "effective_from",
+                "type": "date"
+              },
+              {
+                "name": "effective_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_peer_group_membership",
+          "type": "map",
+          "inputs": [
+            "in-sap_peer_group_membership"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_peer_group_membership",
+            "assignments": [
+              {
+                "column": "membership_id",
+                "expr": "membership_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "peer_group",
+                "expr": "peer_group"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "job_role",
+                "expr": "job_role"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "column": "effective_until",
+                "expr": "effective_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_peer_group_membership",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_peer_group_membership"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_peer_group_membership",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_peer_tcode_stats",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_peer_tcode_stats/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "stat_id",
+                "type": "string"
+              },
+              {
+                "name": "as_of_date",
+                "type": "date"
+              },
+              {
+                "name": "peer_group",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "peer_user_count",
+                "type": "bigint"
+              },
+              {
+                "name": "users_using_tcode",
+                "type": "bigint"
+              },
+              {
+                "name": "peer_usage_rate",
+                "type": "double"
+              },
+              {
+                "name": "mean_daily_uses",
+                "type": "double"
+              },
+              {
+                "name": "lookback_days",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_peer_tcode_stats",
+          "type": "map",
+          "inputs": [
+            "in-sap_peer_tcode_stats"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_peer_tcode_stats",
+            "assignments": [
+              {
+                "column": "stat_id",
+                "expr": "stat_id"
+              },
+              {
+                "column": "as_of_date",
+                "expr": "as_of_date"
+              },
+              {
+                "column": "peer_group",
+                "expr": "peer_group"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "peer_user_count",
+                "expr": "peer_user_count"
+              },
+              {
+                "column": "users_using_tcode",
+                "expr": "users_using_tcode"
+              },
+              {
+                "column": "peer_usage_rate",
+                "expr": "peer_usage_rate"
+              },
+              {
+                "column": "mean_daily_uses",
+                "expr": "mean_daily_uses"
+              },
+              {
+                "column": "lookback_days",
+                "expr": "lookback_days"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_peer_tcode_stats",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_peer_tcode_stats"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_peer_tcode_stats",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pending_payments",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_pending_payments/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "payment_id",
+                "type": "string"
+              },
+              {
+                "name": "run_date",
+                "type": "date"
+              },
+              {
+                "name": "run_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "company_code",
+                "type": "string"
+              },
+              {
+                "name": "vendor_id",
+                "type": "string"
+              },
+              {
+                "name": "invoice_id",
+                "type": "string"
+              },
+              {
+                "name": "payment_amount",
+                "type": "double"
+              },
+              {
+                "name": "currency",
+                "type": "string"
+              },
+              {
+                "name": "payment_status",
+                "type": "string"
+              },
+              {
+                "name": "payment_method",
+                "type": "string"
+              },
+              {
+                "name": "created_by_user",
+                "type": "string"
+              },
+              {
+                "name": "approved_by_user",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pending_payments",
+          "type": "map",
+          "inputs": [
+            "in-sap_pending_payments"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_pending_payments",
+            "assignments": [
+              {
+                "column": "payment_id",
+                "expr": "payment_id"
+              },
+              {
+                "column": "run_date",
+                "expr": "run_date"
+              },
+              {
+                "column": "run_id",
+                "expr": "run_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "company_code",
+                "expr": "company_code"
+              },
+              {
+                "column": "vendor_id",
+                "expr": "vendor_id"
+              },
+              {
+                "column": "invoice_id",
+                "expr": "invoice_id"
+              },
+              {
+                "column": "payment_amount",
+                "expr": "payment_amount"
+              },
+              {
+                "column": "currency",
+                "expr": "currency"
+              },
+              {
+                "column": "payment_status",
+                "expr": "payment_status"
+              },
+              {
+                "column": "payment_method",
+                "expr": "payment_method"
+              },
+              {
+                "column": "created_by_user",
+                "expr": "created_by_user"
+              },
+              {
+                "column": "approved_by_user",
+                "expr": "approved_by_user"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pending_payments",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pending_payments"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_pending_payments",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_privileged_user_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_privileged_user_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "assignment_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "privilege_type",
+                "type": "string"
+              },
+              {
+                "name": "privileged_score",
+                "type": "bigint"
+              },
+              {
+                "name": "role_name",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_until",
+                "type": "date"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_privileged_user_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_privileged_user_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_privileged_user_catalog",
+            "assignments": [
+              {
+                "column": "assignment_id",
+                "expr": "assignment_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "privilege_type",
+                "expr": "privilege_type"
+              },
+              {
+                "column": "privileged_score",
+                "expr": "privileged_score"
+              },
+              {
+                "column": "role_name",
+                "expr": "role_name"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_privileged_user_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_privileged_user_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_privileged_user_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_stad_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_stad_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "stad_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "terminal_id",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "module_prefix",
+                "type": "string"
+              },
+              {
+                "name": "program_name",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "object_key",
+                "type": "string"
+              },
+              {
+                "name": "records_processed",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_downloaded",
+                "type": "bigint"
+              },
+              {
+                "name": "response_time_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_stad_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_stad_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_stad_events",
+            "assignments": [
+              {
+                "column": "stad_event_id",
+                "expr": "stad_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "terminal_id",
+                "expr": "terminal_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "module_prefix",
+                "expr": "module_prefix"
+              },
+              {
+                "column": "program_name",
+                "expr": "program_name"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "object_key",
+                "expr": "object_key"
+              },
+              {
+                "column": "records_processed",
+                "expr": "records_processed"
+              },
+              {
+                "column": "bytes_downloaded",
+                "expr": "bytes_downloaded"
+              },
+              {
+                "column": "response_time_ms",
+                "expr": "response_time_ms"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_stad_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_stad_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_stad_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_system_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_system_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_name",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "owner_email",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_system_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_system_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_system_inventory",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "owner_email",
+                "expr": "owner_email"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_system_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_system_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_system_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_tcode_sensitivity",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_tcode_sensitivity/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "module_prefix",
+                "type": "string"
+              },
+              {
+                "name": "tcode_name",
+                "type": "string"
+              },
+              {
+                "name": "sensitivity",
+                "type": "string"
+              },
+              {
+                "name": "action_type",
+                "type": "string"
+              },
+              {
+                "name": "financial_approval",
+                "type": "boolean"
+              },
+              {
+                "name": "personal_data_access",
+                "type": "boolean"
+              },
+              {
+                "name": "risk_weight",
+                "type": "bigint"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_tcode_sensitivity",
+          "type": "map",
+          "inputs": [
+            "in-sap_tcode_sensitivity"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_tcode_sensitivity",
+            "assignments": [
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "module_prefix",
+                "expr": "module_prefix"
+              },
+              {
+                "column": "tcode_name",
+                "expr": "tcode_name"
+              },
+              {
+                "column": "sensitivity",
+                "expr": "sensitivity"
+              },
+              {
+                "column": "action_type",
+                "expr": "action_type"
+              },
+              {
+                "column": "financial_approval",
+                "expr": "financial_approval"
+              },
+              {
+                "column": "personal_data_access",
+                "expr": "personal_data_access"
+              },
+              {
+                "column": "risk_weight",
+                "expr": "risk_weight"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_tcode_sensitivity",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_tcode_sensitivity"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_tcode_sensitivity",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_account_clusters",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_account_clusters/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cluster_record_id",
+                "type": "string"
+              },
+              {
+                "name": "cluster_week",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "cluster_count",
+                "type": "bigint"
+              },
+              {
+                "name": "cluster_profiles",
+                "type": "string"
+              },
+              {
+                "name": "terminal_count",
+                "type": "bigint"
+              },
+              {
+                "name": "timezone_count",
+                "type": "bigint"
+              },
+              {
+                "name": "tcode_set_similarity",
+                "type": "double"
+              },
+              {
+                "name": "silhouette_score",
+                "type": "double"
+              },
+              {
+                "name": "mobile_desktop_split",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_account_clusters",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_account_clusters"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_account_clusters",
+            "assignments": [
+              {
+                "column": "cluster_record_id",
+                "expr": "cluster_record_id"
+              },
+              {
+                "column": "cluster_week",
+                "expr": "cluster_week"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "cluster_count",
+                "expr": "cluster_count"
+              },
+              {
+                "column": "cluster_profiles",
+                "expr": "cluster_profiles"
+              },
+              {
+                "column": "terminal_count",
+                "expr": "terminal_count"
+              },
+              {
+                "column": "timezone_count",
+                "expr": "timezone_count"
+              },
+              {
+                "column": "tcode_set_similarity",
+                "expr": "tcode_set_similarity"
+              },
+              {
+                "column": "silhouette_score",
+                "expr": "silhouette_score"
+              },
+              {
+                "column": "mobile_desktop_split",
+                "expr": "mobile_desktop_split"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_account_clusters",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_account_clusters"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_account_clusters",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_composite_scores",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_composite_scores/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "composite_id",
+                "type": "string"
+              },
+              {
+                "name": "score_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "composite_score",
+                "type": "double"
+              },
+              {
+                "name": "prev_composite_score",
+                "type": "double"
+              },
+              {
+                "name": "download_score",
+                "type": "double"
+              },
+              {
+                "name": "sod_score",
+                "type": "double"
+              },
+              {
+                "name": "offhours_score",
+                "type": "double"
+              },
+              {
+                "name": "peergroup_score",
+                "type": "double"
+              },
+              {
+                "name": "privcreep_score",
+                "type": "double"
+              },
+              {
+                "name": "departure_score",
+                "type": "double"
+              },
+              {
+                "name": "days_above_80",
+                "type": "bigint"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              },
+              {
+                "name": "training_days",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_composite_scores",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_composite_scores"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_composite_scores",
+            "assignments": [
+              {
+                "column": "composite_id",
+                "expr": "composite_id"
+              },
+              {
+                "column": "score_date",
+                "expr": "score_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "composite_score",
+                "expr": "composite_score"
+              },
+              {
+                "column": "prev_composite_score",
+                "expr": "prev_composite_score"
+              },
+              {
+                "column": "download_score",
+                "expr": "download_score"
+              },
+              {
+                "column": "sod_score",
+                "expr": "sod_score"
+              },
+              {
+                "column": "offhours_score",
+                "expr": "offhours_score"
+              },
+              {
+                "column": "peergroup_score",
+                "expr": "peergroup_score"
+              },
+              {
+                "column": "privcreep_score",
+                "expr": "privcreep_score"
+              },
+              {
+                "column": "departure_score",
+                "expr": "departure_score"
+              },
+              {
+                "column": "days_above_80",
+                "expr": "days_above_80"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              },
+              {
+                "column": "training_days",
+                "expr": "training_days"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_composite_scores",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_composite_scores"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_composite_scores",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_daily_scores",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_daily_scores/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "score_id",
+                "type": "string"
+              },
+              {
+                "name": "score_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "uba_score_today",
+                "type": "string"
+              },
+              {
+                "name": "uba_mean_30d",
+                "type": "string"
+              },
+              {
+                "name": "uba_std_30d",
+                "type": "string"
+              },
+              {
+                "name": "z_score",
+                "type": "double"
+              },
+              {
+                "name": "top_feature_1",
+                "type": "string"
+              },
+              {
+                "name": "top_feature_1_contribution",
+                "type": "double"
+              },
+              {
+                "name": "top_feature_2",
+                "type": "string"
+              },
+              {
+                "name": "top_feature_2_contribution",
+                "type": "double"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              },
+              {
+                "name": "training_days",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_daily_scores",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_daily_scores"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_daily_scores",
+            "assignments": [
+              {
+                "column": "score_id",
+                "expr": "score_id"
+              },
+              {
+                "column": "score_date",
+                "expr": "score_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "uba_score_today",
+                "expr": "uba_score_today"
+              },
+              {
+                "column": "uba_mean_30d",
+                "expr": "uba_mean_30d"
+              },
+              {
+                "column": "uba_std_30d",
+                "expr": "uba_std_30d"
+              },
+              {
+                "column": "z_score",
+                "expr": "z_score"
+              },
+              {
+                "column": "top_feature_1",
+                "expr": "top_feature_1"
+              },
+              {
+                "column": "top_feature_1_contribution",
+                "expr": "top_feature_1_contribution"
+              },
+              {
+                "column": "top_feature_2",
+                "expr": "top_feature_2"
+              },
+              {
+                "column": "top_feature_2_contribution",
+                "expr": "top_feature_2_contribution"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              },
+              {
+                "column": "training_days",
+                "expr": "training_days"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_daily_scores",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_daily_scores"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_daily_scores",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_departure_risk",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_departure_risk/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "score_id",
+                "type": "string"
+              },
+              {
+                "name": "score_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "departure_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "download_volume_trend",
+                "type": "double"
+              },
+              {
+                "name": "data_type_breadth",
+                "type": "double"
+              },
+              {
+                "name": "off_hours_trend",
+                "type": "double"
+              },
+              {
+                "name": "new_system_count",
+                "type": "bigint"
+              },
+              {
+                "name": "sensitive_object_score",
+                "type": "double"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_departure_risk",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_departure_risk"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_departure_risk",
+            "assignments": [
+              {
+                "column": "score_id",
+                "expr": "score_id"
+              },
+              {
+                "column": "score_date",
+                "expr": "score_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "departure_risk_score",
+                "expr": "departure_risk_score"
+              },
+              {
+                "column": "download_volume_trend",
+                "expr": "download_volume_trend"
+              },
+              {
+                "column": "data_type_breadth",
+                "expr": "data_type_breadth"
+              },
+              {
+                "column": "off_hours_trend",
+                "expr": "off_hours_trend"
+              },
+              {
+                "column": "new_system_count",
+                "expr": "new_system_count"
+              },
+              {
+                "column": "sensitive_object_score",
+                "expr": "sensitive_object_score"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_departure_risk",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_departure_risk"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_departure_risk",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_new_module_access",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_new_module_access/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "access_id",
+                "type": "string"
+              },
+              {
+                "name": "event_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "module_prefix",
+                "type": "string"
+              },
+              {
+                "name": "first_tcode",
+                "type": "string"
+              },
+              {
+                "name": "historical_uses_365d",
+                "type": "bigint"
+              },
+              {
+                "name": "sensitivity_class",
+                "type": "string"
+              },
+              {
+                "name": "authorized_role_change",
+                "type": "boolean"
+              },
+              {
+                "name": "project_go_live_flag",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_new_module_access",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_new_module_access"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_new_module_access",
+            "assignments": [
+              {
+                "column": "access_id",
+                "expr": "access_id"
+              },
+              {
+                "column": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "module_prefix",
+                "expr": "module_prefix"
+              },
+              {
+                "column": "first_tcode",
+                "expr": "first_tcode"
+              },
+              {
+                "column": "historical_uses_365d",
+                "expr": "historical_uses_365d"
+              },
+              {
+                "column": "sensitivity_class",
+                "expr": "sensitivity_class"
+              },
+              {
+                "column": "authorized_role_change",
+                "expr": "authorized_role_change"
+              },
+              {
+                "column": "project_go_live_flag",
+                "expr": "project_go_live_flag"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_new_module_access",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_new_module_access"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_new_module_access",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_time_patterns",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_time_patterns/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "pattern_id",
+                "type": "string"
+              },
+              {
+                "name": "week_start",
+                "type": "date"
+              },
+              {
+                "name": "week_number",
+                "type": "bigint"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "current_peak_hour",
+                "type": "bigint"
+              },
+              {
+                "name": "historical_peak_hour",
+                "type": "bigint"
+              },
+              {
+                "name": "shift_hours",
+                "type": "bigint"
+              },
+              {
+                "name": "offhours_pct_current",
+                "type": "string"
+              },
+              {
+                "name": "offhours_pct_historical",
+                "type": "string"
+              },
+              {
+                "name": "weeks_sustained",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_time_patterns",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_time_patterns"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_time_patterns",
+            "assignments": [
+              {
+                "column": "pattern_id",
+                "expr": "pattern_id"
+              },
+              {
+                "column": "week_start",
+                "expr": "week_start"
+              },
+              {
+                "column": "week_number",
+                "expr": "week_number"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "current_peak_hour",
+                "expr": "current_peak_hour"
+              },
+              {
+                "column": "historical_peak_hour",
+                "expr": "historical_peak_hour"
+              },
+              {
+                "column": "shift_hours",
+                "expr": "shift_hours"
+              },
+              {
+                "column": "offhours_pct_current",
+                "expr": "offhours_pct_current"
+              },
+              {
+                "column": "offhours_pct_historical",
+                "expr": "offhours_pct_historical"
+              },
+              {
+                "column": "weeks_sustained",
+                "expr": "weeks_sustained"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_time_patterns",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_time_patterns"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_time_patterns",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_uba_velocity_scores",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_uba_velocity_scores/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "velocity_id",
+                "type": "string"
+              },
+              {
+                "name": "score_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "txn_count_today",
+                "type": "bigint"
+              },
+              {
+                "name": "mean_daily_txn_30d",
+                "type": "string"
+              },
+              {
+                "name": "velocity_ratio",
+                "type": "double"
+              },
+              {
+                "name": "hours_sustained",
+                "type": "bigint"
+              },
+              {
+                "name": "read_txn_pct",
+                "type": "double"
+              },
+              {
+                "name": "write_txn_pct",
+                "type": "double"
+              },
+              {
+                "name": "automation_indicator",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_uba_velocity_scores",
+          "type": "map",
+          "inputs": [
+            "in-sap_uba_velocity_scores"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_velocity_scores",
+            "assignments": [
+              {
+                "column": "velocity_id",
+                "expr": "velocity_id"
+              },
+              {
+                "column": "score_date",
+                "expr": "score_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "txn_count_today",
+                "expr": "txn_count_today"
+              },
+              {
+                "column": "mean_daily_txn_30d",
+                "expr": "mean_daily_txn_30d"
+              },
+              {
+                "column": "velocity_ratio",
+                "expr": "velocity_ratio"
+              },
+              {
+                "column": "hours_sustained",
+                "expr": "hours_sustained"
+              },
+              {
+                "column": "read_txn_pct",
+                "expr": "read_txn_pct"
+              },
+              {
+                "column": "write_txn_pct",
+                "expr": "write_txn_pct"
+              },
+              {
+                "column": "automation_indicator",
+                "expr": "automation_indicator"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_uba_velocity_scores",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_uba_velocity_scores"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_uba_velocity_scores",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_user_daily_txn_baseline",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_user_daily_txn_baseline/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "baseline_id",
+                "type": "string"
+              },
+              {
+                "name": "baseline_date",
+                "type": "date"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "mean_daily_txn_30d",
+                "type": "string"
+              },
+              {
+                "name": "std_daily_txn_30d",
+                "type": "string"
+              },
+              {
+                "name": "p95_daily_txn_30d",
+                "type": "string"
+              },
+              {
+                "name": "mean_download_mb_30d",
+                "type": "string"
+              },
+              {
+                "name": "mean_offhours_pct_30d",
+                "type": "string"
+              },
+              {
+                "name": "training_days",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_user_daily_txn_baseline",
+          "type": "map",
+          "inputs": [
+            "in-sap_user_daily_txn_baseline"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_daily_txn_baseline",
+            "assignments": [
+              {
+                "column": "baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "column": "baseline_date",
+                "expr": "baseline_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "mean_daily_txn_30d",
+                "expr": "mean_daily_txn_30d"
+              },
+              {
+                "column": "std_daily_txn_30d",
+                "expr": "std_daily_txn_30d"
+              },
+              {
+                "column": "p95_daily_txn_30d",
+                "expr": "p95_daily_txn_30d"
+              },
+              {
+                "column": "mean_download_mb_30d",
+                "expr": "mean_download_mb_30d"
+              },
+              {
+                "column": "mean_offhours_pct_30d",
+                "expr": "mean_offhours_pct_30d"
+              },
+              {
+                "column": "training_days",
+                "expr": "training_days"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_user_daily_txn_baseline",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_user_daily_txn_baseline"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_daily_txn_baseline",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_user_directory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_user_directory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "employee_id",
+                "type": "string"
+              },
+              {
+                "name": "email",
+                "type": "string"
+              },
+              {
+                "name": "employee_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "job_role",
+                "type": "string"
+              },
+              {
+                "name": "manager_user_id",
+                "type": "string"
+              },
+              {
+                "name": "home_country",
+                "type": "string"
+              },
+              {
+                "name": "hire_date",
+                "type": "date"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_user_directory",
+          "type": "map",
+          "inputs": [
+            "in-sap_user_directory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_directory",
+            "assignments": [
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "employee_id",
+                "expr": "employee_id"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "employee_type",
+                "expr": "employee_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "job_role",
+                "expr": "job_role"
+              },
+              {
+                "column": "manager_user_id",
+                "expr": "manager_user_id"
+              },
+              {
+                "column": "home_country",
+                "expr": "home_country"
+              },
+              {
+                "column": "hire_date",
+                "expr": "hire_date"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_user_directory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_user_directory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_directory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_user_tcode_daily",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_user_tcode_daily/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "usage_id",
+                "type": "string"
+              },
+              {
+                "name": "usage_date",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "peer_group",
+                "type": "string"
+              },
+              {
+                "name": "tcode",
+                "type": "string"
+              },
+              {
+                "name": "daily_uses",
+                "type": "bigint"
+              },
+              {
+                "name": "first_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "records_processed",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_user_tcode_daily",
+          "type": "map",
+          "inputs": [
+            "in-sap_user_tcode_daily"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_tcode_daily",
+            "assignments": [
+              {
+                "column": "usage_id",
+                "expr": "usage_id"
+              },
+              {
+                "column": "usage_date",
+                "expr": "usage_date"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "peer_group",
+                "expr": "peer_group"
+              },
+              {
+                "column": "tcode",
+                "expr": "tcode"
+              },
+              {
+                "column": "daily_uses",
+                "expr": "daily_uses"
+              },
+              {
+                "column": "first_used_at",
+                "expr": "first_used_at"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "records_processed",
+                "expr": "records_processed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_user_tcode_daily",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_user_tcode_daily"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_user_tcode_daily",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_vendor_master",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_vendor_master/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "vendor_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor_name",
+                "type": "string"
+              },
+              {
+                "name": "company_code",
+                "type": "string"
+              },
+              {
+                "name": "country_code",
+                "type": "string"
+              },
+              {
+                "name": "created_date",
+                "type": "date"
+              },
+              {
+                "name": "created_by_user",
+                "type": "string"
+              },
+              {
+                "name": "creator_user_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor_age_days",
+                "type": "bigint"
+              },
+              {
+                "name": "bank_country",
+                "type": "string"
+              },
+              {
+                "name": "bank_account_hash",
+                "type": "string"
+              },
+              {
+                "name": "payment_block",
+                "type": "boolean"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_vendor_master",
+          "type": "map",
+          "inputs": [
+            "in-sap_vendor_master"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_vendor_master",
+            "assignments": [
+              {
+                "column": "vendor_id",
+                "expr": "vendor_id"
+              },
+              {
+                "column": "vendor_name",
+                "expr": "vendor_name"
+              },
+              {
+                "column": "company_code",
+                "expr": "company_code"
+              },
+              {
+                "column": "country_code",
+                "expr": "country_code"
+              },
+              {
+                "column": "created_date",
+                "expr": "created_date"
+              },
+              {
+                "column": "created_by_user",
+                "expr": "created_by_user"
+              },
+              {
+                "column": "creator_user_id",
+                "expr": "creator_user_id"
+              },
+              {
+                "column": "vendor_age_days",
+                "expr": "vendor_age_days"
+              },
+              {
+                "column": "bank_country",
+                "expr": "bank_country"
+              },
+              {
+                "column": "bank_account_hash",
+                "expr": "bank_account_hash"
+              },
+              {
+                "column": "payment_block",
+                "expr": "payment_block"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_vendor_master",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_vendor_master"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_vendor_master",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_vendor_risk_scores",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_vendor_risk_scores/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "vendor_score_id",
+                "type": "string"
+              },
+              {
+                "name": "score_date",
+                "type": "date"
+              },
+              {
+                "name": "vendor_id",
+                "type": "string"
+              },
+              {
+                "name": "vendor_name",
+                "type": "string"
+              },
+              {
+                "name": "composite_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "bank_change_recent",
+                "type": "boolean"
+              },
+              {
+                "name": "invoice_amount_anomaly",
+                "type": "double"
+              },
+              {
+                "name": "creator_tenure_days",
+                "type": "bigint"
+              },
+              {
+                "name": "last_bank_change_date",
+                "type": "date"
+              },
+              {
+                "name": "pending_invoice_score",
+                "type": "double"
+              },
+              {
+                "name": "country_mismatch_score",
+                "type": "double"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_vendor_risk_scores",
+          "type": "map",
+          "inputs": [
+            "in-sap_vendor_risk_scores"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_vendor_risk_scores",
+            "assignments": [
+              {
+                "column": "vendor_score_id",
+                "expr": "vendor_score_id"
+              },
+              {
+                "column": "score_date",
+                "expr": "score_date"
+              },
+              {
+                "column": "vendor_id",
+                "expr": "vendor_id"
+              },
+              {
+                "column": "vendor_name",
+                "expr": "vendor_name"
+              },
+              {
+                "column": "composite_risk_score",
+                "expr": "composite_risk_score"
+              },
+              {
+                "column": "bank_change_recent",
+                "expr": "bank_change_recent"
+              },
+              {
+                "column": "invoice_amount_anomaly",
+                "expr": "invoice_amount_anomaly"
+              },
+              {
+                "column": "creator_tenure_days",
+                "expr": "creator_tenure_days"
+              },
+              {
+                "column": "last_bank_change_date",
+                "expr": "last_bank_change_date"
+              },
+              {
+                "column": "pending_invoice_score",
+                "expr": "pending_invoice_score"
+              },
+              {
+                "column": "country_mismatch_score",
+                "expr": "country_mismatch_score"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_vendor_risk_scores",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_vendor_risk_scores"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_vendor_risk_scores",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_workflow_completions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/sap_workflow_completions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "workflow_event_id",
+                "type": "string"
+              },
+              {
+                "name": "workflow_item_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "task_type",
+                "type": "string"
+              },
+              {
+                "name": "requestor_user",
+                "type": "string"
+              },
+              {
+                "name": "approver_user",
+                "type": "string"
+              },
+              {
+                "name": "received_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "review_seconds",
+                "type": "bigint"
+              },
+              {
+                "name": "self_approval",
+                "type": "boolean"
+              },
+              {
+                "name": "approval_result",
+                "type": "string"
+              },
+              {
+                "name": "business_object_type",
+                "type": "string"
+              },
+              {
+                "name": "business_object_id",
+                "type": "string"
+              },
+              {
+                "name": "amount",
+                "type": "double"
+              },
+              {
+                "name": "currency",
+                "type": "string"
+              },
+              {
+                "name": "automated_task",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_workflow_completions",
+          "type": "map",
+          "inputs": [
+            "in-sap_workflow_completions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_workflow_completions",
+            "assignments": [
+              {
+                "column": "workflow_event_id",
+                "expr": "workflow_event_id"
+              },
+              {
+                "column": "workflow_item_id",
+                "expr": "workflow_item_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "task_type",
+                "expr": "task_type"
+              },
+              {
+                "column": "requestor_user",
+                "expr": "requestor_user"
+              },
+              {
+                "column": "approver_user",
+                "expr": "approver_user"
+              },
+              {
+                "column": "received_time",
+                "expr": "received_time"
+              },
+              {
+                "column": "approved_time",
+                "expr": "approved_time"
+              },
+              {
+                "column": "review_seconds",
+                "expr": "review_seconds"
+              },
+              {
+                "column": "self_approval",
+                "expr": "self_approval"
+              },
+              {
+                "column": "approval_result",
+                "expr": "approval_result"
+              },
+              {
+                "column": "business_object_type",
+                "expr": "business_object_type"
+              },
+              {
+                "column": "business_object_id",
+                "expr": "business_object_id"
+              },
+              {
+                "column": "amount",
+                "expr": "amount"
+              },
+              {
+                "column": "currency",
+                "expr": "currency"
+              },
+              {
+                "column": "automated_task",
+                "expr": "automated_task"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_workflow_completions",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_workflow_completions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_uba.sap_workflow_completions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_case_detection_links",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_case_detection_links/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "link_id",
+                "type": "string"
+              },
+              {
+                "name": "case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "link_reason",
+                "type": "string"
+              },
+              {
+                "name": "correlation_score",
+                "type": "double"
+              },
+              {
+                "name": "is_primary_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "linked_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "linked_by",
+                "type": "string"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_case_detection_links",
+          "type": "map",
+          "inputs": [
+            "in-uba_case_detection_links"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_case_detection_links",
+            "assignments": [
+              {
+                "column": "link_id",
+                "expr": "link_id"
+              },
+              {
+                "column": "case_id",
+                "expr": "case_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "link_reason",
+                "expr": "link_reason"
+              },
+              {
+                "column": "correlation_score",
+                "expr": "correlation_score"
+              },
+              {
+                "column": "is_primary_detection",
+                "expr": "is_primary_detection"
+              },
+              {
+                "column": "linked_at",
+                "expr": "linked_at"
+              },
+              {
+                "column": "linked_by",
+                "expr": "linked_by"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_case_detection_links",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_case_detection_links"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_case_detection_links",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_data_freshness",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2880
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_data_freshness/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "source_name",
+                "type": "string"
+              },
+              {
+                "name": "table_name",
+                "type": "string"
+              },
+              {
+                "name": "latest_source_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "latest_ingestion_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "latest_successful_refresh",
+                "type": "timestamp"
+              },
+              {
+                "name": "expected_refresh_minutes",
+                "type": "bigint"
+              },
+              {
+                "name": "freshness_delay_minutes",
+                "type": "bigint"
+              },
+              {
+                "name": "freshness_status",
+                "type": "string"
+              },
+              {
+                "name": "records_last_batch",
+                "type": "bigint"
+              },
+              {
+                "name": "job_run_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_data_freshness",
+          "type": "map",
+          "inputs": [
+            "in-uba_data_freshness"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_freshness",
+            "assignments": [
+              {
+                "column": "source_name",
+                "expr": "source_name"
+              },
+              {
+                "column": "table_name",
+                "expr": "table_name"
+              },
+              {
+                "column": "latest_source_event_time",
+                "expr": "latest_source_event_time"
+              },
+              {
+                "column": "latest_ingestion_time",
+                "expr": "latest_ingestion_time"
+              },
+              {
+                "column": "latest_successful_refresh",
+                "expr": "latest_successful_refresh"
+              },
+              {
+                "column": "expected_refresh_minutes",
+                "expr": "expected_refresh_minutes"
+              },
+              {
+                "column": "freshness_delay_minutes",
+                "expr": "freshness_delay_minutes"
+              },
+              {
+                "column": "freshness_status",
+                "expr": "freshness_status"
+              },
+              {
+                "column": "records_last_batch",
+                "expr": "records_last_batch"
+              },
+              {
+                "column": "job_run_id",
+                "expr": "job_run_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_data_freshness",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_data_freshness"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_freshness",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_data_quality_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3000
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_data_quality_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "quality_check_id",
+                "type": "string"
+              },
+              {
+                "name": "job_run_id",
+                "type": "string"
+              },
+              {
+                "name": "check_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "table_name",
+                "type": "string"
+              },
+              {
+                "name": "check_name",
+                "type": "string"
+              },
+              {
+                "name": "quality_dimension",
+                "type": "string"
+              },
+              {
+                "name": "records_checked",
+                "type": "bigint"
+              },
+              {
+                "name": "records_failed",
+                "type": "bigint"
+              },
+              {
+                "name": "failure_percentage",
+                "type": "double"
+              },
+              {
+                "name": "threshold_percentage",
+                "type": "double"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "failure_sample",
+                "type": "string"
+              },
+              {
+                "name": "action_taken",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_data_quality_results",
+          "type": "map",
+          "inputs": [
+            "in-uba_data_quality_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3000
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_quality_results",
+            "assignments": [
+              {
+                "column": "quality_check_id",
+                "expr": "quality_check_id"
+              },
+              {
+                "column": "job_run_id",
+                "expr": "job_run_id"
+              },
+              {
+                "column": "check_time",
+                "expr": "check_time"
+              },
+              {
+                "column": "table_name",
+                "expr": "table_name"
+              },
+              {
+                "column": "check_name",
+                "expr": "check_name"
+              },
+              {
+                "column": "quality_dimension",
+                "expr": "quality_dimension"
+              },
+              {
+                "column": "records_checked",
+                "expr": "records_checked"
+              },
+              {
+                "column": "records_failed",
+                "expr": "records_failed"
+              },
+              {
+                "column": "failure_percentage",
+                "expr": "failure_percentage"
+              },
+              {
+                "column": "threshold_percentage",
+                "expr": "threshold_percentage"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "failure_sample",
+                "expr": "failure_sample"
+              },
+              {
+                "column": "action_taken",
+                "expr": "action_taken"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_data_quality_results",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_data_quality_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3000
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_quality_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_data_quarantine",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_data_quarantine/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "quarantine_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "job_run_id",
+                "type": "string"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "failed_fields",
+                "type": "string"
+              },
+              {
+                "name": "raw_record",
+                "type": "string"
+              },
+              {
+                "name": "quarantined_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolution_status",
+                "type": "string"
+              },
+              {
+                "name": "resolved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolved_by",
+                "type": "string"
+              },
+              {
+                "name": "resolution_notes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_data_quarantine",
+          "type": "map",
+          "inputs": [
+            "in-uba_data_quarantine"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3120
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_quarantine",
+            "assignments": [
+              {
+                "column": "quarantine_id",
+                "expr": "quarantine_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "job_run_id",
+                "expr": "job_run_id"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "failed_fields",
+                "expr": "failed_fields"
+              },
+              {
+                "column": "raw_record",
+                "expr": "raw_record"
+              },
+              {
+                "column": "quarantined_at",
+                "expr": "quarantined_at"
+              },
+              {
+                "column": "resolution_status",
+                "expr": "resolution_status"
+              },
+              {
+                "column": "resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "column": "resolved_by",
+                "expr": "resolved_by"
+              },
+              {
+                "column": "resolution_notes",
+                "expr": "resolution_notes"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_data_quarantine",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_data_quarantine"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3120
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_data_quarantine",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "feature_name",
+                "type": "string"
+              },
+              {
+                "name": "feature_value",
+                "type": "double"
+              },
+              {
+                "name": "baseline_value",
+                "type": "double"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-uba_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3240
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "evidence_time",
+                "expr": "evidence_time"
+              },
+              {
+                "column": "feature_name",
+                "expr": "feature_name"
+              },
+              {
+                "column": "feature_value",
+                "expr": "feature_value"
+              },
+              {
+                "column": "baseline_value",
+                "expr": "baseline_value"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3240
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_name",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "entity_type",
+                "type": "string"
+              },
+              {
+                "name": "entity_id",
+                "type": "string"
+              },
+              {
+                "name": "peer_group",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "model_score",
+                "type": "double"
+              },
+              {
+                "name": "detection_summary",
+                "type": "string"
+              },
+              {
+                "name": "violation_reason",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "dedup_key",
+                "type": "string"
+              },
+              {
+                "name": "occurrence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "evidence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "case_id",
+                "type": "string"
+              },
+              {
+                "name": "correlation_group_id",
+                "type": "string"
+              },
+              {
+                "name": "previous_severity",
+                "type": "string"
+              },
+              {
+                "name": "severity_changed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "suppression_status",
+                "type": "string"
+              },
+              {
+                "name": "suppression_reason",
+                "type": "string"
+              },
+              {
+                "name": "reopened_count",
+                "type": "bigint"
+              },
+              {
+                "name": "last_correlated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "raw_model_score",
+                "type": "double"
+              },
+              {
+                "name": "normalized_anomaly_score",
+                "type": "double"
+              },
+              {
+                "name": "confidence_score",
+                "type": "double"
+              },
+              {
+                "name": "business_impact_score",
+                "type": "double"
+              },
+              {
+                "name": "context_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "final_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "score_version",
+                "type": "string"
+              },
+              {
+                "name": "score_calculated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "severity_override",
+                "type": "boolean"
+              },
+              {
+                "name": "override_reason",
+                "type": "string"
+              },
+              {
+                "name": "risk_factors",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-uba_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3360
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "column": "entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "column": "peer_group",
+                "expr": "peer_group"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "model_score",
+                "expr": "model_score"
+              },
+              {
+                "column": "detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "column": "violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "dedup_key",
+                "expr": "dedup_key"
+              },
+              {
+                "column": "occurrence_count",
+                "expr": "occurrence_count"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "case_id",
+                "expr": "case_id"
+              },
+              {
+                "column": "correlation_group_id",
+                "expr": "correlation_group_id"
+              },
+              {
+                "column": "previous_severity",
+                "expr": "previous_severity"
+              },
+              {
+                "column": "severity_changed_at",
+                "expr": "severity_changed_at"
+              },
+              {
+                "column": "suppression_status",
+                "expr": "suppression_status"
+              },
+              {
+                "column": "suppression_reason",
+                "expr": "suppression_reason"
+              },
+              {
+                "column": "reopened_count",
+                "expr": "reopened_count"
+              },
+              {
+                "column": "last_correlated_at",
+                "expr": "last_correlated_at"
+              },
+              {
+                "column": "raw_model_score",
+                "expr": "raw_model_score"
+              },
+              {
+                "column": "normalized_anomaly_score",
+                "expr": "normalized_anomaly_score"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "business_impact_score",
+                "expr": "business_impact_score"
+              },
+              {
+                "column": "context_risk_score",
+                "expr": "context_risk_score"
+              },
+              {
+                "column": "final_risk_score",
+                "expr": "final_risk_score"
+              },
+              {
+                "column": "score_version",
+                "expr": "score_version"
+              },
+              {
+                "column": "score_calculated_at",
+                "expr": "score_calculated_at"
+              },
+              {
+                "column": "severity_override",
+                "expr": "severity_override"
+              },
+              {
+                "column": "override_reason",
+                "expr": "override_reason"
+              },
+              {
+                "column": "risk_factors",
+                "expr": "risk_factors"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3360
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_high_risk_sequences",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_high_risk_sequences/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sequence_id",
+                "type": "string"
+              },
+              {
+                "name": "sequence_name",
+                "type": "string"
+              },
+              {
+                "name": "tcode_sequence",
+                "type": "string"
+              },
+              {
+                "name": "risk_domain",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "max_duration_minutes",
+                "type": "bigint"
+              },
+              {
+                "name": "requires_same_session",
+                "type": "boolean"
+              },
+              {
+                "name": "is_active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_high_risk_sequences",
+          "type": "map",
+          "inputs": [
+            "in-uba_high_risk_sequences"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3480
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_high_risk_sequences",
+            "assignments": [
+              {
+                "column": "sequence_id",
+                "expr": "sequence_id"
+              },
+              {
+                "column": "sequence_name",
+                "expr": "sequence_name"
+              },
+              {
+                "column": "tcode_sequence",
+                "expr": "tcode_sequence"
+              },
+              {
+                "column": "risk_domain",
+                "expr": "risk_domain"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "max_duration_minutes",
+                "expr": "max_duration_minutes"
+              },
+              {
+                "column": "requires_same_session",
+                "expr": "requires_same_session"
+              },
+              {
+                "column": "is_active",
+                "expr": "is_active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_high_risk_sequences",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_high_risk_sequences"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3480
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_high_risk_sequences",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_investigation_cases",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_investigation_cases/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "case_id",
+                "type": "string"
+              },
+              {
+                "name": "case_title",
+                "type": "string"
+              },
+              {
+                "name": "case_type",
+                "type": "string"
+              },
+              {
+                "name": "primary_entity_type",
+                "type": "string"
+              },
+              {
+                "name": "primary_entity_id",
+                "type": "string"
+              },
+              {
+                "name": "primary_user_id",
+                "type": "string"
+              },
+              {
+                "name": "primary_user_name",
+                "type": "string"
+              },
+              {
+                "name": "system_ids",
+                "type": "string"
+              },
+              {
+                "name": "use_case_ids",
+                "type": "string"
+              },
+              {
+                "name": "detection_count",
+                "type": "bigint"
+              },
+              {
+                "name": "evidence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "case_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "priority",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "sla_due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "disposition",
+                "type": "string"
+              },
+              {
+                "name": "closed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "reopened_count",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_investigation_cases",
+          "type": "map",
+          "inputs": [
+            "in-uba_investigation_cases"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3600
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_investigation_cases",
+            "assignments": [
+              {
+                "column": "case_id",
+                "expr": "case_id"
+              },
+              {
+                "column": "case_title",
+                "expr": "case_title"
+              },
+              {
+                "column": "case_type",
+                "expr": "case_type"
+              },
+              {
+                "column": "primary_entity_type",
+                "expr": "primary_entity_type"
+              },
+              {
+                "column": "primary_entity_id",
+                "expr": "primary_entity_id"
+              },
+              {
+                "column": "primary_user_id",
+                "expr": "primary_user_id"
+              },
+              {
+                "column": "primary_user_name",
+                "expr": "primary_user_name"
+              },
+              {
+                "column": "system_ids",
+                "expr": "system_ids"
+              },
+              {
+                "column": "use_case_ids",
+                "expr": "use_case_ids"
+              },
+              {
+                "column": "detection_count",
+                "expr": "detection_count"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "case_risk_score",
+                "expr": "case_risk_score"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "sla_due_at",
+                "expr": "sla_due_at"
+              },
+              {
+                "column": "disposition",
+                "expr": "disposition"
+              },
+              {
+                "column": "closed_at",
+                "expr": "closed_at"
+              },
+              {
+                "column": "reopened_count",
+                "expr": "reopened_count"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_investigation_cases",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_investigation_cases"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3600
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_investigation_cases",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_model_monitoring",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_model_monitoring/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "monitoring_id",
+                "type": "string"
+              },
+              {
+                "name": "monitoring_date",
+                "type": "date"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              },
+              {
+                "name": "records_scored",
+                "type": "bigint"
+              },
+              {
+                "name": "detections_generated",
+                "type": "bigint"
+              },
+              {
+                "name": "mean_score",
+                "type": "double"
+              },
+              {
+                "name": "median_score",
+                "type": "double"
+              },
+              {
+                "name": "p95_score",
+                "type": "double"
+              },
+              {
+                "name": "missing_feature_pct",
+                "type": "double"
+              },
+              {
+                "name": "false_positive_pct",
+                "type": "double"
+              },
+              {
+                "name": "confirmed_case_pct",
+                "type": "double"
+              },
+              {
+                "name": "drift_score",
+                "type": "double"
+              },
+              {
+                "name": "training_data_end_date",
+                "type": "date"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_model_monitoring",
+          "type": "map",
+          "inputs": [
+            "in-uba_model_monitoring"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3720
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_model_monitoring",
+            "assignments": [
+              {
+                "column": "monitoring_id",
+                "expr": "monitoring_id"
+              },
+              {
+                "column": "monitoring_date",
+                "expr": "monitoring_date"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              },
+              {
+                "column": "records_scored",
+                "expr": "records_scored"
+              },
+              {
+                "column": "detections_generated",
+                "expr": "detections_generated"
+              },
+              {
+                "column": "mean_score",
+                "expr": "mean_score"
+              },
+              {
+                "column": "median_score",
+                "expr": "median_score"
+              },
+              {
+                "column": "p95_score",
+                "expr": "p95_score"
+              },
+              {
+                "column": "missing_feature_pct",
+                "expr": "missing_feature_pct"
+              },
+              {
+                "column": "false_positive_pct",
+                "expr": "false_positive_pct"
+              },
+              {
+                "column": "confirmed_case_pct",
+                "expr": "confirmed_case_pct"
+              },
+              {
+                "column": "drift_score",
+                "expr": "drift_score"
+              },
+              {
+                "column": "training_data_end_date",
+                "expr": "training_data_end_date"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_model_monitoring",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_model_monitoring"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3720
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_model_monitoring",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "scenario_description",
+                "type": "string"
+              },
+              {
+                "name": "injected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-uba_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3840
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "scenario_description",
+                "expr": "scenario_description"
+              },
+              {
+                "column": "injected_at",
+                "expr": "injected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3840
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-uba_test_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_uba/uba_test_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "test_execution_id",
+                "type": "string"
+              },
+              {
+                "name": "test_case_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "test_category",
+                "type": "string"
+              },
+              {
+                "name": "test_description",
+                "type": "string"
+              },
+              {
+                "name": "expected_result",
+                "type": "string"
+              },
+              {
+                "name": "actual_result",
+                "type": "string"
+              },
+              {
+                "name": "test_status",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "executed_by",
+                "type": "string"
+              },
+              {
+                "name": "executed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "model_version",
+                "type": "string"
+              },
+              {
+                "name": "score_version",
+                "type": "string"
+              },
+              {
+                "name": "job_run_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_reference",
+                "type": "string"
+              },
+              {
+                "name": "defect_id",
+                "type": "string"
+              },
+              {
+                "name": "comments",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-uba_test_results",
+          "type": "map",
+          "inputs": [
+            "in-uba_test_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3960
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_test_results",
+            "assignments": [
+              {
+                "column": "test_execution_id",
+                "expr": "test_execution_id"
+              },
+              {
+                "column": "test_case_id",
+                "expr": "test_case_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "test_category",
+                "expr": "test_category"
+              },
+              {
+                "column": "test_description",
+                "expr": "test_description"
+              },
+              {
+                "column": "expected_result",
+                "expr": "expected_result"
+              },
+              {
+                "column": "actual_result",
+                "expr": "actual_result"
+              },
+              {
+                "column": "test_status",
+                "expr": "test_status"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "executed_by",
+                "expr": "executed_by"
+              },
+              {
+                "column": "executed_at",
+                "expr": "executed_at"
+              },
+              {
+                "column": "model_version",
+                "expr": "model_version"
+              },
+              {
+                "column": "score_version",
+                "expr": "score_version"
+              },
+              {
+                "column": "job_run_id",
+                "expr": "job_run_id"
+              },
+              {
+                "column": "evidence_reference",
+                "expr": "evidence_reference"
+              },
+              {
+                "column": "defect_id",
+                "expr": "defect_id"
+              },
+              {
+                "column": "comments",
+                "expr": "comments"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-uba_test_results",
+          "type": "output.table",
+          "inputs": [
+            "map-uba_test_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3960
+          },
+          "config": {
+            "table": "warsoc_mock_uba.uba_test_results",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:45"
+      }
+    }
+  }
+}

@@ -1,0 +1,3280 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-int",
+  "name": "Dataset: SAP INT (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP INT (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP INT (Focused Run) (22 tables: warsoc_mock_int._import_metadata, warsoc_mock_int.btp_api_access_log, warsoc_mock_int.btp_approved_partner_ips, warsoc_mock_int.btp_service_catalog, warsoc_mock_int.int_detection_evidence, warsoc_mock_int.int_detection_exceptions, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-int",
+      "name": "Dataset: SAP INT (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-_import_metadata",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/_import_metadata/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "metadata_key",
+                "type": "string"
+              },
+              {
+                "name": "metadata_value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-_import_metadata",
+          "type": "map",
+          "inputs": [
+            "in-_import_metadata"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_int._import_metadata",
+            "assignments": [
+              {
+                "column": "metadata_key",
+                "expr": "metadata_key"
+              },
+              {
+                "column": "metadata_value",
+                "expr": "metadata_value"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-_import_metadata",
+          "type": "output.table",
+          "inputs": [
+            "map-_import_metadata"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_int._import_metadata",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-btp_api_access_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/btp_api_access_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "request_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "service_id",
+                "type": "string"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "subaccount_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "partner_id",
+                "type": "string"
+              },
+              {
+                "name": "method",
+                "type": "string"
+              },
+              {
+                "name": "path",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "auth_result",
+                "type": "string"
+              },
+              {
+                "name": "latency_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "correlation_id",
+                "type": "string"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-btp_api_access_log",
+          "type": "map",
+          "inputs": [
+            "in-btp_api_access_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_api_access_log",
+            "assignments": [
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "service_id",
+                "expr": "service_id"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "subaccount_id",
+                "expr": "subaccount_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "partner_id",
+                "expr": "partner_id"
+              },
+              {
+                "column": "method",
+                "expr": "method"
+              },
+              {
+                "column": "path",
+                "expr": "path"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "auth_result",
+                "expr": "auth_result"
+              },
+              {
+                "column": "latency_ms",
+                "expr": "latency_ms"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "correlation_id",
+                "expr": "correlation_id"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-btp_api_access_log",
+          "type": "output.table",
+          "inputs": [
+            "map-btp_api_access_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_api_access_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-btp_approved_partner_ips",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/btp_approved_partner_ips/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "approval_id",
+                "type": "string"
+              },
+              {
+                "name": "partner_id",
+                "type": "string"
+              },
+              {
+                "name": "ip",
+                "type": "string"
+              },
+              {
+                "name": "cidr_prefix",
+                "type": "bigint"
+              },
+              {
+                "name": "service_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "ticket_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-btp_approved_partner_ips",
+          "type": "map",
+          "inputs": [
+            "in-btp_approved_partner_ips"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_approved_partner_ips",
+            "assignments": [
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "column": "partner_id",
+                "expr": "partner_id"
+              },
+              {
+                "column": "ip",
+                "expr": "ip"
+              },
+              {
+                "column": "cidr_prefix",
+                "expr": "cidr_prefix"
+              },
+              {
+                "column": "service_id",
+                "expr": "service_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "ticket_id",
+                "expr": "ticket_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-btp_approved_partner_ips",
+          "type": "output.table",
+          "inputs": [
+            "map-btp_approved_partner_ips"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_approved_partner_ips",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-btp_service_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/btp_service_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "service_id",
+                "type": "string"
+              },
+              {
+                "name": "service_name",
+                "type": "string"
+              },
+              {
+                "name": "subaccount_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "api_base_path",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-btp_service_catalog",
+          "type": "map",
+          "inputs": [
+            "in-btp_service_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_service_catalog",
+            "assignments": [
+              {
+                "column": "service_id",
+                "expr": "service_id"
+              },
+              {
+                "column": "service_name",
+                "expr": "service_name"
+              },
+              {
+                "column": "subaccount_id",
+                "expr": "subaccount_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "api_base_path",
+                "expr": "api_base_path"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-btp_service_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-btp_service_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_int.btp_service_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "relevance",
+                "type": "string"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              },
+              {
+                "name": "integrity_hash",
+                "type": "string"
+              },
+              {
+                "name": "collected_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-int_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "relevance",
+                "expr": "relevance"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "integrity_hash",
+                "expr": "integrity_hash"
+              },
+              {
+                "column": "collected_at",
+                "expr": "collected_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-int_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_detection_exceptions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_detection_exceptions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "exception_name",
+                "type": "string"
+              },
+              {
+                "name": "exception_type",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "actor_user",
+                "type": "string"
+              },
+              {
+                "name": "partner_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "source_cidr",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "channel_id",
+                "type": "string"
+              },
+              {
+                "name": "sender_port",
+                "type": "string"
+              },
+              {
+                "name": "receiver_port",
+                "type": "string"
+              },
+              {
+                "name": "message_type",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "maximum_event_count",
+                "type": "bigint"
+              },
+              {
+                "name": "maximum_queue_ratio",
+                "type": "double"
+              },
+              {
+                "name": "maximum_message_size_kb",
+                "type": "double"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "exception_status",
+                "type": "string"
+              },
+              {
+                "name": "created_by",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_updated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_detection_exceptions",
+          "type": "map",
+          "inputs": [
+            "in-int_detection_exceptions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_exceptions",
+            "assignments": [
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "exception_name",
+                "expr": "exception_name"
+              },
+              {
+                "column": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "actor_user",
+                "expr": "actor_user"
+              },
+              {
+                "column": "partner_id",
+                "expr": "partner_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "source_cidr",
+                "expr": "source_cidr"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "channel_id",
+                "expr": "channel_id"
+              },
+              {
+                "column": "sender_port",
+                "expr": "sender_port"
+              },
+              {
+                "column": "receiver_port",
+                "expr": "receiver_port"
+              },
+              {
+                "column": "message_type",
+                "expr": "message_type"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "maximum_event_count",
+                "expr": "maximum_event_count"
+              },
+              {
+                "column": "maximum_queue_ratio",
+                "expr": "maximum_queue_ratio"
+              },
+              {
+                "column": "maximum_message_size_kb",
+                "expr": "maximum_message_size_kb"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "column": "exception_status",
+                "expr": "exception_status"
+              },
+              {
+                "column": "created_by",
+                "expr": "created_by"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "last_updated_at",
+                "expr": "last_updated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_detection_exceptions",
+          "type": "output.table",
+          "inputs": [
+            "map-int_detection_exceptions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_exceptions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_name",
+                "type": "string"
+              },
+              {
+                "name": "detection_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "first_seen_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "actor_or_partner",
+                "type": "string"
+              },
+              {
+                "name": "object_or_channel",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "confidence_score",
+                "type": "bigint"
+              },
+              {
+                "name": "detection_status",
+                "type": "string"
+              },
+              {
+                "name": "occurrence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "evidence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "sla_due_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "detection_reason",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-int_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_name",
+                "expr": "detection_name"
+              },
+              {
+                "column": "detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "column": "first_seen_timestamp",
+                "expr": "first_seen_timestamp"
+              },
+              {
+                "column": "last_seen_timestamp",
+                "expr": "last_seen_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "actor_or_partner",
+                "expr": "actor_or_partner"
+              },
+              {
+                "column": "object_or_channel",
+                "expr": "object_or_channel"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "detection_status",
+                "expr": "detection_status"
+              },
+              {
+                "column": "occurrence_count",
+                "expr": "occurrence_count"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "sla_due_timestamp",
+                "expr": "sla_due_timestamp"
+              },
+              {
+                "column": "detection_reason",
+                "expr": "detection_reason"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-int_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_exception_audit",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_exception_audit/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "audit_id",
+                "type": "string"
+              },
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "action_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "action_type",
+                "type": "string"
+              },
+              {
+                "name": "performed_by",
+                "type": "string"
+              },
+              {
+                "name": "previous_status",
+                "type": "string"
+              },
+              {
+                "name": "new_status",
+                "type": "string"
+              },
+              {
+                "name": "change_summary",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_exception_audit",
+          "type": "map",
+          "inputs": [
+            "in-int_exception_audit"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_exception_audit",
+            "assignments": [
+              {
+                "column": "audit_id",
+                "expr": "audit_id"
+              },
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "action_time",
+                "expr": "action_time"
+              },
+              {
+                "column": "action_type",
+                "expr": "action_type"
+              },
+              {
+                "column": "performed_by",
+                "expr": "performed_by"
+              },
+              {
+                "column": "previous_status",
+                "expr": "previous_status"
+              },
+              {
+                "column": "new_status",
+                "expr": "new_status"
+              },
+              {
+                "column": "change_summary",
+                "expr": "change_summary"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_exception_audit",
+          "type": "output.table",
+          "inputs": [
+            "map-int_exception_audit"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_exception_audit",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "scenario_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "scenario_name",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "primary_source_table",
+                "type": "string"
+              },
+              {
+                "name": "primary_record_id",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "boolean"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection_id",
+                "type": "string"
+              },
+              {
+                "name": "seed_start_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "seed_end_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "validation_notes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-int_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "scenario_id",
+                "expr": "scenario_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "scenario_name",
+                "expr": "scenario_name"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "primary_source_table",
+                "expr": "primary_source_table"
+              },
+              {
+                "column": "primary_record_id",
+                "expr": "primary_record_id"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection_id",
+                "expr": "expected_detection_id"
+              },
+              {
+                "column": "seed_start_time",
+                "expr": "seed_start_time"
+              },
+              {
+                "column": "seed_end_time",
+                "expr": "seed_end_time"
+              },
+              {
+                "column": "validation_notes",
+                "expr": "validation_notes"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-int_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_suppressed_detections",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_suppressed_detections/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "suppressed_event_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "actor_or_partner",
+                "type": "string"
+              },
+              {
+                "name": "object_or_channel",
+                "type": "string"
+              },
+              {
+                "name": "original_severity",
+                "type": "string"
+              },
+              {
+                "name": "original_risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "exception_action",
+                "type": "string"
+              },
+              {
+                "name": "suppression_reason",
+                "type": "string"
+              },
+              {
+                "name": "suppressed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_suppressed_detections",
+          "type": "map",
+          "inputs": [
+            "in-int_suppressed_detections"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_suppressed_detections",
+            "assignments": [
+              {
+                "column": "suppressed_event_id",
+                "expr": "suppressed_event_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_timestamp",
+                "expr": "detection_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "actor_or_partner",
+                "expr": "actor_or_partner"
+              },
+              {
+                "column": "object_or_channel",
+                "expr": "object_or_channel"
+              },
+              {
+                "column": "original_severity",
+                "expr": "original_severity"
+              },
+              {
+                "column": "original_risk_score",
+                "expr": "original_risk_score"
+              },
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "exception_action",
+                "expr": "exception_action"
+              },
+              {
+                "column": "suppression_reason",
+                "expr": "suppression_reason"
+              },
+              {
+                "column": "suppressed_at",
+                "expr": "suppressed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_suppressed_detections",
+          "type": "output.table",
+          "inputs": [
+            "map-int_suppressed_detections"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_suppressed_detections",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-int_user_master",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/int_user_master/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "last_login_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-int_user_master",
+          "type": "map",
+          "inputs": [
+            "in-int_user_master"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_user_master",
+            "assignments": [
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "privileged",
+                "expr": "privileged"
+              },
+              {
+                "column": "last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-int_user_master",
+          "type": "output.table",
+          "inputs": [
+            "map-int_user_master"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_int.int_user_master",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-open_change_tickets",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/open_change_tickets/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ticket_id",
+                "type": "string"
+              },
+              {
+                "name": "assigned_user",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "change_scope",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "start_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "end_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "emergency_change",
+                "type": "boolean"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-open_change_tickets",
+          "type": "map",
+          "inputs": [
+            "in-open_change_tickets"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_int.open_change_tickets",
+            "assignments": [
+              {
+                "column": "ticket_id",
+                "expr": "ticket_id"
+              },
+              {
+                "column": "assigned_user",
+                "expr": "assigned_user"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "change_scope",
+                "expr": "change_scope"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "start_time",
+                "expr": "start_time"
+              },
+              {
+                "column": "end_time",
+                "expr": "end_time"
+              },
+              {
+                "column": "emergency_change",
+                "expr": "emergency_change"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-open_change_tickets",
+          "type": "output.table",
+          "inputs": [
+            "map-open_change_tickets"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_int.open_change_tickets",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "system_name",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "platform",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "business_service",
+                "type": "string"
+              },
+              {
+                "name": "business_owner",
+                "type": "string"
+              },
+              {
+                "name": "technical_owner",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "platform",
+                "expr": "platform"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "business_owner",
+                "expr": "business_owner"
+              },
+              {
+                "column": "technical_owner",
+                "expr": "technical_owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_change_documents",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_change_documents/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "change_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "userid",
+                "type": "string"
+              },
+              {
+                "name": "objectclas",
+                "type": "string"
+              },
+              {
+                "name": "objectid",
+                "type": "string"
+              },
+              {
+                "name": "tabname",
+                "type": "string"
+              },
+              {
+                "name": "fname",
+                "type": "string"
+              },
+              {
+                "name": "change_indicator",
+                "type": "string"
+              },
+              {
+                "name": "value_old",
+                "type": "string"
+              },
+              {
+                "name": "value_new",
+                "type": "string"
+              },
+              {
+                "name": "transaction_code",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_change_documents",
+          "type": "map",
+          "inputs": [
+            "in-sap_change_documents"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_change_documents",
+            "assignments": [
+              {
+                "column": "change_id",
+                "expr": "change_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "userid",
+                "expr": "userid"
+              },
+              {
+                "column": "objectclas",
+                "expr": "objectclas"
+              },
+              {
+                "column": "objectid",
+                "expr": "objectid"
+              },
+              {
+                "column": "tabname",
+                "expr": "tabname"
+              },
+              {
+                "column": "fname",
+                "expr": "fname"
+              },
+              {
+                "column": "change_indicator",
+                "expr": "change_indicator"
+              },
+              {
+                "column": "value_old",
+                "expr": "value_old"
+              },
+              {
+                "column": "value_new",
+                "expr": "value_new"
+              },
+              {
+                "column": "transaction_code",
+                "expr": "transaction_code"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_change_documents",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_change_documents"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_change_documents",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_idoc_port_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_idoc_port_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "port",
+                "type": "string"
+              },
+              {
+                "name": "logical_system",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "port_type",
+                "type": "string"
+              },
+              {
+                "name": "destination",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "approved_for_prd",
+                "type": "boolean"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_idoc_port_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_idoc_port_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_idoc_port_catalog",
+            "assignments": [
+              {
+                "column": "port",
+                "expr": "port"
+              },
+              {
+                "column": "logical_system",
+                "expr": "logical_system"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "port_type",
+                "expr": "port_type"
+              },
+              {
+                "column": "destination",
+                "expr": "destination"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "approved_for_prd",
+                "expr": "approved_for_prd"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_idoc_port_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_idoc_port_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_idoc_port_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_idoc_status_log",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_idoc_status_log/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "docnum",
+                "type": "string"
+              },
+              {
+                "name": "mestyp",
+                "type": "string"
+              },
+              {
+                "name": "idoctyp",
+                "type": "string"
+              },
+              {
+                "name": "sndpor",
+                "type": "string"
+              },
+              {
+                "name": "sndprn",
+                "type": "string"
+              },
+              {
+                "name": "rcvpor",
+                "type": "string"
+              },
+              {
+                "name": "rcvprn",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "business_document",
+                "type": "string"
+              },
+              {
+                "name": "message_size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_idoc_status_log",
+          "type": "map",
+          "inputs": [
+            "in-sap_idoc_status_log"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_idoc_status_log",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "docnum",
+                "expr": "docnum"
+              },
+              {
+                "column": "mestyp",
+                "expr": "mestyp"
+              },
+              {
+                "column": "idoctyp",
+                "expr": "idoctyp"
+              },
+              {
+                "column": "sndpor",
+                "expr": "sndpor"
+              },
+              {
+                "column": "sndprn",
+                "expr": "sndprn"
+              },
+              {
+                "column": "rcvpor",
+                "expr": "rcvpor"
+              },
+              {
+                "column": "rcvprn",
+                "expr": "rcvprn"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "business_document",
+                "expr": "business_document"
+              },
+              {
+                "column": "message_size_bytes",
+                "expr": "message_size_bytes"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_idoc_status_log",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_idoc_status_log"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_idoc_status_log",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_partner_profile_snapshot",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_partner_profile_snapshot/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "profile_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "partner_number",
+                "type": "string"
+              },
+              {
+                "name": "partner_type",
+                "type": "string"
+              },
+              {
+                "name": "message_type",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "receiver_port",
+                "type": "string"
+              },
+              {
+                "name": "receiver_partner",
+                "type": "string"
+              },
+              {
+                "name": "process_code",
+                "type": "string"
+              },
+              {
+                "name": "approved_destination",
+                "type": "boolean"
+              },
+              {
+                "name": "onboarding_ticket",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_partner_profile_snapshot",
+          "type": "map",
+          "inputs": [
+            "in-sap_partner_profile_snapshot"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_partner_profile_snapshot",
+            "assignments": [
+              {
+                "column": "profile_id",
+                "expr": "profile_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "partner_number",
+                "expr": "partner_number"
+              },
+              {
+                "column": "partner_type",
+                "expr": "partner_type"
+              },
+              {
+                "column": "message_type",
+                "expr": "message_type"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "receiver_port",
+                "expr": "receiver_port"
+              },
+              {
+                "column": "receiver_partner",
+                "expr": "receiver_partner"
+              },
+              {
+                "column": "process_code",
+                "expr": "process_code"
+              },
+              {
+                "column": "approved_destination",
+                "expr": "approved_destination"
+              },
+              {
+                "column": "onboarding_ticket",
+                "expr": "onboarding_ticket"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_partner_profile_snapshot",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_partner_profile_snapshot"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_partner_profile_snapshot",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pi_change_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_pi_change_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "userid",
+                "type": "string"
+              },
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "change_type",
+                "type": "string"
+              },
+              {
+                "name": "old_version",
+                "type": "string"
+              },
+              {
+                "name": "new_version",
+                "type": "string"
+              },
+              {
+                "name": "change_summary",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pi_change_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_pi_change_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_change_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "userid",
+                "expr": "userid"
+              },
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "old_version",
+                "expr": "old_version"
+              },
+              {
+                "column": "new_version",
+                "expr": "new_version"
+              },
+              {
+                "column": "change_summary",
+                "expr": "change_summary"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pi_change_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pi_change_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_change_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pi_channel_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_pi_channel_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "channel_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "channel_name",
+                "type": "string"
+              },
+              {
+                "name": "direction",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "partner_id",
+                "type": "string"
+              },
+              {
+                "name": "business_process",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pi_channel_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_pi_channel_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_channel_catalog",
+            "assignments": [
+              {
+                "column": "channel_id",
+                "expr": "channel_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "channel_name",
+                "expr": "channel_name"
+              },
+              {
+                "column": "direction",
+                "expr": "direction"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "partner_id",
+                "expr": "partner_id"
+              },
+              {
+                "column": "business_process",
+                "expr": "business_process"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pi_channel_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pi_channel_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_channel_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pi_object_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_pi_object_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "object_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "namespace",
+                "type": "string"
+              },
+              {
+                "name": "business_process",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pi_object_catalog",
+          "type": "map",
+          "inputs": [
+            "in-sap_pi_object_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_object_catalog",
+            "assignments": [
+              {
+                "column": "object_id",
+                "expr": "object_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "namespace",
+                "expr": "namespace"
+              },
+              {
+                "column": "business_process",
+                "expr": "business_process"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "version",
+                "expr": "version"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pi_object_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pi_object_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_object_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pi_queue_baseline",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_pi_queue_baseline/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "baseline_id",
+                "type": "string"
+              },
+              {
+                "name": "channel_id",
+                "type": "string"
+              },
+              {
+                "name": "day_type",
+                "type": "string"
+              },
+              {
+                "name": "hour_of_day",
+                "type": "bigint"
+              },
+              {
+                "name": "avg_queue_depth",
+                "type": "double"
+              },
+              {
+                "name": "p95_queue_depth",
+                "type": "double"
+              },
+              {
+                "name": "p99_queue_depth",
+                "type": "double"
+              },
+              {
+                "name": "avg_message_size_kb",
+                "type": "double"
+              },
+              {
+                "name": "sample_days",
+                "type": "bigint"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pi_queue_baseline",
+          "type": "map",
+          "inputs": [
+            "in-sap_pi_queue_baseline"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_queue_baseline",
+            "assignments": [
+              {
+                "column": "baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "column": "channel_id",
+                "expr": "channel_id"
+              },
+              {
+                "column": "day_type",
+                "expr": "day_type"
+              },
+              {
+                "column": "hour_of_day",
+                "expr": "hour_of_day"
+              },
+              {
+                "column": "avg_queue_depth",
+                "expr": "avg_queue_depth"
+              },
+              {
+                "column": "p95_queue_depth",
+                "expr": "p95_queue_depth"
+              },
+              {
+                "column": "p99_queue_depth",
+                "expr": "p99_queue_depth"
+              },
+              {
+                "column": "avg_message_size_kb",
+                "expr": "avg_message_size_kb"
+              },
+              {
+                "column": "sample_days",
+                "expr": "sample_days"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pi_queue_baseline",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pi_queue_baseline"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_queue_baseline",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_pi_queue_stats",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_int/sap_pi_queue_stats/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "channel_id",
+                "type": "string"
+              },
+              {
+                "name": "channel_name",
+                "type": "string"
+              },
+              {
+                "name": "partner_id",
+                "type": "string"
+              },
+              {
+                "name": "queue_depth",
+                "type": "bigint"
+              },
+              {
+                "name": "avg_queue_depth",
+                "type": "double"
+              },
+              {
+                "name": "p99_queue_depth",
+                "type": "double"
+              },
+              {
+                "name": "depth_to_p99_ratio",
+                "type": "double"
+              },
+              {
+                "name": "oldest_message_age_sec",
+                "type": "bigint"
+              },
+              {
+                "name": "avg_message_size_kb",
+                "type": "double"
+              },
+              {
+                "name": "malformed_message_count",
+                "type": "bigint"
+              },
+              {
+                "name": "processing_rate_per_min",
+                "type": "double"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_pi_queue_stats",
+          "type": "map",
+          "inputs": [
+            "in-sap_pi_queue_stats"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_queue_stats",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "channel_id",
+                "expr": "channel_id"
+              },
+              {
+                "column": "channel_name",
+                "expr": "channel_name"
+              },
+              {
+                "column": "partner_id",
+                "expr": "partner_id"
+              },
+              {
+                "column": "queue_depth",
+                "expr": "queue_depth"
+              },
+              {
+                "column": "avg_queue_depth",
+                "expr": "avg_queue_depth"
+              },
+              {
+                "column": "p99_queue_depth",
+                "expr": "p99_queue_depth"
+              },
+              {
+                "column": "depth_to_p99_ratio",
+                "expr": "depth_to_p99_ratio"
+              },
+              {
+                "column": "oldest_message_age_sec",
+                "expr": "oldest_message_age_sec"
+              },
+              {
+                "column": "avg_message_size_kb",
+                "expr": "avg_message_size_kb"
+              },
+              {
+                "column": "malformed_message_count",
+                "expr": "malformed_message_count"
+              },
+              {
+                "column": "processing_rate_per_min",
+                "expr": "processing_rate_per_min"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_pi_queue_stats",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_pi_queue_stats"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_int.sap_pi_queue_stats",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

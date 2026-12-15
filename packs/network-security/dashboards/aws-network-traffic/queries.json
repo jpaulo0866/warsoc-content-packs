@@ -1,0 +1,132 @@
+{
+  "dash_id": "aws-network-traffic",
+  "widgets": {
+    "trf-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_flows WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS flows, round(sum(bytes) / 1e9, 2) AS gb, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, count(CASE WHEN traffic_scope = 'INTERNET_OUTBOUND' THEN 1 END) AS internet, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(DISTINCT src_ip) AS sources FROM base WHERE event_time >= :start_ts AND event_time < :end_ts), prev AS (SELECT count(*) AS flows, round(sum(bytes) / 1e9, 2) AS gb, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, count(CASE WHEN traffic_scope = 'INTERNET_OUTBOUND' THEN 1 END) AS internet, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(DISTINCT src_ip) AS sources FROM base WHERE event_time >= :prev_start_ts AND event_time < :prev_end_ts), spark AS (SELECT date_trunc('day', event_time) AS b, count(*) AS flows, round(sum(bytes) / 1e9, 2) AS gb, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, count(CASE WHEN traffic_scope = 'INTERNET_OUTBOUND' THEN 1 END) AS internet, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(DISTINCT src_ip) AS sources FROM base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, flows, gb, rejected, internet, cross_account, sources FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, flows, gb, rejected, internet, cross_account, sources FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, flows, gb, rejected, internet, cross_account, sources FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "flows",
+          "label": "Flows",
+          "totalsCol": "flows",
+          "prevCol": "flows",
+          "sparkCol": "flows"
+        },
+        {
+          "id": "gb",
+          "label": "Traffic (GB)",
+          "totalsCol": "gb",
+          "prevCol": "gb",
+          "sparkCol": "gb"
+        },
+        {
+          "id": "rejected",
+          "label": "Rejected flows",
+          "totalsCol": "rejected",
+          "prevCol": "rejected",
+          "sparkCol": "rejected"
+        },
+        {
+          "id": "internet",
+          "label": "Internet outbound flows",
+          "totalsCol": "internet",
+          "prevCol": "internet",
+          "sparkCol": "internet"
+        },
+        {
+          "id": "cross_account",
+          "label": "Cross-account flows",
+          "totalsCol": "cross_account",
+          "prevCol": "cross_account",
+          "sparkCol": "cross_account"
+        },
+        {
+          "id": "sources",
+          "label": "Distinct sources",
+          "totalsCol": "sources",
+          "prevCol": "sources",
+          "sparkCol": "sources"
+        }
+      ]
+    },
+    "trf-accept-reject": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN action = 'ACCEPT' THEN 1 END) AS accepted, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "accepted",
+          "label": "Accepted"
+        },
+        {
+          "key": "rejected",
+          "label": "Rejected"
+        }
+      ]
+    },
+    "trf-scope-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN traffic_scope = 'INTRA_VPC' THEN 1 END) AS intra_vpc, count(CASE WHEN traffic_scope = 'CROSS_VPC' THEN 1 END) AS cross_vpc, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(CASE WHEN traffic_scope = 'INTERNET_OUTBOUND' THEN 1 END) AS internet FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "intra_vpc",
+          "label": "Intra-VPC"
+        },
+        {
+          "key": "cross_vpc",
+          "label": "Cross-VPC"
+        },
+        {
+          "key": "cross_account",
+          "label": "Cross-account"
+        },
+        {
+          "key": "internet",
+          "label": "Internet outbound"
+        }
+      ]
+    },
+    "trf-protocol": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT protocol AS label, count(*) AS cnt FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY protocol ORDER BY cnt DESC"
+    },
+    "trf-ports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(dst_port AS STRING) AS label, count(*) AS cnt FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY dst_port ORDER BY cnt DESC LIMIT 10"
+    },
+    "trf-countries": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(nullif(dst_country, ''), 'Unknown') AS label, count(*) AS cnt FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope = 'INTERNET_OUTBOUND' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "trf-talkers": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_ip, dst_ip, dst_port, protocol, traffic_scope, count(*) AS flows, sum(bytes) AS bytes, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_ip, dst_ip, dst_port, protocol, traffic_scope ORDER BY bytes DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "trf-rejected": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT dst_ip, dst_port, protocol, count(*) AS rejected_flows, count(DISTINCT src_ip) AS distinct_sources, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND action = 'REJECT' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY dst_ip, dst_port, protocol ORDER BY rejected_flows DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "trf-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_vpc_id, dst_vpc_id, traffic_scope, dst_port, action, src_ip, dst_ip, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts ORDER BY src_vpc_id, dst_vpc_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "trf-admin-db": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN dst_port IN (22, 3389, 5985, 5986) THEN 'Administrative' ELSE 'Database' END AS service_class, src_ip, dst_ip, dst_port, traffic_scope, count(*) AS flows, count(CASE WHEN action = 'ACCEPT' THEN 1 END) AS accepted, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND (dst_port IN (22, 3389, 5985, 5986) OR dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017)) AND event_time >= :start_ts AND event_time < :end_ts GROUP BY service_class, src_ip, dst_ip, dst_port, traffic_scope ORDER BY accepted DESC, flows DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "trf-threat": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT f.event_time, f.src_ip, f.dst_ip, f.dst_port, f.action, t.threat_type, t.threat_family, t.severity, t.source AS intel_source, count(*) OVER () AS _total_count FROM network_security.ns_flows AS f JOIN network_security.ns_threat_intelligence AS t ON t.indicator_value = f.dst_ip AND t.indicator_type = 'IP' WHERE 1 = 1 AND @filters AND f.event_time >= :start_ts AND f.event_time < :end_ts ORDER BY f.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

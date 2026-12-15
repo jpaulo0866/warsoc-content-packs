@@ -1,0 +1,65 @@
+{
+  "kind": "MarschallPlan",
+  "id": "aws-host-quarantine",
+  "name": "AWS Host Quarantine",
+  "spec": {
+    "name": "AWS Host Quarantine",
+    "category": "Endpoint and cloud workload",
+    "domains": [
+      "endpoint-security",
+      "cloud-security-posture",
+      "network-security"
+    ],
+    "purpose": "Isolate a compromised EC2 workload while keeping forensic access, so an attacker loses lateral movement without destroying evidence.",
+    "trigger": "High-confidence endpoint detection or a compromised EC2 asset (credential dumping, C2 beacon, lateral movement).",
+    "severityTrigger": "HIGH",
+    "targetType": "aws_asset",
+    "targetLabel": "EC2 instance or host",
+    "requiredEvidence": [
+      "Endpoint detection with process or network evidence",
+      "Asset resolved to an AWS account and instance"
+    ],
+    "preconditions": [
+      "Instance belongs to an onboarded or known account",
+      "No production change freeze on the workload",
+      "Forensic snapshot policy allows EBS snapshots"
+    ],
+    "steps": [
+      {
+        "name": "Verify account and endpoint",
+        "type": "aws_ec2",
+        "description": "Resolves the instance, account and ENIs and confirms the endpoint agent identity.",
+        "rollback": ""
+      },
+      {
+        "name": "Capture EBS snapshot",
+        "type": "aws_ebs",
+        "description": "Creates a point-in-time forensic snapshot of attached volumes.",
+        "rollback": "Retain the snapshot; nothing to undo."
+      },
+      {
+        "name": "Apply deny-all quarantine security group",
+        "type": "aws_security_group",
+        "description": "Replaces the instance's security groups with sg-quarantine (deny all except forensic bastion).",
+        "rollback": "Restore the recorded original security groups."
+      },
+      {
+        "name": "Re-run the detection",
+        "type": "warsoc_detection",
+        "description": "Re-evaluates the triggering detection to confirm network activity stopped.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "single",
+      "approverRoles": [
+        "WarSOCAdmin"
+      ],
+      "note": "SOC lead approves workload isolation."
+    },
+    "dryRunRequired": true,
+    "blastRadius": true,
+    "verification": "Flow logs show no accepted traffic from the instance except the forensic bastion.",
+    "estimatedSecs": 45
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "dash_id": "endpoint-security-risk-exposure",
+  "widgets": {
+    "high-risk": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE risk_score >= 60",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE risk_score >= 60",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT CAST(snapshot_date AS DATE) AS bucket, count(*) AS value FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "stale-agents": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoints WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('stale', 'unmanaged', 'unprotected') OR last_seen_at IS NULL OR last_seen_at < CURRENT_TIMESTAMP - INTERVAL '24' HOUR",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoints WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('stale', 'unmanaged', 'unprotected') OR last_seen_at IS NULL OR last_seen_at < CURRENT_TIMESTAMP - INTERVAL '24' HOUR",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT CAST(snapshot_date AS DATE) AS bucket, count(*) AS value FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "multiple-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(*) FROM (SELECT customer_id, endpoint_id FROM es_base WHERE status NOT IN ('resolved', 'closed') GROUP BY customer_id, endpoint_id HAVING count(DISTINCT detection_id) > 1)",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(*) FROM (SELECT customer_id, endpoint_id FROM es_base WHERE status NOT IN ('resolved', 'closed') GROUP BY customer_id, endpoint_id HAVING count(DISTINCT detection_id) > 1)",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT CAST(snapshot_date AS DATE) AS bucket, count(*) AS value FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "vulnerable-endpoints": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_vulnerabilities WHERE 1 = 1 AND @filters) SELECT count(DISTINCT endpoint_id) FROM es_base WHERE severity IN ('critical', 'high') AND status IN ('open', 'active')",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_vulnerabilities WHERE 1 = 1 AND @filters) SELECT count(DISTINCT endpoint_id) FROM es_base WHERE severity IN ('critical', 'high') AND status IN ('open', 'active')",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT CAST(snapshot_date AS DATE) AS bucket, count(*) AS value FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "risk-bands": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT risk_band AS label, count(*) AS cnt FROM es_base GROUP BY label ORDER BY cnt DESC"
+    },
+    "risk-by-os": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT e.os_name AS label, count(*) AS cnt FROM es_base AS r JOIN warsoc_endpoint_security.edr_endpoints AS e ON r.customer_id = e.customer_id AND r.endpoint_id = e.endpoint_id GROUP BY label ORDER BY cnt DESC"
+    },
+    "recurring-endpoints": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Top recurring endpoints",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT e.hostname AS label, r.open_detection_count AS cnt FROM es_base AS r JOIN warsoc_endpoint_security.edr_endpoints AS e ON r.customer_id = e.customer_id AND r.endpoint_id = e.endpoint_id WHERE r.open_detection_count > 1 ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "stale-detail": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoints WHERE 1 = 1 AND @filters) SELECT endpoint_id, customer_id, hostname, status, last_seen_at, risk_score, count(*) OVER () AS _total_count FROM es_base WHERE last_seen_at IS NULL OR last_seen_at < CURRENT_TIMESTAMP - INTERVAL '24' HOUR ORDER BY last_seen_at LIMIT @page_size OFFSET @page_offset"
+    },
+    "risk-components": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT 'Threat' AS label, sum(threat_score) AS cnt FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts UNION ALL SELECT 'Vulnerability', sum(vulnerability_score) FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts UNION ALL SELECT 'Agent health', sum(100 - agent_health_score) FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts UNION ALL SELECT 'Criticality', sum(criticality_score) FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts"
+    },
+    "agent-state": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_agents WHERE 1 = 1 AND @filters) SELECT coalesce(health_state, 'unknown') AS label, count(DISTINCT endpoint_id) AS cnt FROM es_base WHERE last_checkin_at >= :start_ts AND last_checkin_at < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "risk-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "medium",
+          "label": "Medium"
+        },
+        {
+          "key": "low",
+          "label": "Low"
+        }
+      ],
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT CAST(snapshot_date AS DATE) AS bucket, count(CASE WHEN risk_band = 'critical' THEN 1 END) AS critical, count(CASE WHEN risk_band = 'high' THEN 1 END) AS high, count(CASE WHEN risk_band = 'medium' THEN 1 END) AS medium, count(CASE WHEN risk_band = 'low' THEN 1 END) AS low FROM es_base WHERE snapshot_date >= :start_ts AND snapshot_date < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "exposure-360": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_endpoint_risk WHERE 1 = 1 AND @filters) SELECT r.endpoint_id, e.hostname, e.os_name, r.risk_band, r.risk_score, r.threat_score, r.vulnerability_score, r.agent_health_score, r.open_detection_count, r.open_vulnerability_count, count(*) OVER () AS _total_count FROM es_base AS r LEFT JOIN warsoc_endpoint_security.edr_endpoints AS e ON r.customer_id = e.customer_id AND r.endpoint_id = e.endpoint_id ORDER BY r.risk_score DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

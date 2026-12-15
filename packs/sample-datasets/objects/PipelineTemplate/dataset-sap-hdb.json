@@ -1,0 +1,3381 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-hdb",
+  "name": "Dataset: SAP HDB (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP HDB (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP HDB (Focused Run) (25 tables: warsoc_mock_hdb._import_metadata, warsoc_mock_hdb.hana_admin_allowlist, warsoc_mock_hdb.hana_approved_clients, warsoc_mock_hdb.hana_approved_replication_targets, warsoc_mock_hdb.hana_audit_policy_snapshot, warsoc_mock_hdb.hana_audit_trail, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-hdb",
+      "name": "Dataset: SAP HDB (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-_import_metadata",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/_import_metadata/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "metadata_key",
+                "type": "string"
+              },
+              {
+                "name": "metadata_value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-_import_metadata",
+          "type": "map",
+          "inputs": [
+            "in-_import_metadata"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_hdb._import_metadata",
+            "assignments": [
+              {
+                "column": "metadata_key",
+                "expr": "metadata_key"
+              },
+              {
+                "column": "metadata_value",
+                "expr": "metadata_value"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-_import_metadata",
+          "type": "output.table",
+          "inputs": [
+            "map-_import_metadata"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_hdb._import_metadata",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_admin_allowlist",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_admin_allowlist/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "allowlist_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "hana_user",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "business_reason",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_admin_allowlist",
+          "type": "map",
+          "inputs": [
+            "in-hana_admin_allowlist"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_admin_allowlist",
+            "assignments": [
+              {
+                "column": "allowlist_id",
+                "expr": "allowlist_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "hana_user",
+                "expr": "hana_user"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "business_reason",
+                "expr": "business_reason"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_admin_allowlist",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_admin_allowlist"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_admin_allowlist",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_approved_clients",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_approved_clients/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "client_rule_id",
+                "type": "string"
+              },
+              {
+                "name": "client_prog",
+                "type": "string"
+              },
+              {
+                "name": "version_pattern",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "approved_users",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_approved_clients",
+          "type": "map",
+          "inputs": [
+            "in-hana_approved_clients"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_approved_clients",
+            "assignments": [
+              {
+                "column": "client_rule_id",
+                "expr": "client_rule_id"
+              },
+              {
+                "column": "client_prog",
+                "expr": "client_prog"
+              },
+              {
+                "column": "version_pattern",
+                "expr": "version_pattern"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "approved_users",
+                "expr": "approved_users"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_approved_clients",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_approved_clients"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_approved_clients",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_approved_replication_targets",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_approved_replication_targets/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "target_id",
+                "type": "string"
+              },
+              {
+                "name": "source_database",
+                "type": "string"
+              },
+              {
+                "name": "host_pattern",
+                "type": "string"
+              },
+              {
+                "name": "adapter_name",
+                "type": "string"
+              },
+              {
+                "name": "purpose",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_approved_replication_targets",
+          "type": "map",
+          "inputs": [
+            "in-hana_approved_replication_targets"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_approved_replication_targets",
+            "assignments": [
+              {
+                "column": "target_id",
+                "expr": "target_id"
+              },
+              {
+                "column": "source_database",
+                "expr": "source_database"
+              },
+              {
+                "column": "host_pattern",
+                "expr": "host_pattern"
+              },
+              {
+                "column": "adapter_name",
+                "expr": "adapter_name"
+              },
+              {
+                "column": "purpose",
+                "expr": "purpose"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_approved_replication_targets",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_approved_replication_targets"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_approved_replication_targets",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_audit_policy_snapshot",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_audit_policy_snapshot/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_record_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "policy_name",
+                "type": "string"
+              },
+              {
+                "name": "audit_level",
+                "type": "string"
+              },
+              {
+                "name": "is_valid",
+                "type": "boolean"
+              },
+              {
+                "name": "event_actions",
+                "type": "string"
+              },
+              {
+                "name": "target_type",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_by",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_audit_policy_snapshot",
+          "type": "map",
+          "inputs": [
+            "in-hana_audit_policy_snapshot"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_audit_policy_snapshot",
+            "assignments": [
+              {
+                "column": "policy_record_id",
+                "expr": "policy_record_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "policy_name",
+                "expr": "policy_name"
+              },
+              {
+                "column": "audit_level",
+                "expr": "audit_level"
+              },
+              {
+                "column": "is_valid",
+                "expr": "is_valid"
+              },
+              {
+                "column": "event_actions",
+                "expr": "event_actions"
+              },
+              {
+                "column": "target_type",
+                "expr": "target_type"
+              },
+              {
+                "column": "last_changed_by",
+                "expr": "last_changed_by"
+              },
+              {
+                "column": "last_changed_time",
+                "expr": "last_changed_time"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_audit_policy_snapshot",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_audit_policy_snapshot"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_audit_policy_snapshot",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_audit_trail",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_audit_trail/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "audit_id",
+                "type": "string"
+              },
+              {
+                "name": "audit_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "action_name",
+                "type": "string"
+              },
+              {
+                "name": "action_status",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "schema_name",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "client_ip",
+                "type": "string"
+              },
+              {
+                "name": "client_program",
+                "type": "string"
+              },
+              {
+                "name": "client_version",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "statement",
+                "type": "string"
+              },
+              {
+                "name": "grantee",
+                "type": "string"
+              },
+              {
+                "name": "privilege",
+                "type": "string"
+              },
+              {
+                "name": "grant_option",
+                "type": "boolean"
+              },
+              {
+                "name": "admin_option",
+                "type": "boolean"
+              },
+              {
+                "name": "backup_id",
+                "type": "string"
+              },
+              {
+                "name": "backup_type",
+                "type": "string"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_audit_trail",
+          "type": "map",
+          "inputs": [
+            "in-hana_audit_trail"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_audit_trail",
+            "assignments": [
+              {
+                "column": "audit_id",
+                "expr": "audit_id"
+              },
+              {
+                "column": "audit_timestamp",
+                "expr": "audit_timestamp"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "action_name",
+                "expr": "action_name"
+              },
+              {
+                "column": "action_status",
+                "expr": "action_status"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "schema_name",
+                "expr": "schema_name"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "client_ip",
+                "expr": "client_ip"
+              },
+              {
+                "column": "client_program",
+                "expr": "client_program"
+              },
+              {
+                "column": "client_version",
+                "expr": "client_version"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "statement",
+                "expr": "statement"
+              },
+              {
+                "column": "grantee",
+                "expr": "grantee"
+              },
+              {
+                "column": "privilege",
+                "expr": "privilege"
+              },
+              {
+                "column": "grant_option",
+                "expr": "grant_option"
+              },
+              {
+                "column": "admin_option",
+                "expr": "admin_option"
+              },
+              {
+                "column": "backup_id",
+                "expr": "backup_id"
+              },
+              {
+                "column": "backup_type",
+                "expr": "backup_type"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_audit_trail",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_audit_trail"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_audit_trail",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_backup_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_backup_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "backup_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "backup_start_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "backup_end_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "backup_type",
+                "type": "string"
+              },
+              {
+                "name": "destination_type",
+                "type": "string"
+              },
+              {
+                "name": "destination",
+                "type": "string"
+              },
+              {
+                "name": "state",
+                "type": "string"
+              },
+              {
+                "name": "size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "catalog_deleted",
+                "type": "boolean"
+              },
+              {
+                "name": "deleted_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "deleted_by",
+                "type": "string"
+              },
+              {
+                "name": "immutable_copy",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_backup_catalog",
+          "type": "map",
+          "inputs": [
+            "in-hana_backup_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_backup_catalog",
+            "assignments": [
+              {
+                "column": "backup_id",
+                "expr": "backup_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "backup_start_time",
+                "expr": "backup_start_time"
+              },
+              {
+                "column": "backup_end_time",
+                "expr": "backup_end_time"
+              },
+              {
+                "column": "backup_type",
+                "expr": "backup_type"
+              },
+              {
+                "column": "destination_type",
+                "expr": "destination_type"
+              },
+              {
+                "column": "destination",
+                "expr": "destination"
+              },
+              {
+                "column": "state",
+                "expr": "state"
+              },
+              {
+                "column": "size_bytes",
+                "expr": "size_bytes"
+              },
+              {
+                "column": "catalog_deleted",
+                "expr": "catalog_deleted"
+              },
+              {
+                "column": "deleted_time",
+                "expr": "deleted_time"
+              },
+              {
+                "column": "deleted_by",
+                "expr": "deleted_by"
+              },
+              {
+                "column": "immutable_copy",
+                "expr": "immutable_copy"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_backup_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_backup_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_backup_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_backup_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_backup_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "config_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "is_scheduled",
+                "type": "boolean"
+              },
+              {
+                "name": "schedule_expression",
+                "type": "string"
+              },
+              {
+                "name": "retention_days",
+                "type": "string"
+              },
+              {
+                "name": "destination_type",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_by",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_backup_config",
+          "type": "map",
+          "inputs": [
+            "in-hana_backup_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_backup_config",
+            "assignments": [
+              {
+                "column": "config_id",
+                "expr": "config_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "is_scheduled",
+                "expr": "is_scheduled"
+              },
+              {
+                "column": "schedule_expression",
+                "expr": "schedule_expression"
+              },
+              {
+                "column": "retention_days",
+                "expr": "retention_days"
+              },
+              {
+                "column": "destination_type",
+                "expr": "destination_type"
+              },
+              {
+                "column": "last_changed_by",
+                "expr": "last_changed_by"
+              },
+              {
+                "column": "last_changed_time",
+                "expr": "last_changed_time"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_backup_config",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_backup_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_backup_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_developer_allowlist",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_developer_allowlist/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "allowlist_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "hana_user",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_to",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "business_reason",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_developer_allowlist",
+          "type": "map",
+          "inputs": [
+            "in-hana_developer_allowlist"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_developer_allowlist",
+            "assignments": [
+              {
+                "column": "allowlist_id",
+                "expr": "allowlist_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "hana_user",
+                "expr": "hana_user"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "business_reason",
+                "expr": "business_reason"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_developer_allowlist",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_developer_allowlist"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_developer_allowlist",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_encryption_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_encryption_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "encryption_record_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "encryption_type",
+                "type": "string"
+              },
+              {
+                "name": "is_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "key_status",
+                "type": "string"
+              },
+              {
+                "name": "last_key_rotation",
+                "type": "timestamp"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "compliance_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_encryption_config",
+          "type": "map",
+          "inputs": [
+            "in-hana_encryption_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_encryption_config",
+            "assignments": [
+              {
+                "column": "encryption_record_id",
+                "expr": "encryption_record_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "encryption_type",
+                "expr": "encryption_type"
+              },
+              {
+                "column": "is_enabled",
+                "expr": "is_enabled"
+              },
+              {
+                "column": "key_status",
+                "expr": "key_status"
+              },
+              {
+                "column": "last_key_rotation",
+                "expr": "last_key_rotation"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "compliance_status",
+                "expr": "compliance_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_encryption_config",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_encryption_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_encryption_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_granted_roles",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_granted_roles/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "role_grant_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "grantee",
+                "type": "string"
+              },
+              {
+                "name": "granted_role",
+                "type": "string"
+              },
+              {
+                "name": "grantor",
+                "type": "string"
+              },
+              {
+                "name": "admin_option",
+                "type": "boolean"
+              },
+              {
+                "name": "grant_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_granted_roles",
+          "type": "map",
+          "inputs": [
+            "in-hana_granted_roles"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_granted_roles",
+            "assignments": [
+              {
+                "column": "role_grant_id",
+                "expr": "role_grant_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "grantee",
+                "expr": "grantee"
+              },
+              {
+                "column": "granted_role",
+                "expr": "granted_role"
+              },
+              {
+                "column": "grantor",
+                "expr": "grantor"
+              },
+              {
+                "column": "admin_option",
+                "expr": "admin_option"
+              },
+              {
+                "column": "grant_time",
+                "expr": "grant_time"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_granted_roles",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_granted_roles"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_granted_roles",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_hdb_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_hdb_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "entity_type",
+                "type": "string"
+              },
+              {
+                "name": "entity_value",
+                "type": "string"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              },
+              {
+                "name": "confidence",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_hdb_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-hana_hdb_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "column": "entity_value",
+                "expr": "entity_value"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "confidence",
+                "expr": "confidence"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_hdb_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_hdb_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_hdb_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_hdb_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "first_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "bigint"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "reason",
+                "type": "string"
+              },
+              {
+                "name": "event_count",
+                "type": "bigint"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "exception_match",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_hdb_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-hana_hdb_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detection_time",
+                "expr": "detection_time"
+              },
+              {
+                "column": "first_event_time",
+                "expr": "first_event_time"
+              },
+              {
+                "column": "last_event_time",
+                "expr": "last_event_time"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "reason",
+                "expr": "reason"
+              },
+              {
+                "column": "event_count",
+                "expr": "event_count"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "exception_match",
+                "expr": "exception_match"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_hdb_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_hdb_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_hdb_scenario_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_hdb_scenario_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ground_truth_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "expected_severity",
+                "type": "string"
+              },
+              {
+                "name": "expected_detection",
+                "type": "string"
+              },
+              {
+                "name": "scenario_notes",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_hdb_scenario_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-hana_hdb_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_scenario_ground_truth",
+            "assignments": [
+              {
+                "column": "ground_truth_id",
+                "expr": "ground_truth_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "expected_severity",
+                "expr": "expected_severity"
+              },
+              {
+                "column": "expected_detection",
+                "expr": "expected_detection"
+              },
+              {
+                "column": "scenario_notes",
+                "expr": "scenario_notes"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_hdb_scenario_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_hdb_scenario_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_hdb_scenario_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "hana_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "tenant_db",
+                "type": "string"
+              },
+              {
+                "name": "system_db",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "host_ip",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "hana_version",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "business_domain",
+                "type": "string"
+              },
+              {
+                "name": "rpo_seconds",
+                "type": "bigint"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_inventory",
+          "type": "map",
+          "inputs": [
+            "in-hana_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_inventory",
+            "assignments": [
+              {
+                "column": "hana_asset_id",
+                "expr": "hana_asset_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "tenant_db",
+                "expr": "tenant_db"
+              },
+              {
+                "column": "system_db",
+                "expr": "system_db"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "hana_version",
+                "expr": "hana_version"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "business_domain",
+                "expr": "business_domain"
+              },
+              {
+                "column": "rpo_seconds",
+                "expr": "rpo_seconds"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_localhost_ips",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_localhost_ips/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "host_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "ip",
+                "type": "string"
+              },
+              {
+                "name": "ip_type",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_localhost_ips",
+          "type": "map",
+          "inputs": [
+            "in-hana_localhost_ips"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_localhost_ips",
+            "assignments": [
+              {
+                "column": "host_id",
+                "expr": "host_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "ip",
+                "expr": "ip"
+              },
+              {
+                "column": "ip_type",
+                "expr": "ip_type"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_localhost_ips",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_localhost_ips"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_localhost_ips",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_maintenance_windows",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_maintenance_windows/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "window_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "start_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "end_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "activity_type",
+                "type": "string"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_maintenance_windows",
+          "type": "map",
+          "inputs": [
+            "in-hana_maintenance_windows"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_maintenance_windows",
+            "assignments": [
+              {
+                "column": "window_id",
+                "expr": "window_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "start_time",
+                "expr": "start_time"
+              },
+              {
+                "column": "end_time",
+                "expr": "end_time"
+              },
+              {
+                "column": "activity_type",
+                "expr": "activity_type"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_maintenance_windows",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_maintenance_windows"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_maintenance_windows",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_password_policy",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_password_policy/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "policy_record_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "policy_scope",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "parameter_name",
+                "type": "string"
+              },
+              {
+                "name": "value_numeric",
+                "type": "bigint"
+              },
+              {
+                "name": "value_text",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_by",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "change_ticket",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_password_policy",
+          "type": "map",
+          "inputs": [
+            "in-hana_password_policy"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_password_policy",
+            "assignments": [
+              {
+                "column": "policy_record_id",
+                "expr": "policy_record_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "policy_scope",
+                "expr": "policy_scope"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "parameter_name",
+                "expr": "parameter_name"
+              },
+              {
+                "column": "value_numeric",
+                "expr": "value_numeric"
+              },
+              {
+                "column": "value_text",
+                "expr": "value_text"
+              },
+              {
+                "column": "last_changed_by",
+                "expr": "last_changed_by"
+              },
+              {
+                "column": "last_changed_time",
+                "expr": "last_changed_time"
+              },
+              {
+                "column": "change_ticket",
+                "expr": "change_ticket"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_password_policy",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_password_policy"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_password_policy",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_procedure_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_procedure_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "procedure_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "schema_name",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "object_type",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "security_mode",
+                "type": "string"
+              },
+              {
+                "name": "created_by",
+                "type": "string"
+              },
+              {
+                "name": "created_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_changed_by",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_hash",
+                "type": "string"
+              },
+              {
+                "name": "dangerous_sql",
+                "type": "boolean"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_procedure_catalog",
+          "type": "map",
+          "inputs": [
+            "in-hana_procedure_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_procedure_catalog",
+            "assignments": [
+              {
+                "column": "procedure_id",
+                "expr": "procedure_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "schema_name",
+                "expr": "schema_name"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "object_type",
+                "expr": "object_type"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "security_mode",
+                "expr": "security_mode"
+              },
+              {
+                "column": "created_by",
+                "expr": "created_by"
+              },
+              {
+                "column": "created_time",
+                "expr": "created_time"
+              },
+              {
+                "column": "last_changed_by",
+                "expr": "last_changed_by"
+              },
+              {
+                "column": "last_changed_time",
+                "expr": "last_changed_time"
+              },
+              {
+                "column": "source_hash",
+                "expr": "source_hash"
+              },
+              {
+                "column": "dangerous_sql",
+                "expr": "dangerous_sql"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_procedure_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_procedure_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_procedure_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_remote_sources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_remote_sources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "remote_source_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "source_name",
+                "type": "string"
+              },
+              {
+                "name": "adapter_name",
+                "type": "string"
+              },
+              {
+                "name": "connection_host",
+                "type": "string"
+              },
+              {
+                "name": "connection_port",
+                "type": "bigint"
+              },
+              {
+                "name": "connection_info",
+                "type": "string"
+              },
+              {
+                "name": "created_by",
+                "type": "string"
+              },
+              {
+                "name": "created_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "replicated_objects",
+                "type": "string"
+              },
+              {
+                "name": "bytes_transferred",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_remote_sources",
+          "type": "map",
+          "inputs": [
+            "in-hana_remote_sources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_remote_sources",
+            "assignments": [
+              {
+                "column": "remote_source_id",
+                "expr": "remote_source_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "source_name",
+                "expr": "source_name"
+              },
+              {
+                "column": "adapter_name",
+                "expr": "adapter_name"
+              },
+              {
+                "column": "connection_host",
+                "expr": "connection_host"
+              },
+              {
+                "column": "connection_port",
+                "expr": "connection_port"
+              },
+              {
+                "column": "connection_info",
+                "expr": "connection_info"
+              },
+              {
+                "column": "created_by",
+                "expr": "created_by"
+              },
+              {
+                "column": "created_time",
+                "expr": "created_time"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "replicated_objects",
+                "expr": "replicated_objects"
+              },
+              {
+                "column": "bytes_transferred",
+                "expr": "bytes_transferred"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_remote_sources",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_remote_sources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_remote_sources",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_replication_stats",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_replication_stats/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "measurement_id",
+                "type": "string"
+              },
+              {
+                "name": "measurement_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "primary_host",
+                "type": "string"
+              },
+              {
+                "name": "secondary_host",
+                "type": "string"
+              },
+              {
+                "name": "replication_mode",
+                "type": "string"
+              },
+              {
+                "name": "replication_status",
+                "type": "string"
+              },
+              {
+                "name": "seconds_behind_primary",
+                "type": "string"
+              },
+              {
+                "name": "shipped_log_buffers",
+                "type": "bigint"
+              },
+              {
+                "name": "pending_log_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "network_latency_ms",
+                "type": "double"
+              },
+              {
+                "name": "storage_latency_ms",
+                "type": "double"
+              },
+              {
+                "name": "rpo_threshold_seconds",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_replication_stats",
+          "type": "map",
+          "inputs": [
+            "in-hana_replication_stats"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_replication_stats",
+            "assignments": [
+              {
+                "column": "measurement_id",
+                "expr": "measurement_id"
+              },
+              {
+                "column": "measurement_time",
+                "expr": "measurement_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "primary_host",
+                "expr": "primary_host"
+              },
+              {
+                "column": "secondary_host",
+                "expr": "secondary_host"
+              },
+              {
+                "column": "replication_mode",
+                "expr": "replication_mode"
+              },
+              {
+                "column": "replication_status",
+                "expr": "replication_status"
+              },
+              {
+                "column": "seconds_behind_primary",
+                "expr": "seconds_behind_primary"
+              },
+              {
+                "column": "shipped_log_buffers",
+                "expr": "shipped_log_buffers"
+              },
+              {
+                "column": "pending_log_bytes",
+                "expr": "pending_log_bytes"
+              },
+              {
+                "column": "network_latency_ms",
+                "expr": "network_latency_ms"
+              },
+              {
+                "column": "storage_latency_ms",
+                "expr": "storage_latency_ms"
+              },
+              {
+                "column": "rpo_threshold_seconds",
+                "expr": "rpo_threshold_seconds"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_replication_stats",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_replication_stats"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_replication_stats",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_security_baseline",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_security_baseline/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "baseline_id",
+                "type": "string"
+              },
+              {
+                "name": "control_type",
+                "type": "string"
+              },
+              {
+                "name": "control_name",
+                "type": "string"
+              },
+              {
+                "name": "expected_value",
+                "type": "string"
+              },
+              {
+                "name": "minimum_numeric",
+                "type": "bigint"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "effective_from",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_security_baseline",
+          "type": "map",
+          "inputs": [
+            "in-hana_security_baseline"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_security_baseline",
+            "assignments": [
+              {
+                "column": "baseline_id",
+                "expr": "baseline_id"
+              },
+              {
+                "column": "control_type",
+                "expr": "control_type"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "expected_value",
+                "expr": "expected_value"
+              },
+              {
+                "column": "minimum_numeric",
+                "expr": "minimum_numeric"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "effective_from",
+                "expr": "effective_from"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_security_baseline",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_security_baseline"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_security_baseline",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_user_master",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_user_master/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "admin_user",
+                "type": "boolean"
+              },
+              {
+                "name": "application_user",
+                "type": "boolean"
+              },
+              {
+                "name": "user_deactivated",
+                "type": "boolean"
+              },
+              {
+                "name": "last_successful_connect",
+                "type": "timestamp"
+              },
+              {
+                "name": "password_change_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_user_master",
+          "type": "map",
+          "inputs": [
+            "in-hana_user_master"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_user_master",
+            "assignments": [
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "admin_user",
+                "expr": "admin_user"
+              },
+              {
+                "column": "application_user",
+                "expr": "application_user"
+              },
+              {
+                "column": "user_deactivated",
+                "expr": "user_deactivated"
+              },
+              {
+                "column": "last_successful_connect",
+                "expr": "last_successful_connect"
+              },
+              {
+                "column": "password_change_time",
+                "expr": "password_change_time"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_user_master",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_user_master"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_user_master",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-hana_xsa_applications",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/hana_xsa_applications/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "database_name",
+                "type": "string"
+              },
+              {
+                "name": "app_name",
+                "type": "string"
+              },
+              {
+                "name": "space_name",
+                "type": "string"
+              },
+              {
+                "name": "organization_name",
+                "type": "string"
+              },
+              {
+                "name": "deployed_by",
+                "type": "string"
+              },
+              {
+                "name": "deployed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "url",
+                "type": "string"
+              },
+              {
+                "name": "route_host",
+                "type": "string"
+              },
+              {
+                "name": "state",
+                "type": "string"
+              },
+              {
+                "name": "instances",
+                "type": "bigint"
+              },
+              {
+                "name": "memory_mb",
+                "type": "bigint"
+              },
+              {
+                "name": "approved",
+                "type": "boolean"
+              },
+              {
+                "name": "transport_request",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-hana_xsa_applications",
+          "type": "map",
+          "inputs": [
+            "in-hana_xsa_applications"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_xsa_applications",
+            "assignments": [
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "database_name",
+                "expr": "database_name"
+              },
+              {
+                "column": "app_name",
+                "expr": "app_name"
+              },
+              {
+                "column": "space_name",
+                "expr": "space_name"
+              },
+              {
+                "column": "organization_name",
+                "expr": "organization_name"
+              },
+              {
+                "column": "deployed_by",
+                "expr": "deployed_by"
+              },
+              {
+                "column": "deployed_at",
+                "expr": "deployed_at"
+              },
+              {
+                "column": "url",
+                "expr": "url"
+              },
+              {
+                "column": "route_host",
+                "expr": "route_host"
+              },
+              {
+                "column": "state",
+                "expr": "state"
+              },
+              {
+                "column": "instances",
+                "expr": "instances"
+              },
+              {
+                "column": "memory_mb",
+                "expr": "memory_mb"
+              },
+              {
+                "column": "approved",
+                "expr": "approved"
+              },
+              {
+                "column": "transport_request",
+                "expr": "transport_request"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-hana_xsa_applications",
+          "type": "output.table",
+          "inputs": [
+            "map-hana_xsa_applications"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.hana_xsa_applications",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2880
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_hdb/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "sysid",
+                "type": "string"
+              },
+              {
+                "name": "system_name",
+                "type": "string"
+              },
+              {
+                "name": "system_class",
+                "type": "string"
+              },
+              {
+                "name": "component",
+                "type": "string"
+              },
+              {
+                "name": "business_domain",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "timezone",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "sysid",
+                "expr": "sysid"
+              },
+              {
+                "column": "system_name",
+                "expr": "system_name"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "component",
+                "expr": "component"
+              },
+              {
+                "column": "business_domain",
+                "expr": "business_domain"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "timezone",
+                "expr": "timezone"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2880
+          },
+          "config": {
+            "table": "warsoc_mock_hdb.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

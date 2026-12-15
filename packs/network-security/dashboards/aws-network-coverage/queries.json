@@ -1,0 +1,84 @@
+{
+  "dash_id": "aws-network-coverage",
+  "widgets": {
+    "cov-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.aws_network_telemetry_status WHERE 1 = 1 AND @filters), cur AS (SELECT round(avg(coverage_percentage), 1) AS coverage, count(*) AS sources, count(CASE WHEN ingestion_status <> 'HEALTHY' THEN 1 END) AS missing, count(CASE WHEN NOT logging_enabled THEN 1 END) AS logging_off, count(DISTINCT account_id) - count(DISTINCT CASE WHEN ingestion_status <> 'HEALTHY' THEN account_id END) AS accounts_full, count(CASE WHEN ingestion_status <> 'HEALTHY' AND risk_score >= 70 THEN 1 END) AS blind_spots FROM base) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, coverage, sources, missing, logging_off, accounts_full, blind_spots FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, coverage, sources, missing, logging_off, accounts_full, blind_spots FROM cur ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "coverage",
+          "label": "Overall coverage %",
+          "totalsCol": "coverage",
+          "prevCol": "coverage",
+          "sparkCol": "coverage"
+        },
+        {
+          "id": "sources",
+          "label": "Monitored sources",
+          "totalsCol": "sources",
+          "prevCol": "sources",
+          "sparkCol": "sources"
+        },
+        {
+          "id": "missing",
+          "label": "Missing telemetry",
+          "totalsCol": "missing",
+          "prevCol": "missing",
+          "sparkCol": "missing"
+        },
+        {
+          "id": "logging_off",
+          "label": "Logging disabled",
+          "totalsCol": "logging_off",
+          "prevCol": "logging_off",
+          "sparkCol": "logging_off"
+        },
+        {
+          "id": "accounts_full",
+          "label": "Accounts fully covered",
+          "totalsCol": "accounts_full",
+          "prevCol": "accounts_full",
+          "sparkCol": "accounts_full"
+        },
+        {
+          "id": "blind_spots",
+          "label": "High-risk blind spots",
+          "totalsCol": "blind_spots",
+          "prevCol": "blind_spots",
+          "sparkCol": "blind_spots"
+        }
+      ]
+    },
+    "cov-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT t.account_id, a.account_name, max(CASE WHEN t.telemetry_type = 'VPC_FLOW' THEN t.ingestion_status END) AS vpc_flow, max(CASE WHEN t.telemetry_type = 'DNS' THEN t.ingestion_status END) AS dns, max(CASE WHEN t.telemetry_type = 'GUARDDUTY' THEN t.ingestion_status END) AS guardduty, max(CASE WHEN t.telemetry_type = 'SECURITY_HUB' THEN t.ingestion_status END) AS security_hub, max(CASE WHEN t.telemetry_type = 'WAF' THEN t.ingestion_status END) AS waf, max(CASE WHEN t.telemetry_type = 'NETWORK_FIREWALL' THEN t.ingestion_status END) AS network_firewall, round(avg(t.coverage_percentage), 1) AS coverage_percentage, count(*) OVER () AS _total_count FROM network_security.aws_network_telemetry_status AS t LEFT JOIN network_security.aws_network_accounts AS a ON a.account_id = t.account_id WHERE 1 = 1 AND @filters GROUP BY t.account_id, a.account_name ORDER BY coverage_percentage, t.account_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "cov-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ingestion_status AS label, count(*) AS cnt FROM network_security.aws_network_telemetry_status WHERE 1 = 1 AND @filters GROUP BY ingestion_status ORDER BY cnt DESC"
+    },
+    "cov-gaps": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT gap_reason AS label, count(*) AS cnt FROM network_security.aws_network_telemetry_status WHERE 1 = 1 AND @filters AND gap_reason <> '' GROUP BY gap_reason ORDER BY cnt DESC"
+    },
+    "cov-sources": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT telemetry_type AS domain, count(CASE WHEN ingestion_status = 'HEALTHY' THEN 1 END) AS pass_count, count(CASE WHEN ingestion_status <> 'HEALTHY' THEN 1 END) AS fail_count, 0 AS unscored_count FROM network_security.aws_network_telemetry_status WHERE 1 = 1 AND @filters GROUP BY telemetry_type ORDER BY domain"
+    },
+    "cov-blind-spots": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT t.account_id, a.account_name, t.region, t.telemetry_type, CASE telemetry_type WHEN 'VPC_FLOW' THEN 'Traffic, east-west and attack-path analysis' WHEN 'DNS' THEN 'DNS threat, tunneling and DGA detection' WHEN 'GUARDDUTY' THEN 'Managed threat detection' WHEN 'SECURITY_HUB' THEN 'Aggregated posture findings' WHEN 'WAF' THEN 'Web attack detection' WHEN 'NETWORK_FIREWALL' THEN 'Firewall threat and enforcement analysis' ELSE telemetry_type END AS detections_affected, t.ingestion_status, t.gap_reason, round(t.risk_score, 0) AS risk_score, t.last_event_time, count(*) OVER () AS _total_count FROM network_security.aws_network_telemetry_status AS t LEFT JOIN network_security.aws_network_accounts AS a ON a.account_id = t.account_id WHERE 1 = 1 AND @filters AND t.ingestion_status <> 'HEALTHY' ORDER BY t.risk_score DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "cov-freshness": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, region, telemetry_type, ingestion_status, last_event_time, last_checked, date_diff('hour', last_event_time, last_checked) AS hours_since_last_event, coverage_percentage, count(*) OVER () AS _total_count FROM network_security.aws_network_telemetry_status WHERE 1 = 1 AND @filters ORDER BY hours_since_last_event DESC NULLS FIRST LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "kind": "SourceSchema",
+  "id": "aws-route53-resolver-query-logs",
+  "name": "AWS Route 53 Resolver query logs",
+  "spec": {
+    "title": "AWS Route 53 Resolver query logs",
+    "vendor": "AWS",
+    "description": "One JSON object per line for each DNS query a VPC resolver answered, with DNS Firewall fields when a rule matched.",
+    "sourceTypes": [
+      "aws.route53resolver.query-log-config",
+      "aws.s3.bucket",
+      "aws.s3.log-prefix",
+      "aws.logs.log-group"
+    ],
+    "integration": "aws-route53-resolver",
+    "basis": "documented",
+    "reference": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs-format.html",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "version",
+          "type": "string",
+          "path": "version"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "path": "account_id"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "path": "region"
+        },
+        {
+          "name": "vpc_id",
+          "type": "string",
+          "path": "vpc_id"
+        },
+        {
+          "name": "query_timestamp",
+          "type": "timestamp",
+          "path": "query_timestamp"
+        },
+        {
+          "name": "query_name",
+          "type": "string",
+          "path": "query_name"
+        },
+        {
+          "name": "query_type",
+          "type": "string",
+          "path": "query_type"
+        },
+        {
+          "name": "query_class",
+          "type": "string",
+          "path": "query_class"
+        },
+        {
+          "name": "rcode",
+          "type": "string",
+          "path": "rcode"
+        },
+        {
+          "name": "answer",
+          "type": "string",
+          "path": "answers[0].Rdata"
+        },
+        {
+          "name": "srcaddr",
+          "type": "string",
+          "path": "srcaddr"
+        },
+        {
+          "name": "srcport",
+          "type": "bigint",
+          "path": "srcport"
+        },
+        {
+          "name": "transport",
+          "type": "string",
+          "path": "transport"
+        },
+        {
+          "name": "src_instance",
+          "type": "string",
+          "path": "srcids.instance"
+        },
+        {
+          "name": "src_resolver_endpoint",
+          "type": "string",
+          "path": "srcids.resolver_endpoint"
+        },
+        {
+          "name": "firewall_rule_action",
+          "type": "string",
+          "path": "firewall_rule_action"
+        },
+        {
+          "name": "firewall_rule_group_id",
+          "type": "string",
+          "path": "firewall_rule_group_id"
+        },
+        {
+          "name": "firewall_domain_list_id",
+          "type": "string",
+          "path": "firewall_domain_list_id"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "query_timestamp",
+        "description": "When the query was received (UTC)."
+      },
+      {
+        "name": "query_name",
+        "description": "Domain queried, with a trailing dot."
+      },
+      {
+        "name": "query_type",
+        "description": "Record type: A, AAAA, MX, TXT, …"
+      },
+      {
+        "name": "rcode",
+        "description": "Response code: NOERROR, NXDOMAIN, SERVFAIL, …"
+      },
+      {
+        "name": "answer",
+        "description": "First answer's data (an address for A records)."
+      },
+      {
+        "name": "srcaddr",
+        "description": "Address that sent the query."
+      },
+      {
+        "name": "srcport",
+        "description": "Port that sent the query."
+      },
+      {
+        "name": "transport",
+        "description": "UDP or TCP."
+      },
+      {
+        "name": "src_instance",
+        "description": "Instance that sent the query, when known."
+      },
+      {
+        "name": "src_resolver_endpoint",
+        "description": "Inbound Resolver endpoint the query came through, when any."
+      },
+      {
+        "name": "firewall_rule_action",
+        "description": "DNS Firewall action (ALERT, BLOCK, ALLOW) when a rule matched."
+      },
+      {
+        "name": "firewall_rule_group_id",
+        "description": "DNS Firewall rule group that matched."
+      },
+      {
+        "name": "firewall_domain_list_id",
+        "description": "Domain list that matched."
+      }
+    ],
+    "example": "{\"version\": \"1.100000\", \"account_id\": \"123456789012\", \"region\": \"us-east-1\", \"vpc_id\": \"vpc-0abc1234\", \"query_timestamp\": \"2026-11-12T08:15:30Z\", \"query_name\": \"updates.example.com.\", \"query_type\": \"A\", \"query_class\": \"IN\", \"rcode\": \"NOERROR\", \"answers\": [{\"Rdata\": \"203.0.113.50\", \"Type\": \"A\", \"Class\": \"IN\"}], \"srcaddr\": \"10.0.1.25\", \"srcport\": \"53412\", \"transport\": \"UDP\", \"srcids\": {\"instance\": \"i-0123456789abcdef0\"}}",
+    "mappings": [
+      {
+        "table": "network_security.ns_dns_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "concat(vpc_id, \"-\", srcaddr, \"-\", to_string(srcport), \"-\", to_string(query_timestamp), \"-\", query_name)"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "account_id",
+            "expr": "account_id"
+          },
+          {
+            "column": "region",
+            "expr": "region"
+          },
+          {
+            "column": "event_time",
+            "expr": "query_timestamp"
+          },
+          {
+            "column": "resolver_id",
+            "expr": "coalesce(src_resolver_endpoint, vpc_id)"
+          },
+          {
+            "column": "src_ip",
+            "expr": "srcaddr"
+          },
+          {
+            "column": "query_name",
+            "expr": "query_name"
+          },
+          {
+            "column": "query_type",
+            "expr": "query_type"
+          },
+          {
+            "column": "response_code",
+            "expr": "rcode"
+          },
+          {
+            "column": "resolved_ip",
+            "expr": "answer"
+          },
+          {
+            "column": "action",
+            "expr": "coalesce(firewall_rule_action, \"ALLOW\")"
+          },
+          {
+            "column": "rule_id",
+            "expr": "firewall_rule_group_id"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"Route 53 Resolver\""
+          }
+        ]
+      }
+    ]
+  }
+}

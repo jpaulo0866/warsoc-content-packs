@@ -1,0 +1,95 @@
+{
+  "kind": "Integration",
+  "id": "aws-network-firewall",
+  "name": "AWS Network Firewall",
+  "spec": {
+    "name": "AWS Network Firewall",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "Alert and flow logs from stateful Network Firewall rule groups.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "object_storage",
+      "streaming"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_firewall_events",
+        "purpose": "Alert and flow logs from stateful Network Firewall rule groups.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "event_time",
+        "sourceColumn": "firewall_vendor",
+        "sourceValue": "AWS",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "alert/tls fields",
+        "canonicalTable": "ns_firewall_events",
+        "canonicalField": "signature/threat/tls fields",
+        "availability": "normalized",
+        "sourceObject": "AWS Network Firewall Alert/TLS",
+        "caveat": "Normalize severity/action"
+      }
+    ],
+    "mitre": [
+      "T1071",
+      "T1095",
+      "T1571"
+    ],
+    "useCases": [
+      {
+        "title": "Firewall investigation"
+      },
+      {
+        "title": "Threat correlation"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

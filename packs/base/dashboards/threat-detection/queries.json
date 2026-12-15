@@ -1,0 +1,55 @@
+{
+  "dash_id": "threat-detection",
+  "widgets": {
+    "response-journey": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "detection_sources",
+          "label": "Detection Sources",
+          "panels": [
+            { "title": "Events by Source", "sql": "SELECT source AS label, count(*) AS cnt FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY source ORDER BY cnt DESC" },
+            { "title": "Events by Type", "sql": "SELECT event_type AS label, count(*) AS cnt FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY event_type ORDER BY cnt DESC" }
+          ]
+        },
+        {
+          "key": "response_status",
+          "label": "Response Status",
+          "panels": [
+            { "title": "Events by Status", "sql": "SELECT status AS label, count(*) AS cnt FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY status ORDER BY cnt DESC" },
+            { "title": "Incidents by Severity", "sql": "SELECT severity AS label, count(*) AS cnt FROM threat_detection.incidents WHERE updated_at >= :start_ts AND updated_at < :end_ts GROUP BY severity ORDER BY cnt DESC" }
+          ]
+        }
+      ]
+    },
+    "stat-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM threat_detection.events WHERE last_seen >= :prev_start_ts AND last_seen < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS cnt FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-breakdown": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(CAST(event_type AS STRING), 'Unclassified') AS label, count(*) AS cnt FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "total",
+          "label": "Records"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS total FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT *, count(*) OVER () AS _total_count FROM threat_detection.events WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters ORDER BY last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

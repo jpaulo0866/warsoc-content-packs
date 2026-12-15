@@ -1,0 +1,58 @@
+{
+  "kind": "MarschallPlan",
+  "id": "data-exfil-containment",
+  "name": "Data Exfiltration Containment",
+  "spec": {
+    "name": "Data Exfiltration Containment",
+    "category": "Data security",
+    "domains": [
+      "data-security",
+      "network-security"
+    ],
+    "purpose": "Stop data leaving through a destination and remove the identity's access to the affected data.",
+    "trigger": "Exfiltration signal, DLP incident or abnormal export of sensitive data.",
+    "severityTrigger": "HIGH",
+    "targetType": "iam_principal",
+    "targetLabel": "Identity moving the data",
+    "requiredEvidence": [
+      "Exfiltration signal or DLP incident",
+      "Destination and data object involved"
+    ],
+    "preconditions": [
+      "Data owner is notified",
+      "Legal hold requirements are checked"
+    ],
+    "steps": [
+      {
+        "name": "Block the destination",
+        "type": "network_proxy",
+        "description": "Adds the destination to the egress proxy and DLP block lists.",
+        "rollback": "Remove the destination from the block lists."
+      },
+      {
+        "name": "Revoke the identity's data entitlements",
+        "type": "data_access",
+        "description": "Removes the entitlements that granted access to the sensitive objects.",
+        "rollback": "Restore the recorded entitlements."
+      },
+      {
+        "name": "Preserve evidence",
+        "type": "warsoc_case",
+        "description": "Attaches the activity, signal and object metadata to the case.",
+        "rollback": ""
+      }
+    ],
+    "approval": {
+      "mode": "dual",
+      "approverRoles": [
+        "WarSOCAdmin",
+        "OrganizationAdmin"
+      ],
+      "note": "SOC lead and the data owner both approve."
+    },
+    "dryRunRequired": true,
+    "blastRadius": false,
+    "verification": "No further transfers to the destination; access attempts are denied.",
+    "estimatedSecs": 30
+  }
+}

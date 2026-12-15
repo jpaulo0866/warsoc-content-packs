@@ -1,0 +1,312 @@
+{
+  "kind": "SourceSchema",
+  "id": "gcp-vpc-flow-logs",
+  "name": "Google Cloud VPC Flow Logs",
+  "spec": {
+    "title": "Google Cloud VPC Flow Logs",
+    "vendor": "Google",
+    "description": "Sampled flows of VM network interfaces as a log sink writes them to a Cloud Storage bucket: one LogEntry JSON object per line, the flow under jsonPayload. Flow logs record traffic that took place; denied connections are in firewall rules logging.",
+    "sourceTypes": [
+      "gcp.compute.flow-logs",
+      "gcp.logging.sink",
+      "gcp.storage.bucket",
+      "gcp.pubsub.subscription"
+    ],
+    "basis": "documented",
+    "reference": "https://cloud.google.com/vpc/docs/about-flow-logs-records",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "insert_id",
+          "type": "string",
+          "path": "insertId"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "path": "timestamp"
+        },
+        {
+          "name": "src_ip",
+          "type": "string",
+          "path": "jsonPayload.connection.src_ip"
+        },
+        {
+          "name": "src_port",
+          "type": "bigint",
+          "path": "jsonPayload.connection.src_port"
+        },
+        {
+          "name": "dest_ip",
+          "type": "string",
+          "path": "jsonPayload.connection.dest_ip"
+        },
+        {
+          "name": "dest_port",
+          "type": "bigint",
+          "path": "jsonPayload.connection.dest_port"
+        },
+        {
+          "name": "protocol",
+          "type": "bigint",
+          "path": "jsonPayload.connection.protocol"
+        },
+        {
+          "name": "bytes_sent",
+          "type": "bigint",
+          "path": "jsonPayload.bytes_sent"
+        },
+        {
+          "name": "packets_sent",
+          "type": "bigint",
+          "path": "jsonPayload.packets_sent"
+        },
+        {
+          "name": "start_time",
+          "type": "timestamp",
+          "path": "jsonPayload.start_time"
+        },
+        {
+          "name": "end_time",
+          "type": "timestamp",
+          "path": "jsonPayload.end_time"
+        },
+        {
+          "name": "reporter",
+          "type": "string",
+          "path": "jsonPayload.reporter"
+        },
+        {
+          "name": "src_project",
+          "type": "string",
+          "path": "jsonPayload.src_vpc.project_id"
+        },
+        {
+          "name": "src_vpc",
+          "type": "string",
+          "path": "jsonPayload.src_vpc.vpc_name"
+        },
+        {
+          "name": "src_subnet",
+          "type": "string",
+          "path": "jsonPayload.src_vpc.subnetwork_name"
+        },
+        {
+          "name": "src_vm",
+          "type": "string",
+          "path": "jsonPayload.src_instance.vm_name"
+        },
+        {
+          "name": "src_region",
+          "type": "string",
+          "path": "jsonPayload.src_instance.region"
+        },
+        {
+          "name": "src_zone",
+          "type": "string",
+          "path": "jsonPayload.src_instance.zone"
+        },
+        {
+          "name": "dest_project",
+          "type": "string",
+          "path": "jsonPayload.dest_vpc.project_id"
+        },
+        {
+          "name": "dest_vm",
+          "type": "string",
+          "path": "jsonPayload.dest_instance.vm_name"
+        },
+        {
+          "name": "src_country",
+          "type": "string",
+          "path": "jsonPayload.src_location.country"
+        },
+        {
+          "name": "dest_country",
+          "type": "string",
+          "path": "jsonPayload.dest_location.country"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "src_ip",
+        "description": "Source address."
+      },
+      {
+        "name": "dest_ip",
+        "description": "Destination address."
+      },
+      {
+        "name": "protocol",
+        "description": "IANA protocol number (6 TCP, 17 UDP)."
+      },
+      {
+        "name": "bytes_sent",
+        "description": "Bytes sent from source to destination in the sampled interval."
+      },
+      {
+        "name": "packets_sent",
+        "description": "Packets sent in the sampled interval."
+      },
+      {
+        "name": "start_time",
+        "description": "Start of the aggregation interval."
+      },
+      {
+        "name": "end_time",
+        "description": "End of the aggregation interval."
+      },
+      {
+        "name": "reporter",
+        "description": "SRC or DEST: which side's VM reported the flow."
+      },
+      {
+        "name": "src_project",
+        "description": "Project of the source VPC."
+      },
+      {
+        "name": "src_vpc",
+        "description": "Source VPC network."
+      },
+      {
+        "name": "src_subnet",
+        "description": "Source subnetwork."
+      },
+      {
+        "name": "src_vm",
+        "description": "Source VM, when it is in your VPC."
+      },
+      {
+        "name": "src_region",
+        "description": "Region of the source VM."
+      },
+      {
+        "name": "src_country",
+        "description": "Country of an external source."
+      },
+      {
+        "name": "dest_country",
+        "description": "Country of an external destination."
+      }
+    ],
+    "example": "{\"insertId\": \"flow-1a2b3c\", \"jsonPayload\": {\"connection\": {\"src_ip\": \"10.10.0.5\", \"src_port\": 51234, \"dest_ip\": \"203.0.113.12\", \"dest_port\": 443, \"protocol\": 6}, \"bytes_sent\": \"4721\", \"packets_sent\": \"18\", \"start_time\": \"2026-11-12T08:15:00.000000Z\", \"end_time\": \"2026-11-12T08:15:05.000000Z\", \"reporter\": \"SRC\", \"src_instance\": {\"project_id\": \"prod-project\", \"region\": \"europe-west4\", \"zone\": \"europe-west4-a\", \"vm_name\": \"web-01\"}, \"src_vpc\": {\"project_id\": \"prod-project\", \"vpc_name\": \"prod-vpc\", \"subnetwork_name\": \"web-subnet\"}, \"dest_location\": {\"country\": \"usa\"}}, \"resource\": {\"type\": \"gce_subnetwork\", \"labels\": {\"project_id\": \"prod-project\", \"subnetwork_name\": \"web-subnet\"}}, \"timestamp\": \"2026-11-12T08:15:07.000000Z\", \"logName\": \"projects/prod-project/logs/compute.googleapis.com%2Fvpc_flows\"}",
+    "mappings": [
+      {
+        "table": "network_security.ns_flows",
+        "assignments": [
+          {
+            "column": "flow_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"GCP\""
+          },
+          {
+            "column": "account_id",
+            "expr": "coalesce(src_project, dest_project)"
+          },
+          {
+            "column": "region",
+            "expr": "src_region"
+          },
+          {
+            "column": "availability_zone",
+            "expr": "src_zone"
+          },
+          {
+            "column": "event_time",
+            "expr": "start_time"
+          },
+          {
+            "column": "start_time",
+            "expr": "start_time"
+          },
+          {
+            "column": "end_time",
+            "expr": "end_time"
+          },
+          {
+            "column": "vpc_id",
+            "expr": "src_vpc"
+          },
+          {
+            "column": "subnet_id",
+            "expr": "src_subnet"
+          },
+          {
+            "column": "src_ip",
+            "expr": "src_ip"
+          },
+          {
+            "column": "src_port",
+            "expr": "src_port"
+          },
+          {
+            "column": "src_account_id",
+            "expr": "src_project"
+          },
+          {
+            "column": "src_country",
+            "expr": "src_country"
+          },
+          {
+            "column": "dst_ip",
+            "expr": "dest_ip"
+          },
+          {
+            "column": "dst_port",
+            "expr": "dest_port"
+          },
+          {
+            "column": "dst_account_id",
+            "expr": "dest_project"
+          },
+          {
+            "column": "dst_country",
+            "expr": "dest_country"
+          },
+          {
+            "column": "protocol",
+            "expr": "if(protocol == 6, \"TCP\", if(protocol == 17, \"UDP\", if(protocol == 1, \"ICMP\", to_string(protocol))))"
+          },
+          {
+            "column": "protocol_number",
+            "expr": "protocol"
+          },
+          {
+            "column": "direction",
+            "expr": "if(reporter == \"SRC\", \"egress\", \"ingress\")"
+          },
+          {
+            "column": "packets",
+            "expr": "packets_sent"
+          },
+          {
+            "column": "bytes",
+            "expr": "bytes_sent"
+          },
+          {
+            "column": "action",
+            "expr": "\"ACCEPT\""
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"Google\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"VPC Flow Logs\""
+          },
+          {
+            "column": "source_event_id",
+            "expr": "insert_id"
+          }
+        ]
+      }
+    ]
+  }
+}

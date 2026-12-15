@@ -1,0 +1,82 @@
+{
+  "kind": "SocScenario",
+  "id": "sensitive-data-exfiltration",
+  "name": "Sensitive-data exfiltration",
+  "spec": {
+    "code": "C",
+    "order": 3,
+    "title": "Sensitive-data exfiltration",
+    "summary": "An identity moves sensitive data to a rare external destination.",
+    "story": "Waryn correlated a critical exfiltration signal with sensitive SAP data access. Investigate the identity in DLP and transfer analytics, see which sensitive stores its entitlements reach, and contain it by blocking the destination and revoking the identity's data access.",
+    "domains": [
+      "data-security",
+      "network-security",
+      "iam-pam"
+    ],
+    "techniques": [
+      "T1567",
+      "T1048",
+      "T1213"
+    ],
+    "anchors": {
+      "exfil": {
+        "feed": "data-exfiltration-signals",
+        "severity": "critical"
+      },
+      "sapdata": {
+        "feed": "sap-dat-detections"
+      }
+    },
+    "steps": [
+      {
+        "title": "Exfiltration signal",
+        "kind": "alert",
+        "anchor": "exfil",
+        "narrative": "A transfer to a rare external destination scores above the critical threshold.",
+        "expect": "Exfiltration Over Web Service (T1567), the destination and the identity."
+      },
+      {
+        "title": "DLP user and entity risk",
+        "kind": "dashboard",
+        "dashboard": "data-security-dlp-user-entity-risk",
+        "narrative": "Is this identity already risky in DLP? Policy hits and channels."
+      },
+      {
+        "title": "Abnormal transfer analytics",
+        "kind": "dashboard",
+        "dashboard": "data-security-exfiltration-detection-abnormal-transfer-analytics",
+        "narrative": "Volume and destination anomalies around the signal."
+      },
+      {
+        "title": "Data attack paths",
+        "kind": "dashboard",
+        "dashboard": "data-security-risk-attack-paths-attack-path-explorer",
+        "narrative": "Which sensitive stores the identity can reach, and through which entitlements."
+      },
+      {
+        "title": "SAP sensitive data access",
+        "kind": "alert",
+        "anchor": "sapdata",
+        "narrative": "The SAP side: sensitive table access or mass export by a user.",
+        "expect": "The detection detail and a lockdown recommendation."
+      },
+      {
+        "title": "ATT&CK coverage for exfiltration",
+        "kind": "mitre",
+        "technique": "T1567"
+      },
+      {
+        "title": "Contain the exfiltration",
+        "kind": "marschall",
+        "anchor": "exfil",
+        "plan": "data-exfil-containment",
+        "narrative": "Block the destination and revoke the identity's entitlements. Dual approval with the data owner."
+      },
+      {
+        "title": "Case and audit",
+        "kind": "case",
+        "anchor": "exfil"
+      }
+    ]
+  }
+}

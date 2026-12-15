@@ -1,0 +1,55 @@
+{
+  "dash_id": "attack-paths",
+  "widgets": {
+    "path-analysis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "entry_points",
+          "label": "Entry Points",
+          "panels": [
+            { "title": "Paths by Entry Point", "sql": "SELECT entry_point AS label, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY entry_point ORDER BY cnt DESC" },
+            { "title": "Critical Assets", "sql": "SELECT critical_asset_id AS label, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY critical_asset_id ORDER BY cnt DESC LIMIT 10" }
+          ]
+        },
+        {
+          "key": "business_impact",
+          "label": "Business Impact",
+          "panels": [
+            { "title": "Affected Applications", "sql": "SELECT application_id AS label, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY application_id ORDER BY cnt DESC" },
+            { "title": "Sensitive Data Stores", "sql": "SELECT sensitive_data_id AS label, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY sensitive_data_id ORDER BY cnt DESC" }
+          ]
+        }
+      ]
+    },
+    "stat-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM attack_paths.paths WHERE last_seen >= :prev_start_ts AND last_seen < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-breakdown": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(CAST(entry_point AS STRING), 'Unclassified') AS label, count(*) AS cnt FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "total",
+          "label": "Records"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS total FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT *, count(*) OVER () AS _total_count FROM attack_paths.paths WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters ORDER BY last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

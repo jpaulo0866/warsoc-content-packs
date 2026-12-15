@@ -1,0 +1,1603 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-cloud-and-exposure",
+  "name": "Dataset: Cloud posture, assets and exposure",
+  "spec": {
+    "title": "Dataset: Cloud posture, assets and exposure",
+    "description": "Loads the WarSOC sample dataset Cloud posture, assets and exposure (11 tables: asset_inventory.applications, asset_inventory.assets, attack_paths.paths, cloud_finops.costs, cloud_posture.findings, cloud_security.controls, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-cloud-and-exposure",
+      "name": "Dataset: Cloud posture, assets and exposure",
+      "nodes": [
+        {
+          "id": "in-applications",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "asset_inventory/applications/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "application_name",
+                "type": "string"
+              },
+              {
+                "name": "business_unit",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "tier",
+                "type": "string"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-applications",
+          "type": "map",
+          "inputs": [
+            "in-applications"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "asset_inventory.applications",
+            "assignments": [
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "application_name",
+                "expr": "application_name"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "tier",
+                "expr": "tier"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-applications",
+          "type": "output.table",
+          "inputs": [
+            "map-applications"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "asset_inventory.applications",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-assets",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "asset_inventory/assets/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_type",
+                "type": "string"
+              },
+              {
+                "name": "asset_name",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "cloud_provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-assets",
+          "type": "map",
+          "inputs": [
+            "in-assets"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "asset_inventory.assets",
+            "assignments": [
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "asset_type",
+                "expr": "asset_type"
+              },
+              {
+                "column": "asset_name",
+                "expr": "asset_name"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "cloud_provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-assets",
+          "type": "output.table",
+          "inputs": [
+            "map-assets"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "asset_inventory.assets",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-paths",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "attack_paths/paths/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "path_id",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "entry_point",
+                "type": "string"
+              },
+              {
+                "name": "critical_asset_id",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "sensitive_data_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-paths",
+          "type": "map",
+          "inputs": [
+            "in-paths"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "attack_paths.paths",
+            "assignments": [
+              {
+                "column": "path_id",
+                "expr": "path_id"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "entry_point",
+                "expr": "entry_point"
+              },
+              {
+                "column": "critical_asset_id",
+                "expr": "critical_asset_id"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "sensitive_data_id",
+                "expr": "sensitive_data_id"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-paths",
+          "type": "output.table",
+          "inputs": [
+            "map-paths"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "attack_paths.paths",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-costs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "cloud_finops/costs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cost_id",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "service",
+                "type": "string"
+              },
+              {
+                "name": "cost_amount",
+                "type": "double"
+              },
+              {
+                "name": "waste_amount",
+                "type": "double"
+              },
+              {
+                "name": "utilization_pct",
+                "type": "double"
+              },
+              {
+                "name": "cost_date",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-costs",
+          "type": "map",
+          "inputs": [
+            "in-costs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "cloud_finops.costs",
+            "assignments": [
+              {
+                "column": "cost_id",
+                "expr": "cost_id"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "service",
+                "expr": "service"
+              },
+              {
+                "column": "cost_amount",
+                "expr": "cost_amount"
+              },
+              {
+                "column": "waste_amount",
+                "expr": "waste_amount"
+              },
+              {
+                "column": "utilization_pct",
+                "expr": "utilization_pct"
+              },
+              {
+                "column": "cost_date",
+                "expr": "cost_date"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-costs",
+          "type": "output.table",
+          "inputs": [
+            "map-costs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "cloud_finops.costs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "cloud_posture/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings",
+          "type": "map",
+          "inputs": [
+            "in-findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "cloud_posture.findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings",
+          "type": "output.table",
+          "inputs": [
+            "map-findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "cloud_posture.findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-controls",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "cloud_security/controls/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cid",
+                "type": "string"
+              },
+              {
+                "name": "connection_id",
+                "type": "string"
+              },
+              {
+                "name": "seed_version",
+                "type": "bigint"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "framework",
+                "type": "string"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "affected_resources",
+                "type": "bigint"
+              },
+              {
+                "name": "evaluated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-controls",
+          "type": "map",
+          "inputs": [
+            "in-controls"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "cloud_security.controls",
+            "assignments": [
+              {
+                "column": "cid",
+                "expr": "cid"
+              },
+              {
+                "column": "connection_id",
+                "expr": "connection_id"
+              },
+              {
+                "column": "seed_version",
+                "expr": "seed_version"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "framework",
+                "expr": "framework"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "affected_resources",
+                "expr": "affected_resources"
+              },
+              {
+                "column": "evaluated_at",
+                "expr": "evaluated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-controls",
+          "type": "output.table",
+          "inputs": [
+            "map-controls"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "cloud_security.controls",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-findings-2",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "cloud_security/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cid",
+                "type": "string"
+              },
+              {
+                "name": "connection_id",
+                "type": "string"
+              },
+              {
+                "name": "seed_version",
+                "type": "bigint"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "category",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings-2",
+          "type": "map",
+          "inputs": [
+            "in-findings-2"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "cloud_security.findings",
+            "assignments": [
+              {
+                "column": "cid",
+                "expr": "cid"
+              },
+              {
+                "column": "connection_id",
+                "expr": "connection_id"
+              },
+              {
+                "column": "seed_version",
+                "expr": "seed_version"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "category",
+                "expr": "category"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings-2",
+          "type": "output.table",
+          "inputs": [
+            "map-findings-2"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "cloud_security.findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-resources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "cloud_security/resources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "cid",
+                "type": "string"
+              },
+              {
+                "name": "connection_id",
+                "type": "string"
+              },
+              {
+                "name": "seed_version",
+                "type": "bigint"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account_reference",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_name",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "service",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "exposure",
+                "type": "string"
+              },
+              {
+                "name": "encryption_status",
+                "type": "string"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-resources",
+          "type": "map",
+          "inputs": [
+            "in-resources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "cloud_security.resources",
+            "assignments": [
+              {
+                "column": "cid",
+                "expr": "cid"
+              },
+              {
+                "column": "connection_id",
+                "expr": "connection_id"
+              },
+              {
+                "column": "seed_version",
+                "expr": "seed_version"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account_reference",
+                "expr": "account_reference"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "service",
+                "expr": "service"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "exposure",
+                "expr": "exposure"
+              },
+              {
+                "column": "encryption_status",
+                "expr": "encryption_status"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-resources",
+          "type": "output.table",
+          "inputs": [
+            "map-resources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "cloud_security.resources",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-findings-3",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "compliance/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "framework_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings-3",
+          "type": "map",
+          "inputs": [
+            "in-findings-3"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "compliance.findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "framework_id",
+                "expr": "framework_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings-3",
+          "type": "output.table",
+          "inputs": [
+            "map-findings-3"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "compliance.findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-findings-4",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "exposure/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "exposure_type",
+                "type": "string"
+              },
+              {
+                "name": "endpoint",
+                "type": "string"
+              },
+              {
+                "name": "port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "evidence_ref",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings-4",
+          "type": "map",
+          "inputs": [
+            "in-findings-4"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "exposure.findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "exposure_type",
+                "expr": "exposure_type"
+              },
+              {
+                "column": "endpoint",
+                "expr": "endpoint"
+              },
+              {
+                "column": "port",
+                "expr": "port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "source",
+                "expr": "source"
+              },
+              {
+                "column": "evidence_ref",
+                "expr": "evidence_ref"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings-4",
+          "type": "output.table",
+          "inputs": [
+            "map-findings-4"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "exposure.findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-findings-5",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "workload_security/findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "workload_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "image_id",
+                "type": "string"
+              },
+              {
+                "name": "runtime",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "cve",
+                "type": "string"
+              },
+              {
+                "name": "fix_available",
+                "type": "boolean"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-findings-5",
+          "type": "map",
+          "inputs": [
+            "in-findings-5"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "workload_security.findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "workload_id",
+                "expr": "workload_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "image_id",
+                "expr": "image_id"
+              },
+              {
+                "column": "runtime",
+                "expr": "runtime"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "cve",
+                "expr": "cve"
+              },
+              {
+                "column": "fix_available",
+                "expr": "fix_available"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-findings-5",
+          "type": "output.table",
+          "inputs": [
+            "map-findings-5"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "workload_security.findings",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

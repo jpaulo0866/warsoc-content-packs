@@ -1,0 +1,78 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-crowdstrike-falcon",
+  "name": "CrowdStrike Falcon detections",
+  "spec": {
+    "title": "CrowdStrike Falcon detections (sample-based)",
+    "vendor": "CrowdStrike",
+    "description": "Fields seen in WarSOC's synthetic CrowdStrike sample (GET /detects/entities/summaries/GET): the objects of its records array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "edr-crowdstrike-falcon",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "records",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "composite_id",
+          "type": "string",
+          "path": "composite_id"
+        },
+        {
+          "name": "device_id",
+          "type": "string",
+          "path": "device_id"
+        },
+        {
+          "name": "max_severity",
+          "type": "string",
+          "path": "max_severity"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "path": "status"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "path": "description"
+        }
+      ]
+    },
+    "example": "{\"composite_id\": \"CS-20001\", \"device_id\": \"END-002\", \"max_severity\": \"3\", \"status\": \"closed\", \"description\": \"Known malicious domain connection\"}",
+    "mappings": [
+      {
+        "table": "warsoc_endpoint_security.es_detection",
+        "assignments": [
+          {
+            "column": "source_detection_id",
+            "expr": "composite_id"
+          },
+          {
+            "column": "severity",
+            "expr": "max_severity"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_endpoint",
+        "assignments": [
+          {
+            "column": "endpoint_id",
+            "expr": "device_id"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

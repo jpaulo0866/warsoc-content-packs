@@ -1,0 +1,4672 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-iam-4",
+  "name": "Dataset views: iam (4 of 4)",
+  "spec": {
+    "title": "Dataset views: iam (4 of 4)",
+    "description": "Derives 10 views of the WarSOC sample dataset schema iam (iam.iam_risk_overview, iam.iam_risk_remediation_queue, iam.iam_risky_accounts, iam.iam_source_health, \u2026) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. It runs daily at 03:30 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-iam-4",
+      "name": "Dataset views: iam (4 of 4)",
+      "nodes": [
+        {
+          "id": "iam_risk_overview-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risk_overview-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((identity_type == \"service\"))"
+          },
+          "inputs": [
+            "iam_risk_overview-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-members-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "identity_id"
+            ],
+            "aggregates": [
+              {
+                "name": "member_rows",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "m5__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "m5__member_rows",
+                "expr": "member_rows"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-members-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-member-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "identity_id",
+                "right": "m5__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-table-1",
+            "iam_risk_overview-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "cond1",
+                "expr": "((risk_level == \"critical\"))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((risk_level == \"high\"))"
+              },
+              {
+                "name": "cond3",
+                "expr": "((((privileged_account_count > 0)) and ((risk_level in (\"critical\", \"high\")))))"
+              },
+              {
+                "name": "cond4",
+                "expr": "((((risk_level in (\"critical\", \"high\"))) and ((m5__member_rows is not null))))"
+              },
+              {
+                "name": "arg5",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "cond6",
+                "expr": "((((overall_risk_score >= 80)) and ((to_date(calculated_at) == to_date(now())))))"
+              },
+              {
+                "name": "cond7",
+                "expr": "((risk_change < 0))"
+              },
+              {
+                "name": "arg8",
+                "expr": "overall_risk_score"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-member-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              },
+              {
+                "name": "agg5",
+                "fn": "sum",
+                "field": "arg5"
+              },
+              {
+                "name": "agg6",
+                "fn": "count",
+                "where": "cond6"
+              },
+              {
+                "name": "agg7",
+                "fn": "count",
+                "where": "cond7"
+              },
+              {
+                "name": "agg8",
+                "fn": "avg",
+                "field": "arg8"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-pre-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "total_identities_assessed",
+                "expr": "agg0"
+              },
+              {
+                "name": "critical_risk_identities",
+                "expr": "agg1"
+              },
+              {
+                "name": "high_risk_identities",
+                "expr": "agg2"
+              },
+              {
+                "name": "privileged_high_risk_identities",
+                "expr": "agg3"
+              },
+              {
+                "name": "risky_service_accounts",
+                "expr": "agg4"
+              },
+              {
+                "name": "critical_resources_reachable",
+                "expr": "agg5"
+              },
+              {
+                "name": "new_critical_identities",
+                "expr": "agg6"
+              },
+              {
+                "name": "improved_identities",
+                "expr": "agg7"
+              },
+              {
+                "name": "average_identity_risk_score",
+                "expr": "agg8"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-aggregate-1"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_risk_overview",
+            "assignments": [
+              {
+                "column": "total_identities_assessed",
+                "expr": "total_identities_assessed"
+              },
+              {
+                "column": "critical_risk_identities",
+                "expr": "critical_risk_identities"
+              },
+              {
+                "column": "high_risk_identities",
+                "expr": "high_risk_identities"
+              },
+              {
+                "column": "privileged_high_risk_identities",
+                "expr": "privileged_high_risk_identities"
+              },
+              {
+                "column": "risky_service_accounts",
+                "expr": "risky_service_accounts"
+              },
+              {
+                "column": "critical_resources_reachable",
+                "expr": "critical_resources_reachable"
+              },
+              {
+                "column": "new_critical_identities",
+                "expr": "new_critical_identities"
+              },
+              {
+                "column": "improved_identities",
+                "expr": "improved_identities"
+              },
+              {
+                "column": "average_identity_risk_score",
+                "expr": "average_identity_risk_score"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_overview-select-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_overview-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_risk_overview-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_risk_overview"
+          },
+          "position": {
+            "x": 3200,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "r__overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "name": "r__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "r__inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "name": "r__governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "name": "r__access_score",
+                "expr": "access_score"
+              },
+              {
+                "name": "r__activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "name": "r__pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "name": "r__active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "name": "r__critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "name": "r__privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "name": "r__critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "r__last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "name": "r__top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "name": "r__previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "name": "r__risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "name": "r__calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_remediation_queue-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "i__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "i__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "i__identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "i__display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "i__email",
+                "expr": "email"
+              },
+              {
+                "name": "i__department",
+                "expr": "department"
+              },
+              {
+                "name": "i__manager",
+                "expr": "manager"
+              },
+              {
+                "name": "i__employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "i__join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "i__termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "i__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "i__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "i__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "i__schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_remediation_queue-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "r__identity_id",
+                "right": "i__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_remediation_queue-prefix-1",
+            "iam_risk_remediation_queue-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "r__identity_id"
+              },
+              {
+                "name": "display_name",
+                "expr": "i__display_name"
+              },
+              {
+                "name": "risk_level",
+                "expr": "r__risk_level"
+              },
+              {
+                "name": "overall_risk_score",
+                "expr": "r__overall_risk_score"
+              },
+              {
+                "name": "risk_change",
+                "expr": "r__risk_change"
+              },
+              {
+                "name": "top_risk_reason",
+                "expr": "r__top_risk_reason"
+              },
+              {
+                "name": "last_risky_activity_at",
+                "expr": "r__last_risky_activity_at"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "if((((lower(i__employment_status) == \"terminated\"))), (\"Disable active accounts and revoke access\"), if((((((r__privileged_account_count > 0)) and ((r__pam_score > 0))))), (\"Review PAM coverage and rotate credentials\"), if((((r__activity_score > 0))), (\"Investigate recent activity and permissions\"), \"Review contributing IAM signals\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_remediation_queue-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_risk_remediation_queue",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "column": "risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "column": "top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "column": "last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_remediation_queue-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risk_remediation_queue-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_risk_remediation_queue-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_risk_remediation_queue"
+          },
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risky_accounts-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_risky_accounts-rank-1",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "account_id"
+            ],
+            "orderBy": [
+              {
+                "field": "observed_at",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "iam_risky_accounts-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risky_accounts-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "name": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "name": "mfa_registered",
+                "expr": "mfa_registered"
+              },
+              {
+                "name": "last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "name": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-rank-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risky_accounts-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "iam_risky_accounts-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risky_accounts-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "name": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "name": "mfa_registered",
+                "expr": "mfa_registered"
+              },
+              {
+                "name": "last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "name": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-filter-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risky_accounts-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_risky_accounts-rank-2",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "identity_id"
+            ],
+            "orderBy": [
+              {
+                "field": "observed_at",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "iam_risky_accounts-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_risky_accounts-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "email",
+                "expr": "email"
+              },
+              {
+                "name": "department",
+                "expr": "department"
+              },
+              {
+                "name": "manager",
+                "expr": "manager"
+              },
+              {
+                "name": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-rank-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risky_accounts-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "iam_risky_accounts-select-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risky_accounts-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "email",
+                "expr": "email"
+              },
+              {
+                "name": "department",
+                "expr": "department"
+              },
+              {
+                "name": "manager",
+                "expr": "manager"
+              },
+              {
+                "name": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-filter-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risky_accounts-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "a__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "a__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "a__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "a__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "a__account_name",
+                "expr": "account_name"
+              },
+              {
+                "name": "a__account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "a__status",
+                "expr": "status"
+              },
+              {
+                "name": "a__is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "name": "a__mfa_registered",
+                "expr": "mfa_registered"
+              },
+              {
+                "name": "a__last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "name": "a__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "a__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "a__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "a__schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "a__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_risky_accounts-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "i__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "i__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "i__identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "i__display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "i__email",
+                "expr": "email"
+              },
+              {
+                "name": "i__department",
+                "expr": "department"
+              },
+              {
+                "name": "i__manager",
+                "expr": "manager"
+              },
+              {
+                "name": "i__employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "i__join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "i__termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "i__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "i__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "i__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "i__schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "i__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-select-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_risky_accounts-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "a__identity_id",
+                "right": "i__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-prefix-1",
+            "iam_risky_accounts-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risky_accounts-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_risky_accounts-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "f__finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "f__rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "name": "f__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "f__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "f__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "f__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "f__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "f__finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "name": "f__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "f__status",
+                "expr": "status"
+              },
+              {
+                "name": "f__title",
+                "expr": "title"
+              },
+              {
+                "name": "f__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "f__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "f__resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "name": "f__resolution_reason",
+                "expr": "resolution_reason"
+              },
+              {
+                "name": "f__recommended_action",
+                "expr": "recommended_action"
+              },
+              {
+                "name": "f__detection_origin",
+                "expr": "detection_origin"
+              },
+              {
+                "name": "f__mfa_original_value",
+                "expr": "mfa_original_value"
+              },
+              {
+                "name": "f__schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "f__finding_category",
+                "expr": "finding_category"
+              },
+              {
+                "name": "f__resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "name": "f__attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "name": "f__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "f__owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "name": "f__due_at",
+                "expr": "due_at"
+              },
+              {
+                "name": "f__verified_at",
+                "expr": "verified_at"
+              },
+              {
+                "name": "f__closed_at",
+                "expr": "closed_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_risky_accounts-join-2",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "a__account_id",
+                "right": "f__account_id"
+              }
+            ],
+            "condition": "(f__status == \"open\")"
+          },
+          "inputs": [
+            "iam_risky_accounts-join-1",
+            "iam_risky_accounts-prefix-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risky_accounts-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "i__identity_id"
+              },
+              {
+                "name": "identity_name",
+                "expr": "i__display_name"
+              },
+              {
+                "name": "identity_type",
+                "expr": "i__identity_type"
+              },
+              {
+                "name": "email",
+                "expr": "i__email"
+              },
+              {
+                "name": "department",
+                "expr": "i__department"
+              },
+              {
+                "name": "manager",
+                "expr": "i__manager"
+              },
+              {
+                "name": "employment_status",
+                "expr": "i__employment_status"
+              },
+              {
+                "name": "join_date",
+                "expr": "i__join_date"
+              },
+              {
+                "name": "termination_date",
+                "expr": "i__termination_date"
+              },
+              {
+                "name": "account_id",
+                "expr": "a__account_id"
+              },
+              {
+                "name": "account_name",
+                "expr": "a__account_name"
+              },
+              {
+                "name": "source_system",
+                "expr": "a__source_system"
+              },
+              {
+                "name": "vendor_record_id",
+                "expr": "a__source_record_id"
+              },
+              {
+                "name": "account_type",
+                "expr": "a__account_type"
+              },
+              {
+                "name": "account_status",
+                "expr": "a__status"
+              },
+              {
+                "name": "is_privileged",
+                "expr": "a__is_privileged"
+              },
+              {
+                "name": "mfa_status",
+                "expr": "if((((a__mfa_registered == true))), (\"confirmed\"), if((((a__mfa_registered == false))), (\"not_registered\"), \"unknown\"))"
+              },
+              {
+                "name": "last_login_at",
+                "expr": "a__last_login_at"
+              },
+              {
+                "name": "last_login_age_days",
+                "expr": "date_diff(\"day\", date_trunc(\"day\", a__last_login_at), date_trunc(\"day\", now()))"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "coalesce(nullif(a__owner_identity_id, \"\"), nullif(i__owner_identity_id, \"\"))"
+              },
+              {
+                "name": "finding_id",
+                "expr": "f__finding_id"
+              },
+              {
+                "name": "finding_type",
+                "expr": "if((((f__finding_type == \"TERMINATED_IDENTITY_ACTIVE\"))), (\"ACTIVE_ACCOUNT_FOR_TERMINATED_IDENTITY\"), f__finding_type)"
+              },
+              {
+                "name": "title",
+                "expr": "f__title"
+              },
+              {
+                "name": "severity",
+                "expr": "lower(f__severity)"
+              },
+              {
+                "name": "finding_status",
+                "expr": "lower(f__status)"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "f__recommended_action"
+              },
+              {
+                "name": "first_seen_at",
+                "expr": "f__first_seen_at"
+              },
+              {
+                "name": "last_seen_at",
+                "expr": "f__last_seen_at"
+              },
+              {
+                "name": "account_created_at",
+                "expr": "a__created_at"
+              },
+              {
+                "name": "last_ingestion_at",
+                "expr": "a__observed_at"
+              },
+              {
+                "name": "data_freshness_hours",
+                "expr": "date_diff(\"hour\", date_trunc(\"hour\", a__observed_at), date_trunc(\"hour\", now()))"
+              },
+              {
+                "name": "correlation_confidence",
+                "expr": "if((((i__identity_id is not null))), (\"high\"), \"low\")"
+              },
+              {
+                "name": "calculated_at",
+                "expr": "now()"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-join-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risky_accounts-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_risky_accounts",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "identity_name",
+                "expr": "identity_name"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "manager",
+                "expr": "manager"
+              },
+              {
+                "column": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "column": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "column": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "vendor_record_id",
+                "expr": "vendor_record_id"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "mfa_status",
+                "expr": "mfa_status"
+              },
+              {
+                "column": "last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "column": "last_login_age_days",
+                "expr": "last_login_age_days"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "finding_status",
+                "expr": "finding_status"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "account_created_at",
+                "expr": "account_created_at"
+              },
+              {
+                "column": "last_ingestion_at",
+                "expr": "last_ingestion_at"
+              },
+              {
+                "column": "data_freshness_hours",
+                "expr": "data_freshness_hours"
+              },
+              {
+                "column": "correlation_confidence",
+                "expr": "correlation_confidence"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risky_accounts-select-5"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_risky_accounts-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_risky_accounts-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_risky_accounts"
+          },
+          "position": {
+            "x": 3200,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_source_health-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_ingestion_runs"
+          },
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_source_health-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_data_quality_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_source_health-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "arg0",
+                "expr": "quality_percentage"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_source_health-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_source_health-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "k0",
+                "expr": "source_system"
+              },
+              {
+                "name": "val",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_source_health-corr-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "rightPrefix": "dc1__",
+            "on": [
+              {
+                "left": "source_system",
+                "right": "k0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-table-1",
+            "iam_source_health-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_source_health-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "dc1__val",
+                "expr": "dc1__val"
+              },
+              {
+                "name": "arg0",
+                "expr": "completed_at"
+              },
+              {
+                "name": "arg1",
+                "expr": "records_received"
+              },
+              {
+                "name": "arg2",
+                "expr": "records_rejected"
+              },
+              {
+                "name": "arg3",
+                "expr": "records_accepted"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-corr-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_source_health-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "source_system",
+              "dc1__val"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "sum",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "sum",
+                "field": "arg2"
+              },
+              {
+                "name": "agg3",
+                "fn": "sum",
+                "field": "arg3"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-pre-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_source_health-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "last_successful_ingestion",
+                "expr": "agg0"
+              },
+              {
+                "name": "freshness_status",
+                "expr": "if((((agg0 < (date_add(now(), -24, \"hour\"))))), (\"stale\"), \"current\")"
+              },
+              {
+                "name": "records_received",
+                "expr": "agg1"
+              },
+              {
+                "name": "records_rejected",
+                "expr": "agg2"
+              },
+              {
+                "name": "rejection_rate",
+                "expr": "((((100.0 * agg2)) / nullif(agg1, 0)))"
+              },
+              {
+                "name": "correlation_rate",
+                "expr": "((((100.0 * agg3)) / nullif(agg1, 0)))"
+              },
+              {
+                "name": "quality_score",
+                "expr": "dc1__val"
+              },
+              {
+                "name": "failed_job_count",
+                "expr": "0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-aggregate-2"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_source_health-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_source_health",
+            "assignments": [
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "last_successful_ingestion",
+                "expr": "last_successful_ingestion"
+              },
+              {
+                "column": "freshness_status",
+                "expr": "freshness_status"
+              },
+              {
+                "column": "records_received",
+                "expr": "records_received"
+              },
+              {
+                "column": "records_rejected",
+                "expr": "records_rejected"
+              },
+              {
+                "column": "rejection_rate",
+                "expr": "rejection_rate"
+              },
+              {
+                "column": "correlation_rate",
+                "expr": "correlation_rate"
+              },
+              {
+                "column": "quality_score",
+                "expr": "quality_score"
+              },
+              {
+                "column": "failed_job_count",
+                "expr": "failed_job_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_source_health-select-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_source_health-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_source_health-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_source_health"
+          },
+          "position": {
+            "x": 2880,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-rank-1",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "identity_id"
+            ],
+            "orderBy": [
+              {
+                "field": "calculated_at",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "iam_top_risky_identities-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "name": "governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "name": "access_score",
+                "expr": "access_score"
+              },
+              {
+                "name": "activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "name": "pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "name": "active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "name": "critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "name": "privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "name": "critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "name": "top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "name": "previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "name": "risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "name": "calculated_at",
+                "expr": "calculated_at"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-rank-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "iam_top_risky_identities-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "name": "governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "name": "access_score",
+                "expr": "access_score"
+              },
+              {
+                "name": "activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "name": "pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "name": "active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "name": "critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "name": "privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "name": "critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "name": "top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "name": "previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "name": "risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "name": "calculated_at",
+                "expr": "calculated_at"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-filter-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "r__overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "name": "r__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "r__inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "name": "r__governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "name": "r__access_score",
+                "expr": "access_score"
+              },
+              {
+                "name": "r__activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "name": "r__pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "name": "r__active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "name": "r__critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "name": "r__privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "name": "r__critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "r__last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "name": "r__top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "name": "r__previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "name": "r__risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "name": "r__calculated_at",
+                "expr": "calculated_at"
+              },
+              {
+                "name": "r__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-rank-2",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "identity_id"
+            ],
+            "orderBy": [
+              {
+                "field": "observed_at",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "iam_top_risky_identities-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "email",
+                "expr": "email"
+              },
+              {
+                "name": "department",
+                "expr": "department"
+              },
+              {
+                "name": "manager",
+                "expr": "manager"
+              },
+              {
+                "name": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-rank-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "iam_top_risky_identities-select-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "email",
+                "expr": "email"
+              },
+              {
+                "name": "department",
+                "expr": "department"
+              },
+              {
+                "name": "manager",
+                "expr": "manager"
+              },
+              {
+                "name": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-filter-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "i__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "i__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "i__identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "i__display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "i__email",
+                "expr": "email"
+              },
+              {
+                "name": "i__department",
+                "expr": "department"
+              },
+              {
+                "name": "i__manager",
+                "expr": "manager"
+              },
+              {
+                "name": "i__employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "i__join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "i__termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "i__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "i__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "i__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "i__schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "i__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-select-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "r__identity_id",
+                "right": "i__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-prefix-1",
+            "iam_top_risky_identities-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-total-1",
+          "type": "aggregate",
+          "config": {
+            "aggregates": [
+              {
+                "name": "n",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-join-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-withtotal-1",
+          "type": "join",
+          "config": {
+            "kind": "cross",
+            "rightPrefix": "tc13__"
+          },
+          "inputs": [
+            "iam_top_risky_identities-join-1",
+            "iam_top_risky_identities-total-1"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "r__identity_id"
+              },
+              {
+                "name": "overall_risk_score",
+                "expr": "r__overall_risk_score"
+              },
+              {
+                "name": "risk_level",
+                "expr": "r__risk_level"
+              },
+              {
+                "name": "inventory_score",
+                "expr": "r__inventory_score"
+              },
+              {
+                "name": "governance_score",
+                "expr": "r__governance_score"
+              },
+              {
+                "name": "access_score",
+                "expr": "r__access_score"
+              },
+              {
+                "name": "activity_score",
+                "expr": "r__activity_score"
+              },
+              {
+                "name": "pam_score",
+                "expr": "r__pam_score"
+              },
+              {
+                "name": "active_signal_count",
+                "expr": "r__active_signal_count"
+              },
+              {
+                "name": "critical_signal_count",
+                "expr": "r__critical_signal_count"
+              },
+              {
+                "name": "privileged_account_count",
+                "expr": "r__privileged_account_count"
+              },
+              {
+                "name": "critical_resource_count",
+                "expr": "r__critical_resource_count"
+              },
+              {
+                "name": "last_risky_activity_at",
+                "expr": "r__last_risky_activity_at"
+              },
+              {
+                "name": "top_risk_reason",
+                "expr": "r__top_risk_reason"
+              },
+              {
+                "name": "previous_risk_score",
+                "expr": "r__previous_risk_score"
+              },
+              {
+                "name": "risk_change",
+                "expr": "r__risk_change"
+              },
+              {
+                "name": "calculated_at",
+                "expr": "r__calculated_at"
+              },
+              {
+                "name": "rn",
+                "expr": "r__rn"
+              },
+              {
+                "name": "display_name",
+                "expr": "i__display_name"
+              },
+              {
+                "name": "identity_type",
+                "expr": "i__identity_type"
+              },
+              {
+                "name": "department",
+                "expr": "i__department"
+              },
+              {
+                "name": "u_total_count",
+                "expr": "tc13__n"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-withtotal-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_top_risky_identities",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "column": "governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "column": "access_score",
+                "expr": "access_score"
+              },
+              {
+                "column": "activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "column": "pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "column": "active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "column": "critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "column": "privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "column": "critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "column": "last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "column": "top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "column": "previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "column": "risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              },
+              {
+                "column": "rn",
+                "expr": "rn"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_top_risky_identities-select-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_top_risky_identities-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_top_risky_identities-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_top_risky_identities"
+          },
+          "position": {
+            "x": 3520,
+            "y": 0
+          }
+        },
+        {
+          "id": "pam_account_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_privileged_accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1210
+          }
+        },
+        {
+          "id": "pam_account_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "platform_type",
+                "expr": "platform_type"
+              },
+              {
+                "name": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "name": "environment",
+                "expr": "environment"
+              },
+              {
+                "name": "g4",
+                "expr": "to_string(managed_by_pam)"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_account_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 990
+          }
+        },
+        {
+          "id": "pam_account_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "account_type",
+              "platform_type",
+              "target_system",
+              "environment",
+              "g4",
+              "source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_account_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 770
+          }
+        },
+        {
+          "id": "pam_account_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "platform_type",
+                "expr": "platform_type"
+              },
+              {
+                "name": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "name": "environment",
+                "expr": "environment"
+              },
+              {
+                "name": "management_status",
+                "expr": "g4"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "account_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_account_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 770
+          }
+        },
+        {
+          "id": "pam_account_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.pam_account_summary",
+            "assignments": [
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "platform_type",
+                "expr": "platform_type"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "management_status",
+                "expr": "management_status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "account_count",
+                "expr": "account_count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_account_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 770
+          }
+        },
+        {
+          "id": "pam_account_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "pam_account_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.pam_account_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 770
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_credentials"
+          },
+          "position": {
+            "x": 0,
+            "y": 1320
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "credential_type",
+                "expr": "credential_type"
+              },
+              {
+                "name": "management_status",
+                "expr": "management_status"
+              },
+              {
+                "name": "rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "name": "verification_status",
+                "expr": "verification_status"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_credential_health_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1100
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "credential_type",
+              "management_status",
+              "rotation_status",
+              "verification_status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_credential_health_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 880
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "credential_type",
+                "expr": "credential_type"
+              },
+              {
+                "name": "management_status",
+                "expr": "management_status"
+              },
+              {
+                "name": "rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "name": "verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "name": "credential_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_credential_health_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 880
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.pam_credential_health_summary",
+            "assignments": [
+              {
+                "column": "credential_type",
+                "expr": "credential_type"
+              },
+              {
+                "column": "management_status",
+                "expr": "management_status"
+              },
+              {
+                "column": "rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "column": "verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "column": "credential_count",
+                "expr": "credential_count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_credential_health_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 880
+          }
+        },
+        {
+          "id": "pam_credential_health_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "pam_credential_health_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.pam_credential_health_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 880
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_privileged_accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1430
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_credentials"
+          },
+          "position": {
+            "x": 0,
+            "y": 1540
+          }
+        },
+        {
+          "id": "pam_overview_summary-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((rotation_status == \"overdue\"))"
+          },
+          "inputs": [
+            "pam_overview_summary-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1210
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 990
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 990
+          }
+        },
+        {
+          "id": "pam_overview_summary-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 990
+          }
+        },
+        {
+          "id": "pam_overview_summary-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "pam_overview_summary-table-1",
+            "pam_overview_summary-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 990
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_credentials"
+          },
+          "position": {
+            "x": 0,
+            "y": 1650
+          }
+        },
+        {
+          "id": "pam_overview_summary-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((rotation_status == \"failed\"))"
+          },
+          "inputs": [
+            "pam_overview_summary-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1320
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1100
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1100
+          }
+        },
+        {
+          "id": "pam_overview_summary-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1100
+          }
+        },
+        {
+          "id": "pam_overview_summary-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "pam_overview_summary-scalar-1",
+            "pam_overview_summary-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 440
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_sessions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1760
+          }
+        },
+        {
+          "id": "pam_overview_summary-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((session_end_at is null))"
+          },
+          "inputs": [
+            "pam_overview_summary-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1430
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1210
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1210
+          }
+        },
+        {
+          "id": "pam_overview_summary-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq2__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1210
+          }
+        },
+        {
+          "id": "pam_overview_summary-scalar-3",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "pam_overview_summary-scalar-2",
+            "pam_overview_summary-prefix-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 440
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_sessions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1870
+          }
+        },
+        {
+          "id": "pam_overview_summary-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((not was_approved))"
+          },
+          "inputs": [
+            "pam_overview_summary-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1540
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1320
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1320
+          }
+        },
+        {
+          "id": "pam_overview_summary-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq3__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1320
+          }
+        },
+        {
+          "id": "pam_overview_summary-scalar-4",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "pam_overview_summary-scalar-3",
+            "pam_overview_summary-prefix-4"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 440
+          }
+        },
+        {
+          "id": "pam_overview_summary-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_sessions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1980
+          }
+        },
+        {
+          "id": "pam_overview_summary-filter-5",
+          "type": "filter",
+          "config": {
+            "condition": "((not was_recorded))"
+          },
+          "inputs": [
+            "pam_overview_summary-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1650
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-filter-5"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1430
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-5"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1430
+          }
+        },
+        {
+          "id": "pam_overview_summary-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq4__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-5"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1430
+          }
+        },
+        {
+          "id": "pam_overview_summary-scalar-5",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "pam_overview_summary-scalar-4",
+            "pam_overview_summary-prefix-5"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 440
+          }
+        },
+        {
+          "id": "pam_overview_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sq1__col0",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "sq2__col0",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "sq3__col0",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "sq4__col0",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "cond1",
+                "expr": "managed_by_pam"
+              },
+              {
+                "name": "cond2",
+                "expr": "((not managed_by_pam))"
+              },
+              {
+                "name": "cond3",
+                "expr": "is_shared"
+              },
+              {
+                "name": "cond4",
+                "expr": "is_emergency"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-scalar-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 330
+          }
+        },
+        {
+          "id": "pam_overview_summary-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0",
+              "sq1__col0",
+              "sq2__col0",
+              "sq3__col0",
+              "sq4__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-pre-1"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 110
+          }
+        },
+        {
+          "id": "pam_overview_summary-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "total_privileged_accounts",
+                "expr": "agg0"
+              },
+              {
+                "name": "pam_managed_accounts",
+                "expr": "agg1"
+              },
+              {
+                "name": "unmanaged_privileged_accounts",
+                "expr": "agg2"
+              },
+              {
+                "name": "shared_privileged_accounts",
+                "expr": "agg3"
+              },
+              {
+                "name": "emergency_accounts",
+                "expr": "agg4"
+              },
+              {
+                "name": "overdue_rotations",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "failed_rotations",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "active_privileged_sessions",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "unapproved_sessions",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "unrecorded_sessions",
+                "expr": "sq4__col0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-aggregate-6"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 0
+          }
+        },
+        {
+          "id": "pam_overview_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.pam_overview_summary",
+            "assignments": [
+              {
+                "column": "total_privileged_accounts",
+                "expr": "total_privileged_accounts"
+              },
+              {
+                "column": "pam_managed_accounts",
+                "expr": "pam_managed_accounts"
+              },
+              {
+                "column": "unmanaged_privileged_accounts",
+                "expr": "unmanaged_privileged_accounts"
+              },
+              {
+                "column": "shared_privileged_accounts",
+                "expr": "shared_privileged_accounts"
+              },
+              {
+                "column": "emergency_accounts",
+                "expr": "emergency_accounts"
+              },
+              {
+                "column": "overdue_rotations",
+                "expr": "overdue_rotations"
+              },
+              {
+                "column": "failed_rotations",
+                "expr": "failed_rotations"
+              },
+              {
+                "column": "active_privileged_sessions",
+                "expr": "active_privileged_sessions"
+              },
+              {
+                "column": "unapproved_sessions",
+                "expr": "unapproved_sessions"
+              },
+              {
+                "column": "unrecorded_sessions",
+                "expr": "unrecorded_sessions"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_overview_summary-select-6"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 0
+          }
+        },
+        {
+          "id": "pam_overview_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "pam_overview_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.pam_overview_summary"
+          },
+          "position": {
+            "x": 4480,
+            "y": 0
+          }
+        },
+        {
+          "id": "pam_risk_queue-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_privileged_accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 2090
+          }
+        },
+        {
+          "id": "pam_risk_queue-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "p__privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "name": "p__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "p__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "p__account_name",
+                "expr": "account_name"
+              },
+              {
+                "name": "p__account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "p__target_system",
+                "expr": "target_system"
+              },
+              {
+                "name": "p__platform_type",
+                "expr": "platform_type"
+              },
+              {
+                "name": "p__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "p__managed_by_pam",
+                "expr": "managed_by_pam"
+              },
+              {
+                "name": "p__vault_id",
+                "expr": "vault_id"
+              },
+              {
+                "name": "p__credential_id",
+                "expr": "credential_id"
+              },
+              {
+                "name": "p__is_shared",
+                "expr": "is_shared"
+              },
+              {
+                "name": "p__is_emergency",
+                "expr": "is_emergency"
+              },
+              {
+                "name": "p__status",
+                "expr": "status"
+              },
+              {
+                "name": "p__last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "name": "p__source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1760
+          }
+        },
+        {
+          "id": "pam_risk_queue-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_credentials"
+          },
+          "position": {
+            "x": 0,
+            "y": 2200
+          }
+        },
+        {
+          "id": "pam_risk_queue-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__credential_id",
+                "expr": "credential_id"
+              },
+              {
+                "name": "c__privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "name": "c__credential_type",
+                "expr": "credential_type"
+              },
+              {
+                "name": "c__management_status",
+                "expr": "management_status"
+              },
+              {
+                "name": "c__rotation_enabled",
+                "expr": "rotation_enabled"
+              },
+              {
+                "name": "c__last_rotated_at",
+                "expr": "last_rotated_at"
+              },
+              {
+                "name": "c__next_rotation_due_at",
+                "expr": "next_rotation_due_at"
+              },
+              {
+                "name": "c__rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "name": "c__rotation_frequency_days",
+                "expr": "rotation_frequency_days"
+              },
+              {
+                "name": "c__last_verification_at",
+                "expr": "last_verification_at"
+              },
+              {
+                "name": "c__verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "name": "c__checkout_required",
+                "expr": "checkout_required"
+              },
+              {
+                "name": "c__source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1870
+          }
+        },
+        {
+          "id": "pam_risk_queue-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "p__privileged_account_id",
+                "right": "c__privileged_account_id"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-prefix-1",
+            "pam_risk_queue-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1540
+          }
+        },
+        {
+          "id": "pam_risk_queue-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_sessions"
+          },
+          "position": {
+            "x": 0,
+            "y": 2310
+          }
+        },
+        {
+          "id": "pam_risk_queue-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "s__pam_session_id",
+                "expr": "pam_session_id"
+              },
+              {
+                "name": "s__pam_request_id",
+                "expr": "pam_request_id"
+              },
+              {
+                "name": "s__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "s__privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "name": "s__target_system",
+                "expr": "target_system"
+              },
+              {
+                "name": "s__session_start_at",
+                "expr": "session_start_at"
+              },
+              {
+                "name": "s__session_end_at",
+                "expr": "session_end_at"
+              },
+              {
+                "name": "s__session_duration_seconds",
+                "expr": "session_duration_seconds"
+              },
+              {
+                "name": "s__source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "name": "s__device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "name": "s__protocol",
+                "expr": "protocol"
+              },
+              {
+                "name": "s__mfa_used",
+                "expr": "mfa_used"
+              },
+              {
+                "name": "s__was_approved",
+                "expr": "was_approved"
+              },
+              {
+                "name": "s__was_monitored",
+                "expr": "was_monitored"
+              },
+              {
+                "name": "s__was_recorded",
+                "expr": "was_recorded"
+              },
+              {
+                "name": "s__recording_reference",
+                "expr": "recording_reference"
+              },
+              {
+                "name": "s__command_risk_level",
+                "expr": "command_risk_level"
+              },
+              {
+                "name": "s__session_result",
+                "expr": "session_result"
+              },
+              {
+                "name": "s__source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1980
+          }
+        },
+        {
+          "id": "pam_risk_queue-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "p__privileged_account_id",
+                "right": "s__privileged_account_id"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-join-1",
+            "pam_risk_queue-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1540
+          }
+        },
+        {
+          "id": "pam_risk_queue-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "privileged_account_id",
+                "expr": "p__privileged_account_id"
+              },
+              {
+                "name": "account_name",
+                "expr": "p__account_name"
+              },
+              {
+                "name": "account_type",
+                "expr": "p__account_type"
+              },
+              {
+                "name": "target_system",
+                "expr": "p__target_system"
+              },
+              {
+                "name": "environment",
+                "expr": "p__environment"
+              },
+              {
+                "name": "source_system",
+                "expr": "p__source_system"
+              },
+              {
+                "name": "severity",
+                "expr": "if((((not p__managed_by_pam))), (\"critical\"), if((((c__rotation_status in (\"overdue\", \"failed\")))), (\"high\"), if((((((not s__was_approved)) or ((not s__mfa_used))))), (\"critical\"), \"medium\")))"
+              },
+              {
+                "name": "finding",
+                "expr": "if((((not p__managed_by_pam))), (\"Privileged account is not managed by PAM\"), if((((c__rotation_status == \"overdue\"))), (\"Credential rotation is overdue\"), if((((c__rotation_status == \"failed\"))), (\"Credential rotation failed\"), if((((not s__was_approved))), (\"Privileged session was not approved\"), if((((not s__mfa_used))), (\"Privileged session occurred without MFA\"), \"Review privileged access\")))))"
+              },
+              {
+                "name": "identity_id",
+                "expr": "p__identity_id"
+              },
+              {
+                "name": "session_start_at",
+                "expr": "s__session_start_at"
+              },
+              {
+                "name": "was_approved",
+                "expr": "s__was_approved"
+              },
+              {
+                "name": "mfa_used",
+                "expr": "s__mfa_used"
+              },
+              {
+                "name": "was_recorded",
+                "expr": "s__was_recorded"
+              },
+              {
+                "name": "rotation_status",
+                "expr": "c__rotation_status"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Review and remediate privileged access\""
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-join-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1540
+          }
+        },
+        {
+          "id": "pam_risk_queue-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.pam_risk_queue",
+            "assignments": [
+              {
+                "column": "privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "finding",
+                "expr": "finding"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "session_start_at",
+                "expr": "session_start_at"
+              },
+              {
+                "column": "was_approved",
+                "expr": "was_approved"
+              },
+              {
+                "column": "mfa_used",
+                "expr": "mfa_used"
+              },
+              {
+                "column": "was_recorded",
+                "expr": "was_recorded"
+              },
+              {
+                "column": "rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_risk_queue-select-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1100
+          }
+        },
+        {
+          "id": "pam_risk_queue-out",
+          "type": "output.table",
+          "inputs": [
+            "pam_risk_queue-map-1"
+          ],
+          "config": {
+            "table": "iam.pam_risk_queue"
+          },
+          "position": {
+            "x": 1920,
+            "y": 550
+          }
+        },
+        {
+          "id": "pam_session_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_sessions"
+          },
+          "position": {
+            "x": 0,
+            "y": 2420
+          }
+        },
+        {
+          "id": "pam_session_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "g0",
+                "expr": "date_trunc(\"day\", session_start_at)"
+              },
+              {
+                "name": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "name": "g2",
+                "expr": "to_string(was_approved)"
+              },
+              {
+                "name": "g3",
+                "expr": "to_string(mfa_used)"
+              },
+              {
+                "name": "g4",
+                "expr": "to_string(was_recorded)"
+              },
+              {
+                "name": "device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "name": "session_result",
+                "expr": "session_result"
+              },
+              {
+                "name": "target_system",
+                "expr": "target_system"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_session_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2090
+          }
+        },
+        {
+          "id": "pam_session_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "g0",
+              "protocol",
+              "g2",
+              "g3",
+              "g4",
+              "device_trust",
+              "session_result",
+              "target_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_session_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1650
+          }
+        },
+        {
+          "id": "pam_session_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "session_date",
+                "expr": "g0"
+              },
+              {
+                "name": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "name": "approval_status",
+                "expr": "g2"
+              },
+              {
+                "name": "mfa_status",
+                "expr": "g3"
+              },
+              {
+                "name": "recording_status",
+                "expr": "g4"
+              },
+              {
+                "name": "device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "name": "session_result",
+                "expr": "session_result"
+              },
+              {
+                "name": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "name": "session_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_session_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1650
+          }
+        },
+        {
+          "id": "pam_session_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.pam_session_summary",
+            "assignments": [
+              {
+                "column": "session_date",
+                "expr": "to_date(session_date)"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "mfa_status",
+                "expr": "mfa_status"
+              },
+              {
+                "column": "recording_status",
+                "expr": "recording_status"
+              },
+              {
+                "column": "device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "column": "session_result",
+                "expr": "session_result"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "session_count",
+                "expr": "session_count"
+              }
+            ]
+          },
+          "inputs": [
+            "pam_session_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1650
+          }
+        },
+        {
+          "id": "pam_session_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "pam_session_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.pam_session_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 1210
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "03:30"
+      }
+    }
+  }
+}

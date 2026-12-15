@@ -1,0 +1,275 @@
+{
+  "kind": "SourceSchema",
+  "id": "aws-alb-access-logs",
+  "name": "AWS Application Load Balancer access logs",
+  "spec": {
+    "title": "AWS Application Load Balancer access logs",
+    "vendor": "AWS",
+    "description": "Space-separated access log entries with quoted request, agent and host fields, one per line. The pattern reads the fields up to domain_name; later fields are ignored.",
+    "sourceTypes": [
+      "aws.elb.access-logs",
+      "aws.s3.bucket",
+      "aws.s3.log-prefix"
+    ],
+    "integration": "aws-alb-access-logs",
+    "basis": "documented",
+    "reference": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html",
+    "container": "lines",
+    "parse": {
+      "format": "regex",
+      "pattern": "^(?P<type>\\S+) (?P<time>\\S+) (?P<elb>\\S+) (?P<client_ip>[^ :]+):(?P<client_port>\\d+) (?P<target>\\S+) (?P<request_processing_time>\\S+) (?P<target_processing_time>\\S+) (?P<response_processing_time>\\S+) (?P<elb_status_code>\\S+) (?P<target_status_code>\\S+) (?P<received_bytes>\\d+) (?P<sent_bytes>\\d+) \"(?P<method>\\S+) (?P<url>\\S+) (?P<http_version>[^\"]*)\" \"(?P<user_agent>[^\"]*)\" (?P<ssl_cipher>\\S+) (?P<ssl_protocol>\\S+) (?P<target_group_arn>\\S+) \"(?P<trace_id>[^\"]*)\" \"(?P<domain_name>[^\"]*)\"",
+      "columns": [
+        {
+          "name": "time",
+          "type": "timestamp"
+        },
+        {
+          "name": "client_port",
+          "type": "bigint"
+        },
+        {
+          "name": "request_processing_time",
+          "type": "double"
+        },
+        {
+          "name": "target_processing_time",
+          "type": "double"
+        },
+        {
+          "name": "response_processing_time",
+          "type": "double"
+        },
+        {
+          "name": "elb_status_code",
+          "type": "bigint"
+        },
+        {
+          "name": "target_status_code",
+          "type": "bigint"
+        },
+        {
+          "name": "received_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "sent_bytes",
+          "type": "bigint"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "type",
+        "description": "Request type: http, https, h2, grpcs, ws or wss."
+      },
+      {
+        "name": "time",
+        "description": "When the load balancer answered (UTC)."
+      },
+      {
+        "name": "elb",
+        "description": "Load balancer resource ID (app/name/id)."
+      },
+      {
+        "name": "client_ip",
+        "description": "Client address."
+      },
+      {
+        "name": "client_port",
+        "description": "Client port."
+      },
+      {
+        "name": "target",
+        "description": "Target address:port, or - when no target answered."
+      },
+      {
+        "name": "request_processing_time",
+        "description": "Seconds from receiving the request to sending it to a target (-1 if none)."
+      },
+      {
+        "name": "target_processing_time",
+        "description": "Seconds the target took to start answering (-1 if none)."
+      },
+      {
+        "name": "response_processing_time",
+        "description": "Seconds to send the response to the client (-1 if none)."
+      },
+      {
+        "name": "elb_status_code",
+        "description": "Status code the load balancer returned."
+      },
+      {
+        "name": "target_status_code",
+        "description": "Status code the target returned."
+      },
+      {
+        "name": "received_bytes",
+        "description": "Bytes received from the client."
+      },
+      {
+        "name": "sent_bytes",
+        "description": "Bytes sent to the client."
+      },
+      {
+        "name": "method",
+        "description": "HTTP method."
+      },
+      {
+        "name": "url",
+        "description": "Full request URL with scheme, host and port."
+      },
+      {
+        "name": "http_version",
+        "description": "HTTP version."
+      },
+      {
+        "name": "user_agent",
+        "description": "Client's User-Agent."
+      },
+      {
+        "name": "ssl_cipher",
+        "description": "TLS cipher (- for plain HTTP)."
+      },
+      {
+        "name": "ssl_protocol",
+        "description": "TLS protocol (- for plain HTTP)."
+      },
+      {
+        "name": "target_group_arn",
+        "description": "Target group of the target."
+      },
+      {
+        "name": "trace_id",
+        "description": "X-Amzn-Trace-Id of the request."
+      },
+      {
+        "name": "domain_name",
+        "description": "SNI host name of the TLS connection."
+      }
+    ],
+    "example": "https 2026-11-12T08:15:30.123456Z app/web-prod/50dc6c495c0c9188 198.51.100.23:51234 10.0.2.15:8080 0.001 0.042 0.000 200 200 312 1840 \"GET https://shop.example.com:443/cart?item=42 HTTP/1.1\" \"Mozilla/5.0 (X11; Linux x86_64)\" ECDHE-RSA-AES128-GCM-SHA256 TLSv1.2 arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/web/6d0ecf831eec9f09 \"Root=1-67333a12-0123456789abcdef01234567\" \"shop.example.com\" \"arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012\" 0 2026-11-12T08:15:30.080000Z \"forward\" \"-\" \"-\" \"10.0.2.15:8080\" \"200\" \"-\" \"-\" TID_1234",
+    "mappings": [
+      {
+        "table": "network_security.ns_http_events",
+        "assignments": [
+          {
+            "column": "http_event_id",
+            "expr": "concat(elb, \"-\", trace_id)"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "event_time",
+            "expr": "time"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"Application Load Balancer\""
+          },
+          {
+            "column": "source_event_id",
+            "expr": "trace_id"
+          },
+          {
+            "column": "load_balancer_id",
+            "expr": "elb"
+          },
+          {
+            "column": "load_balancer_name",
+            "expr": "split_part(elb, \"/\", 2)"
+          },
+          {
+            "column": "target_group_id",
+            "expr": "target_group_arn"
+          },
+          {
+            "column": "target_id",
+            "expr": "target"
+          },
+          {
+            "column": "src_ip",
+            "expr": "client_ip"
+          },
+          {
+            "column": "src_port",
+            "expr": "client_port"
+          },
+          {
+            "column": "http_method",
+            "expr": "method"
+          },
+          {
+            "column": "scheme",
+            "expr": "split_part(url, \":\", 1)"
+          },
+          {
+            "column": "host",
+            "expr": "domain_name"
+          },
+          {
+            "column": "uri",
+            "expr": "regex_extract(url, \"^[a-z]+://[^/]+([^?]*)\", 1)"
+          },
+          {
+            "column": "query_string",
+            "expr": "regex_extract(url, \"\\\\?(.*)$\", 1)"
+          },
+          {
+            "column": "http_version",
+            "expr": "http_version"
+          },
+          {
+            "column": "user_agent",
+            "expr": "user_agent"
+          },
+          {
+            "column": "response_code",
+            "expr": "elb_status_code"
+          },
+          {
+            "column": "target_response_code",
+            "expr": "target_status_code"
+          },
+          {
+            "column": "request_processing_time",
+            "expr": "request_processing_time"
+          },
+          {
+            "column": "target_processing_time",
+            "expr": "target_processing_time"
+          },
+          {
+            "column": "response_processing_time",
+            "expr": "response_processing_time"
+          },
+          {
+            "column": "received_bytes",
+            "expr": "received_bytes"
+          },
+          {
+            "column": "sent_bytes",
+            "expr": "sent_bytes"
+          },
+          {
+            "column": "tls_cipher",
+            "expr": "ssl_cipher"
+          },
+          {
+            "column": "tls_protocol",
+            "expr": "ssl_protocol"
+          },
+          {
+            "column": "trace_id",
+            "expr": "trace_id"
+          }
+        ]
+      }
+    ]
+  }
+}

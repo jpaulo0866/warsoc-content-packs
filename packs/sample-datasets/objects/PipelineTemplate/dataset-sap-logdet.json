@@ -1,0 +1,960 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-logdet",
+  "name": "Dataset: SAP LogDetections (SAP logfiles)",
+  "spec": {
+    "title": "Dataset: SAP LogDetections (SAP logfiles)",
+    "description": "Loads the WarSOC sample dataset SAP LogDetections (SAP logfiles) (6 tables: warsoc_sap_logdet.canonical_event_schema, warsoc_sap_logdet.detection_ground_truth, warsoc_sap_logdet.file_manifest, warsoc_sap_logdet.log_source_catalog, warsoc_sap_logdet.sid_inventory, warsoc_sap_logdet.warsoc_sap_events) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-logdet",
+      "name": "Dataset: SAP LogDetections (SAP logfiles)",
+      "nodes": [
+        {
+          "id": "in-canonical_event_schema",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/canonical_event_schema/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "column_name",
+                "type": "string"
+              },
+              {
+                "name": "databricks_type",
+                "type": "string"
+              },
+              {
+                "name": "nullable",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-canonical_event_schema",
+          "type": "map",
+          "inputs": [
+            "in-canonical_event_schema"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.canonical_event_schema",
+            "assignments": [
+              {
+                "column": "column_name",
+                "expr": "column_name"
+              },
+              {
+                "column": "databricks_type",
+                "expr": "databricks_type"
+              },
+              {
+                "column": "nullable",
+                "expr": "nullable"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-canonical_event_schema",
+          "type": "output.table",
+          "inputs": [
+            "map-canonical_event_schema"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.canonical_event_schema",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-detection_ground_truth",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/detection_ground_truth/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ground_truth_id",
+                "type": "string"
+              },
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "sid",
+                "type": "string"
+              },
+              {
+                "name": "source_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_title",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "raw_file",
+                "type": "string"
+              },
+              {
+                "name": "raw_line_number",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-detection_ground_truth",
+          "type": "map",
+          "inputs": [
+            "in-detection_ground_truth"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.detection_ground_truth",
+            "assignments": [
+              {
+                "column": "ground_truth_id",
+                "expr": "ground_truth_id"
+              },
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "sid",
+                "expr": "sid"
+              },
+              {
+                "column": "source_id",
+                "expr": "source_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "detection_title",
+                "expr": "detection_title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "raw_file",
+                "expr": "raw_file"
+              },
+              {
+                "column": "raw_line_number",
+                "expr": "raw_line_number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-detection_ground_truth",
+          "type": "output.table",
+          "inputs": [
+            "map-detection_ground_truth"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.detection_ground_truth",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-file_manifest",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/file_manifest/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sid",
+                "type": "string"
+              },
+              {
+                "name": "source_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_component",
+                "type": "string"
+              },
+              {
+                "name": "logical_path_or_parameter",
+                "type": "string"
+              },
+              {
+                "name": "relative_file",
+                "type": "string"
+              },
+              {
+                "name": "format",
+                "type": "string"
+              },
+              {
+                "name": "record_count",
+                "type": "bigint"
+              },
+              {
+                "name": "first_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "size_bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "sha256",
+                "type": "string"
+              },
+              {
+                "name": "detection_modules",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-file_manifest",
+          "type": "map",
+          "inputs": [
+            "in-file_manifest"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.file_manifest",
+            "assignments": [
+              {
+                "column": "sid",
+                "expr": "sid"
+              },
+              {
+                "column": "source_id",
+                "expr": "source_id"
+              },
+              {
+                "column": "sap_component",
+                "expr": "sap_component"
+              },
+              {
+                "column": "logical_path_or_parameter",
+                "expr": "logical_path_or_parameter"
+              },
+              {
+                "column": "relative_file",
+                "expr": "relative_file"
+              },
+              {
+                "column": "format",
+                "expr": "format"
+              },
+              {
+                "column": "record_count",
+                "expr": "record_count"
+              },
+              {
+                "column": "first_event_time",
+                "expr": "first_event_time"
+              },
+              {
+                "column": "last_event_time",
+                "expr": "last_event_time"
+              },
+              {
+                "column": "size_bytes",
+                "expr": "size_bytes"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "detection_modules",
+                "expr": "detection_modules"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-file_manifest",
+          "type": "output.table",
+          "inputs": [
+            "map-file_manifest"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.file_manifest",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-log_source_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/log_source_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "source_id",
+                "type": "string"
+              },
+              {
+                "name": "sap_component",
+                "type": "string"
+              },
+              {
+                "name": "logical_path_or_parameter",
+                "type": "string"
+              },
+              {
+                "name": "raw_filename",
+                "type": "string"
+              },
+              {
+                "name": "raw_format",
+                "type": "string"
+              },
+              {
+                "name": "records_per_sid",
+                "type": "string"
+              },
+              {
+                "name": "detection_modules",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-log_source_catalog",
+          "type": "map",
+          "inputs": [
+            "in-log_source_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.log_source_catalog",
+            "assignments": [
+              {
+                "column": "source_id",
+                "expr": "source_id"
+              },
+              {
+                "column": "sap_component",
+                "expr": "sap_component"
+              },
+              {
+                "column": "logical_path_or_parameter",
+                "expr": "logical_path_or_parameter"
+              },
+              {
+                "column": "raw_filename",
+                "expr": "raw_filename"
+              },
+              {
+                "column": "raw_format",
+                "expr": "raw_format"
+              },
+              {
+                "column": "records_per_sid",
+                "expr": "records_per_sid"
+              },
+              {
+                "column": "detection_modules",
+                "expr": "detection_modules"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-log_source_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-log_source_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.log_source_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sid_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/sid_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "sid",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "timezone",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "abap_hosts",
+                "type": "string"
+              },
+              {
+                "name": "ascs_host",
+                "type": "string"
+              },
+              {
+                "name": "hana_host",
+                "type": "string"
+              },
+              {
+                "name": "java_host",
+                "type": "string"
+              },
+              {
+                "name": "webdisp_host",
+                "type": "string"
+              },
+              {
+                "name": "components",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sid_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sid_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.sid_inventory",
+            "assignments": [
+              {
+                "column": "sid",
+                "expr": "sid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "timezone",
+                "expr": "timezone"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "abap_hosts",
+                "expr": "abap_hosts"
+              },
+              {
+                "column": "ascs_host",
+                "expr": "ascs_host"
+              },
+              {
+                "column": "hana_host",
+                "expr": "hana_host"
+              },
+              {
+                "column": "java_host",
+                "expr": "java_host"
+              },
+              {
+                "column": "webdisp_host",
+                "expr": "webdisp_host"
+              },
+              {
+                "column": "components",
+                "expr": "components"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sid_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sid_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.sid_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-warsoc_sap_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_sap_logdet/warsoc_sap_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "ingest_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "customer_id",
+                "type": "string"
+              },
+              {
+                "name": "sid",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "host",
+                "type": "string"
+              },
+              {
+                "name": "instance",
+                "type": "string"
+              },
+              {
+                "name": "sap_component",
+                "type": "string"
+              },
+              {
+                "name": "source_id",
+                "type": "string"
+              },
+              {
+                "name": "source_type",
+                "type": "string"
+              },
+              {
+                "name": "event_category",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "outcome",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "sap_client",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "src_ip",
+                "type": "string"
+              },
+              {
+                "name": "src_port",
+                "type": "bigint"
+              },
+              {
+                "name": "dst_ip",
+                "type": "string"
+              },
+              {
+                "name": "dst_port",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "transaction_code",
+                "type": "string"
+              },
+              {
+                "name": "program",
+                "type": "string"
+              },
+              {
+                "name": "object_name",
+                "type": "string"
+              },
+              {
+                "name": "http_method",
+                "type": "string"
+              },
+              {
+                "name": "http_path",
+                "type": "string"
+              },
+              {
+                "name": "http_status",
+                "type": "bigint"
+              },
+              {
+                "name": "domain",
+                "type": "string"
+              },
+              {
+                "name": "bytes_in",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_out",
+                "type": "bigint"
+              },
+              {
+                "name": "country",
+                "type": "string"
+              },
+              {
+                "name": "message",
+                "type": "string"
+              },
+              {
+                "name": "raw_file",
+                "type": "string"
+              },
+              {
+                "name": "raw_line_number",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-warsoc_sap_events",
+          "type": "map",
+          "inputs": [
+            "in-warsoc_sap_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.warsoc_sap_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "ingest_time",
+                "expr": "ingest_time"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "sid",
+                "expr": "sid"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "host",
+                "expr": "host"
+              },
+              {
+                "column": "instance",
+                "expr": "instance"
+              },
+              {
+                "column": "sap_component",
+                "expr": "sap_component"
+              },
+              {
+                "column": "source_id",
+                "expr": "source_id"
+              },
+              {
+                "column": "source_type",
+                "expr": "source_type"
+              },
+              {
+                "column": "event_category",
+                "expr": "event_category"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "outcome",
+                "expr": "outcome"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "sap_client",
+                "expr": "sap_client"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "column": "src_port",
+                "expr": "src_port"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "transaction_code",
+                "expr": "transaction_code"
+              },
+              {
+                "column": "program",
+                "expr": "program"
+              },
+              {
+                "column": "object_name",
+                "expr": "object_name"
+              },
+              {
+                "column": "http_method",
+                "expr": "http_method"
+              },
+              {
+                "column": "http_path",
+                "expr": "http_path"
+              },
+              {
+                "column": "http_status",
+                "expr": "http_status"
+              },
+              {
+                "column": "domain",
+                "expr": "domain"
+              },
+              {
+                "column": "bytes_in",
+                "expr": "bytes_in"
+              },
+              {
+                "column": "bytes_out",
+                "expr": "bytes_out"
+              },
+              {
+                "column": "country",
+                "expr": "country"
+              },
+              {
+                "column": "message",
+                "expr": "message"
+              },
+              {
+                "column": "raw_file",
+                "expr": "raw_file"
+              },
+              {
+                "column": "raw_line_number",
+                "expr": "raw_line_number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-warsoc_sap_events",
+          "type": "output.table",
+          "inputs": [
+            "map-warsoc_sap_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_sap_logdet.warsoc_sap_events",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "id": "sap-int-pi-po-queue-health",
+  "name": "PI/PO Queue Health & DoS Detection",
+  "description": "Queue health, message-volume anomalies and denial-of-service indicators across SAP PI/PO channels",
+  "defaultTimeRangeHours": 24,
+  "refreshIntervalSeconds": 300,
+  "filterableFields": [
+    {
+      "key": "system_id",
+      "label": "SAP system",
+      "operators": [
+        "equals"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    },
+    {
+      "key": "environment",
+      "label": "Environment",
+      "operators": [
+        "equals"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    },
+    {
+      "key": "partner",
+      "label": "Partner",
+      "operators": [
+        "equals",
+        "contains"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    },
+    {
+      "key": "severity",
+      "label": "Severity",
+      "operators": [
+        "equals"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    },
+    {
+      "key": "detection_status",
+      "label": "Detection status",
+      "operators": [
+        "equals"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "operators": [
+        "equals"
+      ],
+      "appliesTo": [
+        "kpi_sparkline",
+        "stacked_bar_timeline",
+        "data_table"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "int-queue-header",
+      "type": "section_header",
+      "title": "PI/PO Queue Health & DoS Detection",
+      "gridColumn": "1 / 13",
+      "gridRow": "1",
+      "minHeight": 90
+    },
+    {
+      "id": "int002-open-alerts",
+      "type": "kpi_sparkline",
+      "title": "Open Queue Overflow Alerts",
+      "gridColumn": "1 / 3",
+      "gridRow": "2",
+      "minHeight": 210,
+      "clickFilter": {
+        "key": "detection_status",
+        "operator": "equals",
+        "value": "NEW"
+      },
+      "filterColumns": {
+        "system_id": "d.system_id",
+        "environment": "d.environment",
+        "partner": "d.actor_or_partner",
+        "severity": "d.severity",
+        "detection_status": "d.detection_status",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-critical-high",
+      "type": "kpi_sparkline",
+      "title": "Critical / High Queue Risk",
+      "gridColumn": "3 / 5",
+      "gridRow": "2",
+      "minHeight": 210,
+      "filterColumns": {
+        "system_id": "d.system_id",
+        "environment": "d.environment",
+        "partner": "d.actor_or_partner",
+        "severity": "d.severity",
+        "detection_status": "d.detection_status",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-queue-depth",
+      "type": "kpi_sparkline",
+      "title": "Peak Queue Depth",
+      "gridColumn": "5 / 7",
+      "gridRow": "2",
+      "minHeight": 210,
+      "filterColumns": {
+        "system_id": "q.system_id",
+        "partner": "q.partner_id",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-malformed-messages",
+      "type": "kpi_sparkline",
+      "title": "Malformed Messages",
+      "gridColumn": "7 / 9",
+      "gridRow": "2",
+      "minHeight": 210,
+      "filterColumns": {
+        "system_id": "q.system_id",
+        "partner": "q.partner_id",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-oldest-message",
+      "type": "kpi_sparkline",
+      "title": "Oldest Message Age",
+      "gridColumn": "9 / 11",
+      "gridRow": "2",
+      "minHeight": 210,
+      "filterColumns": {
+        "system_id": "q.system_id",
+        "partner": "q.partner_id",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-risk-score",
+      "type": "kpi_sparkline",
+      "title": "Queue DoS Risk Score",
+      "gridColumn": "11 / 13",
+      "gridRow": "2",
+      "minHeight": 210,
+      "filterColumns": {
+        "system_id": "d.system_id",
+        "environment": "d.environment",
+        "partner": "d.actor_or_partner",
+        "severity": "d.severity",
+        "detection_status": "d.detection_status",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-alert-trend",
+      "type": "stacked_bar_timeline",
+      "title": "Queue Alerts and Depth Over Time",
+      "gridColumn": "1 / 8",
+      "gridRow": "3",
+      "minHeight": 430,
+      "filterColumns": {
+        "system_id": "d.system_id",
+        "environment": "d.environment",
+        "partner": "d.actor_or_partner",
+        "severity": "d.severity",
+        "detection_status": "d.detection_status",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-channel-risk",
+      "type": "data_table",
+      "title": "Highest-Risk PI/PO Channels",
+      "gridColumn": "8 / 13",
+      "gridRow": "3",
+      "minHeight": 430,
+      "defaultColumns": [
+        "channel_id",
+        "channel_name",
+        "system_id",
+        "partner_id",
+        "queue_depth",
+        "p99_queue_depth",
+        "depth_to_p99_ratio",
+        "oldest_message_age_sec",
+        "malformed_message_count",
+        "dos_risk"
+      ],
+      "filterColumns": {
+        "system_id": "q.system_id",
+        "partner": "q.partner_id",
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-queue-grid",
+      "type": "data_table",
+      "title": "PI/PO Queue Detection Grid",
+      "gridColumn": "1 / 13",
+      "gridRow": "4",
+      "minHeight": 650,
+      "defaultColumns": [
+        "detection_id",
+        "detection_timestamp",
+        "channel_name",
+        "system_id",
+        "environment",
+        "partner_id",
+        "queue_depth",
+        "p99_queue_depth",
+        "depth_to_p99_ratio",
+        "oldest_message_age_sec",
+        "malformed_message_count",
+        "risk_score",
+        "confidence_score",
+        "evidence_count",
+        "detection_status",
+        "detection_reason"
+      ],
+      "filterColumns": {
+        "system_id": "d.system_id",
+        "environment": "d.environment",
+        "partner": "d.actor_or_partner",
+        "severity": "d.severity",
+        "detection_status": "d.detection_status",
+        "region": "a.region"
+      },
+      "chatbotVisibility": "summary_only"
+    },
+    {
+      "id": "int002-evidence-summary",
+      "type": "data_table",
+      "title": "Queue Evidence Summary",
+      "gridColumn": "1 / 7",
+      "gridRow": "5",
+      "minHeight": 430,
+      "defaultColumns": [
+        "detection_id",
+        "evidence_type",
+        "source_table",
+        "source_record_id",
+        "event_timestamp",
+        "relevance",
+        "evidence_summary"
+      ],
+      "filterColumns": {
+        "region": "a.region"
+      }
+    },
+    {
+      "id": "int002-partner-impact",
+      "type": "data_table",
+      "title": "Partner Impact and Message Volume",
+      "gridColumn": "7 / 13",
+      "gridRow": "5",
+      "minHeight": 430,
+      "defaultColumns": [
+        "partner_id",
+        "channel_count",
+        "message_count",
+        "malformed_messages",
+        "peak_queue_depth",
+        "maximum_risk"
+      ],
+      "filterColumns": {
+        "system_id": "q.system_id",
+        "partner": "q.partner_id",
+        "region": "a.region"
+      }
+    }
+  ],
+  "navigation": {
+    "category": "sap",
+    "path": "/sap-int-pi-po-queue-health",
+    "label": "INT  -  PI/PO Queue Health & DoS Detection",
+    "icon": "activity",
+    "order": 60,
+    "group": "Use cases"
+  }
+}

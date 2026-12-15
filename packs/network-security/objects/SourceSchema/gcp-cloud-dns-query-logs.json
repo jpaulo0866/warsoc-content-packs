@@ -1,0 +1,199 @@
+{
+  "kind": "SourceSchema",
+  "id": "gcp-cloud-dns-query-logs",
+  "name": "Google Cloud DNS query logs",
+  "spec": {
+    "title": "Google Cloud DNS query logs",
+    "vendor": "Google",
+    "description": "Queries a VPC's Cloud DNS resolver answered (dns_query resource) as a log sink writes them to a Cloud Storage bucket: one LogEntry JSON object per line.",
+    "sourceTypes": [
+      "gcp.logging.sink",
+      "gcp.storage.bucket",
+      "gcp.pubsub.subscription"
+    ],
+    "basis": "documented",
+    "reference": "https://cloud.google.com/dns/docs/monitoring",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "insert_id",
+          "type": "string",
+          "path": "insertId"
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp",
+          "path": "timestamp"
+        },
+        {
+          "name": "project_id",
+          "type": "string",
+          "path": "resource.labels.project_id"
+        },
+        {
+          "name": "network",
+          "type": "string",
+          "path": "resource.labels.target_name"
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "path": "resource.labels.location"
+        },
+        {
+          "name": "query_name",
+          "type": "string",
+          "path": "jsonPayload.queryName"
+        },
+        {
+          "name": "query_type",
+          "type": "string",
+          "path": "jsonPayload.queryType"
+        },
+        {
+          "name": "response_code",
+          "type": "string",
+          "path": "jsonPayload.responseCode"
+        },
+        {
+          "name": "rdata",
+          "type": "string",
+          "path": "jsonPayload.rdata"
+        },
+        {
+          "name": "source_ip",
+          "type": "string",
+          "path": "jsonPayload.sourceIP"
+        },
+        {
+          "name": "vm_instance",
+          "type": "string",
+          "path": "jsonPayload.vmInstanceName"
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "path": "jsonPayload.protocol"
+        },
+        {
+          "name": "server_latency",
+          "type": "bigint",
+          "path": "jsonPayload.serverLatency"
+        },
+        {
+          "name": "auth_answer",
+          "type": "boolean",
+          "path": "jsonPayload.authAnswer"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "network",
+        "description": "VPC network of the resolver."
+      },
+      {
+        "name": "query_name",
+        "description": "Domain queried, with a trailing dot."
+      },
+      {
+        "name": "query_type",
+        "description": "Record type: A, AAAA, MX, …"
+      },
+      {
+        "name": "response_code",
+        "description": "NOERROR, NXDOMAIN, SERVFAIL, …"
+      },
+      {
+        "name": "rdata",
+        "description": "Answer data, records separated by line breaks."
+      },
+      {
+        "name": "source_ip",
+        "description": "Address that sent the query."
+      },
+      {
+        "name": "vm_instance",
+        "description": "VM that sent the query, as project:zone:name."
+      },
+      {
+        "name": "protocol",
+        "description": "UDP or TCP."
+      },
+      {
+        "name": "server_latency",
+        "description": "Resolver latency in milliseconds."
+      },
+      {
+        "name": "auth_answer",
+        "description": "Whether the answer is authoritative."
+      }
+    ],
+    "example": "{\"insertId\": \"dns-9z8y7x\", \"jsonPayload\": {\"authAnswer\": false, \"protocol\": \"UDP\", \"queryName\": \"updates.example.com.\", \"queryType\": \"A\", \"rdata\": \"updates.example.com.\\t300\\tIN\\ta\\t203.0.113.50\", \"responseCode\": \"NOERROR\", \"serverLatency\": 14, \"sourceIP\": \"10.10.0.5\", \"sourceNetwork\": \"prod-vpc\", \"vmInstanceName\": \"prod-project:europe-west4-a:web-01\"}, \"resource\": {\"type\": \"dns_query\", \"labels\": {\"project_id\": \"prod-project\", \"location\": \"europe-west4\", \"target_type\": \"private-zone\", \"target_name\": \"prod-vpc\"}}, \"timestamp\": \"2026-11-12T08:15:30.000000Z\", \"severity\": \"INFO\", \"logName\": \"projects/prod-project/logs/dns.googleapis.com%2Fdns_queries\"}",
+    "mappings": [
+      {
+        "table": "network_security.ns_dns_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "insert_id"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"GCP\""
+          },
+          {
+            "column": "account_id",
+            "expr": "project_id"
+          },
+          {
+            "column": "region",
+            "expr": "location"
+          },
+          {
+            "column": "event_time",
+            "expr": "timestamp"
+          },
+          {
+            "column": "resolver_id",
+            "expr": "network"
+          },
+          {
+            "column": "src_ip",
+            "expr": "source_ip"
+          },
+          {
+            "column": "query_name",
+            "expr": "query_name"
+          },
+          {
+            "column": "query_type",
+            "expr": "query_type"
+          },
+          {
+            "column": "response_code",
+            "expr": "response_code"
+          },
+          {
+            "column": "resolved_ip",
+            "expr": "regex_extract(rdata, \"\\\\s([0-9]+\\\\.[0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", 1)"
+          },
+          {
+            "column": "action",
+            "expr": "\"ALLOW\""
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"Google\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"Cloud DNS\""
+          }
+        ]
+      }
+    ]
+  }
+}

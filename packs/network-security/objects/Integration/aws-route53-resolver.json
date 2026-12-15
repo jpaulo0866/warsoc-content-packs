@@ -1,0 +1,103 @@
+{
+  "kind": "Integration",
+  "id": "aws-route53-resolver",
+  "name": "Amazon Route 53 Resolver query logs",
+  "spec": {
+    "name": "Amazon Route 53 Resolver query logs",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "VPC DNS queries for DNS security, tunnelling and C2 hunting.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "object_storage",
+      "streaming"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_dns_events",
+        "purpose": "VPC DNS queries for DNS security, tunnelling and C2 hunting.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "event_time",
+        "sourceColumn": "source_product",
+        "sourceValue": "ROUTE53_RESOLVER",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "query_name/query_type/rcode",
+        "canonicalTable": "ns_dns_events",
+        "canonicalField": "query_name/query_type/response_code",
+        "availability": "normalized",
+        "sourceObject": "Route53 Resolver Query Logs",
+        "caveat": "Resolve src asset"
+      },
+      {
+        "sourceField": "rule/action/domain",
+        "canonicalTable": "ns_dns_events",
+        "canonicalField": "rule/action/domain_category",
+        "availability": "normalized",
+        "sourceObject": "Route53 DNS Firewall",
+        "caveat": "Threat enrichment"
+      }
+    ],
+    "mitre": [
+      "T1071.004",
+      "T1568",
+      "T1048"
+    ],
+    "useCases": [
+      {
+        "title": "DNS security"
+      },
+      {
+        "title": "Threat hunting across DNS"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "kind": "Integration",
+  "id": "aws-vpc-flow-logs",
+  "name": "AWS VPC Flow Logs",
+  "spec": {
+    "name": "AWS VPC Flow Logs",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "Accepted and rejected flows per ENI for east-west and internet traffic analysis.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "object_storage",
+      "streaming"
+    ],
+    "formats": [
+      "Parquet",
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_flows",
+        "purpose": "Accepted and rejected flows per ENI for east-west and internet traffic analysis.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "event_time",
+        "sourceColumn": "source_product",
+        "sourceValue": "AWS_VPC_FLOW",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "srcaddr/dstaddr/srcport/dstport",
+        "canonicalTable": "ns_flows",
+        "canonicalField": "src_ip/dst_ip/src_port/dst_port",
+        "availability": "normalized",
+        "sourceObject": "VPC Flow Logs",
+        "caveat": "Enrich internal asset/account/VPC IDs"
+      },
+      {
+        "sourceField": "flow fields",
+        "canonicalTable": "ns_flows",
+        "canonicalField": "canonical flow fields",
+        "availability": "normalized",
+        "sourceObject": "Transit Gateway Flow Logs",
+        "caveat": "Set traffic_scope after enrichment"
+      },
+      {
+        "sourceField": "flow event",
+        "canonicalTable": "ns_flows",
+        "canonicalField": "canonical flow fields",
+        "availability": "normalized",
+        "sourceObject": "AWS Network Firewall Flow",
+        "caveat": "Preserve source_product"
+      }
+    ],
+    "mitre": [
+      "T1046",
+      "T1021",
+      "T1041",
+      "T1071"
+    ],
+    "useCases": [
+      {
+        "title": "Internet exposure (observed)"
+      },
+      {
+        "title": "East-west traffic"
+      },
+      {
+        "title": "Cross-account traffic"
+      },
+      {
+        "title": "Attack paths and blast radius"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

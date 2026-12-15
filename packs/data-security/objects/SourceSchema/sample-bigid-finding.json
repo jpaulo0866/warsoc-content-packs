@@ -1,0 +1,60 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-bigid-finding",
+  "name": "BigID findings",
+  "spec": {
+    "title": "BigID findings (sample-based)",
+    "vendor": "BigID",
+    "description": "Fields seen in WarSOC's synthetic BigID sample: one JSON object per record (per line). Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "ds-bigid",
+    "basis": "sample-based",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "finding_id",
+          "type": "string",
+          "path": "findingId"
+        },
+        {
+          "name": "asset",
+          "type": "string",
+          "path": "asset"
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "path": "tags[0]"
+        },
+        {
+          "name": "confidence",
+          "type": "double",
+          "path": "confidence"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "path": "state"
+        }
+      ]
+    },
+    "example": "{\"findingId\": \"BIG-9002\", \"asset\": \"gs://acme-analytics-lake/events/clickstream/2026-10-17.json\", \"tags\": [\"PII\", \"IP_ADDRESS\"], \"confidence\": 0.94, \"state\": \"OPEN\"}",
+    "mappings": [
+      {
+        "table": "warsoc_data_security.ds_classification_finding",
+        "assignments": [
+          {
+            "column": "source_finding_id",
+            "expr": "finding_id"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

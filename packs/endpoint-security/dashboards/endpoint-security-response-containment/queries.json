@@ -1,0 +1,106 @@
+{
+  "dash_id": "endpoint-security-response-containment",
+  "widgets": {
+    "requested": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "completed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('completed', 'success', 'succeeded')",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('completed', 'success', 'succeeded')",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "failed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('failed', 'error')",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT count(*) FROM es_base WHERE status IN ('failed', 'error')",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "average-time": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(round(avg(epoch_seconds(completed_at) - epoch_seconds(event_time)) / 60.0, 1), 0) FROM es_base WHERE completed_at IS NOT NULL",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(round(avg(epoch_seconds(completed_at) - epoch_seconds(event_time)) / 60.0, 1), 0) FROM es_base WHERE completed_at IS NOT NULL",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "uncontained": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT d.detection_id) FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_response_actions AS a ON a.customer_id = d.customer_id AND a.detection_id = d.detection_id AND a.status IN ('completed', 'success', 'succeeded') WHERE d.severity IN ('critical', 'high') AND d.status NOT IN ('resolved', 'closed') AND a.action_id IS NULL",
+      "previous_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT count(DISTINCT d.detection_id) FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_response_actions AS a ON a.customer_id = d.customer_id AND a.detection_id = d.detection_id AND a.status IN ('completed', 'success', 'succeeded') WHERE d.severity IN ('critical', 'high') AND d.status NOT IN ('resolved', 'closed') AND a.action_id IS NULL",
+      "sparkline_sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(*) AS value FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "action-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(status, 'unknown') AS label, count(*) AS cnt FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "sla-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "completed",
+          "label": "Completed"
+        },
+        {
+          "key": "failed",
+          "label": "Failed"
+        }
+      ],
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT CAST(event_time AS DATE) AS bucket, count(CASE WHEN status IN ('completed', 'success', 'succeeded') THEN 1 END) AS completed, count(CASE WHEN status IN ('failed', 'error') THEN 1 END) AS failed FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket"
+    },
+    "action-types": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(vendor, 'unknown') || ' / ' || coalesce(action_type, 'unknown') AS label, count(*) AS cnt FROM es_base GROUP BY label ORDER BY cnt DESC"
+    },
+    "failed-actions": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT action_id, customer_id, event_time, action_type, status, result, endpoint_id, detection_id, vendor, count(*) OVER () AS _total_count FROM es_base WHERE status IN ('failed', 'error') ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "uncontained-detail": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT d.detection_id, d.customer_id, d.endpoint_id, e.hostname, d.severity, d.title, d.event_time, d.vendor, count(*) OVER () AS _total_count FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_endpoints AS e ON d.customer_id = e.customer_id AND d.endpoint_id = e.endpoint_id LEFT JOIN warsoc_endpoint_security.edr_response_actions AS a ON d.customer_id = a.customer_id AND d.detection_id = a.detection_id AND a.status IN ('completed', 'success', 'succeeded') WHERE d.severity IN ('critical', 'high') AND d.status NOT IN ('resolved', 'closed') AND a.action_id IS NULL ORDER BY d.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "action-outcomes": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(action_type, 'unknown') || ' / ' || coalesce(status, 'unknown') AS label, count(*) AS cnt FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "uncontained-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_detections WHERE 1 = 1 AND @filters) SELECT d.severity AS label, count(DISTINCT d.detection_id) AS cnt FROM es_base AS d LEFT JOIN warsoc_endpoint_security.edr_response_actions AS a ON d.customer_id = a.customer_id AND d.detection_id = a.detection_id AND a.status IN ('completed', 'success', 'succeeded') WHERE d.severity IN ('critical', 'high', 'medium') AND d.status NOT IN ('resolved', 'closed') AND a.action_id IS NULL AND d.event_time >= :start_ts AND d.event_time < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "response-actors": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "rank",
+          "label": "Ranked",
+          "panels": [
+            {
+              "title": "Response activity by operator",
+              "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT coalesce(requested_by, 'unknown') AS label, count(*) AS cnt FROM es_base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY label ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "response-360": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH es_base AS (SELECT * FROM warsoc_endpoint_security.edr_response_actions WHERE 1 = 1 AND @filters) SELECT a.action_id, a.action_type, a.status, a.event_time, a.completed_at, a.result, a.endpoint_id, e.hostname, d.detection_id, d.severity, d.title, a.vendor, count(*) OVER () AS _total_count FROM es_base AS a LEFT JOIN warsoc_endpoint_security.edr_endpoints AS e ON a.customer_id = e.customer_id AND a.endpoint_id = e.endpoint_id LEFT JOIN warsoc_endpoint_security.edr_detections AS d ON a.customer_id = d.customer_id AND a.detection_id = d.detection_id WHERE a.event_time >= :start_ts AND a.event_time < :end_ts ORDER BY a.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

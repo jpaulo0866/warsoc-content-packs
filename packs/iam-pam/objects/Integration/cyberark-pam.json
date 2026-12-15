@@ -1,0 +1,178 @@
+{
+  "kind": "Integration",
+  "id": "cyberark-pam",
+  "name": "CyberArk Privilege Cloud",
+  "spec": {
+    "name": "CyberArk Privilege Cloud",
+    "domain": "iam-pam",
+    "domainLabel": "IAM and PAM",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [
+      "access-activity",
+      "effective-access",
+      "privileged-access",
+      "data-security"
+    ],
+    "dashboardPrefixes": [
+      "iam-",
+      "identity-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "The IAM sample is generated once; account observation timestamps are not rolled. Freshness follows the newest authentication event."
+    ],
+    "vendor": "CyberArk",
+    "description": "Privileged accounts, safes, credential rotation and recorded privileged sessions from CyberArk.",
+    "sourceType": "saas_api",
+    "ingestion": [
+      "rest_api",
+      "syslog"
+    ],
+    "formats": [
+      "JSON",
+      "Syslog",
+      "CEF"
+    ],
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "iam.accounts",
+        "purpose": "Accounts per source system, linked to identities.",
+        "keyFields": [
+          "account_id",
+          "identity_id",
+          "source_record_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "observed_at",
+        "sourceColumn": "source_system",
+        "sourceValue": "cyberark",
+        "relationships": [
+          "identity_id → iam.identities"
+        ],
+        "sensitiveFields": [
+          "user_principal_name",
+          "email"
+        ],
+        "qualityRules": [
+          "source_record_id preserved",
+          "account status normalized to ACTIVE/DISABLED/DORMANT"
+        ]
+      },
+      {
+        "table": "iam.iam_authentication_events",
+        "purpose": "Sign-ins, MFA outcome and risk per account.",
+        "keyFields": [
+          "event_id",
+          "account_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sourceColumn": "source_system",
+        "sourceValue": "CyberArk",
+        "relationships": [
+          "account_id → iam.accounts"
+        ],
+        "sensitiveFields": [
+          "source_ip",
+          "source_country"
+        ]
+      },
+      {
+        "table": "iam.pam_sessions",
+        "purpose": "Privileged sessions with target, duration and recording.",
+        "keyFields": [
+          "session_id",
+          "account_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "session_start_at",
+        "sourceColumn": "source_system",
+        "sourceValue": "CyberArk",
+        "sensitiveFields": [
+          "source_ip"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "Accounts.id",
+        "canonicalTable": "pam_privileged_accounts",
+        "canonicalField": "source_record_id",
+        "availability": "direct",
+        "api": "CyberArk API"
+      },
+      {
+        "sourceField": "safeName",
+        "canonicalTable": "pam_vaults",
+        "canonicalField": "vault_name",
+        "availability": "direct",
+        "api": "CyberArk API"
+      },
+      {
+        "sourceField": "secretManagement.lastModifiedTime",
+        "canonicalTable": "pam_credentials",
+        "canonicalField": "last_rotated_at",
+        "availability": "direct",
+        "api": "CyberArk API"
+      },
+      {
+        "sourceField": "LiveSessions / Recordings",
+        "canonicalTable": "pam_sessions",
+        "canonicalField": "session_id",
+        "availability": "direct",
+        "api": "CyberArk API"
+      },
+      {
+        "sourceField": "Syslog CEF audit events",
+        "canonicalTable": "iam_authorization_events",
+        "canonicalField": "event_type",
+        "availability": "normalized",
+        "api": "CyberArk API",
+        "caveat": "Field names depend on the Vault syslog template"
+      }
+    ],
+    "mitre": [
+      "T1078.002",
+      "T1078.003",
+      "T1552"
+    ],
+    "useCases": [
+      {
+        "title": "Dormant-account cleanup"
+      },
+      {
+        "title": "Terminated-user deprovisioning"
+      },
+      {
+        "title": "MFA gaps"
+      },
+      {
+        "title": "Service-account ownership"
+      },
+      {
+        "title": "Effective-access investigation"
+      },
+      {
+        "title": "Identity-risk prioritization"
+      },
+      {
+        "title": "Audit evidence"
+      },
+      {
+        "title": "PAM coverage"
+      },
+      {
+        "title": "Privileged-session oversight"
+      }
+    ],
+    "samplePackage": "backend/src/golang/cmd/databricks-mock/seed/iam*.go",
+    "references": [
+      "docs/IAM_MODULE_OVERVIEW.md",
+      "docs/IAM_CUSTOMER_USE_CASES.md",
+      "docs/IAM_TABLES_AND_COLUMNS.md"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-microsoft-defender-for-endpoint",
+  "name": "Microsoft Defender for Endpoint alerts",
+  "spec": {
+    "title": "Microsoft Defender for Endpoint alerts (sample-based)",
+    "vendor": "Microsoft",
+    "description": "Fields seen in WarSOC's synthetic Microsoft sample (GET /api/alerts): the objects of its records array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "edr-microsoft-defender-for-endpoint",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "records",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "id",
+          "type": "string",
+          "path": "id"
+        },
+        {
+          "name": "machine_id",
+          "type": "string",
+          "path": "machineId"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "path": "severity"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "detected_date_time",
+          "type": "timestamp",
+          "path": "detectedDateTime"
+        }
+      ]
+    },
+    "example": "{\"id\": \"MDE-10001\", \"machineId\": \"END-001\", \"severity\": \"High\", \"title\": \"Suspicious credential dumping tool\", \"detectedDateTime\": \"2026-10-08T04:58:00Z\"}",
+    "mappings": [
+      {
+        "table": "warsoc_endpoint_security.es_detection",
+        "assignments": [
+          {
+            "column": "source_detection_id",
+            "expr": "id"
+          },
+          {
+            "column": "severity",
+            "expr": "severity"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_endpoint",
+        "assignments": [
+          {
+            "column": "endpoint_id",
+            "expr": "machine_id"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_response_action",
+        "assignments": [
+          {
+            "column": "source_action_id",
+            "expr": "id"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

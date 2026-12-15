@@ -1,0 +1,143 @@
+{
+    "dash_id":  "sap-uba-005-tcode-sequence",
+    "widgets":  {
+                    "uba005-matches":  {
+                                           "dialect": "warsql/1",
+                                           "source":  "dynamic",
+                                           "colors":  {
+                                                          "sparkline":  "#ef4444"
+                                                      },
+                                           "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS sequence_start, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS bank_change_time, min(CASE WHEN tcode = 'F110' THEN event_time END) AS sequence_end FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m WHERE sequence_start IS NOT NULL AND bank_change_time IS NOT NULL AND sequence_end IS NOT NULL AND sequence_start < bank_change_time AND bank_change_time < sequence_end AND date_diff('minute', sequence_start, sequence_end) <= 60",
+                                           "previous_sql":  "SELECT 0",
+                                           "sparkline_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS sequence_start, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS bank_change_time, min(CASE WHEN tcode = 'F110' THEN event_time END) AS sequence_end FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT date_trunc('day', sequence_start) AS bucket, count(*) AS cnt FROM m WHERE sequence_start IS NOT NULL AND bank_change_time IS NOT NULL AND sequence_end IS NOT NULL AND sequence_start < bank_change_time AND bank_change_time < sequence_end AND date_diff('minute', sequence_start, sequence_end) <= 60 GROUP BY bucket ORDER BY bucket"
+                                       },
+                    "uba005-users":  {
+                                         "dialect": "warsql/1",
+                                         "source":  "dynamic",
+                                         "colors":  {
+                                                        "sparkline":  "#0891b2"
+                                                    },
+                                         "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(DISTINCT user_id) FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60",
+                                         "previous_sql":  "SELECT 0",
+                                         "sparkline_sql":  "SELECT date_trunc('day', a) AS bucket, count(DISTINCT user_id) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY bucket ORDER BY bucket"
+                                     },
+                    "uba005-financial":  {
+                                             "dialect": "warsql/1",
+                                             "source":  "dynamic",
+                                             "colors":  {
+                                                            "sparkline":  "#991b1b"
+                                                        },
+                                             "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60",
+                                             "previous_sql":  "SELECT 0",
+                                             "sparkline_sql":  "SELECT date_trunc('day', a) AS bucket, count(*) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY bucket ORDER BY bucket"
+                                         },
+                    "uba005-privileged":  {
+                                              "dialect": "warsql/1",
+                                              "source":  "dynamic",
+                                              "colors":  {
+                                                             "sparkline":  "#7c3aed"
+                                                         },
+                                              "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m JOIN warsoc_mock_uba.sap_privileged_user_catalog AS p ON m.user_id = p.user_id AND m.system_id = p.system_id AND p.is_active = TRUE WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60",
+                                              "previous_sql":  "SELECT 0",
+                                              "sparkline_sql":  "SELECT date_trunc('day', m.a) AS bucket, count(DISTINCT m.user_id) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m JOIN warsoc_mock_uba.sap_privileged_user_catalog AS p ON m.user_id = p.user_id AND m.system_id = p.system_id AND p.is_active = TRUE WHERE m.a IS NOT NULL AND m.b IS NOT NULL AND m.c IS NOT NULL AND m.a < m.b AND m.b < m.c AND date_diff('minute', m.a, m.c) <= 60 GROUP BY bucket ORDER BY bucket"
+                                          },
+                    "uba005-production":  {
+                                              "dialect": "warsql/1",
+                                              "source":  "dynamic",
+                                              "colors":  {
+                                                             "sparkline":  "#f97316"
+                                                         },
+                                              "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m JOIN warsoc_mock_uba.sap_system_inventory AS s ON m.system_id = s.system_id WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 AND lower(s.environment) = 'production'",
+                                              "previous_sql":  "SELECT 0",
+                                              "sparkline_sql":  "SELECT date_trunc('day', m.a) AS bucket, count(DISTINCT m.system_id) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m JOIN warsoc_mock_uba.sap_system_inventory AS s ON m.system_id = s.system_id WHERE m.a IS NOT NULL AND m.b IS NOT NULL AND m.c IS NOT NULL AND m.a < m.b AND m.b < m.c AND date_diff('minute', m.a, m.c) <= 60 AND lower(s.environment) = 'production' GROUP BY bucket ORDER BY bucket"
+                                          },
+                    "uba005-rapid":  {
+                                         "dialect": "warsql/1",
+                                         "source":  "dynamic",
+                                         "colors":  {
+                                                        "sparkline":  "#22c55e"
+                                                    },
+                                         "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 15",
+                                         "previous_sql":  "SELECT 0",
+                                         "sparkline_sql":  "SELECT date_trunc('day', a) AS bucket, count(*) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 15 GROUP BY bucket ORDER BY bucket"
+                                     },
+                    "uba005-payment":  {
+                                           "dialect": "warsql/1",
+                                           "source":  "dynamic",
+                                           "colors":  {
+                                                          "sparkline":  "#0891b2"
+                                                      },
+                                           "current_sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT count(*) FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60",
+                                           "previous_sql":  "SELECT 0",
+                                           "sparkline_sql":  "SELECT date_trunc('day', a) AS bucket, count(*) AS cnt FROM (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) AS m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY bucket ORDER BY bucket"
+                                       },
+                    "uba005-timeline":  {
+                                            "dialect": "warsql/1",
+                                            "source":  "dynamic",
+                                            "series":  [
+                                                           {
+                                                               "key":  "matches",
+                                                               "label":  "Matches",
+                                                               "color":  "#ef4444"
+                                                           }
+                                                       ],
+                                            "sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT date_trunc('day', a) AS bucket, count(*) AS matches FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY bucket ORDER BY bucket"
+                                        },
+                    "uba005-types":  {
+                                         "dialect": "warsql/1",
+                                         "source":  "dynamic",
+                                         "series":  [
+                                                        {
+                                                            "key":  "matches",
+                                                            "label":  "Matches",
+                                                            "color":  "#f97316"
+                                                        }
+                                                    ],
+                                         "sql":  "SELECT 'FK01 â†’ FK02 â†’ F110' AS bucket, count(*) AS matches FROM warsoc_mock_uba.uba_detection_results WHERE use_case_id = 'UBA-005' AND detected_at >= :start_ts AND detected_at < :end_ts"
+                                     },
+                    "uba005-users-rules":  {
+                                               "dialect": "warsql/1",
+                                               "source":  "dynamic",
+                                               "series":  [
+                                                              {
+                                                                  "key":  "matches",
+                                                                  "label":  "Matches",
+                                                                  "color":  "#a78bfa"
+                                                              }
+                                                          ],
+                                               "sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT user_id || ' / FK01-FK02-F110' AS bucket, count(*) AS matches FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY user_id ORDER BY matches DESC"
+                                           },
+                    "uba005-domains":  {
+                                           "dialect": "warsql/1",
+                                           "source":  "dynamic",
+                                           "sql":  "SELECT 'FINANCIAL_FRAUD' AS label, count(*) AS value FROM warsoc_mock_uba.sap_stad_events WHERE tcode IN ('FK01', 'FK02', 'F110') AND TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY"
+                                       },
+                    "uba005-duration":  {
+                                            "dialect": "warsql/1",
+                                            "source":  "dynamic",
+                                            "series":  [
+                                                           {
+                                                               "key":  "matches",
+                                                               "label":  "Matches",
+                                                               "color":  "#38bdf8"
+                                                           }
+                                                       ],
+                                            "sql":  "WITH m AS (SELECT session_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id) SELECT CASE WHEN date_diff('minute', a, c) <= 15 THEN '0â€“15m' WHEN date_diff('minute', a, c) <= 30 THEN '16â€“30m' ELSE '31â€“60m' END AS bucket, count(*) AS matches FROM m WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY CASE WHEN date_diff('minute', a, c) <= 15 THEN '0â€“15m' WHEN date_diff('minute', a, c) <= 30 THEN '16â€“30m' ELSE '31â€“60m' END ORDER BY bucket"
+                                        },
+                    "uba005-privilege-chart":  {
+                                                   "dialect": "warsql/1",
+                                                   "source":  "dynamic",
+                                                   "sql":  "WITH m AS (SELECT session_id, user_id, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS a, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS b, min(CASE WHEN tcode = 'F110' THEN event_time END) AS c FROM warsoc_mock_uba.sap_stad_events WHERE TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY AND tcode IN ('FK01', 'FK02', 'F110') GROUP BY session_id, user_id, system_id) SELECT CASE WHEN p.user_id IS NOT NULL THEN 'Privileged' ELSE 'Standard' END AS label, count(*) AS cnt FROM m LEFT JOIN warsoc_mock_uba.sap_privileged_user_catalog AS p ON m.user_id = p.user_id AND m.system_id = p.system_id AND p.is_active = TRUE WHERE a IS NOT NULL AND b IS NOT NULL AND c IS NOT NULL AND a < b AND b < c AND date_diff('minute', a, c) <= 60 GROUP BY CASE WHEN p.user_id IS NOT NULL THEN 'Privileged' ELSE 'Standard' END"
+                                               },
+                    "uba005-events":  {
+                                          "dialect": "warsql/1",
+                                          "source":  "dynamic",
+                                          "sql":  "WITH a AS (SELECT DISTINCT session_id FROM warsoc_mock_uba.sap_stad_events WHERE tcode IN ('FK01', 'FK02', 'F110') AND TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY) SELECT e.event_time, e.session_id, e.system_id, e.user_name, e.terminal_id, e.src_ip, e.tcode, t.tcode_name, t.sensitivity, t.action_type, e.object_type, e.object_key, e.records_processed, e.result, count(*) OVER () AS _total_count FROM warsoc_mock_uba.sap_stad_events AS e JOIN a ON e.session_id = a.session_id LEFT JOIN warsoc_mock_uba.sap_tcode_sensitivity AS t ON e.tcode = t.tcode WHERE e.event_time >= :start_ts AND e.event_time < :end_ts ORDER BY e.event_time DESC LIMIT @page_size OFFSET @page_offset"
+                                      },
+                    "uba005-queue":  {
+                                         "dialect": "warsql/1",
+                                         "source":  "dynamic",
+                                         "sql":  "WITH m AS (SELECT session_id, user_id, user_name, system_id, min(CASE WHEN tcode = 'FK01' THEN event_time END) AS sequence_start, min(CASE WHEN tcode = 'FK02' THEN event_time END) AS bank_change_time, min(CASE WHEN tcode = 'F110' THEN event_time END) AS sequence_end FROM warsoc_mock_uba.sap_stad_events WHERE tcode IN ('FK01', 'FK02', 'F110') AND TRY_CAST(event_date AS DATE) >= CAST(:start_ts AS DATE) AND TRY_CAST(event_date AS DATE) < CAST(:end_ts AS DATE) + INTERVAL '1' DAY GROUP BY session_id, user_id, user_name, system_id) SELECT m.session_id, m.user_id, m.sequence_start, m.bank_change_time, m.sequence_end, date_diff('minute', m.sequence_start, m.sequence_end) AS duration_minutes, m.system_id, s.system_name, s.environment, s.criticality, m.user_name, u.department, u.job_role, p.privilege_type, p.privileged_score, CASE WHEN lower(s.environment) = 'production' AND p.user_id IS NOT NULL THEN 'Critical' WHEN lower(s.environment) = 'production' THEN 'High' ELSE 'High' END AS calculated_severity, count(*) OVER () AS _total_count FROM m LEFT JOIN warsoc_mock_uba.sap_system_inventory AS s ON m.system_id = s.system_id LEFT JOIN warsoc_mock_uba.sap_user_directory AS u ON m.user_id = u.user_id LEFT JOIN warsoc_mock_uba.sap_privileged_user_catalog AS p ON m.user_id = p.user_id AND m.system_id = p.system_id AND p.is_active = TRUE WHERE m.sequence_start IS NOT NULL AND m.bank_change_time IS NOT NULL AND m.sequence_end IS NOT NULL AND m.sequence_start < m.bank_change_time AND m.bank_change_time < m.sequence_end AND date_diff('minute', m.sequence_start, m.sequence_end) <= 60 ORDER BY calculated_severity, m.sequence_start DESC LIMIT @page_size OFFSET @page_offset"
+                                     }
+                }
+}

@@ -1,0 +1,5231 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-iam-3",
+  "name": "Dataset views: iam (3 of 4)",
+  "spec": {
+    "title": "Dataset views: iam (3 of 4)",
+    "description": "Derives 13 views of the WarSOC sample dataset schema iam (iam.iam_governance_work_queue, iam.iam_identity_type_summary, iam.iam_job_health, iam.iam_lifecycle_summary, \u2026) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. It runs daily at 03:30 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-iam-3",
+      "name": "Dataset views: iam (3 of 4)",
+      "nodes": [
+        {
+          "id": "iam_governance_work_queue-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_lifecycle_events"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((processing_status != \"completed\"))"
+          },
+          "inputs": [
+            "iam_governance_work_queue-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "item_type",
+                "expr": "\"lifecycle\""
+              },
+              {
+                "name": "item_id",
+                "expr": "lifecycle_event_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "description",
+                "expr": "event_type"
+              },
+              {
+                "name": "risk_level",
+                "expr": "if((((processing_status == \"failed\"))), (\"critical\"), if((((processing_status == \"partial\"))), (\"high\"), \"medium\"))"
+              },
+              {
+                "name": "status",
+                "expr": "processing_status"
+              },
+              {
+                "name": "owner",
+                "expr": "new_manager_id"
+              },
+              {
+                "name": "due_at",
+                "expr": "sla_due_at"
+              },
+              {
+                "name": "overdue_hours",
+                "expr": "date_diff(\"hour\", date_trunc(\"hour\", sla_due_at), date_trunc(\"hour\", now()))"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Complete lifecycle processing\""
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_work_queue-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_requests"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((((approval_status == \"pending\")) or ((provisioning_status in (\"pending\", \"failed\")))))"
+          },
+          "inputs": [
+            "iam_governance_work_queue-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "item_type",
+                "expr": "\"request\""
+              },
+              {
+                "name": "item_id",
+                "expr": "request_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "description",
+                "expr": "(concat((concat(request_type, \" \")), target_id))"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "status",
+                "expr": "provisioning_status"
+              },
+              {
+                "name": "owner",
+                "expr": "approved_by"
+              },
+              {
+                "name": "due_at",
+                "expr": "coalesce(access_expiry_at, (date_add(requested_at, 24, \"hour\")))"
+              },
+              {
+                "name": "overdue_hours",
+                "expr": "date_diff(\"hour\", date_trunc(\"hour\", coalesce(access_expiry_at, (date_add(requested_at, 24, \"hour\")))), date_trunc(\"hour\", now()))"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Complete approval or provisioning\""
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_work_queue-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_reviews"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((((review_status == \"pending\")) or ((remediation_status in (\"pending\", \"failed\")))))"
+          },
+          "inputs": [
+            "iam_governance_work_queue-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "item_type",
+                "expr": "\"review\""
+              },
+              {
+                "name": "item_id",
+                "expr": "review_item_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "description",
+                "expr": "(concat((concat(campaign_name, \" / \")), access_id))"
+              },
+              {
+                "name": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "status",
+                "expr": "remediation_status"
+              },
+              {
+                "name": "owner",
+                "expr": "reviewer_id"
+              },
+              {
+                "name": "due_at",
+                "expr": "campaign_due_at"
+              },
+              {
+                "name": "overdue_hours",
+                "expr": "date_diff(\"hour\", date_trunc(\"hour\", campaign_due_at), date_trunc(\"hour\", now()))"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Complete review or remediation\""
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_work_queue-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_governance_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\"))"
+          },
+          "inputs": [
+            "iam_governance_work_queue-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "item_type",
+                "expr": "\"finding\""
+              },
+              {
+                "name": "item_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "description",
+                "expr": "title"
+              },
+              {
+                "name": "risk_level",
+                "expr": "severity"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "owner",
+                "expr": "\"IGA team\""
+              },
+              {
+                "name": "due_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "overdue_hours",
+                "expr": "to_bigint(null)"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "recommended_action"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_work_queue-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-union-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "iam_governance_work_queue-select-1",
+            "iam_governance_work_queue-select-2",
+            "iam_governance_work_queue-select-3",
+            "iam_governance_work_queue-select-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_governance_work_queue",
+            "assignments": [
+              {
+                "column": "item_type",
+                "expr": "item_type"
+              },
+              {
+                "column": "item_id",
+                "expr": "item_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "due_at",
+                "expr": "due_at"
+              },
+              {
+                "column": "overdue_hours",
+                "expr": "overdue_hours"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_work_queue-union-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_governance_work_queue-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_governance_work_queue-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_governance_work_queue"
+          },
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "identity_type",
+                "expr": "if((((lower(coalesce(identity_type, \"unknown\")) == \"employee\"))), (\"Employee\"), if((((lower(coalesce(identity_type, \"unknown\")) == \"contractor\"))), (\"Contractor\"), if((((lower(coalesce(identity_type, \"unknown\")) == \"guest\"))), (\"Guest\"), if((((lower(coalesce(identity_type, \"unknown\")) == \"service\"))), (\"Service\"), if((((lower(coalesce(identity_type, \"unknown\")) == \"workload\"))), (\"Workload or machine\"), if((((lower(coalesce(identity_type, \"unknown\")) == \"machine\"))), (\"Workload or machine\"), \"Unknown\"))))))"
+              },
+              {
+                "name": "employment_status",
+                "expr": "employment_status"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-select-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-pre-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_identity_type_summary-select-1",
+            "iam_identity_type_summary-prefix-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "arg0",
+                "expr": "identity_id"
+              },
+              {
+                "name": "arg1",
+                "expr": "if((((employment_status == \"active\"))), (identity_id), null)"
+              },
+              {
+                "name": "arg2",
+                "expr": "if((((((employment_status != \"active\")) or ((employment_status is null))))), (identity_id), null)"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-scalar-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "identity_type",
+              "sq0__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "count_distinct",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count_distinct",
+                "field": "arg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-pre-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "identity_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "active_count",
+                "expr": "agg1"
+              },
+              {
+                "name": "inactive_count",
+                "expr": "agg2"
+              },
+              {
+                "name": "percentage",
+                "expr": "((((agg0 * 100.0)) / nullif(sq0__col0, 0)))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-aggregate-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_identity_type_summary",
+            "assignments": [
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "identity_count",
+                "expr": "identity_count"
+              },
+              {
+                "column": "active_count",
+                "expr": "active_count"
+              },
+              {
+                "column": "inactive_count",
+                "expr": "inactive_count"
+              },
+              {
+                "column": "percentage",
+                "expr": "percentage"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_identity_type_summary-select-3"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_identity_type_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_identity_type_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_identity_type_summary"
+          },
+          "position": {
+            "x": 3520,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_job_health-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_processing_jobs"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_job_health-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "job_name",
+                "expr": "job_name"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "arg1",
+                "expr": "(to_double(date_diff(\"second\", started_at, completed_at)))"
+              },
+              {
+                "name": "arg2",
+                "expr": "records_processed"
+              },
+              {
+                "name": "arg3",
+                "expr": "records_failed"
+              },
+              {
+                "name": "arg4",
+                "expr": "retry_count"
+              },
+              {
+                "name": "arg5",
+                "expr": "output_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_job_health-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_job_health-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "job_name",
+              "status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "avg",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "max",
+                "field": "arg2"
+              },
+              {
+                "name": "agg3",
+                "fn": "sum",
+                "field": "arg3"
+              },
+              {
+                "name": "agg4",
+                "fn": "sum",
+                "field": "arg4"
+              },
+              {
+                "name": "agg5",
+                "fn": "max",
+                "field": "arg5"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_job_health-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_job_health-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "job_name",
+                "expr": "job_name"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "job_runs",
+                "expr": "agg0"
+              },
+              {
+                "name": "average_duration",
+                "expr": "agg1"
+              },
+              {
+                "name": "records_processed",
+                "expr": "agg2"
+              },
+              {
+                "name": "failed_records",
+                "expr": "agg3"
+              },
+              {
+                "name": "retry_count",
+                "expr": "agg4"
+              },
+              {
+                "name": "latest_output_version",
+                "expr": "agg5"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_job_health-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_job_health-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_job_health",
+            "assignments": [
+              {
+                "column": "job_name",
+                "expr": "job_name"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "job_runs",
+                "expr": "job_runs"
+              },
+              {
+                "column": "average_duration",
+                "expr": "average_duration"
+              },
+              {
+                "column": "records_processed",
+                "expr": "records_processed"
+              },
+              {
+                "column": "failed_records",
+                "expr": "failed_records"
+              },
+              {
+                "column": "retry_count",
+                "expr": "retry_count"
+              },
+              {
+                "column": "latest_output_version",
+                "expr": "latest_output_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_job_health-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_job_health-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_job_health-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_job_health"
+          },
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_lifecycle_events"
+          },
+          "position": {
+            "x": 0,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "name": "processing_status",
+                "expr": "processing_status"
+              },
+              {
+                "name": "g2",
+                "expr": "if((((((completed_at is null)) and ((sla_due_at < now()))))), (\"overdue\"), if((((completed_at <= sla_due_at))), (\"within_sla\"), \"late\"))"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_lifecycle_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "event_type",
+              "processing_status",
+              "g2",
+              "source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_lifecycle_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "name": "processing_status",
+                "expr": "processing_status"
+              },
+              {
+                "name": "sla_status",
+                "expr": "g2"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "event_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_lifecycle_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_lifecycle_summary",
+            "assignments": [
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "processing_status",
+                "expr": "processing_status"
+              },
+              {
+                "column": "sla_status",
+                "expr": "sla_status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "event_count",
+                "expr": "event_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_lifecycle_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_lifecycle_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_lifecycle_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_lifecycle_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-table-1",
+            "iam_overview_summary-prefix-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-1",
+            "iam_overview_summary-prefix-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\")) and ((is_privileged == true))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq2__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-3",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-2",
+            "iam_overview_summary-prefix-3"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\")) and ((((mfa_registered == false)) or ((mfa_registered is null))))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq3__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-4",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-3",
+            "iam_overview_summary-prefix-4"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-7",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\")) and ((finding_type == \"DORMANT_ACCOUNT\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-7"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "k0",
+                "expr": "account_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_overview_summary-corr-1",
+          "type": "join",
+          "config": {
+            "kind": "semi",
+            "rightPrefix": "dc25__",
+            "on": [
+              {
+                "left": "account_id",
+                "right": "k0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-table-6",
+            "iam_overview_summary-select-5"
+          ],
+          "position": {
+            "x": 960,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-5",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-corr-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-5"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-5"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq4__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-6"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-5",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-4",
+            "iam_overview_summary-prefix-5"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-8",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "a__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "a__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "a__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "a__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "a__account_name",
+                "expr": "account_name"
+              },
+              {
+                "name": "a__account_type",
+                "expr": "account_type"
+              },
+              {
+                "name": "a__status",
+                "expr": "status"
+              },
+              {
+                "name": "a__is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "name": "a__mfa_registered",
+                "expr": "mfa_registered"
+              },
+              {
+                "name": "a__last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "name": "a__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "a__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "a__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "a__schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-table-8"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-9",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-7",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i2__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i2__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "i2__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "i2__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "i2__identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "i2__display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "i2__email",
+                "expr": "email"
+              },
+              {
+                "name": "i2__department",
+                "expr": "department"
+              },
+              {
+                "name": "i2__manager",
+                "expr": "manager"
+              },
+              {
+                "name": "i2__employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "i2__join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "i2__termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "i2__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "i2__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "i2__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "i2__schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-table-9"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_overview_summary-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "a__identity_id",
+                "right": "i2__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-prefix-6",
+            "iam_overview_summary-prefix-7"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-6",
+          "type": "filter",
+          "config": {
+            "condition": "((a__status == \"active\")) and ((((a__account_type == \"service\")) or ((i2__identity_type == \"service\"))))"
+          },
+          "inputs": [
+            "iam_overview_summary-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-6"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-7",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-6"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-8",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq5__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-7"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-6",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-5",
+            "iam_overview_summary-prefix-8"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-10",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-11",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-7",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\")) and ((finding_type == \"UNCORRELATED_ACCOUNT\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-11"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-8",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "k0",
+                "expr": "account_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-7"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_overview_summary-corr-2",
+          "type": "join",
+          "config": {
+            "kind": "semi",
+            "rightPrefix": "dc45__",
+            "on": [
+              {
+                "left": "account_id",
+                "right": "k0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-table-10",
+            "iam_overview_summary-select-8"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-7",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-corr-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-9",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-7"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-9",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq6__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-9"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-7",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-6",
+            "iam_overview_summary-prefix-9"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-12",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-8",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-12"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-8",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-8"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-10",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-8"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-10",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq7__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-10"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-8",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-7",
+            "iam_overview_summary-prefix-10"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-13",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-9",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\")) and ((lower(severity) == \"critical\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-13"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-9",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-9"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-11",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-9"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-11",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq8__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-11"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-9",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-8",
+            "iam_overview_summary-prefix-11"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-table-14",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_overview_summary-filter-10",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\")) and ((lower(severity) == \"high\"))"
+          },
+          "inputs": [
+            "iam_overview_summary-table-14"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-10",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-filter-10"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-12",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-10"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_overview_summary-prefix-12",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq9__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-12"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_overview_summary-scalar-10",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-9",
+            "iam_overview_summary-prefix-12"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sq1__col0",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "sq2__col0",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "sq3__col0",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "sq4__col0",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "sq5__col0",
+                "expr": "sq5__col0"
+              },
+              {
+                "name": "sq6__col0",
+                "expr": "sq6__col0"
+              },
+              {
+                "name": "sq7__col0",
+                "expr": "sq7__col0"
+              },
+              {
+                "name": "sq8__col0",
+                "expr": "sq8__col0"
+              },
+              {
+                "name": "sq9__col0",
+                "expr": "sq9__col0"
+              },
+              {
+                "name": "arg0",
+                "expr": "identity_id"
+              },
+              {
+                "name": "arg1",
+                "expr": "if((((employment_status == \"active\"))), (identity_id), null)"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-scalar-10"
+          ],
+          "position": {
+            "x": 4480,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-aggregate-11",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0",
+              "sq1__col0",
+              "sq2__col0",
+              "sq3__col0",
+              "sq4__col0",
+              "sq5__col0",
+              "sq6__col0",
+              "sq7__col0",
+              "sq8__col0",
+              "sq9__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "count_distinct",
+                "field": "arg1"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-pre-1"
+          ],
+          "position": {
+            "x": 4800,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-select-13",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "total_identities",
+                "expr": "agg0"
+              },
+              {
+                "name": "active_identities",
+                "expr": "agg1"
+              },
+              {
+                "name": "total_accounts",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "active_accounts",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "privileged_accounts",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "accounts_without_mfa",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "dormant_accounts",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "service_accounts",
+                "expr": "sq5__col0"
+              },
+              {
+                "name": "uncorrelated_accounts",
+                "expr": "sq6__col0"
+              },
+              {
+                "name": "open_findings",
+                "expr": "sq7__col0"
+              },
+              {
+                "name": "critical_findings",
+                "expr": "sq8__col0"
+              },
+              {
+                "name": "high_findings",
+                "expr": "sq9__col0"
+              },
+              {
+                "name": "calculated_at",
+                "expr": "now()"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-aggregate-11"
+          ],
+          "position": {
+            "x": 5120,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_overview_summary",
+            "assignments": [
+              {
+                "column": "total_identities",
+                "expr": "total_identities"
+              },
+              {
+                "column": "active_identities",
+                "expr": "active_identities"
+              },
+              {
+                "column": "total_accounts",
+                "expr": "total_accounts"
+              },
+              {
+                "column": "active_accounts",
+                "expr": "active_accounts"
+              },
+              {
+                "column": "privileged_accounts",
+                "expr": "privileged_accounts"
+              },
+              {
+                "column": "accounts_without_mfa",
+                "expr": "accounts_without_mfa"
+              },
+              {
+                "column": "dormant_accounts",
+                "expr": "dormant_accounts"
+              },
+              {
+                "column": "service_accounts",
+                "expr": "service_accounts"
+              },
+              {
+                "column": "uncorrelated_accounts",
+                "expr": "uncorrelated_accounts"
+              },
+              {
+                "column": "open_findings",
+                "expr": "open_findings"
+              },
+              {
+                "column": "critical_findings",
+                "expr": "critical_findings"
+              },
+              {
+                "column": "high_findings",
+                "expr": "high_findings"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_overview_summary-select-13"
+          ],
+          "position": {
+            "x": 5440,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_overview_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_overview_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_overview_summary"
+          },
+          "position": {
+            "x": 5760,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_quality_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_data_quality_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_quality_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "name": "quality_dimension",
+                "expr": "quality_dimension"
+              },
+              {
+                "name": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "name": "severity",
+                "expr": "severity"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "arg0",
+                "expr": "quality_percentage"
+              },
+              {
+                "name": "arg1",
+                "expr": "records_failed"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_quality_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_quality_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "source_system",
+              "dataset_name",
+              "quality_dimension",
+              "rule_id",
+              "severity",
+              "status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "sum",
+                "field": "arg1"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_quality_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_quality_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "name": "quality_dimension",
+                "expr": "quality_dimension"
+              },
+              {
+                "name": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "name": "severity",
+                "expr": "severity"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "quality_percentage",
+                "expr": "agg0"
+              },
+              {
+                "name": "failed_records",
+                "expr": "agg1"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_quality_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_quality_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_quality_summary",
+            "assignments": [
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "column": "quality_dimension",
+                "expr": "quality_dimension"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "quality_percentage",
+                "expr": "quality_percentage"
+              },
+              {
+                "column": "failed_records",
+                "expr": "failed_records"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_quality_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_quality_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_quality_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_quality_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_remediation_overview-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_remediation_tasks"
+          },
+          "position": {
+            "x": 0,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_remediation_overview-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_remediation_overview-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_remediation_overview-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_remediation_overview-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_remediation_overview-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_remediation_overview-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_remediation_overview-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_remediation_overview-table-1",
+            "iam_remediation_overview-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_remediation_overview-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "cond0",
+                "expr": "((status in (\"new\", \"assigned\", \"in_progress\", \"pending verification\", \"reopened\")))"
+              },
+              {
+                "name": "cond1",
+                "expr": "((((lower(priority) == \"critical\")) and ((not (status in (\"completed\", \"cancelled\"))))))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((((due_at < now())) and ((not (status in (\"completed\", \"cancelled\"))))))"
+              },
+              {
+                "name": "cond3",
+                "expr": "((((assigned_to is null)) and ((not (status in (\"completed\", \"cancelled\"))))))"
+              },
+              {
+                "name": "cond4",
+                "expr": "((status == \"pending verification\"))"
+              },
+              {
+                "name": "cond5",
+                "expr": "((status == \"reopened\"))"
+              },
+              {
+                "name": "cond6",
+                "expr": "((((due_at >= now())) or ((status in (\"completed\", \"cancelled\")))))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_remediation_overview-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count",
+                "where": "cond0"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              },
+              {
+                "name": "agg5",
+                "fn": "count",
+                "where": "cond5"
+              },
+              {
+                "name": "agg6",
+                "fn": "count",
+                "where": "cond6"
+              },
+              {
+                "name": "agg7",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-pre-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_remediation_overview-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "open_findings",
+                "expr": "agg0"
+              },
+              {
+                "name": "critical_open_findings",
+                "expr": "agg1"
+              },
+              {
+                "name": "overdue_findings",
+                "expr": "agg2"
+              },
+              {
+                "name": "unassigned_findings",
+                "expr": "agg3"
+              },
+              {
+                "name": "pending_verification",
+                "expr": "agg4"
+              },
+              {
+                "name": "reopened_findings",
+                "expr": "agg5"
+              },
+              {
+                "name": "active_exceptions",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sla_compliance",
+                "expr": "((((100.0 * agg6)) / nullif(agg7, 0)))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-aggregate-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_remediation_overview-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_remediation_overview",
+            "assignments": [
+              {
+                "column": "open_findings",
+                "expr": "open_findings"
+              },
+              {
+                "column": "critical_open_findings",
+                "expr": "critical_open_findings"
+              },
+              {
+                "column": "overdue_findings",
+                "expr": "overdue_findings"
+              },
+              {
+                "column": "unassigned_findings",
+                "expr": "unassigned_findings"
+              },
+              {
+                "column": "pending_verification",
+                "expr": "pending_verification"
+              },
+              {
+                "column": "reopened_findings",
+                "expr": "reopened_findings"
+              },
+              {
+                "column": "active_exceptions",
+                "expr": "active_exceptions"
+              },
+              {
+                "column": "sla_compliance",
+                "expr": "sla_compliance"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_overview-select-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_remediation_overview-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_remediation_overview-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_remediation_overview"
+          },
+          "position": {
+            "x": 3200,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_remediation_tasks"
+          },
+          "position": {
+            "x": 0,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "g0",
+                "expr": "coalesce(assigned_team, \"Unassigned\")"
+              },
+              {
+                "name": "cond1",
+                "expr": "((priority == \"critical\"))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((((due_at < now())) and ((not (status in (\"completed\", \"cancelled\"))))))"
+              },
+              {
+                "name": "cond3",
+                "expr": "((status == \"pending verification\"))"
+              },
+              {
+                "name": "cond4",
+                "expr": "((status == \"completed\"))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_owner_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "g0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_owner_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "owner_team",
+                "expr": "g0"
+              },
+              {
+                "name": "assigned_findings",
+                "expr": "agg0"
+              },
+              {
+                "name": "critical_findings",
+                "expr": "agg1"
+              },
+              {
+                "name": "overdue_findings",
+                "expr": "agg2"
+              },
+              {
+                "name": "pending_verification",
+                "expr": "agg3"
+              },
+              {
+                "name": "closed_findings",
+                "expr": "agg4"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_owner_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_remediation_owner_summary",
+            "assignments": [
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "assigned_findings",
+                "expr": "assigned_findings"
+              },
+              {
+                "column": "critical_findings",
+                "expr": "critical_findings"
+              },
+              {
+                "column": "overdue_findings",
+                "expr": "overdue_findings"
+              },
+              {
+                "column": "pending_verification",
+                "expr": "pending_verification"
+              },
+              {
+                "column": "closed_findings",
+                "expr": "closed_findings"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_owner_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_remediation_owner_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_remediation_owner_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_remediation_owner_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_remediation_tasks"
+          },
+          "position": {
+            "x": 0,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "g0",
+                "expr": "lower(priority)"
+              },
+              {
+                "name": "assigned_team",
+                "expr": "assigned_team"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "g3",
+                "expr": "if((((((due_at < now())) and ((not (status in (\"completed\", \"cancelled\"))))))), (\"overdue\"), if((((due_at < (date_add(now(), 2, \"day\"))))), (\"due soon\"), \"within SLA\"))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_sla_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "g0",
+              "assigned_team",
+              "source_system",
+              "g3"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_sla_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "severity",
+                "expr": "g0"
+              },
+              {
+                "name": "owner_team",
+                "expr": "assigned_team"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "sla_status",
+                "expr": "g3"
+              },
+              {
+                "name": "finding_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_sla_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_remediation_sla_summary",
+            "assignments": [
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "sla_status",
+                "expr": "sla_status"
+              },
+              {
+                "column": "finding_count",
+                "expr": "finding_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_sla_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_remediation_sla_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_remediation_sla_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_remediation_sla_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_remediation_tasks"
+          },
+          "position": {
+            "x": 0,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "t__remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "name": "t__finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "t__task_type",
+                "expr": "task_type"
+              },
+              {
+                "name": "t__task_title",
+                "expr": "task_title"
+              },
+              {
+                "name": "t__task_description",
+                "expr": "task_description"
+              },
+              {
+                "name": "t__assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "name": "t__assigned_team",
+                "expr": "assigned_team"
+              },
+              {
+                "name": "t__priority",
+                "expr": "priority"
+              },
+              {
+                "name": "t__status",
+                "expr": "status"
+              },
+              {
+                "name": "t__created_at",
+                "expr": "created_at"
+              },
+              {
+                "name": "t__assigned_at",
+                "expr": "assigned_at"
+              },
+              {
+                "name": "t__due_at",
+                "expr": "due_at"
+              },
+              {
+                "name": "t__completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "name": "t__completion_evidence",
+                "expr": "completion_evidence"
+              },
+              {
+                "name": "t__ticket_reference",
+                "expr": "ticket_reference"
+              },
+              {
+                "name": "t__source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 2970
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "f__finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "f__rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "name": "f__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "f__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "f__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "f__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "f__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "f__finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "name": "f__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "f__status",
+                "expr": "status"
+              },
+              {
+                "name": "f__title",
+                "expr": "title"
+              },
+              {
+                "name": "f__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "f__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "f__resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "name": "f__resolution_reason",
+                "expr": "resolution_reason"
+              },
+              {
+                "name": "f__recommended_action",
+                "expr": "recommended_action"
+              },
+              {
+                "name": "f__detection_origin",
+                "expr": "detection_origin"
+              },
+              {
+                "name": "f__mfa_original_value",
+                "expr": "mfa_original_value"
+              },
+              {
+                "name": "f__schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "name": "f__finding_category",
+                "expr": "finding_category"
+              },
+              {
+                "name": "f__resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "name": "f__attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "name": "f__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "f__owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "name": "f__due_at",
+                "expr": "due_at"
+              },
+              {
+                "name": "f__verified_at",
+                "expr": "verified_at"
+              },
+              {
+                "name": "f__closed_at",
+                "expr": "closed_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "t__finding_id",
+                "right": "f__finding_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-prefix-1",
+            "iam_remediation_work_queue-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_verification_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 3080
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "v__verification_id",
+                "expr": "verification_id"
+              },
+              {
+                "name": "v__finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "v__remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "name": "v__verification_method",
+                "expr": "verification_method"
+              },
+              {
+                "name": "v__verification_result",
+                "expr": "verification_result"
+              },
+              {
+                "name": "v__verified_by",
+                "expr": "verified_by"
+              },
+              {
+                "name": "v__verified_at",
+                "expr": "verified_at"
+              },
+              {
+                "name": "v__evidence_reference",
+                "expr": "evidence_reference"
+              },
+              {
+                "name": "v__failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "name": "v__next_verification_at",
+                "expr": "next_verification_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "t__remediation_task_id",
+                "right": "v__remediation_task_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-join-1",
+            "iam_remediation_work_queue-prefix-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 3190
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "name": "e__finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "name": "e__exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "name": "e__business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "name": "e__requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "name": "e__approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "name": "e__approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "name": "e__requested_at",
+                "expr": "requested_at"
+              },
+              {
+                "name": "e__approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "name": "e__valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "name": "e__valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "name": "e__compensating_controls",
+                "expr": "compensating_controls"
+              },
+              {
+                "name": "e__review_frequency_days",
+                "expr": "review_frequency_days"
+              },
+              {
+                "name": "e__next_review_at",
+                "expr": "next_review_at"
+              },
+              {
+                "name": "e__status",
+                "expr": "status"
+              },
+              {
+                "name": "e__owner_identity_id",
+                "expr": "owner_identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-join-3",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "t__finding_id",
+                "right": "e__finding_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-join-2",
+            "iam_remediation_work_queue-prefix-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((not (t__status in (\"completed\", \"cancelled\"))))"
+          },
+          "inputs": [
+            "iam_remediation_work_queue-join-3"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-total-1",
+          "type": "aggregate",
+          "config": {
+            "aggregates": [
+              {
+                "name": "n",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-filter-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-withtotal-1",
+          "type": "join",
+          "config": {
+            "kind": "cross",
+            "rightPrefix": "tc12__"
+          },
+          "inputs": [
+            "iam_remediation_work_queue-filter-1",
+            "iam_remediation_work_queue-total-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "remediation_task_id",
+                "expr": "t__remediation_task_id"
+              },
+              {
+                "name": "finding_id",
+                "expr": "t__finding_id"
+              },
+              {
+                "name": "finding_type",
+                "expr": "f__finding_type"
+              },
+              {
+                "name": "finding_category",
+                "expr": "f__finding_category"
+              },
+              {
+                "name": "priority",
+                "expr": "t__priority"
+              },
+              {
+                "name": "task_title",
+                "expr": "t__task_title"
+              },
+              {
+                "name": "assigned_to",
+                "expr": "t__assigned_to"
+              },
+              {
+                "name": "assigned_team",
+                "expr": "t__assigned_team"
+              },
+              {
+                "name": "workflow_status",
+                "expr": "t__status"
+              },
+              {
+                "name": "identity_id",
+                "expr": "f__identity_id"
+              },
+              {
+                "name": "account_id",
+                "expr": "f__account_id"
+              },
+              {
+                "name": "resource_id",
+                "expr": "f__resource_id"
+              },
+              {
+                "name": "due_at",
+                "expr": "t__due_at"
+              },
+              {
+                "name": "sla_status",
+                "expr": "if((((t__due_at < now()))), (\"overdue\"), if((((t__due_at < (date_add(now(), 2, \"day\"))))), (\"due soon\"), \"within SLA\"))"
+              },
+              {
+                "name": "age_days",
+                "expr": "date_diff(\"day\", date_trunc(\"day\", f__first_seen_at), date_trunc(\"day\", now()))"
+              },
+              {
+                "name": "ticket_reference",
+                "expr": "t__ticket_reference"
+              },
+              {
+                "name": "verification_status",
+                "expr": "coalesce(v__verification_result, \"not started\")"
+              },
+              {
+                "name": "exception_status",
+                "expr": "coalesce(e__status, \"none\")"
+              },
+              {
+                "name": "u_total_count",
+                "expr": "tc12__n"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-withtotal-1"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_remediation_work_queue",
+            "assignments": [
+              {
+                "column": "remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "finding_category",
+                "expr": "finding_category"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "task_title",
+                "expr": "task_title"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "assigned_team",
+                "expr": "assigned_team"
+              },
+              {
+                "column": "workflow_status",
+                "expr": "workflow_status"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "due_at",
+                "expr": "due_at"
+              },
+              {
+                "column": "sla_status",
+                "expr": "sla_status"
+              },
+              {
+                "column": "age_days",
+                "expr": "age_days"
+              },
+              {
+                "column": "ticket_reference",
+                "expr": "ticket_reference"
+              },
+              {
+                "column": "verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "column": "exception_status",
+                "expr": "exception_status"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_remediation_work_queue-select-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_remediation_work_queue-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_remediation_work_queue-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_remediation_work_queue"
+          },
+          "position": {
+            "x": 3200,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_resource_access_events"
+          },
+          "position": {
+            "x": 0,
+            "y": 3300
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__access_event_id",
+                "expr": "access_event_id"
+              },
+              {
+                "name": "e__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "e__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "e__account_id",
+                "expr": "account_id"
+              },
+              {
+                "name": "e__session_id",
+                "expr": "session_id"
+              },
+              {
+                "name": "e__resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "name": "e__action",
+                "expr": "action"
+              },
+              {
+                "name": "e__result",
+                "expr": "result"
+              },
+              {
+                "name": "e__access_level",
+                "expr": "access_level"
+              },
+              {
+                "name": "e__is_privileged_action",
+                "expr": "is_privileged_action"
+              },
+              {
+                "name": "e__data_volume",
+                "expr": "data_volume"
+              },
+              {
+                "name": "e__source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "name": "e__source_country",
+                "expr": "source_country"
+              },
+              {
+                "name": "e__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "e__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "e__raw_event_id",
+                "expr": "raw_event_id"
+              },
+              {
+                "name": "e__ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "name": "e__correlation_status",
+                "expr": "correlation_status"
+              },
+              {
+                "name": "e__activity_classification",
+                "expr": "activity_classification"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_resources"
+          },
+          "position": {
+            "x": 0,
+            "y": 3410
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "name": "r__resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "name": "r__resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "name": "r__provider",
+                "expr": "provider"
+              },
+              {
+                "name": "r__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "r__business_service",
+                "expr": "business_service"
+              },
+              {
+                "name": "r__data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "name": "r__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "r__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "r__internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "name": "r__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "r__status",
+                "expr": "status"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2970
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "e__resource_id",
+                "right": "r__resource_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-prefix-1",
+            "iam_resource_activity_summary-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__resource_id",
+                "expr": "e__resource_id"
+              },
+              {
+                "name": "r__resource_name",
+                "expr": "r__resource_name"
+              },
+              {
+                "name": "r__resource_type",
+                "expr": "r__resource_type"
+              },
+              {
+                "name": "e__action",
+                "expr": "e__action"
+              },
+              {
+                "name": "e__result",
+                "expr": "e__result"
+              },
+              {
+                "name": "e__access_level",
+                "expr": "e__access_level"
+              },
+              {
+                "name": "r__data_classification",
+                "expr": "r__data_classification"
+              },
+              {
+                "name": "r__environment",
+                "expr": "r__environment"
+              },
+              {
+                "name": "e__source_system",
+                "expr": "e__source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "e__resource_id",
+              "r__resource_name",
+              "r__resource_type",
+              "e__action",
+              "e__result",
+              "e__access_level",
+              "r__data_classification",
+              "r__environment",
+              "e__source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-pre-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "resource_id",
+                "expr": "e__resource_id"
+              },
+              {
+                "name": "resource_name",
+                "expr": "r__resource_name"
+              },
+              {
+                "name": "resource_type",
+                "expr": "r__resource_type"
+              },
+              {
+                "name": "action",
+                "expr": "e__action"
+              },
+              {
+                "name": "result",
+                "expr": "e__result"
+              },
+              {
+                "name": "access_level",
+                "expr": "e__access_level"
+              },
+              {
+                "name": "data_classification",
+                "expr": "r__data_classification"
+              },
+              {
+                "name": "environment",
+                "expr": "r__environment"
+              },
+              {
+                "name": "source_system",
+                "expr": "e__source_system"
+              },
+              {
+                "name": "event_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_resource_activity_summary",
+            "assignments": [
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "access_level",
+                "expr": "access_level"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "event_count",
+                "expr": "event_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_resource_activity_summary-select-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_resource_activity_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_resource_activity_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_resource_activity_summary"
+          },
+          "position": {
+            "x": 2240,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_risk_signals"
+          },
+          "position": {
+            "x": 0,
+            "y": 3520
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status in (\"active\", \"open\")))"
+          },
+          "inputs": [
+            "iam_risk_category_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3080
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "signal_category",
+                "expr": "signal_category"
+              },
+              {
+                "name": "arg1",
+                "expr": "weighted_score"
+              },
+              {
+                "name": "arg2",
+                "expr": "identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_category_summary-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "signal_category"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "sum",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count_distinct",
+                "field": "arg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_category_summary-pre-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "signal_category",
+                "expr": "signal_category"
+              },
+              {
+                "name": "signal_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "weighted_score",
+                "expr": "agg1"
+              },
+              {
+                "name": "affected_identity_count",
+                "expr": "agg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_category_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_risk_category_summary",
+            "assignments": [
+              {
+                "column": "signal_category",
+                "expr": "signal_category"
+              },
+              {
+                "column": "signal_count",
+                "expr": "signal_count"
+              },
+              {
+                "column": "weighted_score",
+                "expr": "weighted_score"
+              },
+              {
+                "column": "affected_identity_count",
+                "expr": "affected_identity_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_category_summary-select-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_risk_category_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_risk_category_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_risk_category_summary"
+          },
+          "position": {
+            "x": 1920,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_risk_distribution-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 3630
+          }
+        },
+        {
+          "id": "iam_risk_distribution-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "r__overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "name": "r__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "r__inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "name": "r__governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "name": "r__access_score",
+                "expr": "access_score"
+              },
+              {
+                "name": "r__activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "name": "r__pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "name": "r__active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "name": "r__critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "name": "r__privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "name": "r__critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "name": "r__last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "name": "r__top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "name": "r__previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "name": "r__risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "name": "r__calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3190
+          }
+        },
+        {
+          "id": "iam_risk_distribution-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.identities"
+          },
+          "position": {
+            "x": 0,
+            "y": 3740
+          }
+        },
+        {
+          "id": "iam_risk_distribution-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i__tenant_id",
+                "expr": "tenant_id"
+              },
+              {
+                "name": "i__source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "i__source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "name": "i__identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "name": "i__display_name",
+                "expr": "display_name"
+              },
+              {
+                "name": "i__email",
+                "expr": "email"
+              },
+              {
+                "name": "i__department",
+                "expr": "department"
+              },
+              {
+                "name": "i__manager",
+                "expr": "manager"
+              },
+              {
+                "name": "i__employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "name": "i__join_date",
+                "expr": "join_date"
+              },
+              {
+                "name": "i__termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "name": "i__owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "name": "i__risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "name": "i__observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "name": "i__schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3300
+          }
+        },
+        {
+          "id": "iam_risk_distribution-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "r__identity_id",
+                "right": "i__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-prefix-1",
+            "iam_risk_distribution-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_risk_distribution-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_risk_signals"
+          },
+          "position": {
+            "x": 0,
+            "y": 3850
+          }
+        },
+        {
+          "id": "iam_risk_distribution-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "arg0",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3410
+          }
+        },
+        {
+          "id": "iam_risk_distribution-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "identity_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_risk_distribution-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "source_system",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_risk_distribution-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "s__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "s__source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_risk_distribution-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "r__identity_id",
+                "right": "s__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-join-1",
+            "iam_risk_distribution-prefix-3"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_risk_distribution-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__risk_level",
+                "expr": "r__risk_level"
+              },
+              {
+                "name": "i__identity_type",
+                "expr": "i__identity_type"
+              },
+              {
+                "name": "i__department",
+                "expr": "i__department"
+              },
+              {
+                "name": "s__source_system",
+                "expr": "s__source_system"
+              },
+              {
+                "name": "arg1",
+                "expr": "r__overall_risk_score"
+              },
+              {
+                "name": "arg2",
+                "expr": "r__active_signal_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-join-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_risk_distribution-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "r__risk_level",
+              "i__identity_type",
+              "i__department",
+              "s__source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "avg",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "sum",
+                "field": "arg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-pre-2"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_risk_distribution-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "risk_level",
+                "expr": "r__risk_level"
+              },
+              {
+                "name": "identity_type",
+                "expr": "coalesce(i__identity_type, \"Unknown\")"
+              },
+              {
+                "name": "department",
+                "expr": "coalesce(i__department, \"Unknown\")"
+              },
+              {
+                "name": "source_system",
+                "expr": "coalesce(s__source_system, \"Unknown\")"
+              },
+              {
+                "name": "identity_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "average_risk_score",
+                "expr": "agg1"
+              },
+              {
+                "name": "active_signal_count",
+                "expr": "agg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-aggregate-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_risk_distribution-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_risk_distribution",
+            "assignments": [
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "identity_count",
+                "expr": "identity_count"
+              },
+              {
+                "column": "average_risk_score",
+                "expr": "average_risk_score"
+              },
+              {
+                "column": "active_signal_count",
+                "expr": "active_signal_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_risk_distribution-select-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_risk_distribution-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_risk_distribution-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_risk_distribution"
+          },
+          "position": {
+            "x": 3200,
+            "y": 440
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "03:30"
+      }
+    }
+  }
+}

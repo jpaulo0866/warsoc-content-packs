@@ -1,0 +1,266 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "aws-vpc-flow-to-ns-flows",
+  "name": "AWS VPC Flow Logs to network flows",
+  "spec": {
+    "title": "AWS VPC Flow Logs to network flows",
+    "description": "Reads VPC Flow Logs delivered to S3 in the default (version 2) format, compressed or not, maps each record to network_security.ns_flows with the AWS_VPC_FLOW normalization (TCP/UDP/ICMP/SCTP protocol names, ACCEPT/REJECT actions) and sends NODATA and SKIPDATA records to a dead-letter table.",
+    "sourceTypes": [
+      "aws.ec2.flow-log",
+      "aws.s3.bucket"
+    ],
+    "pipeline": {
+      "id": "aws-vpc-flow-to-ns-flows",
+      "name": "AWS VPC Flow Logs to network flows",
+      "nodes": [
+        {
+          "id": "source",
+          "type": "source.object-storage",
+          "label": "VPC Flow Logs in S3",
+          "config": {
+            "dataSourceId": "",
+            "compression": "auto",
+            "container": "lines"
+          },
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "parse",
+          "type": "parse",
+          "label": "Parse flow log fields (version 2)",
+          "inputs": [
+            "source"
+          ],
+          "config": {
+            "format": "delimited",
+            "delimiter": " ",
+            "skipHeader": true,
+            "columns": [
+              {
+                "name": "version",
+                "type": "bigint"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "interface_id",
+                "type": "string"
+              },
+              {
+                "name": "srcaddr",
+                "type": "string"
+              },
+              {
+                "name": "dstaddr",
+                "type": "string"
+              },
+              {
+                "name": "srcport",
+                "type": "bigint"
+              },
+              {
+                "name": "dstport",
+                "type": "bigint"
+              },
+              {
+                "name": "protocol",
+                "type": "bigint"
+              },
+              {
+                "name": "packets",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes",
+                "type": "bigint"
+              },
+              {
+                "name": "start",
+                "type": "bigint"
+              },
+              {
+                "name": "end",
+                "type": "bigint"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "log_status",
+                "type": "string"
+              }
+            ]
+          },
+          "position": {
+            "x": 300,
+            "y": 140
+          }
+        },
+        {
+          "id": "valid",
+          "type": "validate",
+          "label": "Keep records with data",
+          "inputs": [
+            "parse"
+          ],
+          "config": {
+            "onFailure": "dead-letter",
+            "rules": [
+              {
+                "field": "log_status",
+                "check": "in_set",
+                "values": [
+                  "OK"
+                ]
+              },
+              {
+                "field": "srcaddr",
+                "check": "regex",
+                "pattern": "^[0-9a-fA-F.:]+$"
+              },
+              {
+                "field": "start",
+                "check": "not_null"
+              }
+            ]
+          },
+          "position": {
+            "x": 600,
+            "y": 140
+          }
+        },
+        {
+          "id": "map",
+          "type": "map",
+          "label": "Map to network flows",
+          "inputs": [
+            "valid"
+          ],
+          "config": {
+            "table": "network_security.ns_flows",
+            "assignments": [
+              {
+                "column": "flow_id",
+                "expr": "concat(interface_id, \"-\", to_string(start), \"-\", srcaddr, \"-\", to_string(srcport), \"-\", dstaddr, \"-\", to_string(dstport), \"-\", to_string(protocol))"
+              },
+              {
+                "column": "customer_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "cloud_provider",
+                "expr": "\"AWS\""
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "from_unix(start)"
+              },
+              {
+                "column": "start_time",
+                "expr": "from_unix(start)"
+              },
+              {
+                "column": "end_time",
+                "expr": "from_unix(end)"
+              },
+              {
+                "column": "interface_id",
+                "expr": "interface_id"
+              },
+              {
+                "column": "src_ip",
+                "expr": "srcaddr"
+              },
+              {
+                "column": "src_port",
+                "expr": "srcport"
+              },
+              {
+                "column": "dst_ip",
+                "expr": "dstaddr"
+              },
+              {
+                "column": "dst_port",
+                "expr": "dstport"
+              },
+              {
+                "column": "protocol",
+                "expr": "if(protocol == 6, \"TCP\", if(protocol == 17, \"UDP\", if(protocol == 1, \"ICMP\", if(protocol == 132, \"SCTP\", to_string(protocol)))))"
+              },
+              {
+                "column": "protocol_number",
+                "expr": "protocol"
+              },
+              {
+                "column": "packets",
+                "expr": "packets"
+              },
+              {
+                "column": "bytes",
+                "expr": "bytes"
+              },
+              {
+                "column": "action",
+                "expr": "upper(action)"
+              },
+              {
+                "column": "source_vendor",
+                "expr": "\"AWS\""
+              },
+              {
+                "column": "source_product",
+                "expr": "\"VPC Flow Logs\""
+              },
+              {
+                "column": "source_event_id",
+                "expr": "concat(interface_id, \"-\", to_string(start), \"-\", srcaddr, \"-\", to_string(srcport), \"-\", dstaddr, \"-\", to_string(dstport), \"-\", to_string(protocol))"
+              }
+            ]
+          },
+          "position": {
+            "x": 900,
+            "y": 60
+          }
+        },
+        {
+          "id": "flows",
+          "type": "output.table",
+          "label": "network_security.ns_flows",
+          "inputs": [
+            "map"
+          ],
+          "config": {
+            "table": "network_security.ns_flows"
+          },
+          "position": {
+            "x": 1200,
+            "y": 60
+          }
+        },
+        {
+          "id": "dead-letter",
+          "type": "output.dead-letter",
+          "label": "Records without data",
+          "inputs": [
+            "valid"
+          ],
+          "config": {},
+          "position": {
+            "x": 900,
+            "y": 240
+          }
+        }
+      ]
+    }
+  }
+}

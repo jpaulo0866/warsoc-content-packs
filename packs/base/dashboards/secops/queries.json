@@ -1,0 +1,33 @@
+{
+  "dash_id": "secops",
+  "widgets": {
+    "stat-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM secops.cases WHERE updated_at >= :start_ts AND updated_at < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM secops.cases WHERE updated_at >= :prev_start_ts AND updated_at < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', updated_at) AS bucket, count(*) AS cnt FROM secops.cases WHERE updated_at >= :start_ts AND updated_at < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-breakdown": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(CAST(status AS STRING), 'Unclassified') AS label, count(*) AS cnt FROM secops.cases WHERE updated_at >= :start_ts AND updated_at < :end_ts AND @filters GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "total",
+          "label": "Records"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', updated_at) AS bucket, count(*) AS total FROM secops.cases WHERE updated_at >= :start_ts AND updated_at < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT *, count(*) OVER () AS _total_count FROM secops.cases WHERE updated_at >= :start_ts AND updated_at < :end_ts AND @filters ORDER BY updated_at DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

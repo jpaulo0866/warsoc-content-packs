@@ -1,0 +1,23 @@
+{
+  "kind": "AlertFeed",
+  "id": "aws-network-findings",
+  "name": "AWS network findings",
+  "spec": {
+    "name": "AWS network findings",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "integration": "aws-guardduty",
+    "plans": [
+      "aws-waf-ip-block",
+      "network-c2-block",
+      "aws-host-quarantine"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT finding_id AS alert_id, title, severity, coalesce(use_case_id, finding_type) AS rule_id, coalesce(attack_technique, CASE finding_category WHEN 'DNS_THREAT' THEN 'T1071.004' WHEN 'MALICIOUS_COMMUNICATION' THEN 'T1071' WHEN 'SUSPICIOUS_TRAFFIC' THEN 'T1046' WHEN 'EXPOSURE' THEN 'T1190' WHEN 'MISCONFIGURATION' THEN 'T1190' ELSE NULL END) AS mitre, CASE WHEN threat_ip IS NOT NULL THEN 'ip' ELSE 'host' END AS entity_type, coalesce(threat_ip, resource_id) AS entity_value, resource_id AS asset, coalesce(threat_ip, src_ip) AS source_ip, first_seen, last_seen, risk_score / 100.0 AS confidence, status AS source_status, description FROM network_security.ns_findings",
+    "description": "AWS network security findings: GuardDuty, Security Hub, Network Firewall and WAF findings normalized into ns_findings.",
+    "dashboards": [
+      "aws-network-findings",
+      "aws-network-*"
+    ]
+  }
+}

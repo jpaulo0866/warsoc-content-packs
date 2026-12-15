@@ -1,0 +1,116 @@
+{
+  "dash_id": "cloud-notifications",
+  "widgets": {
+    "ring-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT risk_level AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND risk_level IS NOT NULL AND @filters GROUP BY risk_level ORDER BY cnt DESC"
+    },
+    "stat-total-alerts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-open-alerts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_orca_alerts.orca_alerts WHERE status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(CASE WHEN status = 'open' THEN 1 END) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-closed-alerts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_orca_alerts.orca_alerts WHERE status = 'closed' AND last_seen >= :start_ts AND last_seen < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', last_seen) AS bucket, count(CASE WHEN status = 'closed' THEN 1 END) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "rank-picker": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "asset_name",
+          "label": "Top Assets",
+          "panels": [
+            {
+              "title": "Alert Count",
+              "sql": "SELECT asset_name AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND asset_name IS NOT NULL AND asset_name <> '' AND @filters GROUP BY asset_name ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Medium-High Risk",
+              "sql": "SELECT asset_name AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND asset_name IS NOT NULL AND asset_name <> '' AND risk_level IN ('high', 'medium') AND @filters GROUP BY asset_name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "asset_type",
+          "label": "Top Asset Types",
+          "panels": [
+            {
+              "title": "Alert Count",
+              "sql": "SELECT asset_type AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND asset_type IS NOT NULL AND asset_type <> '' AND @filters GROUP BY asset_type ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Medium-High Risk",
+              "sql": "SELECT asset_type AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND asset_type IS NOT NULL AND asset_type <> '' AND risk_level IN ('high', 'medium') AND @filters GROUP BY asset_type ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "compliance_securitydomain",
+          "label": "Top Security Domain",
+          "panels": [
+            {
+              "title": "Alert Count",
+              "sql": "SELECT compliance_securitydomain AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND compliance_securitydomain IS NOT NULL AND compliance_securitydomain <> '' AND @filters GROUP BY compliance_securitydomain ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Medium-High Risk",
+              "sql": "SELECT compliance_securitydomain AS label, count(*) AS cnt FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND compliance_securitydomain IS NOT NULL AND compliance_securitydomain <> '' AND risk_level IN ('high', 'medium') AND @filters GROUP BY compliance_securitydomain ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "trend-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "medium",
+          "label": "Medium"
+        },
+        {
+          "key": "low",
+          "label": "Low"
+        },
+        {
+          "key": "informational",
+          "label": "Informational"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, sum(CASE WHEN risk_level = 'critical' THEN 1 ELSE 0 END) AS critical, sum(CASE WHEN risk_level = 'high' THEN 1 ELSE 0 END) AS high, sum(CASE WHEN risk_level = 'medium' THEN 1 ELSE 0 END) AS medium, sum(CASE WHEN risk_level = 'low' THEN 1 ELSE 0 END) AS low, sum(CASE WHEN risk_level = 'informational' THEN 1 ELSE 0 END) AS informational FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND risk_level IS NOT NULL AND @filters GROUP BY date_trunc('day', last_seen) ORDER BY bucket"
+    },
+    "trend-category": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "pivot_sql": "WITH top_cats AS (SELECT asset_category FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts AND asset_category IS NOT NULL AND asset_category <> '' AND @filters GROUP BY asset_category ORDER BY count(*) DESC LIMIT 5) SELECT date_trunc('day', a.last_seen) AS bucket, a.asset_category AS category, count(*) AS cnt FROM azure_orca_alerts.orca_alerts AS a JOIN top_cats AS t ON a.asset_category = t.asset_category WHERE a.last_seen >= :start_ts AND a.last_seen < :end_ts GROUP BY date_trunc('day', a.last_seen), a.asset_category ORDER BY bucket"
+    },
+    "grid-alerts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH base AS (SELECT coalesce(asset_name, '-') AS asset_name, coalesce(asset_type, '-') AS asset_type, coalesce(asset_category, '-') AS asset_category, upper(coalesce(risk_level, 'UNCLASSIFIED')) AS alert_risk, coalesce(status, '-') AS alert_status, coalesce(compliance_securitydomain, '-') AS security_domain, coalesce(description, '-') AS description, coalesce(details, '-') AS details, CAST(last_seen AS STRING) AS last_seen, CAST(created_at AS STRING) AS first_seen FROM azure_orca_alerts.orca_alerts WHERE last_seen >= :start_ts AND last_seen < :end_ts) SELECT *, count(*) OVER () AS _total_count FROM base WHERE 1 = 1 AND @filters ORDER BY last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

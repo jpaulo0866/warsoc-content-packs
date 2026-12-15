@@ -1,0 +1,228 @@
+{
+  "kind": "Integration",
+  "id": "cspm-orca",
+  "name": "Orca Security",
+  "spec": {
+    "name": "Orca Security",
+    "domain": "cloud-security-posture",
+    "domainLabel": "Cloud Security Posture",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [
+      "CSPM-GLOBAL-001",
+      "CSPM-GLOBAL-002",
+      "CSPM-AWS-015"
+    ],
+    "dashboardPrefixes": [],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Vendor field paths are adapter design placeholders until validated against the vendor's current API and edition.",
+      "Observation counts are shared across tools: the observations table has no per-tool column."
+    ],
+    "vendor": "Orca",
+    "description": "Orca Security findings, assets and control evaluations normalized into canonical CSPM findings, keeping each vendor observation separate.",
+    "sourceType": "saas_api",
+    "ingestion": [
+      "rest_api",
+      "webhook"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "recordScope": "vendor",
+    "staleAfterHours": 336,
+    "tables": [
+      {
+        "table": "warsoc_cspm.cspm_source_integrations",
+        "purpose": "Source integration per cloud account and tool.",
+        "keyFields": [
+          "source_integration_id",
+          "cloud_account_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_success_at",
+        "sourceColumn": "source_tool",
+        "sourceValue": "ORCA"
+      },
+      {
+        "table": "warsoc_cspm.cspm_source_observations",
+        "purpose": "Vendor observations linked to a canonical finding (canonical findings stay distinct).",
+        "keyFields": [
+          "observation_id",
+          "finding_id",
+          "source_integration_id",
+          "source_record_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_seen_at",
+        "relationships": [
+          "finding_id → cspm_findings",
+          "source_integration_id → cspm_source_integrations"
+        ],
+        "sensitiveFields": [
+          "source_payload_ref"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_resources",
+        "canonicalField": "native_resource_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to native_resource_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_resources",
+        "canonicalField": "cloud_account_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to cloud_account_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_resources",
+        "canonicalField": "resource_type",
+        "availability": "sample_only",
+        "transformation": "Normalize to resource_type; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_resources",
+        "canonicalField": "region",
+        "availability": "sample_only",
+        "transformation": "Normalize to region; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_resources",
+        "canonicalField": "tags",
+        "availability": "sample_only",
+        "transformation": "Normalize to tags; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "source_record_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to source_record_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "severity",
+        "availability": "sample_only",
+        "transformation": "Normalize to severity; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "status",
+        "availability": "sample_only",
+        "transformation": "Normalize to status; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "resource_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to resource_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "policy_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to policy_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_findings",
+        "canonicalField": "first_seen_at",
+        "availability": "sample_only",
+        "transformation": "Normalize to first_seen_at; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_control_results",
+        "canonicalField": "control_id",
+        "availability": "sample_only",
+        "transformation": "Normalize to control_id; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_control_results",
+        "canonicalField": "result",
+        "availability": "sample_only",
+        "transformation": "Normalize to result; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      },
+      {
+        "sourceField": "Vendor-dependent; resolve using official API schema and product edition",
+        "canonicalTable": "cspm_control_results",
+        "canonicalField": "assessment_time",
+        "availability": "sample_only",
+        "transformation": "Normalize to assessment_time; preserve raw source record",
+        "caveat": "UNVERIFIED FIELD PATH - ADAPTER DESIGN PLACEHOLDER"
+      }
+    ],
+    "mitre": [
+      "T1190",
+      "T1078.004",
+      "T1530",
+      "T1562.008",
+      "T1098"
+    ],
+    "useCases": [
+      {
+        "title": "Inventory and configuration posture"
+      },
+      {
+        "title": "Compliance (PASS/FAIL/UNKNOWN/NOT_APPLICABLE kept separate)"
+      },
+      {
+        "title": "IAM posture"
+      },
+      {
+        "title": "Network exposure"
+      },
+      {
+        "title": "S3 and data security"
+      },
+      {
+        "title": "Encryption and key management"
+      },
+      {
+        "title": "Logging and monitoring"
+      },
+      {
+        "title": "Attack paths and risk prioritization"
+      },
+      {
+        "title": "Remediation and SLA"
+      },
+      {
+        "title": "Ingestion health"
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_CSPM_Multicloud_Databricks_Package/WarSOC_CSPM_Multicloud_Package/raw_vendor_samples",
+    "references": [
+      "backend/docs/cspm.md",
+      "backend/docs/cspm-azure.md",
+      "backend/docs/cspm-gcp.md",
+      "docs/adr/0101-cspm-multicloud-databricks-package.md"
+    ]
+  }
+}

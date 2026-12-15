@@ -1,0 +1,156 @@
+{
+  "dash_id": "lb-activity",
+  "widgets": {
+    "stat-alb-total": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-alb-2xx": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND http_status >= 200 AND http_status < 300 AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND http_status >= 200 AND http_status < 300 AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(CASE WHEN http_status >= 200 AND http_status < 300 THEN 1 END) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-alb-4xx": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND http_status >= 400 AND http_status < 500 AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND http_status >= 400 AND http_status < 500 AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(CASE WHEN http_status >= 400 AND http_status < 500 THEN 1 END) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-alb-5xx": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND http_status >= 500 AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND http_status >= 500 AND @filters",
+      "sparkline_sql": "SELECT date_trunc('day', time_stamp) AS bucket, count(CASE WHEN http_status >= 500 THEN 1 END) AS value FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "rank-alb-top": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "client_ip",
+          "label": "Client IPs",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests by Count",
+              "sql": "SELECT client_ip AS label, count(*) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND client_ip IS NOT NULL AND client_ip <> '' AND @filters GROUP BY client_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "traffic",
+              "title": "Top Requests by Traffic",
+              "sql": "SELECT client_ip AS label, sum(coalesce(sent_bytes, 0)) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND client_ip IS NOT NULL AND client_ip <> '' AND @filters GROUP BY client_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "host",
+          "label": "Hosts",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests by Count",
+              "sql": "SELECT host AS label, count(*) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND host IS NOT NULL AND host <> '' AND @filters GROUP BY host ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "traffic",
+              "title": "Top Requests by Traffic",
+              "sql": "SELECT host AS label, sum(coalesce(sent_bytes, 0)) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND host IS NOT NULL AND host <> '' AND @filters GROUP BY host ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "request_uri",
+          "label": "Request URIs",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests by Count",
+              "sql": "SELECT request_uri AS label, count(*) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND request_uri IS NOT NULL AND request_uri <> '' AND @filters GROUP BY request_uri ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "traffic",
+              "title": "Top Requests by Traffic",
+              "sql": "SELECT request_uri AS label, sum(coalesce(sent_bytes, 0)) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND request_uri IS NOT NULL AND request_uri <> '' AND @filters GROUP BY request_uri ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "backend_pool",
+          "label": "Backend Pools",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests by Count",
+              "sql": "SELECT backend_pool_name AS label, count(*) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND backend_pool_name IS NOT NULL AND backend_pool_name <> '' AND @filters GROUP BY backend_pool_name ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "traffic",
+              "title": "Top Requests by Traffic",
+              "sql": "SELECT backend_pool_name AS label, sum(coalesce(sent_bytes, 0)) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND backend_pool_name IS NOT NULL AND backend_pool_name <> '' AND @filters GROUP BY backend_pool_name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "http_method",
+          "label": "HTTP Methods",
+          "panels": [
+            {
+              "key": "requests",
+              "title": "Top Requests by Count",
+              "sql": "SELECT http_method AS label, count(*) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND http_method IS NOT NULL AND http_method <> '' AND @filters GROUP BY http_method ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "key": "traffic",
+              "title": "Top Requests by Traffic",
+              "sql": "SELECT http_method AS label, sum(coalesce(sent_bytes, 0)) AS cnt FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND http_method IS NOT NULL AND http_method <> '' AND @filters GROUP BY http_method ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "band-alb-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "s2xx",
+          "label": "2xx Success"
+        },
+        {
+          "key": "s3xx",
+          "label": "3xx Redirect"
+        },
+        {
+          "key": "s4xx",
+          "label": "4xx Client Error"
+        },
+        {
+          "key": "s5xx",
+          "label": "5xx Server Error"
+        },
+        {
+          "key": "other",
+          "label": "Other"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', time_stamp) AS bucket, sum(CASE WHEN http_status >= 200 AND http_status < 300 THEN 1 ELSE 0 END) AS s2xx, sum(CASE WHEN http_status >= 300 AND http_status < 400 THEN 1 ELSE 0 END) AS s3xx, sum(CASE WHEN http_status >= 400 AND http_status < 500 THEN 1 ELSE 0 END) AS s4xx, sum(CASE WHEN http_status >= 500 THEN 1 ELSE 0 END) AS s5xx, sum(CASE WHEN http_status < 200 OR http_status IS NULL THEN 1 ELSE 0 END) AS other FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "map-alb-clients": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT client_ip_latitude AS lat, client_ip_longitude AS lon, client_ip AS ip, coalesce(client_ip_city, '-') AS city, coalesce(client_ip_country_code, '-') AS country_code, count(*) AS connection_count FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND client_ip IS NOT NULL AND client_ip <> '' AND client_ip_latitude IS NOT NULL AND client_ip_longitude IS NOT NULL AND @filters GROUP BY client_ip_latitude, client_ip_longitude, client_ip, client_ip_city, client_ip_country_code HAVING connection_count > 0 ORDER BY connection_count DESC LIMIT 500"
+    },
+    "grid-alb-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT time_stamp, client_ip, http_status, http_method, host, request_uri, backend_pool_name AS backend_pool, server_routed, sent_bytes, received_bytes, time_taken, user_agent, count(*) OVER () AS _total_count FROM azure_application_gateway_access_logs.application_gateway_access_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters ORDER BY time_stamp DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

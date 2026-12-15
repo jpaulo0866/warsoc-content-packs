@@ -1,0 +1,255 @@
+{
+  "kind": "SourceSchema",
+  "id": "aws-guardduty-findings",
+  "name": "Amazon GuardDuty findings",
+  "spec": {
+    "title": "Amazon GuardDuty findings",
+    "vendor": "AWS",
+    "description": "Findings as GuardDuty exports them to S3: one finding JSON object per line.",
+    "sourceTypes": [
+      "aws.guardduty.detector",
+      "aws.s3.bucket",
+      "aws.s3.log-prefix"
+    ],
+    "integration": "aws-guardduty",
+    "basis": "documented",
+    "reference": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "id",
+          "type": "string",
+          "path": "id"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "path": "type"
+        },
+        {
+          "name": "severity",
+          "type": "double",
+          "path": "severity"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "path": "description"
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "path": "accountId"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "path": "region"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "path": "createdAt"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "path": "updatedAt"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "path": "resource.resourceType"
+        },
+        {
+          "name": "instance_id",
+          "type": "string",
+          "path": "resource.instanceDetails.instanceId"
+        },
+        {
+          "name": "action_type",
+          "type": "string",
+          "path": "service.action.actionType"
+        },
+        {
+          "name": "remote_ip",
+          "type": "string",
+          "path": "service.action.networkConnectionAction.remoteIpDetails.ipAddressV4"
+        },
+        {
+          "name": "local_port",
+          "type": "bigint",
+          "path": "service.action.networkConnectionAction.localPortDetails.port"
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "path": "service.action.networkConnectionAction.protocol"
+        },
+        {
+          "name": "count",
+          "type": "bigint",
+          "path": "service.count"
+        },
+        {
+          "name": "archived",
+          "type": "boolean",
+          "path": "service.archived"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "id",
+        "description": "GuardDuty's finding ID."
+      },
+      {
+        "name": "type",
+        "description": "Finding type, ThreatPurpose:ResourceType/ThreatFamily.Mechanism."
+      },
+      {
+        "name": "severity",
+        "description": "Severity from 1.0 to 10.0 (low 1–3.9, medium 4–6.9, high 7–8.9, critical 9–10)."
+      },
+      {
+        "name": "created_at",
+        "description": "When GuardDuty first created the finding."
+      },
+      {
+        "name": "updated_at",
+        "description": "When the finding last changed."
+      },
+      {
+        "name": "resource_type",
+        "description": "Kind of resource: Instance, AccessKey, S3Bucket, EKSCluster, …"
+      },
+      {
+        "name": "instance_id",
+        "description": "Instance involved, for instance findings."
+      },
+      {
+        "name": "action_type",
+        "description": "NETWORK_CONNECTION, PORT_PROBE, DNS_REQUEST or AWS_API_CALL."
+      },
+      {
+        "name": "remote_ip",
+        "description": "Remote address of a network connection."
+      },
+      {
+        "name": "local_port",
+        "description": "Local port of a network connection."
+      },
+      {
+        "name": "count",
+        "description": "How many times the activity was seen."
+      },
+      {
+        "name": "archived",
+        "description": "Whether the finding is archived."
+      }
+    ],
+    "example": "{\"schemaVersion\": \"2.0\", \"accountId\": \"123456789012\", \"region\": \"us-east-1\", \"id\": \"a2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7\", \"type\": \"Recon:EC2/PortProbeUnprotectedPort\", \"resource\": {\"resourceType\": \"Instance\", \"instanceDetails\": {\"instanceId\": \"i-0123456789abcdef0\"}}, \"service\": {\"action\": {\"actionType\": \"NETWORK_CONNECTION\", \"networkConnectionAction\": {\"connectionDirection\": \"INBOUND\", \"remoteIpDetails\": {\"ipAddressV4\": \"198.51.100.77\"}, \"localPortDetails\": {\"port\": 22, \"portName\": \"SSH\"}, \"protocol\": \"TCP\", \"blocked\": false}}, \"archived\": false, \"count\": 14}, \"severity\": 5.0, \"createdAt\": \"2026-11-11T22:01:12.000Z\", \"updatedAt\": \"2026-11-12T08:10:00.000Z\", \"title\": \"Unprotected port on EC2 instance i-0123456789abcdef0 is being probed.\", \"description\": \"EC2 instance has an unprotected port which is being probed by a known malicious host.\"}",
+    "mappings": [
+      {
+        "table": "network_security.ns_findings",
+        "assignments": [
+          {
+            "column": "finding_id",
+            "expr": "concat(\"guardduty-\", id)"
+          },
+          {
+            "column": "cloud_provider",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "account_id",
+            "expr": "account_id"
+          },
+          {
+            "column": "region",
+            "expr": "region"
+          },
+          {
+            "column": "source_finding_id",
+            "expr": "id"
+          },
+          {
+            "column": "source_vendor",
+            "expr": "\"AWS\""
+          },
+          {
+            "column": "source_product",
+            "expr": "\"GuardDuty\""
+          },
+          {
+            "column": "finding_type",
+            "expr": "type"
+          },
+          {
+            "column": "finding_category",
+            "expr": "split_part(type, \":\", 1)"
+          },
+          {
+            "column": "title",
+            "expr": "title"
+          },
+          {
+            "column": "description",
+            "expr": "description"
+          },
+          {
+            "column": "severity",
+            "expr": "if(severity >= 9, \"CRITICAL\", if(severity >= 7, \"HIGH\", if(severity >= 4, \"MEDIUM\", \"LOW\")))"
+          },
+          {
+            "column": "risk_score",
+            "expr": "severity * 10"
+          },
+          {
+            "column": "resource_id",
+            "expr": "instance_id"
+          },
+          {
+            "column": "resource_type",
+            "expr": "resource_type"
+          },
+          {
+            "column": "threat_ip",
+            "expr": "remote_ip"
+          },
+          {
+            "column": "dst_port",
+            "expr": "local_port"
+          },
+          {
+            "column": "protocol",
+            "expr": "protocol"
+          },
+          {
+            "column": "status",
+            "expr": "if(archived, \"ARCHIVED\", \"ACTIVE\")"
+          },
+          {
+            "column": "first_seen",
+            "expr": "created_at"
+          },
+          {
+            "column": "last_seen",
+            "expr": "updated_at"
+          },
+          {
+            "column": "occurrence_count",
+            "expr": "count"
+          }
+        ]
+      }
+    ]
+  }
+}

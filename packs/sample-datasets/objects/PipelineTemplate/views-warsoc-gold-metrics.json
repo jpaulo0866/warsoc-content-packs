@@ -1,0 +1,382 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-warsoc-gold-metrics",
+  "name": "Dataset views: warsoc_gold_metrics",
+  "spec": {
+    "title": "Dataset views: warsoc_gold_metrics",
+    "description": "Derives 1 views of the WarSOC sample dataset schema warsoc_gold_metrics (warsoc_gold_metrics.sap_dashboard_metric_snapshots) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. Run it after Dataset views: warsoc_gold_api (1 of 3), whose views it reads. It runs daily at 05:45 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-warsoc-gold-metrics",
+      "name": "Dataset views: warsoc_gold_metrics",
+      "nodes": [
+        {
+          "id": "sap_dashboard_metric_snapshots-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_gold_api.sap_security_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "severity",
+                "expr": "severity"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "module_code",
+              "event_date",
+              "severity"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "metric_name",
+                "expr": "\"detection_count\""
+              },
+              {
+                "name": "dimension_name",
+                "expr": "\"severity\""
+              },
+              {
+                "name": "dimension_value",
+                "expr": "severity"
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_gold_api.sap_security_detections"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status in (\"NEW\", \"INVESTIGATING\")))"
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "module_code",
+              "event_date",
+              "status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-pre-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "metric_name",
+                "expr": "\"open_detection_count\""
+              },
+              {
+                "name": "dimension_name",
+                "expr": "\"status\""
+              },
+              {
+                "name": "dimension_value",
+                "expr": "status"
+              },
+              {
+                "name": "metric_value",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-aggregate-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-union-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "sap_dashboard_metric_snapshots-select-1",
+            "sap_dashboard_metric_snapshots-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "snapshot_id",
+                "expr": "md5((concat((concat((concat((concat((concat((concat(module_code, \"|\")), to_string(event_date))), \"|\")), metric_name)), \"|\")), coalesce(dimension_value, \"\"))))"
+              },
+              {
+                "name": "snapshot_time",
+                "expr": "now()"
+              },
+              {
+                "name": "metric_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "system_id",
+                "expr": "to_string(null)"
+              },
+              {
+                "name": "metric_name",
+                "expr": "metric_name"
+              },
+              {
+                "name": "metric_value",
+                "expr": "to_double(metric_value)"
+              },
+              {
+                "name": "dimension_name",
+                "expr": "dimension_name"
+              },
+              {
+                "name": "dimension_value",
+                "expr": "dimension_value"
+              },
+              {
+                "name": "filter_context",
+                "expr": "to_string(null)"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-union-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_gold_metrics.sap_dashboard_metric_snapshots",
+            "assignments": [
+              {
+                "column": "snapshot_id",
+                "expr": "snapshot_id"
+              },
+              {
+                "column": "snapshot_time",
+                "expr": "snapshot_time"
+              },
+              {
+                "column": "metric_date",
+                "expr": "metric_date"
+              },
+              {
+                "column": "module_code",
+                "expr": "module_code"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "metric_name",
+                "expr": "metric_name"
+              },
+              {
+                "column": "metric_value",
+                "expr": "metric_value"
+              },
+              {
+                "column": "dimension_name",
+                "expr": "dimension_name"
+              },
+              {
+                "column": "dimension_value",
+                "expr": "dimension_value"
+              },
+              {
+                "column": "filter_context",
+                "expr": "filter_context"
+              }
+            ]
+          },
+          "inputs": [
+            "sap_dashboard_metric_snapshots-select-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "sap_dashboard_metric_snapshots-out",
+          "type": "output.table",
+          "inputs": [
+            "sap_dashboard_metric_snapshots-map-1"
+          ],
+          "config": {
+            "table": "warsoc_gold_metrics.sap_dashboard_metric_snapshots"
+          },
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "05:45"
+      }
+    }
+  }
+}

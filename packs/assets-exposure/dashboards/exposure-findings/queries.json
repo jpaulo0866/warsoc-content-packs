@@ -1,0 +1,110 @@
+{
+  "dash_id": "exposure-findings",
+  "widgets": {
+    "ring-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(severity, 'unclassified') AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY coalesce(severity, 'unclassified') ORDER BY cnt DESC"
+    },
+    "stat-vuln-posture": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT cve, finding_status, last_seen, resolved_at FROM vulnerability_management.vulnerability_findings), totals AS (SELECT count(DISTINCT CASE WHEN last_seen >= :start_ts AND last_seen < :end_ts THEN cve END) AS total_col, count(DISTINCT CASE WHEN finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts THEN cve END) AS open_col, count(DISTINCT CASE WHEN finding_status = 'resolved' AND resolved_at >= :start_ts AND resolved_at < :end_ts THEN cve END) AS closed_col FROM base), spark AS (SELECT date_trunc('day', last_seen) AS hour_bucket, count(DISTINCT CASE WHEN last_seen >= :start_ts AND last_seen < :end_ts THEN cve END) AS total_col, count(DISTINCT CASE WHEN finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts THEN cve END) AS open_col, count(DISTINCT CASE WHEN finding_status = 'resolved' AND last_seen >= :start_ts AND last_seen < :end_ts THEN cve END) AS closed_col FROM base WHERE last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY hour_bucket) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, total_col, open_col, closed_col FROM totals UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, CAST(0 AS BIGINT) AS total_col, CAST(0 AS BIGINT) AS open_col, CAST(0 AS BIGINT) AS closed_col UNION ALL SELECT 'sparkline' AS _section, CAST(hour_bucket AS STRING) AS hour_bucket, total_col, open_col, closed_col FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        { "id": "total", "label": "Total Vulnerabilities", "totalsCol": "total_col", "prevCol": "total_col", "sparkCol": "total_col" },
+        { "id": "open", "label": "Open Vulnerabilities", "totalsCol": "open_col", "prevCol": "open_col", "sparkCol": "open_col" },
+        { "id": "closed", "label": "Closed Vulnerabilities", "totalsCol": "closed_col", "prevCol": "closed_col", "sparkCol": "closed_col" }
+      ]
+    },
+    "rank-picker": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "hostname",
+          "label": "Top Hosts",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT hostname AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND hostname IS NOT NULL AND @filters GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT hostname AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts AND hostname IS NOT NULL AND @filters GROUP BY hostname ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "cve",
+          "label": "Top CVEs",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT cve AS label, count(DISTINCT hostname) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND cve IS NOT NULL AND @filters GROUP BY cve ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT cve AS label, count(DISTINCT hostname) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts AND cve IS NOT NULL AND @filters GROUP BY cve ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "package_name",
+          "label": "Top Packages",
+          "panels": [
+            {
+              "title": "Open Vulnerabilities",
+              "sql": "SELECT package_name AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND package_name IS NOT NULL AND @filters GROUP BY package_name ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "High & Critical Vulnerabilities",
+              "sql": "SELECT package_name AS label, count(DISTINCT cve) AS cnt FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND severity IN ('critical', 'high') AND last_seen >= :start_ts AND last_seen < :end_ts AND package_name IS NOT NULL AND @filters GROUP BY package_name ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "trend-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        { "key": "critical", "label": "Critical" },
+        { "key": "high", "label": "High" },
+        { "key": "medium", "label": "Medium" },
+        { "key": "low", "label": "Low" },
+        { "key": "unclassified", "label": "Unclassified" }
+      ],
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(DISTINCT CASE WHEN severity = 'critical' THEN cve END) AS critical, count(DISTINCT CASE WHEN severity = 'high' THEN cve END) AS high, count(DISTINCT CASE WHEN severity = 'medium' THEN cve END) AS medium, count(DISTINCT CASE WHEN severity = 'low' THEN cve END) AS low, count(DISTINCT CASE WHEN severity IS NULL THEN cve END) AS unclassified FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open' AND last_seen >= :start_ts AND last_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "trend-state": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        { "key": "open", "label": "Open" },
+        { "key": "resolved", "label": "Resolved" }
+      ],
+      "sql": "SELECT date_trunc('day', coalesce(resolved_at, last_seen)) AS bucket, count(DISTINCT CASE WHEN finding_status = 'open' THEN cve END) AS open, count(DISTINCT CASE WHEN finding_status = 'resolved' THEN cve END) AS resolved FROM vulnerability_management.vulnerability_findings WHERE coalesce(resolved_at, last_seen) >= :start_ts AND coalesce(resolved_at, last_seen) < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "grid-new-vs-closed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        { "key": "new", "label": "New" },
+        { "key": "close", "label": "Resolved" },
+        { "key": "critical", "label": "Critical" },
+        { "key": "high", "label": "High" }
+      ],
+      "sql": "SELECT date_trunc('day', first_seen) AS bucket, count(DISTINCT cve) AS new, count(DISTINCT CASE WHEN finding_status = 'resolved' THEN cve END) AS close, count(DISTINCT CASE WHEN severity = 'critical' THEN cve END) AS critical, count(DISTINCT CASE WHEN severity = 'high' THEN cve END) AS high FROM vulnerability_management.vulnerability_findings WHERE first_seen >= :start_ts AND first_seen < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "grid-vulns": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH base AS (SELECT hostname AS host_name, provider AS asset_group, cve, upper(coalesce(severity, 'UNCLASSIFIED')) AS severity, CAST(cvss_score AS STRING) AS cvss_score, finding_status AS state, package_name, package_type, installed_version AS package_version, cloud_provider AS os, cloud_region AS os_version, cloud_account_id AS path, description, CAST(first_seen AS STRING) AS vuln_time, CAST(first_seen AS STRING) AS first_seen, CAST(last_seen AS STRING) AS last_seen, CAST(resolved_at AS STRING) AS patch_published, provider FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'open') SELECT *, count(*) OVER () AS _total_count FROM base WHERE 1 = 1 AND @filters ORDER BY CAST(cvss_score AS DOUBLE) DESC NULLS LAST, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "grid-closed-vulns": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "WITH base AS (SELECT hostname AS host_name, provider AS asset_group, cve, upper(coalesce(severity, 'UNCLASSIFIED')) AS severity, CAST(cvss_score AS STRING) AS cvss_score, finding_status AS state, package_name, package_type, installed_version AS package_version, cloud_provider AS os, cloud_region AS os_version, cloud_account_id AS path, description, CAST(first_seen AS STRING) AS vuln_time, CAST(first_seen AS STRING) AS first_seen, CAST(last_seen AS STRING) AS last_seen, CAST(resolved_at AS STRING) AS patch_published, provider FROM vulnerability_management.vulnerability_findings WHERE finding_status = 'resolved' AND resolved_at >= :start_ts AND resolved_at < :end_ts) SELECT *, count(*) OVER () AS _total_count FROM base WHERE 1 = 1 AND @filters ORDER BY CAST(cvss_score AS DOUBLE) DESC NULLS LAST, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

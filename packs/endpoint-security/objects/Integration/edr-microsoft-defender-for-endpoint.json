@@ -1,0 +1,190 @@
+{
+  "kind": "Integration",
+  "id": "edr-microsoft-defender-for-endpoint",
+  "name": "Microsoft Defender for Endpoint",
+  "spec": {
+    "name": "Microsoft Defender for Endpoint",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "endpoint-security-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (vendor = synthetic); record counts are for the canonical tables, not this vendor."
+    ],
+    "vendor": "Microsoft",
+    "description": "Microsoft Defender for Endpoint endpoints, agent health, detections, incidents, evidence and response actions normalized into the vendor-neutral es_*/edr_* model.",
+    "sourceType": "agent",
+    "ingestion": [
+      "rest_api",
+      "streaming",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "CSV"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_endpoint_security.edr_detections",
+        "purpose": "Endpoint detections with ATT&CK technique and source-native detection ID.",
+        "keyFields": [
+          "detection_id",
+          "source_detection_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "relationships": [
+          "endpoint_id → edr_agents",
+          "incident_id → edr_incidents"
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_agents",
+        "purpose": "Agent inventory and health; unknown telemetry stays unknown.",
+        "keyFields": [
+          "endpoint_id",
+          "source_agent_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_checkin_at"
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_process_events",
+        "purpose": "Process telemetry for investigation and hunting.",
+        "keyFields": [
+          "event_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sensitiveFields": [
+          "command_line"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "machineId",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "endpoint_id",
+        "availability": "direct",
+        "api": "GET /api/machines",
+        "caveat": "Stable machine identifier; permissions and retention vary by tenant."
+      },
+      {
+        "sourceField": "computerDnsName",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "hostname",
+        "availability": "optional",
+        "api": "GET /api/machines",
+        "caveat": "May be absent for stale/offboarded devices."
+      },
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_detection",
+        "canonicalField": "source_detection_id",
+        "availability": "direct",
+        "api": "GET /api/alerts",
+        "caveat": "Vendor alert ID; do not treat as globally unique without source_system."
+      },
+      {
+        "sourceField": "severity",
+        "canonicalTable": "es_detection",
+        "canonicalField": "severity",
+        "availability": "normalized",
+        "api": "GET /api/alerts",
+        "caveat": "Values commonly Informational/Low/Medium/High; normalize to low/medium/high/critical."
+      },
+      {
+        "sourceField": "processId",
+        "canonicalTable": "es_process",
+        "canonicalField": "process_id",
+        "availability": "direct",
+        "api": "GET /api/machines/{id}/timeline",
+        "caveat": "Timeline access requires appropriate advanced hunting permissions."
+      },
+      {
+        "sourceField": "RemoteUrl",
+        "canonicalTable": "es_network_event",
+        "canonicalField": "domain",
+        "availability": "optional",
+        "api": "Advanced Hunting DeviceNetworkEvents",
+        "caveat": "Domain may be null when only an IP is observed."
+      },
+      {
+        "sourceField": "cveId",
+        "canonicalTable": "es_vulnerability",
+        "canonicalField": "cve_id",
+        "availability": "optional",
+        "api": "GET /api/machines/{id}/vulnerabilities",
+        "caveat": "Machine vulnerability endpoint coverage depends on TVM licensing."
+      },
+      {
+        "sourceField": "id",
+        "canonicalTable": "es_response_action",
+        "canonicalField": "source_action_id",
+        "availability": "direct",
+        "api": "POST /api/machines/{id}/isolate",
+        "caveat": "Action response is asynchronous; poll status."
+      },
+      {
+        "sourceField": "indicatorValue",
+        "canonicalTable": "es_indicator",
+        "canonicalField": "indicator_value",
+        "availability": "direct",
+        "api": "GET /api/indicators",
+        "caveat": "Indicator APIs and RBAC scopes vary by Defender workload."
+      },
+      {
+        "sourceField": "mitreTechniques",
+        "canonicalTable": "es_mitre_technique",
+        "canonicalField": "technique_id",
+        "availability": "direct",
+        "api": "GET /api/alerts / Advanced Hunting",
+        "caveat": "Technique labels can be absent or vendor-specific."
+      }
+    ],
+    "mitre": [
+      "T1059",
+      "T1003",
+      "T1021",
+      "T1055",
+      "T1486",
+      "T1547"
+    ],
+    "useCases": [
+      {
+        "title": "Executive posture"
+      },
+      {
+        "title": "Detection operations"
+      },
+      {
+        "title": "Risk and exposure"
+      },
+      {
+        "title": "Vulnerability exposure"
+      },
+      {
+        "title": "MITRE ATT&CK coverage"
+      },
+      {
+        "title": "Response and containment"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security",
+    "validation": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/validation/validate_package.py",
+    "references": [
+      "backend/docs/endpoint-security.md",
+      "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/README.md"
+    ]
+  }
+}

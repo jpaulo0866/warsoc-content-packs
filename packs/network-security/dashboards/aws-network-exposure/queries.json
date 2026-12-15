@@ -1,0 +1,77 @@
+{
+  "dash_id": "aws-network-exposure",
+  "widgets": {
+    "exp-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH d AS (SELECT DISTINCT date_trunc('day', event_time) AS b FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed AND criticality IN ('CRITICAL', 'HIGH')) AS critical_exposed, (SELECT count(*) FROM network_security.aws_network_config WHERE internet_accessible) AS open_rules, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts) AS attacks, (SELECT count(*) FROM network_security.ns_findings WHERE finding_category = 'EXPOSURE' AND last_seen >= :start_ts AND last_seen < :end_ts) AS exposure_findings UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed AND criticality IN ('CRITICAL', 'HIGH')) AS critical_exposed, (SELECT count(*) FROM network_security.aws_network_config WHERE internet_accessible) AS open_rules, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND event_time >= :prev_start_ts AND event_time < :prev_end_ts) AS attacks, (SELECT count(*) FROM network_security.ns_findings WHERE finding_category = 'EXPOSURE' AND last_seen >= :prev_start_ts AND last_seen < :prev_end_ts) AS exposure_findings UNION ALL SELECT 'sparkline' AS _section, CAST(d.b AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed) AS exposed, (SELECT count(*) FROM network_security.aws_network_assets WHERE internet_exposed AND criticality IN ('CRITICAL', 'HIGH')) AS critical_exposed, (SELECT count(*) FROM network_security.aws_network_config WHERE internet_accessible) AS open_rules, (SELECT count(*) FROM network_security.ns_web_events WHERE attack_type <> '' AND date_trunc('day', event_time) = d.b) AS attacks, (SELECT count(*) FROM network_security.ns_findings WHERE finding_category = 'EXPOSURE' AND date_trunc('day', last_seen) = d.b) AS exposure_findings FROM d ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "exposed",
+          "label": "Internet-exposed assets",
+          "totalsCol": "exposed",
+          "prevCol": "exposed",
+          "sparkCol": "exposed"
+        },
+        {
+          "id": "critical_exposed",
+          "label": "Exposed high or critical assets",
+          "totalsCol": "critical_exposed",
+          "prevCol": "critical_exposed",
+          "sparkCol": "critical_exposed"
+        },
+        {
+          "id": "open_rules",
+          "label": "Internet-accessible rules",
+          "totalsCol": "open_rules",
+          "prevCol": "open_rules",
+          "sparkCol": "open_rules"
+        },
+        {
+          "id": "attacks",
+          "label": "Web attacks on exposed assets",
+          "totalsCol": "attacks",
+          "prevCol": "attacks",
+          "sparkCol": "attacks"
+        },
+        {
+          "id": "exposure_findings",
+          "label": "Exposure findings",
+          "totalsCol": "exposure_findings",
+          "prevCol": "exposure_findings",
+          "sparkCol": "exposure_findings"
+        }
+      ]
+    },
+    "exp-assets": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT e.asset_id, e.account_id, e.region, e.resource_type, e.resource_name, e.public_ip, e.criticality, (SELECT count(*) FROM network_security.ns_web_events AS w WHERE w.protected_resource_id = e.asset_id AND w.attack_type <> '' AND w.event_time >= :start_ts AND w.event_time < :end_ts) AS web_attacks, (SELECT count(*) FROM network_security.ns_findings AS f WHERE f.src_ip = e.private_ip AND f.last_seen >= :start_ts AND f.last_seen < :end_ts) AS findings, count(*) OVER () AS _total_count FROM network_security.aws_network_assets AS e WHERE 1 = 1 AND @filters AND e.internet_exposed ORDER BY web_attacks DESC, findings DESC, e.asset_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "exp-type": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT resource_type AS label, count(*) AS cnt FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters AND internet_exposed GROUP BY resource_type ORDER BY cnt DESC"
+    },
+    "exp-rule-ports": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN from_port = to_port THEN CAST(from_port AS STRING) ELSE CAST(from_port AS STRING) || '-' || CAST(to_port AS STRING) END AS label, count(*) AS cnt FROM network_security.aws_network_config WHERE 1 = 1 AND @filters AND internet_accessible GROUP BY label ORDER BY cnt DESC LIMIT 12"
+    },
+    "exp-attack-types": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT attack_type AS label, count(*) AS cnt FROM network_security.ns_web_events WHERE 1 = 1 AND @filters AND attack_type <> '' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY attack_type ORDER BY cnt DESC"
+    },
+    "exp-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT resource_type, coalesce(nullif(criticality, ''), 'UNCLASSIFIED') AS criticality, asset_id, account_id, resource_name, count(*) OVER () AS _total_count FROM network_security.aws_network_assets WHERE 1 = 1 AND @filters AND internet_exposed ORDER BY resource_type, criticality LIMIT @page_size OFFSET @page_offset"
+    },
+    "exp-rules": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, resource_type, resource_id, rule_name, direction, protocol, from_port, to_port, source_cidr, round(risk_score, 0) AS risk_score, configuration_status, count(*) OVER () AS _total_count FROM network_security.aws_network_config WHERE 1 = 1 AND @filters AND internet_accessible ORDER BY risk_score DESC, account_id LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

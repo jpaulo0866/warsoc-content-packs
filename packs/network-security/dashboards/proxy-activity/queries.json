@@ -1,0 +1,129 @@
+{
+  "dash_id": "proxy-activity",
+  "widgets": {
+    "stat-total-connections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters",
+      "previous_sql": "SELECT count(*) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :prev_start_ts AND log_date < :prev_end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_date) AS bucket, count(*) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-total-traffic": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "unit": "bytes",
+      "current_sql": "SELECT coalesce(sum(bytes), 0) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters",
+      "previous_sql": "SELECT coalesce(sum(bytes), 0) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :prev_start_ts AND log_date < :prev_end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_date) AS bucket, coalesce(sum(bytes), 0) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-allowed-connections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT sum(CASE WHEN action = 'allowed' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters",
+      "previous_sql": "SELECT sum(CASE WHEN action = 'allowed' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :prev_start_ts AND log_date < :prev_end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_date) AS bucket, sum(CASE WHEN action = 'allowed' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-denied-connections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT sum(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters",
+      "previous_sql": "SELECT sum(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :prev_start_ts AND log_date < :prev_end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_date) AS bucket, sum(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) AS value FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "trend-connections-by-action": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "allowed",
+          "label": "Allowed"
+        },
+        {
+          "key": "blocked",
+          "label": "Blocked"
+        },
+        {
+          "key": "denied",
+          "label": "Denied"
+        },
+        {
+          "key": "unknown",
+          "label": "Unknown"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', log_date) AS bucket, coalesce(action, 'unknown') AS action, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters GROUP BY date_trunc('hour', log_date), action ORDER BY bucket"
+    },
+    "rank-picker": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "source_ip",
+          "label": "Source IP",
+          "panels": [
+            {
+              "title": "Request Count",
+              "sql": "SELECT src_ip AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Total Traffic",
+              "sql": "SELECT src_ip AS label, sum(bytes) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "destination_ip",
+          "label": "Dest IP",
+          "panels": [
+            {
+              "title": "Request Count",
+              "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Total Traffic",
+              "sql": "SELECT dest_ip AS label, sum(bytes) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "url",
+          "label": "URL",
+          "panels": [
+            {
+              "title": "Request Count",
+              "sql": "SELECT url AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND url IS NOT NULL AND url <> '' AND @filters GROUP BY url ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Total Traffic",
+              "sql": "SELECT url AS label, sum(bytes) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND url IS NOT NULL AND url <> '' AND @filters GROUP BY url ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "url_domain",
+          "label": "URL Domain",
+          "panels": [
+            {
+              "title": "Request Count",
+              "sql": "SELECT url_domain AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND url_domain IS NOT NULL AND url_domain <> '' AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Total Traffic",
+              "sql": "SELECT url_domain AS label, sum(bytes) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND url_domain IS NOT NULL AND url_domain <> '' AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "map-destinations": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT dest_ip_latitude AS lat, dest_ip_longitude AS lon, dest_ip AS ip, coalesce(dest_ip_city, '-') AS city, coalesce(dest_ip_country_code, '-') AS country_code, count(dest_ip) AS blocked_count FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND dest_ip IS NOT NULL AND dest_ip <> '' AND dest_ip_latitude IS NOT NULL AND dest_ip_longitude IS NOT NULL AND @filters GROUP BY dest_ip_latitude, dest_ip_longitude, dest_ip, dest_ip_city, dest_ip_country_code HAVING blocked_count > 0 ORDER BY blocked_count DESC LIMIT 500"
+    },
+    "grid-proxy-details": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(log_date AS STRING) AS log_time, coalesce(url, '-') AS url, coalesce(url_domain, '-') AS url_domain, coalesce(src_ip, '-') AS source_ip, coalesce(dest_ip, '-') AS destination_ip, CAST(dest_port AS STRING) AS destination_port, coalesce(vendor_action, '-') AS action, CAST(duration AS STRING) AS duration, coalesce(status, '-') AS proxy_status, coalesce(host, '-') AS host, CAST(bytes_in AS STRING) AS bytes_in, CAST(bytes_out AS STRING) AS bytes_out, CAST(bytes AS STRING) AS bytes, coalesce(http_method, '-') AS http_method, CAST(dest_status AS STRING) AS destination_status, CAST(src_ip_latitude AS STRING) AS src_ip_latitude, CAST(src_ip_longitude AS STRING) AS src_ip_longitude, CAST(dest_ip_latitude AS STRING) AS dest_ip_latitude, CAST(dest_ip_longitude AS STRING) AS dest_ip_longitude, count(*) OVER () AS _total_count FROM azure_proxy_logs.proxy_logs WHERE log_date BETWEEN :start_ts AND :end_ts AND src_ip IS NOT NULL AND src_ip <> '' AND @filters ORDER BY log_date DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

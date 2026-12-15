@@ -1,0 +1,2302 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-sap-rfc",
+  "name": "Dataset: SAP RFC (Focused Run)",
+  "spec": {
+    "title": "Dataset: SAP RFC (Focused Run)",
+    "description": "Loads the WarSOC sample dataset SAP RFC (Focused Run) (16 tables: warsoc_mock_rfc.sap_asset_inventory, warsoc_mock_rfc.sap_gateway_events, warsoc_mock_rfc.sap_icf_service_snapshots, warsoc_mock_rfc.sap_icm_access_events, warsoc_mock_rfc.sap_identity_master, warsoc_mock_rfc.sap_message_server_events, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:30 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-sap-rfc",
+      "name": "Dataset: SAP RFC (Focused Run)",
+      "nodes": [
+        {
+          "id": "in-sap_asset_inventory",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_asset_inventory/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_domain",
+                "type": "string"
+              },
+              {
+                "name": "business_criticality",
+                "type": "string"
+              },
+              {
+                "name": "hostname",
+                "type": "string"
+              },
+              {
+                "name": "private_ip",
+                "type": "string"
+              },
+              {
+                "name": "region",
+                "type": "string"
+              },
+              {
+                "name": "system_owner",
+                "type": "string"
+              },
+              {
+                "name": "rfc_monitoring_enabled",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_asset_inventory",
+          "type": "map",
+          "inputs": [
+            "in-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_asset_inventory",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_domain",
+                "expr": "business_domain"
+              },
+              {
+                "column": "business_criticality",
+                "expr": "business_criticality"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "private_ip",
+                "expr": "private_ip"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "system_owner",
+                "expr": "system_owner"
+              },
+              {
+                "column": "rfc_monitoring_enabled",
+                "expr": "rfc_monitoring_enabled"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_asset_inventory",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_asset_inventory"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_asset_inventory",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_gateway_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_gateway_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "source_host",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "program_id",
+                "type": "string"
+              },
+              {
+                "name": "function_module",
+                "type": "string"
+              },
+              {
+                "name": "result_code",
+                "type": "string"
+              },
+              {
+                "name": "allowed_by_reginfo",
+                "type": "boolean"
+              },
+              {
+                "name": "allowed_by_secinfo",
+                "type": "boolean"
+              },
+              {
+                "name": "gateway_port",
+                "type": "bigint"
+              },
+              {
+                "name": "raw_event_class",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_gateway_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_gateway_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_gateway_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "source_host",
+                "expr": "source_host"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "program_id",
+                "expr": "program_id"
+              },
+              {
+                "column": "function_module",
+                "expr": "function_module"
+              },
+              {
+                "column": "result_code",
+                "expr": "result_code"
+              },
+              {
+                "column": "allowed_by_reginfo",
+                "expr": "allowed_by_reginfo"
+              },
+              {
+                "column": "allowed_by_secinfo",
+                "expr": "allowed_by_secinfo"
+              },
+              {
+                "column": "gateway_port",
+                "expr": "gateway_port"
+              },
+              {
+                "column": "raw_event_class",
+                "expr": "raw_event_class"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_gateway_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_gateway_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_gateway_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_icf_service_snapshots",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_icf_service_snapshots/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "service_path",
+                "type": "string"
+              },
+              {
+                "name": "active",
+                "type": "boolean"
+              },
+              {
+                "name": "restricted_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "changed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_icf_service_snapshots",
+          "type": "map",
+          "inputs": [
+            "in-sap_icf_service_snapshots"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_icf_service_snapshots",
+            "assignments": [
+              {
+                "column": "snapshot_timestamp",
+                "expr": "snapshot_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "service_path",
+                "expr": "service_path"
+              },
+              {
+                "column": "active",
+                "expr": "active"
+              },
+              {
+                "column": "restricted_flag",
+                "expr": "restricted_flag"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_icf_service_snapshots",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_icf_service_snapshots"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_icf_service_snapshots",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_icm_access_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_icm_access_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "method",
+                "type": "string"
+              },
+              {
+                "name": "request_uri",
+                "type": "string"
+              },
+              {
+                "name": "response_code",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_sent",
+                "type": "string"
+              },
+              {
+                "name": "user_agent",
+                "type": "string"
+              },
+              {
+                "name": "authenticated_user",
+                "type": "string"
+              },
+              {
+                "name": "waf_action",
+                "type": "string"
+              },
+              {
+                "name": "waf_rule_id",
+                "type": "string"
+              },
+              {
+                "name": "is_scanner_ip",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_icm_access_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_icm_access_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_icm_access_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "method",
+                "expr": "method"
+              },
+              {
+                "column": "request_uri",
+                "expr": "request_uri"
+              },
+              {
+                "column": "response_code",
+                "expr": "response_code"
+              },
+              {
+                "column": "bytes_sent",
+                "expr": "bytes_sent"
+              },
+              {
+                "column": "user_agent",
+                "expr": "user_agent"
+              },
+              {
+                "column": "authenticated_user",
+                "expr": "authenticated_user"
+              },
+              {
+                "column": "waf_action",
+                "expr": "waf_action"
+              },
+              {
+                "column": "waf_rule_id",
+                "expr": "waf_rule_id"
+              },
+              {
+                "column": "is_scanner_ip",
+                "expr": "is_scanner_ip"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_icm_access_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_icm_access_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_icm_access_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_identity_master",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_identity_master/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "user_name",
+                "type": "string"
+              },
+              {
+                "name": "user_type",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "account_status",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "is_basis_user",
+                "type": "boolean"
+              },
+              {
+                "name": "is_iam_service",
+                "type": "boolean"
+              },
+              {
+                "name": "last_logon_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_identity_master",
+          "type": "map",
+          "inputs": [
+            "in-sap_identity_master"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_identity_master",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "user_name",
+                "expr": "user_name"
+              },
+              {
+                "column": "user_type",
+                "expr": "user_type"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "account_status",
+                "expr": "account_status"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "is_basis_user",
+                "expr": "is_basis_user"
+              },
+              {
+                "column": "is_iam_service",
+                "expr": "is_iam_service"
+              },
+              {
+                "column": "last_logon_at",
+                "expr": "last_logon_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_identity_master",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_identity_master"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_identity_master",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_message_server_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_message_server_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "source_host",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "server_name",
+                "type": "string"
+              },
+              {
+                "name": "result_code",
+                "type": "string"
+              },
+              {
+                "name": "acl_configured",
+                "type": "boolean"
+              },
+              {
+                "name": "is_known_appserver",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_message_server_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_message_server_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_message_server_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "source_host",
+                "expr": "source_host"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "server_name",
+                "expr": "server_name"
+              },
+              {
+                "column": "result_code",
+                "expr": "result_code"
+              },
+              {
+                "column": "acl_configured",
+                "expr": "acl_configured"
+              },
+              {
+                "column": "is_known_appserver",
+                "expr": "is_known_appserver"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_message_server_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_message_server_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_message_server_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_profile_parameter_snapshots",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_profile_parameter_snapshots/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "instance_id",
+                "type": "string"
+              },
+              {
+                "name": "parameter_name",
+                "type": "string"
+              },
+              {
+                "name": "parameter_value",
+                "type": "string"
+              },
+              {
+                "name": "baseline_value",
+                "type": "string"
+              },
+              {
+                "name": "parameter_scope",
+                "type": "string"
+              },
+              {
+                "name": "collection_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_profile_parameter_snapshots",
+          "type": "map",
+          "inputs": [
+            "in-sap_profile_parameter_snapshots"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_profile_parameter_snapshots",
+            "assignments": [
+              {
+                "column": "snapshot_timestamp",
+                "expr": "snapshot_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "instance_id",
+                "expr": "instance_id"
+              },
+              {
+                "column": "parameter_name",
+                "expr": "parameter_name"
+              },
+              {
+                "column": "parameter_value",
+                "expr": "parameter_value"
+              },
+              {
+                "column": "baseline_value",
+                "expr": "baseline_value"
+              },
+              {
+                "column": "parameter_scope",
+                "expr": "parameter_scope"
+              },
+              {
+                "column": "collection_status",
+                "expr": "collection_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_profile_parameter_snapshots",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_profile_parameter_snapshots"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_profile_parameter_snapshots",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_destination_changes",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_destination_changes/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "change_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "field_name",
+                "type": "string"
+              },
+              {
+                "name": "old_value",
+                "type": "string"
+              },
+              {
+                "name": "new_value",
+                "type": "string"
+              },
+              {
+                "name": "change_type",
+                "type": "string"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              },
+              {
+                "name": "transport_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_destination_changes",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_destination_changes"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_destination_changes",
+            "assignments": [
+              {
+                "column": "change_id",
+                "expr": "change_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "field_name",
+                "expr": "field_name"
+              },
+              {
+                "column": "old_value",
+                "expr": "old_value"
+              },
+              {
+                "column": "new_value",
+                "expr": "new_value"
+              },
+              {
+                "column": "change_type",
+                "expr": "change_type"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              },
+              {
+                "column": "transport_id",
+                "expr": "transport_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_destination_changes",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_destination_changes"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_destination_changes",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_destinations",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_destinations/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "destination_type",
+                "type": "string"
+              },
+              {
+                "name": "target_host",
+                "type": "string"
+              },
+              {
+                "name": "target_port",
+                "type": "bigint"
+              },
+              {
+                "name": "target_system_id",
+                "type": "string"
+              },
+              {
+                "name": "target_client",
+                "type": "string"
+              },
+              {
+                "name": "configured_user_id",
+                "type": "string"
+              },
+              {
+                "name": "stored_password_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "trusted_connection_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "snc_enabled",
+                "type": "string"
+              },
+              {
+                "name": "tls_enabled",
+                "type": "string"
+              },
+              {
+                "name": "approved_external_flag",
+                "type": "boolean"
+              },
+              {
+                "name": "last_changed_by",
+                "type": "string"
+              },
+              {
+                "name": "last_changed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "connection_status",
+                "type": "string"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_destinations",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_destinations"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_destinations",
+            "assignments": [
+              {
+                "column": "snapshot_timestamp",
+                "expr": "snapshot_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "destination_type",
+                "expr": "destination_type"
+              },
+              {
+                "column": "target_host",
+                "expr": "target_host"
+              },
+              {
+                "column": "target_port",
+                "expr": "target_port"
+              },
+              {
+                "column": "target_system_id",
+                "expr": "target_system_id"
+              },
+              {
+                "column": "target_client",
+                "expr": "target_client"
+              },
+              {
+                "column": "configured_user_id",
+                "expr": "configured_user_id"
+              },
+              {
+                "column": "stored_password_flag",
+                "expr": "stored_password_flag"
+              },
+              {
+                "column": "trusted_connection_flag",
+                "expr": "trusted_connection_flag"
+              },
+              {
+                "column": "snc_enabled",
+                "expr": "snc_enabled"
+              },
+              {
+                "column": "tls_enabled",
+                "expr": "tls_enabled"
+              },
+              {
+                "column": "approved_external_flag",
+                "expr": "approved_external_flag"
+              },
+              {
+                "column": "last_changed_by",
+                "expr": "last_changed_by"
+              },
+              {
+                "column": "last_changed_at",
+                "expr": "last_changed_at"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "connection_status",
+                "expr": "connection_status"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_destinations",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_destinations"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_destinations",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_detection_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_detection_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "source_table",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "summary",
+                "type": "string"
+              },
+              {
+                "name": "content_hash",
+                "type": "string"
+              },
+              {
+                "name": "verification_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_detection_evidence",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_detection_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_detection_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "source_table",
+                "expr": "source_table"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "summary",
+                "expr": "summary"
+              },
+              {
+                "column": "content_hash",
+                "expr": "content_hash"
+              },
+              {
+                "column": "verification_status",
+                "expr": "verification_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_detection_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_detection_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_detection_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_detection_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_detection_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "detection_id",
+                "type": "string"
+              },
+              {
+                "name": "use_case_id",
+                "type": "string"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_score",
+                "type": "string"
+              },
+              {
+                "name": "primary_entity_type",
+                "type": "string"
+              },
+              {
+                "name": "primary_entity_id",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "finding_status",
+                "type": "string"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "scenario_tag",
+                "type": "string"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_detection_results",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_detection_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_detection_results",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "primary_entity_type",
+                "expr": "primary_entity_type"
+              },
+              {
+                "column": "primary_entity_id",
+                "expr": "primary_entity_id"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "finding_status",
+                "expr": "finding_status"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "scenario_tag",
+                "expr": "scenario_tag"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_detection_results",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_detection_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_detection_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_function_calls",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_function_calls/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "call_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "calling_system_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "function_module",
+                "type": "string"
+              },
+              {
+                "name": "calling_type",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "duration_ms",
+                "type": "bigint"
+              },
+              {
+                "name": "records_affected",
+                "type": "bigint"
+              },
+              {
+                "name": "bytes_transferred",
+                "type": "bigint"
+              },
+              {
+                "name": "destination_path",
+                "type": "string"
+              },
+              {
+                "name": "parameter_summary",
+                "type": "string"
+              },
+              {
+                "name": "snc_used",
+                "type": "boolean"
+              },
+              {
+                "name": "business_object_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_function_calls",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_function_calls"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_function_calls",
+            "assignments": [
+              {
+                "column": "call_id",
+                "expr": "call_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "calling_system_id",
+                "expr": "calling_system_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "function_module",
+                "expr": "function_module"
+              },
+              {
+                "column": "calling_type",
+                "expr": "calling_type"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "duration_ms",
+                "expr": "duration_ms"
+              },
+              {
+                "column": "records_affected",
+                "expr": "records_affected"
+              },
+              {
+                "column": "bytes_transferred",
+                "expr": "bytes_transferred"
+              },
+              {
+                "column": "destination_path",
+                "expr": "destination_path"
+              },
+              {
+                "column": "parameter_summary",
+                "expr": "parameter_summary"
+              },
+              {
+                "column": "snc_used",
+                "expr": "snc_used"
+              },
+              {
+                "column": "business_object_id",
+                "expr": "business_object_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_function_calls",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_function_calls"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_function_calls",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_logon_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_logon_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "client",
+                "type": "string"
+              },
+              {
+                "name": "user_id",
+                "type": "string"
+              },
+              {
+                "name": "calling_system_id",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "destination_name",
+                "type": "string"
+              },
+              {
+                "name": "message_id",
+                "type": "string"
+              },
+              {
+                "name": "trusted_logon",
+                "type": "boolean"
+              },
+              {
+                "name": "snc_used",
+                "type": "boolean"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_logon_events",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_logon_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_logon_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "event_id"
+              },
+              {
+                "column": "event_timestamp",
+                "expr": "event_timestamp"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "client",
+                "expr": "client"
+              },
+              {
+                "column": "user_id",
+                "expr": "user_id"
+              },
+              {
+                "column": "calling_system_id",
+                "expr": "calling_system_id"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "destination_name",
+                "expr": "destination_name"
+              },
+              {
+                "column": "message_id",
+                "expr": "message_id"
+              },
+              {
+                "column": "trusted_logon",
+                "expr": "trusted_logon"
+              },
+              {
+                "column": "snc_used",
+                "expr": "snc_used"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_logon_events",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_logon_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_logon_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_reference_allowlists",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_reference_allowlists/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "allowlist_type",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "reference_value",
+                "type": "string"
+              },
+              {
+                "name": "scope",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_to",
+                "type": "date"
+              },
+              {
+                "name": "owner",
+                "type": "string"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_reference_allowlists",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_reference_allowlists"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_reference_allowlists",
+            "assignments": [
+              {
+                "column": "allowlist_type",
+                "expr": "allowlist_type"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "reference_value",
+                "expr": "reference_value"
+              },
+              {
+                "column": "scope",
+                "expr": "scope"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "owner",
+                "expr": "owner"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_reference_allowlists",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_reference_allowlists"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_reference_allowlists",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_rfc_time_baselines",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_rfc_time_baselines/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "calling_system_id",
+                "type": "string"
+              },
+              {
+                "name": "function_module",
+                "type": "string"
+              },
+              {
+                "name": "baseline_start",
+                "type": "date"
+              },
+              {
+                "name": "baseline_end",
+                "type": "date"
+              },
+              {
+                "name": "average_hour",
+                "type": "double"
+              },
+              {
+                "name": "stddev_hour",
+                "type": "double"
+              },
+              {
+                "name": "average_calls_30m",
+                "type": "double"
+              },
+              {
+                "name": "stddev_calls_30m",
+                "type": "double"
+              },
+              {
+                "name": "sample_count",
+                "type": "bigint"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_rfc_time_baselines",
+          "type": "map",
+          "inputs": [
+            "in-sap_rfc_time_baselines"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_time_baselines",
+            "assignments": [
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "calling_system_id",
+                "expr": "calling_system_id"
+              },
+              {
+                "column": "function_module",
+                "expr": "function_module"
+              },
+              {
+                "column": "baseline_start",
+                "expr": "baseline_start"
+              },
+              {
+                "column": "baseline_end",
+                "expr": "baseline_end"
+              },
+              {
+                "column": "average_hour",
+                "expr": "average_hour"
+              },
+              {
+                "column": "stddev_hour",
+                "expr": "stddev_hour"
+              },
+              {
+                "column": "average_calls_30m",
+                "expr": "average_calls_30m"
+              },
+              {
+                "column": "stddev_calls_30m",
+                "expr": "stddev_calls_30m"
+              },
+              {
+                "column": "sample_count",
+                "expr": "sample_count"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_rfc_time_baselines",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_rfc_time_baselines"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_rfc_time_baselines",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-sap_router_config_snapshots",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "warsoc_mock_rfc/sap_router_config_snapshots/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_timestamp",
+                "type": "timestamp"
+              },
+              {
+                "name": "router_id",
+                "type": "string"
+              },
+              {
+                "name": "system_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_sequence",
+                "type": "bigint"
+              },
+              {
+                "name": "rule_type",
+                "type": "string"
+              },
+              {
+                "name": "source_host",
+                "type": "string"
+              },
+              {
+                "name": "destination_host",
+                "type": "string"
+              },
+              {
+                "name": "destination_port",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "date"
+              },
+              {
+                "name": "valid_to",
+                "type": "date"
+              },
+              {
+                "name": "approval_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-sap_router_config_snapshots",
+          "type": "map",
+          "inputs": [
+            "in-sap_router_config_snapshots"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_router_config_snapshots",
+            "assignments": [
+              {
+                "column": "snapshot_timestamp",
+                "expr": "snapshot_timestamp"
+              },
+              {
+                "column": "router_id",
+                "expr": "router_id"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "rule_sequence",
+                "expr": "rule_sequence"
+              },
+              {
+                "column": "rule_type",
+                "expr": "rule_type"
+              },
+              {
+                "column": "source_host",
+                "expr": "source_host"
+              },
+              {
+                "column": "destination_host",
+                "expr": "destination_host"
+              },
+              {
+                "column": "destination_port",
+                "expr": "destination_port"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_to",
+                "expr": "valid_to"
+              },
+              {
+                "column": "approval_id",
+                "expr": "approval_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-sap_router_config_snapshots",
+          "type": "output.table",
+          "inputs": [
+            "map-sap_router_config_snapshots"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "warsoc_mock_rfc.sap_router_config_snapshots",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:30"
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "dash_id": "aws-network-firewall",
+  "widgets": {
+    "fw-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS events, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN event_type = 'ALERT' THEN 1 END) AS alerts, count(CASE WHEN event_type = 'THREAT' OR threat_category <> '' THEN 1 END) AS threats, count(CASE WHEN action = 'ALLOW' AND severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS allowed_threats FROM base WHERE event_time >= :start_ts AND event_time < :end_ts), prev AS (SELECT count(*) AS events, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN event_type = 'ALERT' THEN 1 END) AS alerts, count(CASE WHEN event_type = 'THREAT' OR threat_category <> '' THEN 1 END) AS threats, count(CASE WHEN action = 'ALLOW' AND severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS allowed_threats FROM base WHERE event_time >= :prev_start_ts AND event_time < :prev_end_ts), spark AS (SELECT date_trunc('day', event_time) AS b, count(*) AS events, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN event_type = 'ALERT' THEN 1 END) AS alerts, count(CASE WHEN event_type = 'THREAT' OR threat_category <> '' THEN 1 END) AS threats, count(CASE WHEN action = 'ALLOW' AND severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS allowed_threats FROM base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, events, blocked, allowed, alerts, threats, allowed_threats FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, events, blocked, allowed, alerts, threats, allowed_threats FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, events, blocked, allowed, alerts, threats, allowed_threats FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "events",
+          "label": "Firewall events",
+          "totalsCol": "events",
+          "prevCol": "events",
+          "sparkCol": "events"
+        },
+        {
+          "id": "blocked",
+          "label": "Blocked",
+          "totalsCol": "blocked",
+          "prevCol": "blocked",
+          "sparkCol": "blocked"
+        },
+        {
+          "id": "allowed",
+          "label": "Allowed",
+          "totalsCol": "allowed",
+          "prevCol": "allowed",
+          "sparkCol": "allowed"
+        },
+        {
+          "id": "alerts",
+          "label": "Alerts",
+          "totalsCol": "alerts",
+          "prevCol": "alerts",
+          "sparkCol": "alerts"
+        },
+        {
+          "id": "threats",
+          "label": "Threat events",
+          "totalsCol": "threats",
+          "prevCol": "threats",
+          "sparkCol": "threats"
+        },
+        {
+          "id": "allowed_threats",
+          "label": "Allowed high-severity",
+          "totalsCol": "allowed_threats",
+          "prevCol": "allowed_threats",
+          "sparkCol": "allowed_threats"
+        }
+      ]
+    },
+    "fw-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "blocked",
+          "label": "Blocked"
+        },
+        {
+          "key": "allowed",
+          "label": "Allowed"
+        }
+      ]
+    },
+    "fw-type": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_type AS label, count(*) AS cnt FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY event_type ORDER BY cnt DESC"
+    },
+    "fw-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity AS label, count(*) AS cnt FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY severity ORDER BY cnt DESC"
+    },
+    "fw-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity, action, event_type, rule_name, src_ip, dst_ip, event_time, count(*) OVER () AS _total_count FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts ORDER BY severity, action LIMIT @page_size OFFSET @page_offset"
+    },
+    "fw-review": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, severity, event_type, rule_name, signature_name, threat_category, src_ip, dst_ip, dst_port, application, count(*) OVER () AS _total_count FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND action = 'ALLOW' AND (severity IN ('HIGH', 'CRITICAL') OR event_type IN ('ALERT', 'THREAT')) AND event_time >= :start_ts AND event_time < :end_ts ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END, event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "fw-rules": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT firewall_name, rule_group, rule_name, count(*) AS events, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high_severity, count(*) OVER () AS _total_count FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY firewall_name, rule_group, rule_name ORDER BY high_severity DESC, events DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "fw-ti": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT w.event_time, w.action, w.src_ip, w.dst_ip, w.dst_port, w.rule_name, t.threat_type, t.threat_family, t.severity AS intel_severity, count(*) OVER () AS _total_count FROM network_security.ns_firewall_events AS w JOIN network_security.ns_threat_intelligence AS t ON t.indicator_value = w.dst_ip AND t.indicator_type = 'IP' WHERE 1 = 1 AND @filters AND w.event_time >= :start_ts AND w.event_time < :end_ts ORDER BY w.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "fw-sources": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_ip, src_asset_id, count(*) AS events, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high_severity, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(DISTINCT dst_ip) AS destinations, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_firewall_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_ip, src_asset_id ORDER BY high_severity DESC, events DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "fw-timeline": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT firewall_name AS lane_id, firewall_name AS lane_label, event_time, event_type, coalesce(nullif(signature_name, ''), rule_name) || ' → ' || dst_ip AS event_label, CASE WHEN action = 'BLOCK' THEN 'green' ELSE 'red' END AS color, severity FROM network_security.ns_firewall_events WHERE severity IN ('CRITICAL', 'HIGH') AND event_time >= :start_ts AND event_time < :end_ts ORDER BY event_time DESC LIMIT 200"
+    }
+  }
+}

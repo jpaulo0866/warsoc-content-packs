@@ -1,0 +1,35 @@
+{
+  "id": "appsec-dast-verification-retest",
+  "name": "DAST Verification and Retest Queue",
+  "defaultTimeRangeHours": 720,
+  "filterableFields": [
+    {"key": "tenant_id", "label": "Tenant", "operators": ["equals"], "appliesTo": ["kpi_sparkline", "donut", "data_table"]},
+    {"key": "severity", "label": "Severity", "operators": ["equals", "not_equals"], "appliesTo": ["kpi_sparkline", "donut", "data_table"]},
+    {"key": "status", "label": "Status", "operators": ["equals", "not_equals"], "appliesTo": ["kpi_sparkline", "donut", "data_table"]},
+    {"key": "finding_id", "label": "Finding", "operators": ["equals"], "appliesTo": ["data_table"]}
+  ],
+  "widgets": [
+    {"id": "retest", "type": "kpi_sparkline", "title": "Findings awaiting retest", "gridColumn": "1 / 4", "gridRow": "1", "minHeight": 220, "filterColumns": {"tenant_id": "tenant_id", "severity": "severity", "status": "status"}, "higherIsBetter": false},
+    {"id": "resolved", "type": "kpi_sparkline", "title": "Resolved findings", "gridColumn": "4 / 7", "gridRow": "1", "minHeight": 220, "filterColumns": {"tenant_id": "tenant_id", "severity": "severity", "status": "status"}, "higherIsBetter": true},
+    {"id": "aging", "type": "kpi_sparkline", "title": "Remediation aging", "gridColumn": "7 / 10", "gridRow": "1", "minHeight": 220, "filterColumns": {"tenant_id": "tenant_id", "severity": "severity", "status": "status"}, "higherIsBetter": false},
+    {"id": "status", "type": "donut", "title": "Verification status context", "gridColumn": "10 / 13", "gridRow": "1", "minHeight": 220, "filterColumns": {"tenant_id": "tenant_id", "severity": "severity", "status": "status"}},
+    {"id": "worklist", "type": "data_table", "title": "Verification and retest queue", "gridColumn": "1 / 13", "gridRow": "2", "minHeight": 520, "defaultColumns": ["finding_id", "title", "severity", "status", "age_days", "first_seen_at", "last_seen_at"], "filterColumns": {"tenant_id": "tenant_id", "severity": "severity", "status": "status", "finding_id": "finding_id"}, "rowLink": {"path": "/appsec/dast/findings/{value}", "key": "finding_id"}},
+    {"id": "instances", "type": "data_table", "title": "DAST source instances", "gridColumn": "1 / 13", "gridRow": "3", "minHeight": 360, "defaultColumns": ["finding_id", "instance_id", "file_path", "start_line", "end_line", "code_snippet_hash"], "filterColumns": {"tenant_id": "tenant_id"}}
+  ],
+  "navigation": {"category": "application_security_dast", "path": "/appsec-dast-verification-retest", "label": "Verification and Retest", "icon": "shield", "order": 5, "featureKey": "category.application-security.dast"},
+  "detectionDetail": {
+    "module": "DAST",
+    "routes": ["/appsec/dast/findings/:detectionId"],
+    "workbenchPath": "/appsec-dast-verification-retest",
+    "queueWidgetId": "worklist",
+    "idKey": "finding_id",
+    "idFilter": "finding_id",
+    "titleKey": "title",
+    "timeKey": "last_seen_at",
+    "reasonKey": "canonical_key",
+    "lookbackDays": 366,
+    "metrics": [{"label": "Severity", "key": "severity", "tone": "severity"}, {"label": "Status", "key": "status"}, {"label": "CWE", "key": "cwe_id"}, {"label": "CVE", "key": "cve_id"}],
+    "tables": [{"id": "instances", "label": "Runtime source instances", "widgetId": "instances", "columns": ["finding_id", "instance_id", "file_path", "start_line", "end_line", "code_snippet_hash"], "match": [[{"row": "finding_id", "detection": "finding_id"}]], "empty": "No runtime source instances are available for this finding."}],
+    "related": {"label": "Related runtime findings", "widgetId": "worklist", "columns": ["finding_id", "title", "severity", "status", "last_seen_at"], "match": [[{"row": "status", "detection": "status"}]], "empty": "No other findings share this status."}
+  }
+}

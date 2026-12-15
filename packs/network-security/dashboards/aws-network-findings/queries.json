@@ -1,0 +1,113 @@
+{
+  "dash_id": "aws-network-findings",
+  "widgets": {
+    "find-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_findings WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS findings, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN finding_category IN ('THREAT', 'MALICIOUS_COMMUNICATION') THEN 1 END) AS threats, count(DISTINCT account_id) AS accounts, count(CASE WHEN attack_tactic = 'Command and Control' THEN 1 END) AS c2 FROM base WHERE last_seen >= :start_ts AND last_seen < :end_ts), prev AS (SELECT count(*) AS findings, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN finding_category IN ('THREAT', 'MALICIOUS_COMMUNICATION') THEN 1 END) AS threats, count(DISTINCT account_id) AS accounts, count(CASE WHEN attack_tactic = 'Command and Control' THEN 1 END) AS c2 FROM base WHERE last_seen >= :prev_start_ts AND last_seen < :prev_end_ts), spark AS (SELECT date_trunc('day', last_seen) AS b, count(*) AS findings, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN finding_category IN ('THREAT', 'MALICIOUS_COMMUNICATION') THEN 1 END) AS threats, count(DISTINCT account_id) AS accounts, count(CASE WHEN attack_tactic = 'Command and Control' THEN 1 END) AS c2 FROM base WHERE last_seen >= :start_ts AND last_seen < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, findings, critical, high, threats, accounts, c2 FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, findings, critical, high, threats, accounts, c2 FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, findings, critical, high, threats, accounts, c2 FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "findings",
+          "label": "Findings",
+          "totalsCol": "findings",
+          "prevCol": "findings",
+          "sparkCol": "findings"
+        },
+        {
+          "id": "critical",
+          "label": "Critical",
+          "totalsCol": "critical",
+          "prevCol": "critical",
+          "sparkCol": "critical"
+        },
+        {
+          "id": "high",
+          "label": "High",
+          "totalsCol": "high",
+          "prevCol": "high",
+          "sparkCol": "high"
+        },
+        {
+          "id": "threats",
+          "label": "Threat-confirmed",
+          "totalsCol": "threats",
+          "prevCol": "threats",
+          "sparkCol": "threats"
+        },
+        {
+          "id": "accounts",
+          "label": "Affected accounts",
+          "totalsCol": "accounts",
+          "prevCol": "accounts",
+          "sparkCol": "accounts"
+        },
+        {
+          "id": "c2",
+          "label": "Command and control",
+          "totalsCol": "c2",
+          "prevCol": "c2",
+          "sparkCol": "c2"
+        }
+      ]
+    },
+    "find-funnel": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT stage, value, unit, definition FROM (SELECT 'Findings' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'Findings last seen in the window' AS definition, 1 AS ord UNION ALL SELECT 'High or critical' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE severity IN ('HIGH', 'CRITICAL') AND last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'Findings rated HIGH or CRITICAL' AS definition, 2 AS ord UNION ALL SELECT 'Threat-confirmed' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE severity IN ('HIGH', 'CRITICAL') AND finding_category IN ('THREAT', 'MALICIOUS_COMMUNICATION') AND last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'High or critical threat and malicious-communication findings' AS definition, 3 AS ord UNION ALL SELECT 'Command and control' AS stage, (SELECT count(*) FROM network_security.ns_findings WHERE severity IN ('HIGH', 'CRITICAL') AND attack_tactic = 'Command and Control' AND last_seen >= :start_ts AND last_seen < :end_ts) AS value, 'findings' AS unit, 'Threat-confirmed findings mapped to MITRE Command and Control' AS definition, 4 AS ord) AS stages ORDER BY ord"
+    },
+    "find-category": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT finding_category AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY finding_category ORDER BY cnt DESC"
+    },
+    "find-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN severity = 'MEDIUM' THEN 1 END) AS medium FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "medium",
+          "label": "Medium"
+        }
+      ]
+    },
+    "find-queue": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT finding_id, last_seen, severity, round(risk_score, 0) AS risk_score, finding_category, title, account_id, region, src_ip, dst_ip, threat_ip, threat_domain, attack_tactic, source_product, status, occurrence_count, remediation, count(*) OVER () AS _total_count FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END, risk_score DESC, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "find-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, severity, finding_category, title, last_seen, count(*) OVER () AS _total_count FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts ORDER BY account_id, severity LIMIT @page_size OFFSET @page_offset"
+    },
+    "find-aging": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity, finding_category, count(*) AS findings, round(avg(date_diff('day', first_seen, last_seen)), 1) AS avg_age_days, max(date_diff('day', first_seen, last_seen)) AS max_age_days, sum(occurrence_count) AS occurrences, count(*) OVER () AS _total_count FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY severity, finding_category ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END, findings DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "find-tactic": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(nullif(attack_tactic, ''), 'Not mapped') AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY label ORDER BY cnt DESC"
+    },
+    "find-source": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT source_product AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY source_product ORDER BY cnt DESC"
+    },
+    "find-region": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT region AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY region ORDER BY cnt DESC"
+    }
+  }
+}

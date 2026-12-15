@@ -1,0 +1,121 @@
+{
+  "dash_id": "sap-logdet-webdispatcher",
+  "widgets": {
+    "connect-inbound": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'WAF / Reverse Proxy') AND (http_path IS NOT NULL OR http_status IS NOT NULL) AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'WAF / Reverse Proxy') AND (http_path IS NOT NULL OR http_status IS NOT NULL) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-success-rate": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(CASE WHEN outcome IN ('SUCCESS', 'FAILURE') THEN 1 END), 0) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy') AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, 100.0 * count(CASE WHEN outcome = 'SUCCESS' THEN 1 END) / nullif(count(CASE WHEN outcome IN ('SUCCESS', 'FAILURE') THEN 1 END), 0) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-rfc": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%RFC%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%RFC%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-failures": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') AND (outcome IN ('FAILURE', 'DENIED') OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') AND (outcome IN ('FAILURE', 'DENIED') OR severity IN ('HIGH', 'CRITICAL')) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-paths": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT coalesce(src_ip, '') || ':' || coalesce(dst_ip, '') || ':' || coalesce(protocol, '')) FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('hour', event_time) AS bucket, count(DISTINCT coalesce(src_ip, '') || ':' || coalesce(dst_ip, '') || ':' || coalesce(protocol, '')) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-certificates": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM warsoc_sap_logdet.warsoc_sap_events WHERE action LIKE '%CERT%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(*) AS cnt FROM warsoc_sap_logdet.warsoc_sap_events WHERE action LIKE '%CERT%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-volume": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "requests",
+          "label": "Requests",
+          "color": "#2563eb"
+        },
+        {
+          "key": "failures",
+          "label": "Failures",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(*) AS requests, count(CASE WHEN outcome IN ('FAILURE', 'DENIED') THEN 1 END) AS failures FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-status": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "success",
+          "label": "2xx/Success",
+          "color": "#16a34a"
+        },
+        {
+          "key": "redirect",
+          "label": "3xx",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "client",
+          "label": "4xx",
+          "color": "#ea580c"
+        },
+        {
+          "key": "server",
+          "label": "5xx/Failure",
+          "color": "#dc2626"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', event_time) AS bucket, count(CASE WHEN http_status BETWEEN 200 AND 299 OR outcome = 'SUCCESS' THEN 1 END) AS success, count(CASE WHEN http_status BETWEEN 300 AND 399 THEN 1 END) AS redirect, count(CASE WHEN http_status BETWEEN 400 AND 499 THEN 1 END) AS client, count(CASE WHEN http_status >= 500 OR outcome = 'FAILURE' THEN 1 END) AS server FROM warsoc_sap_logdet.warsoc_sap_events WHERE (http_status IS NOT NULL OR outcome IS NOT NULL) AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "connect-rfc-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, src_ip, dst_ip, program, action, outcome, bytes_in, bytes_out, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component LIKE '%RFC%' AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "connect-router-flow": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, src_ip, coalesce(domain, dst_ip) AS route, dst_ip, outcome, max(event_time) AS last_connection, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE sap_component IN ('SAProuter', 'Network / LogServ') AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY event_time, sid, src_ip, route, dst_ip, outcome ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "connect-map": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(src_ip, host, 'Unknown source') AS source, coalesce(domain, dst_ip, host, 'Unknown destination') AS destination, count(*) AS events, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND (src_ip IS NOT NULL OR dst_ip IS NOT NULL OR domain IS NOT NULL) AND @filters GROUP BY source, destination ORDER BY events DESC, last_seen DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "connect-tls": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT protocol, coalesce(domain, dst_ip) AS certificate_identity, action, outcome, event_time, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE (action LIKE '%TLS%' OR protocol LIKE '%TLS%' OR action LIKE '%CERT%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "connect-scc": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN count(*) = 0 THEN 'Unavailable' ELSE 'Reporting' END AS status, count(*) AS events, coalesce(CAST(max(event_time) AS STRING), 'No SCC telemetry') AS last_event, 'SCC-specific audit, tunnel, and configuration telemetry' AS scope, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE (sap_component LIKE '%SCC%' OR action LIKE '%TUNNEL%' OR action LIKE '%CLOUD CONNECTOR%') AND event_time >= :start_ts AND event_time < :end_ts AND @filters"
+    },
+    "connect-events": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT event_time, sid, host, sap_component, src_ip, dst_ip, protocol, action, outcome, bytes_in, bytes_out, message, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND (sap_component IN ('SAP Web Dispatcher', 'AS ABAP / ICM', 'AS ABAP / ICF', 'SAProuter', 'WAF / Reverse Proxy', 'Network / LogServ') OR src_ip IS NOT NULL OR dst_ip IS NOT NULL) AND @filters ORDER BY event_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

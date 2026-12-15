@@ -1,0 +1,103 @@
+{
+  "dash_id": "aws-network-dns",
+  "widgets": {
+    "dns-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters), cur AS (SELECT count(*) AS queries, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain, count(CASE WHEN query_type = 'TXT' THEN 1 END) AS txt, count(DISTINCT query_name) AS domains, count(CASE WHEN query_name IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'DOMAIN') THEN 1 END) AS ti FROM base WHERE event_time >= :start_ts AND event_time < :end_ts), prev AS (SELECT count(*) AS queries, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain, count(CASE WHEN query_type = 'TXT' THEN 1 END) AS txt, count(DISTINCT query_name) AS domains, count(CASE WHEN query_name IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'DOMAIN') THEN 1 END) AS ti FROM base WHERE event_time >= :prev_start_ts AND event_time < :prev_end_ts), spark AS (SELECT date_trunc('day', event_time) AS b, count(*) AS queries, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain, count(CASE WHEN query_type = 'TXT' THEN 1 END) AS txt, count(DISTINCT query_name) AS domains, count(CASE WHEN query_name IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'DOMAIN') THEN 1 END) AS ti FROM base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, queries, blocked, nxdomain, txt, domains, ti FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, queries, blocked, nxdomain, txt, domains, ti FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, queries, blocked, nxdomain, txt, domains, ti FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "queries",
+          "label": "DNS queries",
+          "totalsCol": "queries",
+          "prevCol": "queries",
+          "sparkCol": "queries"
+        },
+        {
+          "id": "blocked",
+          "label": "Blocked by DNS Firewall",
+          "totalsCol": "blocked",
+          "prevCol": "blocked",
+          "sparkCol": "blocked"
+        },
+        {
+          "id": "nxdomain",
+          "label": "NXDOMAIN responses",
+          "totalsCol": "nxdomain",
+          "prevCol": "nxdomain",
+          "sparkCol": "nxdomain"
+        },
+        {
+          "id": "txt",
+          "label": "TXT queries",
+          "totalsCol": "txt",
+          "prevCol": "txt",
+          "sparkCol": "txt"
+        },
+        {
+          "id": "domains",
+          "label": "Distinct domains",
+          "totalsCol": "domains",
+          "prevCol": "domains",
+          "sparkCol": "domains"
+        },
+        {
+          "id": "ti",
+          "label": "Threat-intel domains",
+          "totalsCol": "ti",
+          "prevCol": "ti",
+          "sparkCol": "ti"
+        }
+      ]
+    },
+    "dns-funnel": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT stage, value, unit, definition FROM (SELECT 'DNS queries' AS stage, (SELECT count(*) FROM network_security.ns_dns_events WHERE event_time >= :start_ts AND event_time < :end_ts) AS value, 'queries' AS unit, 'Route 53 Resolver queries in the window' AS definition, 1 AS ord UNION ALL SELECT 'Suspicious shape' AS stage, (SELECT count(*) FROM network_security.ns_dns_events WHERE (response_code = 'NXDOMAIN' OR query_type = 'TXT') AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'queries' AS unit, 'NXDOMAIN responses or TXT queries' AS definition, 2 AS ord UNION ALL SELECT 'Threat-intel match' AS stage, (SELECT count(*) FROM network_security.ns_dns_events WHERE query_name IN (SELECT indicator_value FROM network_security.ns_threat_intelligence WHERE active AND indicator_type = 'DOMAIN') AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'queries' AS unit, 'Queries for an active threat-intelligence domain' AS definition, 3 AS ord UNION ALL SELECT 'Blocked' AS stage, (SELECT count(*) FROM network_security.ns_dns_events WHERE action = 'BLOCK' AND event_time >= :start_ts AND event_time < :end_ts) AS value, 'queries' AS unit, 'Queries DNS Firewall blocked' AS definition, 4 AS ord) AS stages ORDER BY ord"
+    },
+    "dns-types": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT query_type AS label, count(*) AS cnt FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY query_type ORDER BY cnt DESC"
+    },
+    "dns-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN action = 'ALLOW' THEN 1 END) AS allowed, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "allowed",
+          "label": "Allowed"
+        },
+        {
+          "key": "blocked",
+          "label": "Blocked"
+        },
+        {
+          "key": "nxdomain",
+          "label": "NXDOMAIN"
+        }
+      ]
+    },
+    "dns-ti": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT d.event_time, d.src_ip, d.src_asset_id, d.query_name, d.query_type, d.action, t.threat_type, t.threat_family, t.severity AS intel_severity, count(*) OVER () AS _total_count FROM network_security.ns_dns_events AS d JOIN network_security.ns_threat_intelligence AS t ON t.indicator_value = d.query_name AND t.indicator_type = 'DOMAIN' WHERE 1 = 1 AND @filters AND d.event_time >= :start_ts AND d.event_time < :end_ts ORDER BY d.event_time DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "dns-tunneling": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_ip, src_asset_id, count(*) AS queries, count(CASE WHEN query_type = 'TXT' THEN 1 END) AS txt_queries, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain, count(DISTINCT query_name) AS distinct_domains, round(avg(length(query_name)), 1) AS avg_name_length, count(*) OVER () AS _total_count FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_ip, src_asset_id ORDER BY nxdomain DESC, txt_queries DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "dns-domains": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT query_name, count(*) AS queries, count(DISTINCT src_ip) AS clients, count(CASE WHEN action = 'BLOCK' THEN 1 END) AS blocked, count(CASE WHEN response_code = 'NXDOMAIN' THEN 1 END) AS nxdomain, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY query_name ORDER BY queries DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "dns-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, query_type, response_code, action, query_name, src_ip, count(*) OVER () AS _total_count FROM network_security.ns_dns_events WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts ORDER BY account_id, query_type LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

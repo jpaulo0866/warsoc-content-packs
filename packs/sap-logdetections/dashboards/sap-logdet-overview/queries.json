@@ -1,0 +1,91 @@
+{
+  "dash_id": "sap-logdet-overview",
+  "widgets": {
+    "logdet-severity": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT severity, count(*) AS event_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY severity ORDER BY event_count DESC"
+    },
+    "logdet-sources": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT source_id, count(*) AS event_count FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY source_id ORDER BY event_count DESC"
+    },
+    "logdet-systems-table": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT sid, max(environment) AS environment, count(*) AS events, count(DISTINCT source_id) AS log_sources, count(DISTINCT detection_id) AS detections, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.vw_log_detection_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY sid ORDER BY detections DESC, events DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "logdet-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "colors": {
+        "critical": "#991b1b",
+        "high": "#ea580c",
+        "medium": "#f59e0b",
+        "low": "#64748b"
+      },
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical",
+          "color": "#991b1b"
+        },
+        {
+          "key": "high",
+          "label": "High",
+          "color": "#ea580c"
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "color": "#f59e0b"
+        },
+        {
+          "key": "low",
+          "label": "Low",
+          "color": "#64748b"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN severity = 'MEDIUM' THEN 1 END) AS medium, count(CASE WHEN severity = 'LOW' THEN 1 END) AS low FROM warsoc_sap_logdet.warsoc_sap_events WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-count": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT split_part(detection_id, '-', 1)) FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT split_part(detection_id, '-', 1)) AS cnt FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-detections": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT detection_id) FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT detection_id) AS cnt FROM warsoc_sap_logdet.detection_ground_truth WHERE event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-systems": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT sid) FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT sid) AS cnt FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-sources": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(DISTINCT source_id) FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters",
+      "previous_sql": "SELECT 0",
+      "sparkline_sql": "SELECT date_trunc('day', event_time) AS bucket, count(DISTINCT source_id) AS cnt FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "module-coverage": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT split_part(detection_id, '-', 1) AS module_code, count(DISTINCT detection_id) AS mapped_use_cases, count(*) AS ground_truth_hits, count(DISTINCT sid) AS affected_systems, count(DISTINCT source_id) AS log_sources, count(CASE WHEN severity IN ('HIGH', 'CRITICAL') THEN 1 END) AS high_risk_hits, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY module_code ORDER BY high_risk_hits DESC, mapped_use_cases DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "module-source-map": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT split_part(detection_id, '-', 1) AS module_code, source_id, count(DISTINCT detection_id) AS mapped_use_cases, count(*) AS events, min(event_time) AS first_seen, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM warsoc_sap_logdet.vw_log_detection_events WHERE detection_id IS NOT NULL AND event_time >= :start_ts AND event_time < :end_ts AND @filters GROUP BY module_code, source_id ORDER BY module_code, mapped_use_cases DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

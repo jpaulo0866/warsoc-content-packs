@@ -1,0 +1,21 @@
+{
+  "kind": "ConnectionTelemetryProbe",
+  "id": "aws-vpc-flows",
+  "name": "AWS VPC flow logs",
+  "spec": {
+    "description": "Accepted and rejected AWS VPC flows between two addresses (network_security.ns_flows), coverage from the VPC flow log status of the account that owns the address, and addresses of hosts and endpoint agents from the endpoint inventory and the AWS network assets.",
+    "windowDays": 7,
+    "flowsSql": "SELECT f.action AS action, f.protocol AS protocol, f.dst_port AS port, count(*) AS flows, sum(f.bytes) AS bytes, max(f.event_time) AS last_seen FROM network_security.ns_flows f WHERE f.src_ip = :src_ip AND f.dst_ip = :dst_ip AND f.event_time >= CAST(:since AS TIMESTAMP) GROUP BY f.action, f.protocol, f.dst_port",
+    "coverageSql": "SELECT 'AWS VPC flow logs' AS source, max(t.last_event_time) AS last_event_at FROM network_security.aws_network_telemetry_status t WHERE t.telemetry_type = 'VPC_FLOW' AND t.logging_enabled = true AND t.last_event_time >= CAST(:since AS TIMESTAMP) AND t.account_id IN (SELECT a.account_id FROM network_security.aws_network_assets a WHERE a.private_ip = :ip OR a.public_ip = :ip) HAVING max(t.last_event_time) IS NOT NULL",
+    "addresses": [
+      {
+        "bindingType": "host",
+        "sql": "SELECT e.ip_address AS address FROM warsoc_endpoint_security.edr_endpoints e WHERE lower(e.hostname) = lower(:value) AND e.ip_address IS NOT NULL UNION SELECT a.private_ip AS address FROM network_security.aws_network_assets a WHERE (lower(a.hostname) = lower(:value) OR lower(a.dns_name) = lower(:value)) AND a.private_ip IS NOT NULL"
+      },
+      {
+        "bindingType": "endpoint_agent_id",
+        "sql": "SELECT e.ip_address AS address FROM warsoc_endpoint_security.edr_endpoints e WHERE e.endpoint_id IN (SELECT g.endpoint_id FROM warsoc_endpoint_security.edr_agents g WHERE g.agent_id = :value OR g.source_agent_id = :value) AND e.ip_address IS NOT NULL"
+      }
+    ]
+  }
+}

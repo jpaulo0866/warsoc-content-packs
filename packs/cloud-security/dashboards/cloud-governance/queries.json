@@ -1,0 +1,44 @@
+{
+  "dash_id": "cloud-governance",
+  "widgets": {
+    "overview-compliance": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT count(CASE WHEN compliance_result_updated = 'PASS' THEN 1 END) AS passed, count(CASE WHEN compliance_result_updated = 'FAIL' THEN 1 END) AS failed, count(CASE WHEN compliance_result_updated = 'UNSCORED' THEN 1 END) AS unscored, count(DISTINCT CASE WHEN compliance_result_updated = 'PASS' THEN compliance_description END) AS pass_controls, count(DISTINCT CASE WHEN compliance_result_updated = 'FAIL' THEN compliance_description END) AS fail_controls, count(DISTINCT CASE WHEN compliance_result_updated = 'UNSCORED' THEN compliance_description END) AS unscored_controls, count(DISTINCT CASE WHEN compliance_result_updated = 'PASS' THEN asset_name END) AS pass_assets, count(DISTINCT CASE WHEN compliance_result_updated = 'FAIL' THEN asset_name END) AS fail_assets, count(DISTINCT CASE WHEN compliance_result_updated = 'UNSCORED' THEN asset_name END) AS unscored_assets FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') AND @filters"
+    },
+    "score-by-domain": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT compliance_securitydomain AS domain, count(CASE WHEN compliance_result_updated = 'PASS' THEN 1 END) AS pass_count, count(CASE WHEN compliance_result_updated = 'FAIL' THEN 1 END) AS fail_count, count(CASE WHEN compliance_result_updated = 'UNSCORED' THEN 1 END) AS unscored_count FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_securitydomain IS NOT NULL AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') AND @filters GROUP BY compliance_securitydomain ORDER BY domain"
+    },
+    "ring-status-distribution": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE compliance_result_updated WHEN 'PASS' THEN 'Pass' WHEN 'FAIL' THEN 'Fail' WHEN 'UNSCORED' THEN 'Unscored' ELSE compliance_result_updated END AS label, count(*) AS cnt FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') AND @filters GROUP BY compliance_result_updated ORDER BY cnt DESC"
+    },
+    "trend-status-over-time": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "pass_count",
+          "label": "Pass"
+        },
+        {
+          "key": "fail_count",
+          "label": "Fail"
+        },
+        {
+          "key": "unscored_count",
+          "label": "Unscored"
+        }
+      ],
+      "sql": "SELECT date_trunc('day', \"priv.full_scan_time\") AS bucket, sum(CASE WHEN compliance_result_updated = 'PASS' THEN 1 ELSE 0 END) AS pass_count, sum(CASE WHEN compliance_result_updated = 'FAIL' THEN 1 ELSE 0 END) AS fail_count, sum(CASE WHEN compliance_result_updated = 'UNSCORED' THEN 1 ELSE 0 END) AS unscored_count FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') AND @filters GROUP BY date_trunc('day', \"priv.full_scan_time\") ORDER BY bucket"
+    },
+    "grid-compliance-findings": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT compliance_description AS control, compliance_result_updated AS status, coalesce(compliance_securitydomain, '-') AS security_domain, coalesce(asset_name, '-') AS asset_name, coalesce(asset_type_string, '-') AS asset_type, coalesce(compliance_policy, '-') AS policy, coalesce(compliance_category, '-') AS category, coalesce(CAST(compliance_section_id AS STRING), '-') AS control_id, CAST(\"priv.full_scan_time\" AS STRING) AS last_checked, count(*) OVER () AS _total_count FROM azure_orca_compliance.orca_compliance WHERE \"priv.full_scan_time\" >= :start_ts AND \"priv.full_scan_time\" < :end_ts AND compliance_result_updated IN ('PASS', 'FAIL', 'UNSCORED') AND @filters ORDER BY \"priv.full_scan_time\" DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

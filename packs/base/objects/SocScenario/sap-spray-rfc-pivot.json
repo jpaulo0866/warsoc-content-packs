@@ -1,0 +1,99 @@
+{
+  "kind": "SocScenario",
+  "id": "sap-spray-rfc-pivot",
+  "name": "SAP credential spray and RFC pivot",
+  "spec": {
+    "code": "B",
+    "order": 2,
+    "title": "SAP credential spray and RFC pivot",
+    "summary": "A password spray against SAP dialog users, followed by a trusted RFC hop into production.",
+    "story": "Waryn correlated a password spray against SAP dialog users with a trusted RFC hop from non-production into production. Check the targeted user's baseline and authorizations, follow the RFC trust path, measure the blast radius from the SAP system, and contain it with a user lockdown and RFC destination severing under human approval.",
+    "domains": [
+      "sap-security",
+      "iam-pam"
+    ],
+    "techniques": [
+      "T1110",
+      "T1078",
+      "T1021"
+    ],
+    "anchors": {
+      "spray": {
+        "feed": "sap-uas-logon-anomalies",
+        "query": "Password spray"
+      },
+      "hop": {
+        "feed": "sap-rfc-detections",
+        "query": "Trusted RFC hop"
+      }
+    },
+    "steps": [
+      {
+        "title": "Password spray in the queue",
+        "kind": "alert",
+        "anchor": "spray",
+        "narrative": "UAS detected many failed logons against dialog users from one source.",
+        "expect": "Brute Force (T1110), the source IP and the SAP system."
+      },
+      {
+        "title": "The user's baseline",
+        "kind": "entity",
+        "anchor": "spray",
+        "narrative": "Compare the activity with the user's 30-day baseline: off-hours logons, new source IPs, unusual volume.",
+        "expect": "Deviations, the unified timeline and every alert on this user."
+      },
+      {
+        "title": "Authorization context",
+        "kind": "dashboard",
+        "dashboard": "sap-aut-authorization-privilege-overview",
+        "narrative": "What could this user do if the spray succeeded? Critical authorizations and privilege escalation paths."
+      },
+      {
+        "title": "Trusted RFC hop into production",
+        "kind": "alert",
+        "anchor": "hop",
+        "narrative": "An RFC call crosses from non-production into production over a trusted destination.",
+        "expect": "Lateral movement (T1021) and the RFC severing plan."
+      },
+      {
+        "title": "RFC trust and destinations",
+        "kind": "dashboard",
+        "dashboard": "sap-rfc-trust-destination-security",
+        "narrative": "Trust relationships and destinations that make the pivot possible."
+      },
+      {
+        "title": "Simulate the pivot",
+        "kind": "simulation",
+        "anchor": "hop",
+        "narrative": "Start the simulation from the SAP system and see which systems the RFC trust reaches.",
+        "expect": "SAP_RFC nodes, boundary crossings and choke points."
+      },
+      {
+        "title": "ATT&CK coverage for brute force",
+        "kind": "mitre",
+        "technique": "T1110",
+        "narrative": "Which detections cover this technique, and where the blind spots are."
+      },
+      {
+        "title": "Lock the SAP user",
+        "kind": "marschall",
+        "anchor": "spray",
+        "plan": "sap-user-lockout",
+        "narrative": "Dry run, then SAP owner approval: lock the user and sever sessions."
+      },
+      {
+        "title": "Sever the RFC destination",
+        "kind": "marschall",
+        "anchor": "hop",
+        "plan": "sap-rfc-invalidation",
+        "narrative": "Dual approval by the SAP basis owner and the SOC lead. Roll back if an interface breaks."
+      },
+      {
+        "title": "Case and audit",
+        "kind": "case",
+        "anchor": "spray",
+        "narrative": "Open the case from the spray alert; the timeline records both responses."
+      }
+    ]
+  }
+}

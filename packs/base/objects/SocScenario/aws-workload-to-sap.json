@@ -1,0 +1,106 @@
+{
+  "kind": "SocScenario",
+  "id": "aws-workload-to-sap",
+  "name": "AWS workload to SAP production",
+  "spec": {
+    "code": "A",
+    "order": 1,
+    "title": "AWS workload to SAP production",
+    "summary": "An internet-exposed, exploitable AWS workload is the first hop of a path toward SAP production.",
+    "story": "Waryn correlated a critical, internet-exposed cloud finding with network exposure on the same estate and an SAP RFC destination that reaches the internet. Together they form a path from the AWS workload to SAP production. Confirm the exposure, measure the blast radius and contain it with a WAF block, host quarantine and session revocation.",
+    "domains": [
+      "cloud-security-posture",
+      "network-security",
+      "sap-security"
+    ],
+    "techniques": [
+      "T1190",
+      "T1021",
+      "T1078.004"
+    ],
+    "anchors": {
+      "exposure": {
+        "feed": "cspm-exposed-findings",
+        "severity": "critical"
+      },
+      "network": {
+        "feed": "aws-network-findings",
+        "mitre": "T1190"
+      },
+      "rfc": {
+        "feed": "sap-rfc-detections",
+        "query": "external internet"
+      }
+    },
+    "steps": [
+      {
+        "title": "Check the cloud source",
+        "kind": "page",
+        "path": "/integrations/aws-accounts",
+        "narrative": "The AWS account integration feeds the canonical CSPM model. Confirm it has current data and see the field mappings and dashboards it powers.",
+        "expect": "Status, record count and last sync; the Mapping tab marks unverified vendor paths as sample-only."
+      },
+      {
+        "title": "Exposed and exploitable resource",
+        "kind": "alert",
+        "anchor": "exposure",
+        "narrative": "The CSPM feed raises a critical finding: internet-exposed and exploitable.",
+        "expect": "Why it fired, the source evidence, the ATT&CK technique and the recommended plans."
+      },
+      {
+        "title": "Network exposure for the same estate",
+        "kind": "alert",
+        "anchor": "network",
+        "narrative": "AWS network findings show the internet-exposed service from the traffic side.",
+        "expect": "Related alerts across domains and the WAF block recommendation."
+      },
+      {
+        "title": "Network exposure dashboard",
+        "kind": "dashboard",
+        "dashboard": "CSPM-AWS-004",
+        "narrative": "Review security groups, routes and exposure evidence. Configuration alone is not proof of reachability."
+      },
+      {
+        "title": "Simulate the blast radius",
+        "kind": "simulation",
+        "anchor": "network",
+        "narrative": "Model a compromise of the exposed asset and see which accounts, workloads and SAP systems it reaches, and where the choke points are.",
+        "expect": "Reachable and critical assets, boundary crossings and choke points with a suggested plan. Simulated risk, not proof."
+      },
+      {
+        "title": "SAP side: RFC destination to the internet",
+        "kind": "alert",
+        "anchor": "rfc",
+        "narrative": "An RFC destination points to an external internet IP: the SAP end of the path.",
+        "expect": "The detection detail link and the RFC severing plan."
+      },
+      {
+        "title": "Block the attacker at the WAF",
+        "kind": "marschall",
+        "anchor": "network",
+        "plan": "aws-waf-ip-block",
+        "narrative": "Dry run, then one approval. Verify threat-intelligence confidence first."
+      },
+      {
+        "title": "Quarantine the workload",
+        "kind": "marschall",
+        "anchor": "exposure",
+        "plan": "aws-host-quarantine",
+        "narrative": "Dry run with blast-radius preview, then approval, execution and verification. The alert becomes contained."
+      },
+      {
+        "title": "Revoke the workload's sessions",
+        "kind": "marschall",
+        "anchor": "exposure",
+        "plan": "aws-credential-revocation",
+        "narrative": "Dual approval: a second responder must approve."
+      },
+      {
+        "title": "Close the loop in the case",
+        "kind": "case",
+        "anchor": "exposure",
+        "narrative": "The case holds the alert evidence and every Marschall step in its timeline."
+      }
+    ]
+  }
+}

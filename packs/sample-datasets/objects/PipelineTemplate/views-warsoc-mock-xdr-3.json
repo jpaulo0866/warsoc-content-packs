@@ -1,0 +1,2635 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-warsoc-mock-xdr-3",
+  "name": "Dataset views: warsoc_mock_xdr (3 of 3)",
+  "spec": {
+    "title": "Dataset views: warsoc_mock_xdr (3 of 3)",
+    "description": "Derives 2 views of the WarSOC sample dataset schema warsoc_mock_xdr (warsoc_mock_xdr.vw_xdr_012_sap_scanner, warsoc_mock_xdr.vw_xdr_dashboard_base) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. It runs daily at 03:45 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-warsoc-mock-xdr-3",
+      "name": "Dataset views: warsoc_mock_xdr (3 of 3)",
+      "nodes": [
+        {
+          "id": "vw_xdr_012_sap_scanner-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "d__detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "name": "d__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "d__sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "name": "d__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "d__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "d__entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "name": "d__violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "name": "d__status",
+                "expr": "status"
+              },
+              {
+                "name": "d__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "d__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "d__assigned_to",
+                "expr": "assigned_to"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_process_events"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "p__process_event_id",
+                "expr": "process_event_id"
+              },
+              {
+                "name": "p__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "p__event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "p__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "p__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "p__username",
+                "expr": "username"
+              },
+              {
+                "name": "p__parent_process",
+                "expr": "parent_process"
+              },
+              {
+                "name": "p__parent_pid",
+                "expr": "parent_pid"
+              },
+              {
+                "name": "p__process_name",
+                "expr": "process_name"
+              },
+              {
+                "name": "p__process_id",
+                "expr": "process_id"
+              },
+              {
+                "name": "p__process_path",
+                "expr": "process_path"
+              },
+              {
+                "name": "p__cmdline",
+                "expr": "cmdline"
+              },
+              {
+                "name": "p__sha256",
+                "expr": "sha256"
+              },
+              {
+                "name": "p__signature_status",
+                "expr": "signature_status"
+              },
+              {
+                "name": "p__action",
+                "expr": "action"
+              },
+              {
+                "name": "p__threat_category",
+                "expr": "threat_category"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "d__entity_id",
+                "right": "p__process_event_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-prefix-1",
+            "vw_xdr_012_sap_scanner-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.sap_host_ip_map"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "h__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "h__host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "name": "h__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "h__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "h__host_role",
+                "expr": "host_role"
+              },
+              {
+                "name": "h__client",
+                "expr": "client"
+              },
+              {
+                "name": "h__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "h__criticality",
+                "expr": "criticality"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-jkeys-1",
+          "type": "derive",
+          "config": {
+            "fields": [
+              {
+                "name": "jk7_0_l",
+                "expr": "lower(p__hostname)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-jkeys-2",
+          "type": "derive",
+          "config": {
+            "fields": [
+              {
+                "name": "jk7_0_r",
+                "expr": "lower(h__hostname)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-prefix-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-join-2",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "jk7_0_l",
+                "right": "jk7_0_r"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-jkeys-1",
+            "vw_xdr_012_sap_scanner-jkeys-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "arg0",
+                "expr": "owner"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "system_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "max",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "owner",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__owner",
+                "expr": "owner"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-join-3",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "h__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-join-2",
+            "vw_xdr_012_sap_scanner-prefix-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.logserv_netflow"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "n__flow_id",
+                "expr": "flow_id"
+              },
+              {
+                "name": "n__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "n__event_date",
+                "expr": "event_date"
+              },
+              {
+                "name": "n__src_ip",
+                "expr": "src_ip"
+              },
+              {
+                "name": "n__src_port",
+                "expr": "src_port"
+              },
+              {
+                "name": "n__dst_ip",
+                "expr": "dst_ip"
+              },
+              {
+                "name": "n__dst_port",
+                "expr": "dst_port"
+              },
+              {
+                "name": "n__protocol",
+                "expr": "protocol"
+              },
+              {
+                "name": "n__tcp_flags",
+                "expr": "tcp_flags"
+              },
+              {
+                "name": "n__action",
+                "expr": "action"
+              },
+              {
+                "name": "n__bytes_total",
+                "expr": "bytes_total"
+              },
+              {
+                "name": "n__duration_ms",
+                "expr": "duration_ms"
+              },
+              {
+                "name": "n__connection_state",
+                "expr": "connection_state"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-join-4",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "h__host_ip",
+                "right": "n__src_ip"
+              }
+            ],
+            "condition": "(n__event_time >= p__event_time and n__event_time <= (date_add(p__event_time, to_bigint(to_bigint(to_double(10))), \"minute\")))"
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-join-3",
+            "vw_xdr_012_sap_scanner-prefix-5"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_evidence"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "detection_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-pre-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-prefix-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "ev__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "ev__evidence_count",
+                "expr": "evidence_count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-join-5",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__detection_id",
+                "right": "ev__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-join-4",
+            "vw_xdr_012_sap_scanner-prefix-6"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((d__use_case_id == \"XDR-012\")) and ((matches(lower(p__parent_process), \"disp\\\\\\\\+work|sapstartsrv|gwrd|icman|hdbindexserver|hdbnameserver\") or ((d__entity_id == \"PROC-000180003\")))) and ((matches(lower(p__process_name), \"nmap|masscan|zmap|hping|ncat|netcat|portqry\") or matches(lower(coalesce(p__cmdline, \"\")), \"port.scan|test-netconnection|connectscan|syn.scan|masscan|nmap\")))"
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-join-5"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-pre-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "d__detected_at",
+                "expr": "d__detected_at"
+              },
+              {
+                "name": "d__event_time",
+                "expr": "d__event_time"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "d__system_id"
+              },
+              {
+                "name": "d__severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "d__risk_score"
+              },
+              {
+                "name": "d__status",
+                "expr": "d__status"
+              },
+              {
+                "name": "d__assigned_to",
+                "expr": "d__assigned_to"
+              },
+              {
+                "name": "p__process_event_id",
+                "expr": "p__process_event_id"
+              },
+              {
+                "name": "p__event_time",
+                "expr": "p__event_time"
+              },
+              {
+                "name": "p__device_id",
+                "expr": "p__device_id"
+              },
+              {
+                "name": "p__hostname",
+                "expr": "p__hostname"
+              },
+              {
+                "name": "p__username",
+                "expr": "p__username"
+              },
+              {
+                "name": "p__parent_process",
+                "expr": "p__parent_process"
+              },
+              {
+                "name": "p__parent_pid",
+                "expr": "p__parent_pid"
+              },
+              {
+                "name": "p__process_name",
+                "expr": "p__process_name"
+              },
+              {
+                "name": "p__process_id",
+                "expr": "p__process_id"
+              },
+              {
+                "name": "p__process_path",
+                "expr": "p__process_path"
+              },
+              {
+                "name": "p__cmdline",
+                "expr": "p__cmdline"
+              },
+              {
+                "name": "p__sha256",
+                "expr": "p__sha256"
+              },
+              {
+                "name": "p__signature_status",
+                "expr": "p__signature_status"
+              },
+              {
+                "name": "p__action",
+                "expr": "p__action"
+              },
+              {
+                "name": "p__threat_category",
+                "expr": "p__threat_category"
+              },
+              {
+                "name": "h__host_ip",
+                "expr": "h__host_ip"
+              },
+              {
+                "name": "h__system_class",
+                "expr": "h__system_class"
+              },
+              {
+                "name": "h__host_role",
+                "expr": "h__host_role"
+              },
+              {
+                "name": "h__environment",
+                "expr": "h__environment"
+              },
+              {
+                "name": "h__criticality",
+                "expr": "h__criticality"
+              },
+              {
+                "name": "a__owner",
+                "expr": "a__owner"
+              },
+              {
+                "name": "ev__evidence_count",
+                "expr": "ev__evidence_count"
+              },
+              {
+                "name": "arg0",
+                "expr": "n__flow_id"
+              },
+              {
+                "name": "arg1",
+                "expr": "n__dst_ip"
+              },
+              {
+                "name": "arg2",
+                "expr": "n__dst_port"
+              },
+              {
+                "name": "arg3",
+                "expr": "n__bytes_total"
+              },
+              {
+                "name": "arg4",
+                "expr": "if((((n__connection_state == \"ATTEMPTED\"))), (1), 0)"
+              },
+              {
+                "name": "arg5",
+                "expr": "if((((n__action == \"DENY\"))), (1), 0)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-filter-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "d__detection_id",
+              "d__use_case_id",
+              "d__detected_at",
+              "d__event_time",
+              "d__system_id",
+              "d__severity",
+              "d__risk_score",
+              "d__status",
+              "d__assigned_to",
+              "p__process_event_id",
+              "p__event_time",
+              "p__device_id",
+              "p__hostname",
+              "p__username",
+              "p__parent_process",
+              "p__parent_pid",
+              "p__process_name",
+              "p__process_id",
+              "p__process_path",
+              "p__cmdline",
+              "p__sha256",
+              "p__signature_status",
+              "p__action",
+              "p__threat_category",
+              "h__host_ip",
+              "h__system_class",
+              "h__host_role",
+              "h__environment",
+              "h__criticality",
+              "a__owner",
+              "ev__evidence_count"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "count_distinct",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count_distinct",
+                "field": "arg2"
+              },
+              {
+                "name": "agg3",
+                "fn": "sum",
+                "field": "arg3"
+              },
+              {
+                "name": "agg4",
+                "fn": "sum",
+                "field": "arg4"
+              },
+              {
+                "name": "agg5",
+                "fn": "sum",
+                "field": "arg5"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-pre-3"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "detected_at",
+                "expr": "d__detected_at"
+              },
+              {
+                "name": "event_time",
+                "expr": "d__event_time"
+              },
+              {
+                "name": "system_id",
+                "expr": "d__system_id"
+              },
+              {
+                "name": "severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "risk_score",
+                "expr": "d__risk_score"
+              },
+              {
+                "name": "status",
+                "expr": "d__status"
+              },
+              {
+                "name": "assigned_to",
+                "expr": "d__assigned_to"
+              },
+              {
+                "name": "process_event_id",
+                "expr": "p__process_event_id"
+              },
+              {
+                "name": "process_time",
+                "expr": "p__event_time"
+              },
+              {
+                "name": "device_id",
+                "expr": "p__device_id"
+              },
+              {
+                "name": "hostname",
+                "expr": "p__hostname"
+              },
+              {
+                "name": "username",
+                "expr": "p__username"
+              },
+              {
+                "name": "parent_process",
+                "expr": "p__parent_process"
+              },
+              {
+                "name": "parent_pid",
+                "expr": "p__parent_pid"
+              },
+              {
+                "name": "scanner_process",
+                "expr": "p__process_name"
+              },
+              {
+                "name": "process_id",
+                "expr": "p__process_id"
+              },
+              {
+                "name": "process_path",
+                "expr": "p__process_path"
+              },
+              {
+                "name": "cmdline",
+                "expr": "p__cmdline"
+              },
+              {
+                "name": "sha256",
+                "expr": "p__sha256"
+              },
+              {
+                "name": "signature_status",
+                "expr": "p__signature_status"
+              },
+              {
+                "name": "action",
+                "expr": "p__action"
+              },
+              {
+                "name": "threat_category",
+                "expr": "p__threat_category"
+              },
+              {
+                "name": "host_ip",
+                "expr": "h__host_ip"
+              },
+              {
+                "name": "system_class",
+                "expr": "h__system_class"
+              },
+              {
+                "name": "host_role",
+                "expr": "h__host_role"
+              },
+              {
+                "name": "environment",
+                "expr": "h__environment"
+              },
+              {
+                "name": "criticality",
+                "expr": "h__criticality"
+              },
+              {
+                "name": "system_owner",
+                "expr": "a__owner"
+              },
+              {
+                "name": "network_connections",
+                "expr": "agg0"
+              },
+              {
+                "name": "destination_ip_count",
+                "expr": "agg1"
+              },
+              {
+                "name": "destination_port_count",
+                "expr": "agg2"
+              },
+              {
+                "name": "total_bytes",
+                "expr": "coalesce(agg3, 0)"
+              },
+              {
+                "name": "attempted_connections",
+                "expr": "agg4"
+              },
+              {
+                "name": "denied_connections",
+                "expr": "agg5"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "coalesce(ev__evidence_count, 0)"
+              },
+              {
+                "name": "network_scan_confirmed",
+                "expr": "if((((((agg1 >= 10)) or ((agg2 >= 20))))), (true), false)"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-aggregate-3"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_xdr.vw_xdr_012_sap_scanner",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "process_event_id",
+                "expr": "process_event_id"
+              },
+              {
+                "column": "process_time",
+                "expr": "process_time"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "username",
+                "expr": "username"
+              },
+              {
+                "column": "parent_process",
+                "expr": "parent_process"
+              },
+              {
+                "column": "parent_pid",
+                "expr": "parent_pid"
+              },
+              {
+                "column": "scanner_process",
+                "expr": "scanner_process"
+              },
+              {
+                "column": "process_id",
+                "expr": "process_id"
+              },
+              {
+                "column": "process_path",
+                "expr": "process_path"
+              },
+              {
+                "column": "cmdline",
+                "expr": "cmdline"
+              },
+              {
+                "column": "sha256",
+                "expr": "sha256"
+              },
+              {
+                "column": "signature_status",
+                "expr": "signature_status"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "threat_category",
+                "expr": "threat_category"
+              },
+              {
+                "column": "host_ip",
+                "expr": "host_ip"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "host_role",
+                "expr": "host_role"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "system_owner",
+                "expr": "system_owner"
+              },
+              {
+                "column": "network_connections",
+                "expr": "network_connections"
+              },
+              {
+                "column": "destination_ip_count",
+                "expr": "destination_ip_count"
+              },
+              {
+                "column": "destination_port_count",
+                "expr": "destination_port_count"
+              },
+              {
+                "column": "total_bytes",
+                "expr": "total_bytes"
+              },
+              {
+                "column": "attempted_connections",
+                "expr": "attempted_connections"
+              },
+              {
+                "column": "denied_connections",
+                "expr": "denied_connections"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "network_scan_confirmed",
+                "expr": "network_scan_confirmed"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_012_sap_scanner-select-3"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_012_sap_scanner-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_xdr_012_sap_scanner-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_xdr.vw_xdr_012_sap_scanner"
+          },
+          "position": {
+            "x": 4160,
+            "y": 0
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.sap_asset_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((system_id is not null)) and ((system_id != \"\"))"
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-rank-1",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "system_id"
+            ],
+            "orderBy": [
+              {
+                "field": "is_active",
+                "desc": true
+              },
+              {
+                "field": "criticality"
+              },
+              {
+                "field": "hostname"
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "name": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "name": "asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "environment",
+                "expr": "environment"
+              },
+              {
+                "name": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "name": "region",
+                "expr": "region"
+              },
+              {
+                "name": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "owner",
+                "expr": "owner"
+              },
+              {
+                "name": "is_active",
+                "expr": "is_active"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-rank-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 330
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "name": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "name": "asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "name": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "environment",
+                "expr": "environment"
+              },
+              {
+                "name": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "name": "region",
+                "expr": "region"
+              },
+              {
+                "name": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "owner",
+                "expr": "owner"
+              },
+              {
+                "name": "is_active",
+                "expr": "is_active"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-filter-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.uptycs_device_posture"
+          },
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-rank-2",
+          "type": "rank",
+          "config": {
+            "partitionBy": [
+              "device_id"
+            ],
+            "orderBy": [
+              {
+                "field": "scan_time",
+                "desc": true
+              },
+              {
+                "field": "posture_id",
+                "desc": true
+              }
+            ],
+            "keep": 2147483647,
+            "field": "rn"
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 770
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "posture_id",
+                "expr": "posture_id"
+              },
+              {
+                "name": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "name": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "critical_cve_count",
+                "expr": "critical_cve_count"
+              },
+              {
+                "name": "high_cve_count",
+                "expr": "high_cve_count"
+              },
+              {
+                "name": "is_rooted",
+                "expr": "is_rooted"
+              },
+              {
+                "name": "malware_present",
+                "expr": "malware_present"
+              },
+              {
+                "name": "endpoint_protection_status",
+                "expr": "endpoint_protection_status"
+              },
+              {
+                "name": "risk_reasons",
+                "expr": "risk_reasons"
+              },
+              {
+                "name": "posture_status",
+                "expr": "posture_status"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-rank-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((rn == 1))"
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "posture_id",
+                "expr": "posture_id"
+              },
+              {
+                "name": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "name": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "critical_cve_count",
+                "expr": "critical_cve_count"
+              },
+              {
+                "name": "high_cve_count",
+                "expr": "high_cve_count"
+              },
+              {
+                "name": "is_rooted",
+                "expr": "is_rooted"
+              },
+              {
+                "name": "malware_present",
+                "expr": "malware_present"
+              },
+              {
+                "name": "endpoint_protection_status",
+                "expr": "endpoint_protection_status"
+              },
+              {
+                "name": "risk_reasons",
+                "expr": "risk_reasons"
+              },
+              {
+                "name": "posture_status",
+                "expr": "posture_status"
+              },
+              {
+                "name": "rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-filter-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 440
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "d__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "d__use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "name": "d__use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "name": "d__detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "name": "d__event_time",
+                "expr": "event_time"
+              },
+              {
+                "name": "d__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "d__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "d__sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "name": "d__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "d__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "d__entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "name": "d__severity",
+                "expr": "severity"
+              },
+              {
+                "name": "d__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "d__detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "name": "d__violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "name": "d__status",
+                "expr": "status"
+              },
+              {
+                "name": "d__first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "name": "d__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "d__assigned_to",
+                "expr": "assigned_to"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 880
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "a__asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "name": "a__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "a__ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "name": "a__asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "name": "a__system_id",
+                "expr": "system_id"
+              },
+              {
+                "name": "a__system_class",
+                "expr": "system_class"
+              },
+              {
+                "name": "a__environment",
+                "expr": "environment"
+              },
+              {
+                "name": "a__business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "name": "a__region",
+                "expr": "region"
+              },
+              {
+                "name": "a__criticality",
+                "expr": "criticality"
+              },
+              {
+                "name": "a__owner",
+                "expr": "owner"
+              },
+              {
+                "name": "a__is_active",
+                "expr": "is_active"
+              },
+              {
+                "name": "a__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-join-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__system_id",
+                "right": "a__system_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-prefix-1",
+            "vw_xdr_dashboard_base-prefix-2"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_identity_map"
+          },
+          "position": {
+            "x": 0,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "i__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "i__sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "name": "i__sam_account_name",
+                "expr": "sam_account_name"
+              },
+              {
+                "name": "i__email",
+                "expr": "email"
+              },
+              {
+                "name": "i__cyberark_user",
+                "expr": "cyberark_user"
+              },
+              {
+                "name": "i__proxy_user",
+                "expr": "proxy_user"
+              },
+              {
+                "name": "i__employee_type",
+                "expr": "employee_type"
+              },
+              {
+                "name": "i__business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "name": "i__manager_id",
+                "expr": "manager_id"
+              },
+              {
+                "name": "i__home_country",
+                "expr": "home_country"
+              },
+              {
+                "name": "i__is_active",
+                "expr": "is_active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 990
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-join-2",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__identity_id",
+                "right": "i__identity_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-join-1",
+            "vw_xdr_dashboard_base-prefix-3"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.endpoint_device_inventory"
+          },
+          "position": {
+            "x": 0,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "e__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "e__hostname",
+                "expr": "hostname"
+              },
+              {
+                "name": "e__ip_address",
+                "expr": "ip_address"
+              },
+              {
+                "name": "e__identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "name": "e__device_type",
+                "expr": "device_type"
+              },
+              {
+                "name": "e__operating_system",
+                "expr": "operating_system"
+              },
+              {
+                "name": "e__managed_status",
+                "expr": "managed_status"
+              },
+              {
+                "name": "e__edr_status",
+                "expr": "edr_status"
+              },
+              {
+                "name": "e__region",
+                "expr": "region"
+              },
+              {
+                "name": "e__last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "name": "e__is_active",
+                "expr": "is_active"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1100
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-join-3",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__device_id",
+                "right": "e__device_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-join-2",
+            "vw_xdr_dashboard_base-prefix-4"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "p__posture_id",
+                "expr": "posture_id"
+              },
+              {
+                "name": "p__device_id",
+                "expr": "device_id"
+              },
+              {
+                "name": "p__scan_time",
+                "expr": "scan_time"
+              },
+              {
+                "name": "p__risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "name": "p__critical_cve_count",
+                "expr": "critical_cve_count"
+              },
+              {
+                "name": "p__high_cve_count",
+                "expr": "high_cve_count"
+              },
+              {
+                "name": "p__is_rooted",
+                "expr": "is_rooted"
+              },
+              {
+                "name": "p__malware_present",
+                "expr": "malware_present"
+              },
+              {
+                "name": "p__endpoint_protection_status",
+                "expr": "endpoint_protection_status"
+              },
+              {
+                "name": "p__risk_reasons",
+                "expr": "risk_reasons"
+              },
+              {
+                "name": "p__posture_status",
+                "expr": "posture_status"
+              },
+              {
+                "name": "p__rn",
+                "expr": "rn"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-4"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-join-4",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__device_id",
+                "right": "p__device_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-join-3",
+            "vw_xdr_dashboard_base-prefix-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "warsoc_mock_xdr.xdr_detection_evidence"
+          },
+          "position": {
+            "x": 0,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1210
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "detection_id"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 660
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-prefix-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "ev__detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "name": "ev__evidence_count",
+                "expr": "evidence_count"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-5"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 550
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-join-5",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "d__detection_id",
+                "right": "ev__detection_id"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-join-4",
+            "vw_xdr_dashboard_base-prefix-6"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "detection_id",
+                "expr": "d__detection_id"
+              },
+              {
+                "name": "use_case_id",
+                "expr": "d__use_case_id"
+              },
+              {
+                "name": "use_case_name",
+                "expr": "d__use_case_name"
+              },
+              {
+                "name": "detected_at",
+                "expr": "d__detected_at"
+              },
+              {
+                "name": "event_time",
+                "expr": "d__event_time"
+              },
+              {
+                "name": "system_id",
+                "expr": "d__system_id"
+              },
+              {
+                "name": "identity_id",
+                "expr": "d__identity_id"
+              },
+              {
+                "name": "sap_user",
+                "expr": "d__sap_user"
+              },
+              {
+                "name": "device_id",
+                "expr": "d__device_id"
+              },
+              {
+                "name": "hostname",
+                "expr": "d__hostname"
+              },
+              {
+                "name": "entity_id",
+                "expr": "d__entity_id"
+              },
+              {
+                "name": "severity",
+                "expr": "d__severity"
+              },
+              {
+                "name": "risk_score",
+                "expr": "d__risk_score"
+              },
+              {
+                "name": "detection_summary",
+                "expr": "d__detection_summary"
+              },
+              {
+                "name": "violation_reason",
+                "expr": "d__violation_reason"
+              },
+              {
+                "name": "status",
+                "expr": "d__status"
+              },
+              {
+                "name": "first_seen_at",
+                "expr": "d__first_seen_at"
+              },
+              {
+                "name": "last_seen_at",
+                "expr": "d__last_seen_at"
+              },
+              {
+                "name": "assigned_to",
+                "expr": "d__assigned_to"
+              },
+              {
+                "name": "asset_class",
+                "expr": "a__asset_class"
+              },
+              {
+                "name": "system_class",
+                "expr": "a__system_class"
+              },
+              {
+                "name": "environment",
+                "expr": "a__environment"
+              },
+              {
+                "name": "business_unit",
+                "expr": "a__business_unit"
+              },
+              {
+                "name": "region",
+                "expr": "a__region"
+              },
+              {
+                "name": "criticality",
+                "expr": "a__criticality"
+              },
+              {
+                "name": "system_owner",
+                "expr": "a__owner"
+              },
+              {
+                "name": "sam_account_name",
+                "expr": "i__sam_account_name"
+              },
+              {
+                "name": "email",
+                "expr": "i__email"
+              },
+              {
+                "name": "employee_type",
+                "expr": "i__employee_type"
+              },
+              {
+                "name": "manager_id",
+                "expr": "i__manager_id"
+              },
+              {
+                "name": "device_type",
+                "expr": "e__device_type"
+              },
+              {
+                "name": "operating_system",
+                "expr": "e__operating_system"
+              },
+              {
+                "name": "managed_status",
+                "expr": "e__managed_status"
+              },
+              {
+                "name": "edr_status",
+                "expr": "e__edr_status"
+              },
+              {
+                "name": "endpoint_risk_score",
+                "expr": "p__risk_score"
+              },
+              {
+                "name": "critical_cve_count",
+                "expr": "p__critical_cve_count"
+              },
+              {
+                "name": "high_cve_count",
+                "expr": "p__high_cve_count"
+              },
+              {
+                "name": "malware_present",
+                "expr": "p__malware_present"
+              },
+              {
+                "name": "endpoint_protection_status",
+                "expr": "p__endpoint_protection_status"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "coalesce(ev__evidence_count, 0)"
+              },
+              {
+                "name": "containment_status",
+                "expr": "if((((d__status in (\"CONTAINED\", \"CLOSED\")))), (\"COMPLETED\"), if((((d__status in (\"ASSIGNED\", \"INVESTIGATING\")))), (\"REQUIRED\"), \"NOT_STARTED\"))"
+              },
+              {
+                "name": "security_area",
+                "expr": "if((((d__use_case_id in (\"XDR-001\", \"XDR-002\", \"XDR-006\", \"XDR-009\", \"XDR-012\")))), (\"Endpoint Threat\"), if((((d__use_case_id in (\"XDR-003\", \"XDR-008\")))), (\"Data and Web Exposure\"), if((((d__use_case_id in (\"XDR-004\", \"XDR-005\", \"XDR-007\", \"XDR-010\", \"XDR-011\")))), (\"Identity and SAP Correlation\"), \"Cross-Domain\")))"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-join-5"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-map-1",
+          "type": "map",
+          "config": {
+            "table": "warsoc_mock_xdr.vw_xdr_dashboard_base",
+            "assignments": [
+              {
+                "column": "detection_id",
+                "expr": "detection_id"
+              },
+              {
+                "column": "use_case_id",
+                "expr": "use_case_id"
+              },
+              {
+                "column": "use_case_name",
+                "expr": "use_case_name"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "system_id",
+                "expr": "system_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "sap_user",
+                "expr": "sap_user"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "hostname",
+                "expr": "hostname"
+              },
+              {
+                "column": "entity_id",
+                "expr": "entity_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              },
+              {
+                "column": "detection_summary",
+                "expr": "detection_summary"
+              },
+              {
+                "column": "violation_reason",
+                "expr": "violation_reason"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "asset_class",
+                "expr": "asset_class"
+              },
+              {
+                "column": "system_class",
+                "expr": "system_class"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_unit",
+                "expr": "business_unit"
+              },
+              {
+                "column": "region",
+                "expr": "region"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "system_owner",
+                "expr": "system_owner"
+              },
+              {
+                "column": "sam_account_name",
+                "expr": "sam_account_name"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "employee_type",
+                "expr": "employee_type"
+              },
+              {
+                "column": "manager_id",
+                "expr": "manager_id"
+              },
+              {
+                "column": "device_type",
+                "expr": "device_type"
+              },
+              {
+                "column": "operating_system",
+                "expr": "operating_system"
+              },
+              {
+                "column": "managed_status",
+                "expr": "managed_status"
+              },
+              {
+                "column": "edr_status",
+                "expr": "edr_status"
+              },
+              {
+                "column": "endpoint_risk_score",
+                "expr": "endpoint_risk_score"
+              },
+              {
+                "column": "critical_cve_count",
+                "expr": "critical_cve_count"
+              },
+              {
+                "column": "high_cve_count",
+                "expr": "high_cve_count"
+              },
+              {
+                "column": "malware_present",
+                "expr": "malware_present"
+              },
+              {
+                "column": "endpoint_protection_status",
+                "expr": "endpoint_protection_status"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "containment_status",
+                "expr": "containment_status"
+              },
+              {
+                "column": "security_area",
+                "expr": "security_area"
+              }
+            ]
+          },
+          "inputs": [
+            "vw_xdr_dashboard_base-select-6"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 110
+          }
+        },
+        {
+          "id": "vw_xdr_dashboard_base-out",
+          "type": "output.table",
+          "inputs": [
+            "vw_xdr_dashboard_base-map-1"
+          ],
+          "config": {
+            "table": "warsoc_mock_xdr.vw_xdr_dashboard_base"
+          },
+          "position": {
+            "x": 4480,
+            "y": 0
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "03:45"
+      }
+    }
+  }
+}

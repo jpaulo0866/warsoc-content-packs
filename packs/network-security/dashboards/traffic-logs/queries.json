@@ -1,0 +1,164 @@
+{
+  "dash_id": "traffic-logs",
+  "widgets": {
+    "stat-inbound": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :prev_start_ts AND log_time < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-outbound": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Outbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Outbound' AND log_time >= :prev_start_ts AND log_time < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Outbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-allowed": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND log_time >= :start_ts AND log_time < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND log_time >= :prev_start_ts AND log_time < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-denied": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND log_time >= :start_ts AND log_time < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND log_time >= :prev_start_ts AND log_time < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "rank-flows": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "source_ip",
+          "label": "Source IP",
+          "panels": [
+            {
+              "title": "Allowed Flows",
+              "sql": "SELECT ft_src_ip AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_src_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Denied Flows",
+              "sql": "SELECT ft_src_ip AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_src_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "dest_ip",
+          "label": "Destination IP",
+          "panels": [
+            {
+              "title": "Allowed Flows",
+              "sql": "SELECT ft_dest_ip AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_dest_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Denied Flows",
+              "sql": "SELECT ft_dest_ip AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_dest_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "nsg_group",
+          "label": "VNet Group",
+          "panels": [
+            {
+              "title": "Allowed Flows",
+              "sql": "SELECT network_security_group AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND network_security_group IS NOT NULL AND network_security_group <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY network_security_group ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Denied Flows",
+              "sql": "SELECT network_security_group AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND network_security_group IS NOT NULL AND network_security_group <> '' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY network_security_group ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "dest_port",
+          "label": "Dest Port",
+          "panels": [
+            {
+              "title": "Allowed Flows",
+              "sql": "SELECT CAST(ft_dest_port AS STRING) AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Allowed' AND ft_dest_port IS NOT NULL AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_dest_port ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Denied Flows",
+              "sql": "SELECT CAST(ft_dest_port AS STRING) AS label, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_dest_port IS NOT NULL AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_dest_port ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ]
+    },
+    "trend-allowed-denied": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "Allowed",
+          "label": "Allowed"
+        },
+        {
+          "key": "Denied",
+          "label": "Denied"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', log_time) AS bucket, sum(CASE WHEN ft_decision = 'Allowed' THEN 1 ELSE 0 END) AS \"Allowed\", sum(CASE WHEN ft_decision = 'Denied' THEN 1 ELSE 0 END) AS \"Denied\" FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "trend-inbound-outbound": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "Inbound",
+          "label": "Inbound"
+        },
+        {
+          "key": "Outbound",
+          "label": "Outbound"
+        }
+      ],
+      "sql": "SELECT date_trunc('hour', log_time) AS bucket, sum(CASE WHEN ft_flow = 'Inbound' THEN 1 ELSE 0 END) AS \"Inbound\", sum(CASE WHEN ft_flow = 'Outbound' THEN 1 ELSE 0 END) AS \"Outbound\" FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "map-flows": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "column": "allowed_flows",
+          "label": "Allowed",
+          "mode": "fill"
+        },
+        {
+          "column": "denied_flows",
+          "label": "Denied",
+          "mode": "fill"
+        }
+      ],
+      "sql": "SELECT ft_src_ip_latitude AS latitude, ft_src_ip_longitude AS longitude, ft_src_ip AS ip, sum(CASE WHEN ft_decision = 'Allowed' THEN 1 ELSE 0 END) AS allowed_flows, sum(CASE WHEN ft_decision = 'Denied' THEN 1 ELSE 0 END) AS denied_flows FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND ft_src_ip_latitude IS NOT NULL AND ft_src_ip_longitude IS NOT NULL AND @filters GROUP BY ft_src_ip_latitude, ft_src_ip_longitude, ft_src_ip HAVING (allowed_flows + denied_flows) > 0 ORDER BY (allowed_flows + denied_flows) DESC LIMIT 500"
+    },
+    "map-bandwidth": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "column": "bytes_sent",
+          "label": "Sent",
+          "mode": "fill"
+        },
+        {
+          "column": "bytes_received",
+          "label": "Received",
+          "mode": "fill"
+        }
+      ],
+      "sql": "SELECT ft_src_ip_latitude AS latitude, ft_src_ip_longitude AS longitude, ft_src_ip AS ip, sum(ft_bytes_sent) AS bytes_sent, sum(ft_bytes_received) AS bytes_received FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND ft_src_ip_latitude IS NOT NULL AND ft_src_ip_longitude IS NOT NULL AND @filters GROUP BY ft_src_ip_latitude, ft_src_ip_longitude, ft_src_ip HAVING (bytes_sent + bytes_received) > 0 ORDER BY (bytes_sent + bytes_received) DESC LIMIT 500"
+    },
+    "grid-vnet-details": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT log_time, ft_src_ip AS source_ip, ft_dest_ip AS destination_ip, ft_src_port AS source_port, ft_dest_port AS destination_port, ft_protocol AS protocol, ft_flow AS flow_direction, ft_decision AS decision, ft_state AS state, network_security_group AS nsg_group, ft_rule AS vnet_rule, count(*) OVER () AS _total_count FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND @filters ORDER BY log_time DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "kind": "Integration",
+  "id": "edr-uptycs",
+  "name": "Uptycs (endpoint telemetry)",
+  "spec": {
+    "name": "Uptycs (endpoint telemetry)",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "endpoint-security-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Sample rows are vendor-neutral (vendor = synthetic); record counts are for the canonical tables, not this vendor."
+    ],
+    "vendor": "Uptycs",
+    "description": "Uptycs (endpoint telemetry) endpoints, agent health, detections, incidents, evidence and response actions normalized into the vendor-neutral es_*/edr_* model.",
+    "sourceType": "agent",
+    "ingestion": [
+      "rest_api",
+      "streaming",
+      "webhook"
+    ],
+    "formats": [
+      "JSON",
+      "CSV"
+    ],
+    "recordScope": "canonical",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "warsoc_endpoint_security.edr_detections",
+        "purpose": "Endpoint detections with ATT&CK technique and source-native detection ID.",
+        "keyFields": [
+          "detection_id",
+          "source_detection_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "relationships": [
+          "endpoint_id → edr_agents",
+          "incident_id → edr_incidents"
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_agents",
+        "purpose": "Agent inventory and health; unknown telemetry stays unknown.",
+        "keyFields": [
+          "endpoint_id",
+          "source_agent_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "last_checkin_at"
+      },
+      {
+        "table": "warsoc_endpoint_security.edr_process_events",
+        "purpose": "Process telemetry for investigation and hunting.",
+        "keyFields": [
+          "event_id",
+          "endpoint_id"
+        ],
+        "tenantKey": "tenant_id",
+        "timeColumn": "event_time",
+        "sensitiveFields": [
+          "command_line"
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "device_id",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "endpoint_id",
+        "availability": "direct",
+        "api": "Uptycs endpoint/device inventory API",
+        "caveat": "Device identifiers and endpoint coverage depend on enrolled integrations."
+      },
+      {
+        "sourceField": "hostname",
+        "canonicalTable": "es_endpoint",
+        "canonicalField": "hostname",
+        "availability": "optional",
+        "api": "Uptycs endpoint/device inventory API",
+        "caveat": "Hostname may be absent for cloud or short-lived assets."
+      },
+      {
+        "sourceField": "alert_id",
+        "canonicalTable": "es_detection",
+        "canonicalField": "source_detection_id",
+        "availability": "direct",
+        "api": "Uptycs security findings/alerts API",
+        "caveat": "Alert identity and lifecycle depend on enabled Uptycs modules."
+      },
+      {
+        "sourceField": "severity",
+        "canonicalTable": "es_detection",
+        "canonicalField": "severity",
+        "availability": "normalized",
+        "api": "Uptycs security findings/alerts API",
+        "caveat": "Normalize tenant-configured severity labels to the canonical vocabulary."
+      },
+      {
+        "sourceField": "process_id",
+        "canonicalTable": "es_process",
+        "canonicalField": "process_id",
+        "availability": "optional",
+        "api": "Uptycs endpoint telemetry/query API",
+        "caveat": "Process visibility depends on the endpoint integration and retention window."
+      },
+      {
+        "sourceField": "dst_ip",
+        "canonicalTable": "es_network_event",
+        "canonicalField": "remote_ip",
+        "availability": "direct",
+        "api": "Uptycs endpoint/network telemetry API",
+        "caveat": "Some records expose a hostname or URL instead of an IP."
+      },
+      {
+        "sourceField": "cve_id",
+        "canonicalTable": "es_vulnerability",
+        "canonicalField": "cve_id",
+        "availability": "optional",
+        "api": "Uptycs vulnerability findings API",
+        "caveat": "Coverage depends on cloud, host, container, and integration scope."
+      },
+      {
+        "sourceField": "action_id",
+        "canonicalTable": "es_response_action",
+        "canonicalField": "source_action_id",
+        "availability": "optional",
+        "api": "Uptycs response/orchestration API",
+        "caveat": "Response actions may be workflow-driven and asynchronously completed."
+      },
+      {
+        "sourceField": "indicator_value",
+        "canonicalTable": "es_indicator",
+        "canonicalField": "indicator_value",
+        "availability": "optional",
+        "api": "Uptycs threat intelligence/findings API",
+        "caveat": "Indicator type, confidence, and expiration may be optional."
+      },
+      {
+        "sourceField": "mitre_technique",
+        "canonicalTable": "es_mitre_technique",
+        "canonicalField": "technique_id",
+        "availability": "optional",
+        "api": "Uptycs detection enrichment API",
+        "caveat": "ATT&CK enrichment depends on detection source and enabled content."
+      }
+    ],
+    "mitre": [
+      "T1059",
+      "T1003",
+      "T1021",
+      "T1055",
+      "T1486",
+      "T1547"
+    ],
+    "useCases": [
+      {
+        "title": "Executive posture"
+      },
+      {
+        "title": "Detection operations"
+      },
+      {
+        "title": "Risk and exposure"
+      },
+      {
+        "title": "Vulnerability exposure"
+      },
+      {
+        "title": "MITRE ATT&CK coverage"
+      },
+      {
+        "title": "Response and containment"
+      }
+    ],
+    "samplePackage": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security",
+    "validation": "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/validation/validate_package.py",
+    "references": [
+      "backend/docs/endpoint-security.md",
+      "backend/assets/warsoc_endpoint_security/warsoc_endpoint_security/README.md"
+    ]
+  }
+}

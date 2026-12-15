@@ -1,0 +1,91 @@
+{
+  "dash_id": "aws-network-accounts",
+  "widgets": {
+    "acct-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH d AS (SELECT DISTINCT date_trunc('day', event_time) AS b FROM network_security.ns_flows WHERE event_time >= :start_ts AND event_time < :end_ts) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND last_seen >= :start_ts AND last_seen < :end_ts) AS critical_accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'HIGH' AND last_seen >= :start_ts AND last_seen < :end_ts) AS high_accounts, (SELECT count(*) FROM network_security.aws_network_accounts WHERE telemetry_status <> 'HEALTHY') AS degraded, (SELECT count(*) FROM network_security.aws_network_accounts WHERE NOT onboarded) AS not_onboarded UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND last_seen >= :prev_start_ts AND last_seen < :prev_end_ts) AS critical_accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'HIGH' AND last_seen >= :prev_start_ts AND last_seen < :prev_end_ts) AS high_accounts, (SELECT count(*) FROM network_security.aws_network_accounts WHERE telemetry_status <> 'HEALTHY') AS degraded, (SELECT count(*) FROM network_security.aws_network_accounts WHERE NOT onboarded) AS not_onboarded UNION ALL SELECT 'sparkline' AS _section, CAST(d.b AS STRING) AS hour_bucket, (SELECT count(*) FROM network_security.aws_network_accounts) AS accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'CRITICAL' AND date_trunc('day', last_seen) = d.b) AS critical_accounts, (SELECT count(DISTINCT account_id) FROM network_security.ns_findings WHERE severity = 'HIGH' AND date_trunc('day', last_seen) = d.b) AS high_accounts, (SELECT count(*) FROM network_security.aws_network_accounts WHERE telemetry_status <> 'HEALTHY') AS degraded, (SELECT count(*) FROM network_security.aws_network_accounts WHERE NOT onboarded) AS not_onboarded FROM d ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "accounts",
+          "label": "AWS accounts",
+          "totalsCol": "accounts",
+          "prevCol": "accounts",
+          "sparkCol": "accounts"
+        },
+        {
+          "id": "critical_accounts",
+          "label": "Accounts with critical findings",
+          "totalsCol": "critical_accounts",
+          "prevCol": "critical_accounts",
+          "sparkCol": "critical_accounts"
+        },
+        {
+          "id": "high_accounts",
+          "label": "Accounts with high findings",
+          "totalsCol": "high_accounts",
+          "prevCol": "high_accounts",
+          "sparkCol": "high_accounts"
+        },
+        {
+          "id": "degraded",
+          "label": "Accounts with degraded telemetry",
+          "totalsCol": "degraded",
+          "prevCol": "degraded",
+          "sparkCol": "degraded"
+        },
+        {
+          "id": "not_onboarded",
+          "label": "Accounts not onboarded",
+          "totalsCol": "not_onboarded",
+          "prevCol": "not_onboarded",
+          "sparkCol": "not_onboarded"
+        }
+      ]
+    },
+    "acct-posture": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT a.account_id, a.account_name, a.ou_name, a.business_unit, a.owner, a.telemetry_status, (SELECT count(*) FROM network_security.aws_network_assets AS s WHERE s.account_id = a.account_id AND s.resource_type = 'VPC') AS vpcs, (SELECT count(*) FROM network_security.aws_network_assets AS s WHERE s.account_id = a.account_id) AS assets, (SELECT count(*) FROM network_security.aws_network_assets AS s WHERE s.account_id = a.account_id AND s.internet_exposed) AS exposed_assets, (SELECT count(*) FROM network_security.ns_findings AS f WHERE f.account_id = a.account_id AND f.last_seen >= :start_ts AND f.last_seen < :end_ts) AS findings, (SELECT count(*) FROM network_security.ns_findings AS f WHERE f.account_id = a.account_id AND f.severity = 'CRITICAL' AND f.last_seen >= :start_ts AND f.last_seen < :end_ts) AS critical_findings, count(*) OVER () AS _total_count FROM network_security.aws_network_accounts AS a WHERE 1 = 1 AND @filters ORDER BY critical_findings DESC, findings DESC, a.account_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "acct-telemetry": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT telemetry_status AS label, count(*) AS cnt FROM network_security.aws_network_accounts WHERE 1 = 1 AND @filters GROUP BY telemetry_status ORDER BY cnt DESC"
+    },
+    "acct-assets": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT coalesce(a.account_name, s.account_id) AS label, count(*) AS cnt FROM network_security.aws_network_assets AS s LEFT JOIN network_security.aws_network_accounts AS a ON a.account_id = s.account_id WHERE 1 = 1 AND @filters GROUP BY label ORDER BY cnt DESC LIMIT 10"
+    },
+    "acct-finding-category": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT finding_category AS label, count(*) AS cnt FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY finding_category ORDER BY cnt DESC"
+    },
+    "acct-severity-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT account_id, severity, finding_category, region, title, last_seen, count(*) OVER () AS _total_count FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts ORDER BY account_id, severity LIMIT @page_size OFFSET @page_offset"
+    },
+    "acct-finding-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', last_seen) AS bucket, count(CASE WHEN severity = 'CRITICAL' THEN 1 END) AS critical, count(CASE WHEN severity = 'HIGH' THEN 1 END) AS high, count(CASE WHEN severity NOT IN ('CRITICAL', 'HIGH') THEN 1 END) AS other FROM network_security.ns_findings WHERE 1 = 1 AND @filters AND last_seen >= :start_ts AND last_seen < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "critical",
+          "label": "Critical"
+        },
+        {
+          "key": "high",
+          "label": "High"
+        },
+        {
+          "key": "other",
+          "label": "Medium and low"
+        }
+      ]
+    }
+  }
+}

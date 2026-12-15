@@ -1,0 +1,24 @@
+{
+  "kind": "AlertFeed",
+  "id": "sap-rfc-detections",
+  "name": "SAP RFC lateral movement (RFC)",
+  "spec": {
+    "name": "SAP RFC lateral movement (RFC)",
+    "domain": "sap-security",
+    "domainLabel": "SAP Security",
+    "integration": "sap-frun-rfc",
+    "plans": [
+      "sap-rfc-invalidation",
+      "sap-user-lockout"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT detection_id AS alert_id, title, severity, use_case_id AS rule_id, CASE WHEN primary_entity_type = 'SOURCE_IP' THEN 'T1133' ELSE 'T1021' END AS mitre, CASE primary_entity_type WHEN 'USER' THEN 'user' WHEN 'SOURCE_IP' THEN 'ip' ELSE 'sid' END AS entity_type, CASE WHEN primary_entity_type IN ('USER', 'SOURCE_IP') THEN primary_entity_id ELSE system_id END AS entity_value, CASE WHEN primary_entity_type = 'RFC_DESTINATION' THEN primary_entity_id ELSE system_id END AS asset, CASE WHEN primary_entity_type = 'SOURCE_IP' THEN primary_entity_id END AS source_ip, detected_at AS first_seen, detected_at AS last_seen, TRY_CAST(risk_score AS DOUBLE) / 100.0 AS confidence, finding_status AS source_status, lower(replace(primary_entity_type, '_', ' ')) || ': ' || primary_entity_id || '. ' || coalesce(evidence_summary, '') AS description FROM warsoc_mock_rfc.sap_rfc_detection_results",
+    "detailPath": "/sap-rfc-investigation-workbench/finding/{source_id}",
+    "description": "SAP RFC lateral movement and remote execution detections: sensitive function modules, trusted destinations and gateway abuse.",
+    "dashboards": [
+      "sap-rfc-investigation-workbench",
+      "sap-rfc-*",
+      "sap-sci-002-rfc-anomalies"
+    ]
+  }
+}

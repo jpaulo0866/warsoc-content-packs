@@ -1,0 +1,6828 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "dataset-iam",
+  "name": "Dataset: Identity and privileged access",
+  "spec": {
+    "title": "Dataset: Identity and privileged access",
+    "description": "Loads the WarSOC sample dataset Identity and privileged access (42 tables: iam.access_paths, iam.accounts, iam.iam_access_objects, iam.iam_access_requests, iam.iam_access_reviews, iam.iam_assignments, \u2026) from CSV exports in an S3 bucket (one folder per table, one batch=<date> folder per export). Each run replaces every table with the newest batch. It runs daily at 02:00 UTC, after the daily export (ADR-0173).",
+    "sourceTypes": [
+      "aws.s3.bucket"
+    ],
+    "suggest": false,
+    "pipeline": {
+      "id": "dataset-iam",
+      "name": "Dataset: Identity and privileged access",
+      "nodes": [
+        {
+          "id": "in-access_paths",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/access_paths/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "path_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "asset_id",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "access_type",
+                "type": "string"
+              },
+              {
+                "name": "privilege",
+                "type": "string"
+              },
+              {
+                "name": "risky",
+                "type": "boolean"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-access_paths",
+          "type": "map",
+          "inputs": [
+            "in-access_paths"
+          ],
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "config": {
+            "table": "iam.access_paths",
+            "assignments": [
+              {
+                "column": "path_id",
+                "expr": "path_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "asset_id",
+                "expr": "asset_id"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "access_type",
+                "expr": "access_type"
+              },
+              {
+                "column": "privilege",
+                "expr": "privilege"
+              },
+              {
+                "column": "risky",
+                "expr": "risky"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen",
+                "expr": "first_seen"
+              },
+              {
+                "column": "last_seen",
+                "expr": "last_seen"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-access_paths",
+          "type": "output.table",
+          "inputs": [
+            "map-access_paths"
+          ],
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "config": {
+            "table": "iam.access_paths",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-accounts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/accounts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "account_name",
+                "type": "string"
+              },
+              {
+                "name": "account_type",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "mfa_registered",
+                "type": "boolean"
+              },
+              {
+                "name": "last_login_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "schema_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-accounts",
+          "type": "map",
+          "inputs": [
+            "in-accounts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "config": {
+            "table": "iam.accounts",
+            "assignments": [
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "mfa_registered",
+                "expr": "mfa_registered"
+              },
+              {
+                "column": "last_login_at",
+                "expr": "last_login_at"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-accounts",
+          "type": "output.table",
+          "inputs": [
+            "map-accounts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 120
+          },
+          "config": {
+            "table": "iam.accounts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_access_objects",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_access_objects/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "access_object_id",
+                "type": "string"
+              },
+              {
+                "name": "access_object_name",
+                "type": "string"
+              },
+              {
+                "name": "access_object_type",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "provider_object_id",
+                "type": "string"
+              },
+              {
+                "name": "privilege_level",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "is_default_access",
+                "type": "boolean"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_access_objects",
+          "type": "map",
+          "inputs": [
+            "in-iam_access_objects"
+          ],
+          "position": {
+            "x": 300,
+            "y": 240
+          },
+          "config": {
+            "table": "iam.iam_access_objects",
+            "assignments": [
+              {
+                "column": "access_object_id",
+                "expr": "access_object_id"
+              },
+              {
+                "column": "access_object_name",
+                "expr": "access_object_name"
+              },
+              {
+                "column": "access_object_type",
+                "expr": "access_object_type"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "provider_object_id",
+                "expr": "provider_object_id"
+              },
+              {
+                "column": "privilege_level",
+                "expr": "privilege_level"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "is_default_access",
+                "expr": "is_default_access"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_access_objects",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_access_objects"
+          ],
+          "position": {
+            "x": 600,
+            "y": 240
+          },
+          "config": {
+            "table": "iam.iam_access_objects",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_access_requests",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_access_requests/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "request_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "requested_by",
+                "type": "string"
+              },
+              {
+                "name": "request_type",
+                "type": "string"
+              },
+              {
+                "name": "target_type",
+                "type": "string"
+              },
+              {
+                "name": "target_id",
+                "type": "string"
+              },
+              {
+                "name": "business_justification",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "requested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "provisioning_status",
+                "type": "string"
+              },
+              {
+                "name": "provisioned_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "access_expiry_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_access_requests",
+          "type": "map",
+          "inputs": [
+            "in-iam_access_requests"
+          ],
+          "position": {
+            "x": 300,
+            "y": 360
+          },
+          "config": {
+            "table": "iam.iam_access_requests",
+            "assignments": [
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "column": "request_type",
+                "expr": "request_type"
+              },
+              {
+                "column": "target_type",
+                "expr": "target_type"
+              },
+              {
+                "column": "target_id",
+                "expr": "target_id"
+              },
+              {
+                "column": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "requested_at",
+                "expr": "requested_at"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "column": "provisioning_status",
+                "expr": "provisioning_status"
+              },
+              {
+                "column": "provisioned_at",
+                "expr": "provisioned_at"
+              },
+              {
+                "column": "access_expiry_at",
+                "expr": "access_expiry_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_access_requests",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_access_requests"
+          ],
+          "position": {
+            "x": 600,
+            "y": 360
+          },
+          "config": {
+            "table": "iam.iam_access_requests",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_access_reviews",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_access_reviews/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "review_item_id",
+                "type": "string"
+              },
+              {
+                "name": "campaign_id",
+                "type": "string"
+              },
+              {
+                "name": "campaign_name",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "reviewer_id",
+                "type": "string"
+              },
+              {
+                "name": "access_type",
+                "type": "string"
+              },
+              {
+                "name": "access_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "review_status",
+                "type": "string"
+              },
+              {
+                "name": "review_decision",
+                "type": "string"
+              },
+              {
+                "name": "decision_reason",
+                "type": "string"
+              },
+              {
+                "name": "campaign_start_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "campaign_due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "decision_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "remediation_status",
+                "type": "string"
+              },
+              {
+                "name": "remediated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_access_reviews",
+          "type": "map",
+          "inputs": [
+            "in-iam_access_reviews"
+          ],
+          "position": {
+            "x": 300,
+            "y": 480
+          },
+          "config": {
+            "table": "iam.iam_access_reviews",
+            "assignments": [
+              {
+                "column": "review_item_id",
+                "expr": "review_item_id"
+              },
+              {
+                "column": "campaign_id",
+                "expr": "campaign_id"
+              },
+              {
+                "column": "campaign_name",
+                "expr": "campaign_name"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "reviewer_id",
+                "expr": "reviewer_id"
+              },
+              {
+                "column": "access_type",
+                "expr": "access_type"
+              },
+              {
+                "column": "access_id",
+                "expr": "access_id"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "review_status",
+                "expr": "review_status"
+              },
+              {
+                "column": "review_decision",
+                "expr": "review_decision"
+              },
+              {
+                "column": "decision_reason",
+                "expr": "decision_reason"
+              },
+              {
+                "column": "campaign_start_at",
+                "expr": "campaign_start_at"
+              },
+              {
+                "column": "campaign_due_at",
+                "expr": "campaign_due_at"
+              },
+              {
+                "column": "decision_at",
+                "expr": "decision_at"
+              },
+              {
+                "column": "remediation_status",
+                "expr": "remediation_status"
+              },
+              {
+                "column": "remediated_at",
+                "expr": "remediated_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_access_reviews",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_access_reviews"
+          ],
+          "position": {
+            "x": 600,
+            "y": 480
+          },
+          "config": {
+            "table": "iam.iam_access_reviews",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_assignments",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_assignments/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "assignment_id",
+                "type": "string"
+              },
+              {
+                "name": "subject_type",
+                "type": "string"
+              },
+              {
+                "name": "subject_id",
+                "type": "string"
+              },
+              {
+                "name": "access_object_id",
+                "type": "string"
+              },
+              {
+                "name": "assignment_type",
+                "type": "string"
+              },
+              {
+                "name": "grant_source",
+                "type": "string"
+              },
+              {
+                "name": "granted_by",
+                "type": "string"
+              },
+              {
+                "name": "granted_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_assignments",
+          "type": "map",
+          "inputs": [
+            "in-iam_assignments"
+          ],
+          "position": {
+            "x": 300,
+            "y": 600
+          },
+          "config": {
+            "table": "iam.iam_assignments",
+            "assignments": [
+              {
+                "column": "assignment_id",
+                "expr": "assignment_id"
+              },
+              {
+                "column": "subject_type",
+                "expr": "subject_type"
+              },
+              {
+                "column": "subject_id",
+                "expr": "subject_id"
+              },
+              {
+                "column": "access_object_id",
+                "expr": "access_object_id"
+              },
+              {
+                "column": "assignment_type",
+                "expr": "assignment_type"
+              },
+              {
+                "column": "grant_source",
+                "expr": "grant_source"
+              },
+              {
+                "column": "granted_by",
+                "expr": "granted_by"
+              },
+              {
+                "column": "granted_at",
+                "expr": "granted_at"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_assignments",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_assignments"
+          ],
+          "position": {
+            "x": 600,
+            "y": 600
+          },
+          "config": {
+            "table": "iam.iam_assignments",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_attack_path_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_attack_path_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "path_finding_id",
+                "type": "string"
+              },
+              {
+                "name": "attack_path_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "target_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "risk_reason",
+                "type": "string"
+              },
+              {
+                "name": "weakest_control",
+                "type": "string"
+              },
+              {
+                "name": "recommended_break_point",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolved_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_attack_path_findings",
+          "type": "map",
+          "inputs": [
+            "in-iam_attack_path_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 720
+          },
+          "config": {
+            "table": "iam.iam_attack_path_findings",
+            "assignments": [
+              {
+                "column": "path_finding_id",
+                "expr": "path_finding_id"
+              },
+              {
+                "column": "attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "target_resource_id",
+                "expr": "target_resource_id"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "risk_reason",
+                "expr": "risk_reason"
+              },
+              {
+                "column": "weakest_control",
+                "expr": "weakest_control"
+              },
+              {
+                "column": "recommended_break_point",
+                "expr": "recommended_break_point"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "resolved_at",
+                "expr": "resolved_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_attack_path_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_attack_path_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 720
+          },
+          "config": {
+            "table": "iam.iam_attack_path_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_attack_paths",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_attack_paths/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "attack_path_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "starting_account_id",
+                "type": "string"
+              },
+              {
+                "name": "target_resource_id",
+                "type": "string"
+              },
+              {
+                "name": "path_length",
+                "type": "bigint"
+              },
+              {
+                "name": "path_summary",
+                "type": "string"
+              },
+              {
+                "name": "path_nodes",
+                "type": "string"
+              },
+              {
+                "name": "path_relationships",
+                "type": "string"
+              },
+              {
+                "name": "access_level",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged_path",
+                "type": "boolean"
+              },
+              {
+                "name": "has_escalation_step",
+                "type": "boolean"
+              },
+              {
+                "name": "target_criticality",
+                "type": "string"
+              },
+              {
+                "name": "target_data_classification",
+                "type": "string"
+              },
+              {
+                "name": "path_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_attack_paths",
+          "type": "map",
+          "inputs": [
+            "in-iam_attack_paths"
+          ],
+          "position": {
+            "x": 300,
+            "y": 840
+          },
+          "config": {
+            "table": "iam.iam_attack_paths",
+            "assignments": [
+              {
+                "column": "attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "starting_account_id",
+                "expr": "starting_account_id"
+              },
+              {
+                "column": "target_resource_id",
+                "expr": "target_resource_id"
+              },
+              {
+                "column": "path_length",
+                "expr": "path_length"
+              },
+              {
+                "column": "path_summary",
+                "expr": "path_summary"
+              },
+              {
+                "column": "path_nodes",
+                "expr": "path_nodes"
+              },
+              {
+                "column": "path_relationships",
+                "expr": "path_relationships"
+              },
+              {
+                "column": "access_level",
+                "expr": "access_level"
+              },
+              {
+                "column": "is_privileged_path",
+                "expr": "is_privileged_path"
+              },
+              {
+                "column": "has_escalation_step",
+                "expr": "has_escalation_step"
+              },
+              {
+                "column": "target_criticality",
+                "expr": "target_criticality"
+              },
+              {
+                "column": "target_data_classification",
+                "expr": "target_data_classification"
+              },
+              {
+                "column": "path_risk_score",
+                "expr": "path_risk_score"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_attack_paths",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_attack_paths"
+          ],
+          "position": {
+            "x": 600,
+            "y": 840
+          },
+          "config": {
+            "table": "iam.iam_attack_paths",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_authentication_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_authentication_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "auth_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "application_id",
+                "type": "string"
+              },
+              {
+                "name": "authentication_method",
+                "type": "string"
+              },
+              {
+                "name": "mfa_used",
+                "type": "boolean"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "source_country",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "device_trust",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "correlation_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_authentication_events",
+          "type": "map",
+          "inputs": [
+            "in-iam_authentication_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 960
+          },
+          "config": {
+            "table": "iam.iam_authentication_events",
+            "assignments": [
+              {
+                "column": "auth_event_id",
+                "expr": "auth_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "application_id",
+                "expr": "application_id"
+              },
+              {
+                "column": "authentication_method",
+                "expr": "authentication_method"
+              },
+              {
+                "column": "mfa_used",
+                "expr": "mfa_used"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "source_country",
+                "expr": "source_country"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "correlation_status",
+                "expr": "correlation_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_authentication_events",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_authentication_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 960
+          },
+          "config": {
+            "table": "iam.iam_authentication_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_authorization_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_authorization_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "authorization_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "decision",
+                "type": "string"
+              },
+              {
+                "name": "decision_reason",
+                "type": "string"
+              },
+              {
+                "name": "access_object_id",
+                "type": "string"
+              },
+              {
+                "name": "permission_id",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged_action",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "correlation_status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_authorization_events",
+          "type": "map",
+          "inputs": [
+            "in-iam_authorization_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1080
+          },
+          "config": {
+            "table": "iam.iam_authorization_events",
+            "assignments": [
+              {
+                "column": "authorization_event_id",
+                "expr": "authorization_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "decision",
+                "expr": "decision"
+              },
+              {
+                "column": "decision_reason",
+                "expr": "decision_reason"
+              },
+              {
+                "column": "access_object_id",
+                "expr": "access_object_id"
+              },
+              {
+                "column": "permission_id",
+                "expr": "permission_id"
+              },
+              {
+                "column": "is_privileged_action",
+                "expr": "is_privileged_action"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "correlation_status",
+                "expr": "correlation_status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_authorization_events",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_authorization_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1080
+          },
+          "config": {
+            "table": "iam.iam_authorization_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_control_catalog",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_control_catalog/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "control_name",
+                "type": "string"
+              },
+              {
+                "name": "control_category",
+                "type": "string"
+              },
+              {
+                "name": "control_description",
+                "type": "string"
+              },
+              {
+                "name": "control_objective",
+                "type": "string"
+              },
+              {
+                "name": "evaluation_method",
+                "type": "string"
+              },
+              {
+                "name": "evaluation_frequency",
+                "type": "string"
+              },
+              {
+                "name": "severity_on_failure",
+                "type": "string"
+              },
+              {
+                "name": "control_owner",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "control_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_control_catalog",
+          "type": "map",
+          "inputs": [
+            "in-iam_control_catalog"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1200
+          },
+          "config": {
+            "table": "iam.iam_control_catalog",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "control_category",
+                "expr": "control_category"
+              },
+              {
+                "column": "control_description",
+                "expr": "control_description"
+              },
+              {
+                "column": "control_objective",
+                "expr": "control_objective"
+              },
+              {
+                "column": "evaluation_method",
+                "expr": "evaluation_method"
+              },
+              {
+                "column": "evaluation_frequency",
+                "expr": "evaluation_frequency"
+              },
+              {
+                "column": "severity_on_failure",
+                "expr": "severity_on_failure"
+              },
+              {
+                "column": "control_owner",
+                "expr": "control_owner"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              },
+              {
+                "column": "control_version",
+                "expr": "control_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_control_catalog",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_control_catalog"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1200
+          },
+          "config": {
+            "table": "iam.iam_control_catalog",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_control_evidence",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_control_evidence/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "evidence_id",
+                "type": "string"
+              },
+              {
+                "name": "control_result_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_type",
+                "type": "string"
+              },
+              {
+                "name": "evidence_record_id",
+                "type": "string"
+              },
+              {
+                "name": "evidence_summary",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "collected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "data_freshness_status",
+                "type": "string"
+              },
+              {
+                "name": "evidence_integrity_status",
+                "type": "string"
+              },
+              {
+                "name": "retention_until",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_control_evidence",
+          "type": "map",
+          "inputs": [
+            "in-iam_control_evidence"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1320
+          },
+          "config": {
+            "table": "iam.iam_control_evidence",
+            "assignments": [
+              {
+                "column": "evidence_id",
+                "expr": "evidence_id"
+              },
+              {
+                "column": "control_result_id",
+                "expr": "control_result_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "evidence_type",
+                "expr": "evidence_type"
+              },
+              {
+                "column": "evidence_record_id",
+                "expr": "evidence_record_id"
+              },
+              {
+                "column": "evidence_summary",
+                "expr": "evidence_summary"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "collected_at",
+                "expr": "collected_at"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "data_freshness_status",
+                "expr": "data_freshness_status"
+              },
+              {
+                "column": "evidence_integrity_status",
+                "expr": "evidence_integrity_status"
+              },
+              {
+                "column": "retention_until",
+                "expr": "retention_until"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_control_evidence",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_control_evidence"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1320
+          },
+          "config": {
+            "table": "iam.iam_control_evidence",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_control_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_control_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "control_result_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "evaluation_date",
+                "type": "date"
+              },
+              {
+                "name": "scope_type",
+                "type": "string"
+              },
+              {
+                "name": "scope_id",
+                "type": "string"
+              },
+              {
+                "name": "scope_name",
+                "type": "string"
+              },
+              {
+                "name": "population_count",
+                "type": "bigint"
+              },
+              {
+                "name": "compliant_count",
+                "type": "bigint"
+              },
+              {
+                "name": "noncompliant_count",
+                "type": "bigint"
+              },
+              {
+                "name": "unknown_count",
+                "type": "bigint"
+              },
+              {
+                "name": "compliance_percentage",
+                "type": "double"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "evidence_count",
+                "type": "bigint"
+              },
+              {
+                "name": "exception_count",
+                "type": "bigint"
+              },
+              {
+                "name": "evaluated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "control_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_control_results",
+          "type": "map",
+          "inputs": [
+            "in-iam_control_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1440
+          },
+          "config": {
+            "table": "iam.iam_control_results",
+            "assignments": [
+              {
+                "column": "control_result_id",
+                "expr": "control_result_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "evaluation_date",
+                "expr": "evaluation_date"
+              },
+              {
+                "column": "scope_type",
+                "expr": "scope_type"
+              },
+              {
+                "column": "scope_id",
+                "expr": "scope_id"
+              },
+              {
+                "column": "scope_name",
+                "expr": "scope_name"
+              },
+              {
+                "column": "population_count",
+                "expr": "population_count"
+              },
+              {
+                "column": "compliant_count",
+                "expr": "compliant_count"
+              },
+              {
+                "column": "noncompliant_count",
+                "expr": "noncompliant_count"
+              },
+              {
+                "column": "unknown_count",
+                "expr": "unknown_count"
+              },
+              {
+                "column": "compliance_percentage",
+                "expr": "compliance_percentage"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "exception_count",
+                "expr": "exception_count"
+              },
+              {
+                "column": "evaluated_at",
+                "expr": "evaluated_at"
+              },
+              {
+                "column": "control_version",
+                "expr": "control_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_control_results",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_control_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1440
+          },
+          "config": {
+            "table": "iam.iam_control_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_correlation_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_correlation_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "correlation_result_id",
+                "type": "string"
+              },
+              {
+                "name": "entity_type",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "canonical_record_id",
+                "type": "string"
+              },
+              {
+                "name": "correlation_status",
+                "type": "string"
+              },
+              {
+                "name": "correlation_method",
+                "type": "string"
+              },
+              {
+                "name": "confidence_score",
+                "type": "double"
+              },
+              {
+                "name": "candidate_count",
+                "type": "bigint"
+              },
+              {
+                "name": "resolved_by",
+                "type": "string"
+              },
+              {
+                "name": "resolved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_correlation_results",
+          "type": "map",
+          "inputs": [
+            "in-iam_correlation_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1560
+          },
+          "config": {
+            "table": "iam.iam_correlation_results",
+            "assignments": [
+              {
+                "column": "correlation_result_id",
+                "expr": "correlation_result_id"
+              },
+              {
+                "column": "entity_type",
+                "expr": "entity_type"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "canonical_record_id",
+                "expr": "canonical_record_id"
+              },
+              {
+                "column": "correlation_status",
+                "expr": "correlation_status"
+              },
+              {
+                "column": "correlation_method",
+                "expr": "correlation_method"
+              },
+              {
+                "column": "confidence_score",
+                "expr": "confidence_score"
+              },
+              {
+                "column": "candidate_count",
+                "expr": "candidate_count"
+              },
+              {
+                "column": "resolved_by",
+                "expr": "resolved_by"
+              },
+              {
+                "column": "resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_correlation_results",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_correlation_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1560
+          },
+          "config": {
+            "table": "iam.iam_correlation_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_daily_snapshot",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_daily_snapshot/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "total_identities",
+                "type": "bigint"
+              },
+              {
+                "name": "active_accounts",
+                "type": "bigint"
+              },
+              {
+                "name": "privileged_accounts",
+                "type": "bigint"
+              },
+              {
+                "name": "accounts_without_mfa",
+                "type": "bigint"
+              },
+              {
+                "name": "dormant_accounts",
+                "type": "bigint"
+              },
+              {
+                "name": "orphan_accounts",
+                "type": "bigint"
+              },
+              {
+                "name": "unowned_service_accounts",
+                "type": "bigint"
+              },
+              {
+                "name": "open_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "high_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "new_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "resolved_findings",
+                "type": "bigint"
+              },
+              {
+                "name": "risk_score",
+                "type": "double"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_daily_snapshot",
+          "type": "map",
+          "inputs": [
+            "in-iam_daily_snapshot"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1680
+          },
+          "config": {
+            "table": "iam.iam_daily_snapshot",
+            "assignments": [
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "total_identities",
+                "expr": "total_identities"
+              },
+              {
+                "column": "active_accounts",
+                "expr": "active_accounts"
+              },
+              {
+                "column": "privileged_accounts",
+                "expr": "privileged_accounts"
+              },
+              {
+                "column": "accounts_without_mfa",
+                "expr": "accounts_without_mfa"
+              },
+              {
+                "column": "dormant_accounts",
+                "expr": "dormant_accounts"
+              },
+              {
+                "column": "orphan_accounts",
+                "expr": "orphan_accounts"
+              },
+              {
+                "column": "unowned_service_accounts",
+                "expr": "unowned_service_accounts"
+              },
+              {
+                "column": "open_findings",
+                "expr": "open_findings"
+              },
+              {
+                "column": "critical_findings",
+                "expr": "critical_findings"
+              },
+              {
+                "column": "high_findings",
+                "expr": "high_findings"
+              },
+              {
+                "column": "new_findings",
+                "expr": "new_findings"
+              },
+              {
+                "column": "resolved_findings",
+                "expr": "resolved_findings"
+              },
+              {
+                "column": "risk_score",
+                "expr": "risk_score"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_daily_snapshot",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_daily_snapshot"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1680
+          },
+          "config": {
+            "table": "iam.iam_daily_snapshot",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_data_quality_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_data_quality_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "quality_result_id",
+                "type": "string"
+              },
+              {
+                "name": "evaluation_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "dataset_name",
+                "type": "string"
+              },
+              {
+                "name": "quality_dimension",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "field_name",
+                "type": "string"
+              },
+              {
+                "name": "records_evaluated",
+                "type": "bigint"
+              },
+              {
+                "name": "records_passed",
+                "type": "bigint"
+              },
+              {
+                "name": "records_failed",
+                "type": "bigint"
+              },
+              {
+                "name": "quality_percentage",
+                "type": "double"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "sample_failure_ids",
+                "type": "string"
+              },
+              {
+                "name": "evaluated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_data_quality_results",
+          "type": "map",
+          "inputs": [
+            "in-iam_data_quality_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1800
+          },
+          "config": {
+            "table": "iam.iam_data_quality_results",
+            "assignments": [
+              {
+                "column": "quality_result_id",
+                "expr": "quality_result_id"
+              },
+              {
+                "column": "evaluation_time",
+                "expr": "evaluation_time"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "column": "quality_dimension",
+                "expr": "quality_dimension"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "field_name",
+                "expr": "field_name"
+              },
+              {
+                "column": "records_evaluated",
+                "expr": "records_evaluated"
+              },
+              {
+                "column": "records_passed",
+                "expr": "records_passed"
+              },
+              {
+                "column": "records_failed",
+                "expr": "records_failed"
+              },
+              {
+                "column": "quality_percentage",
+                "expr": "quality_percentage"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "sample_failure_ids",
+                "expr": "sample_failure_ids"
+              },
+              {
+                "column": "evaluated_at",
+                "expr": "evaluated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_data_quality_results",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_data_quality_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1800
+          },
+          "config": {
+            "table": "iam.iam_data_quality_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_effective_access",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 1920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_effective_access/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "effective_access_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "access_level",
+                "type": "string"
+              },
+              {
+                "name": "access_object_id",
+                "type": "string"
+              },
+              {
+                "name": "assignment_id",
+                "type": "string"
+              },
+              {
+                "name": "access_path",
+                "type": "string"
+              },
+              {
+                "name": "path_type",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "is_excessive",
+                "type": "boolean"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_effective_access",
+          "type": "map",
+          "inputs": [
+            "in-iam_effective_access"
+          ],
+          "position": {
+            "x": 300,
+            "y": 1920
+          },
+          "config": {
+            "table": "iam.iam_effective_access",
+            "assignments": [
+              {
+                "column": "effective_access_id",
+                "expr": "effective_access_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "access_level",
+                "expr": "access_level"
+              },
+              {
+                "column": "access_object_id",
+                "expr": "access_object_id"
+              },
+              {
+                "column": "assignment_id",
+                "expr": "assignment_id"
+              },
+              {
+                "column": "access_path",
+                "expr": "access_path"
+              },
+              {
+                "column": "path_type",
+                "expr": "path_type"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "is_excessive",
+                "expr": "is_excessive"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_effective_access",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_effective_access"
+          ],
+          "position": {
+            "x": 600,
+            "y": 1920
+          },
+          "config": {
+            "table": "iam.iam_effective_access",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_exceptions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2040
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_exceptions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "exception_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "exception_type",
+                "type": "string"
+              },
+              {
+                "name": "business_justification",
+                "type": "string"
+              },
+              {
+                "name": "requested_by",
+                "type": "string"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "requested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "compensating_controls",
+                "type": "string"
+              },
+              {
+                "name": "review_frequency_days",
+                "type": "bigint"
+              },
+              {
+                "name": "next_review_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_exceptions",
+          "type": "map",
+          "inputs": [
+            "in-iam_exceptions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2040
+          },
+          "config": {
+            "table": "iam.iam_exceptions",
+            "assignments": [
+              {
+                "column": "exception_id",
+                "expr": "exception_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "column": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "column": "requested_by",
+                "expr": "requested_by"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "requested_at",
+                "expr": "requested_at"
+              },
+              {
+                "column": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "compensating_controls",
+                "expr": "compensating_controls"
+              },
+              {
+                "column": "review_frequency_days",
+                "expr": "review_frequency_days"
+              },
+              {
+                "column": "next_review_at",
+                "expr": "next_review_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_exceptions",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_exceptions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2040
+          },
+          "config": {
+            "table": "iam.iam_exceptions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_finding_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2160
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_finding_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "history_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "previous_status",
+                "type": "string"
+              },
+              {
+                "name": "new_status",
+                "type": "string"
+              },
+              {
+                "name": "previous_severity",
+                "type": "string"
+              },
+              {
+                "name": "new_severity",
+                "type": "string"
+              },
+              {
+                "name": "change_reason",
+                "type": "string"
+              },
+              {
+                "name": "changed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_finding_history",
+          "type": "map",
+          "inputs": [
+            "in-iam_finding_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2160
+          },
+          "config": {
+            "table": "iam.iam_finding_history",
+            "assignments": [
+              {
+                "column": "history_id",
+                "expr": "history_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "previous_status",
+                "expr": "previous_status"
+              },
+              {
+                "column": "new_status",
+                "expr": "new_status"
+              },
+              {
+                "column": "previous_severity",
+                "expr": "previous_severity"
+              },
+              {
+                "column": "new_severity",
+                "expr": "new_severity"
+              },
+              {
+                "column": "change_reason",
+                "expr": "change_reason"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_finding_history",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_finding_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2160
+          },
+          "config": {
+            "table": "iam.iam_finding_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2280
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "resolution_reason",
+                "type": "string"
+              },
+              {
+                "name": "recommended_action",
+                "type": "string"
+              },
+              {
+                "name": "detection_origin",
+                "type": "string"
+              },
+              {
+                "name": "mfa_original_value",
+                "type": "string"
+              },
+              {
+                "name": "schema_version",
+                "type": "string"
+              },
+              {
+                "name": "finding_category",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "attack_path_id",
+                "type": "string"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "owner_team",
+                "type": "string"
+              },
+              {
+                "name": "due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "verified_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "closed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_findings",
+          "type": "map",
+          "inputs": [
+            "in-iam_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2280
+          },
+          "config": {
+            "table": "iam.iam_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "resolved_at",
+                "expr": "resolved_at"
+              },
+              {
+                "column": "resolution_reason",
+                "expr": "resolution_reason"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              },
+              {
+                "column": "detection_origin",
+                "expr": "detection_origin"
+              },
+              {
+                "column": "mfa_original_value",
+                "expr": "mfa_original_value"
+              },
+              {
+                "column": "schema_version",
+                "expr": "schema_version"
+              },
+              {
+                "column": "finding_category",
+                "expr": "finding_category"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "attack_path_id",
+                "expr": "attack_path_id"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "owner_team",
+                "expr": "owner_team"
+              },
+              {
+                "column": "due_at",
+                "expr": "due_at"
+              },
+              {
+                "column": "verified_at",
+                "expr": "verified_at"
+              },
+              {
+                "column": "closed_at",
+                "expr": "closed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2280
+          },
+          "config": {
+            "table": "iam.iam_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_framework_mappings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2400
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_framework_mappings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "mapping_id",
+                "type": "string"
+              },
+              {
+                "name": "control_id",
+                "type": "string"
+              },
+              {
+                "name": "framework_name",
+                "type": "string"
+              },
+              {
+                "name": "framework_version",
+                "type": "string"
+              },
+              {
+                "name": "requirement_id",
+                "type": "string"
+              },
+              {
+                "name": "requirement_title",
+                "type": "string"
+              },
+              {
+                "name": "mapping_type",
+                "type": "string"
+              },
+              {
+                "name": "mapping_rationale",
+                "type": "string"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "reviewed_by",
+                "type": "string"
+              },
+              {
+                "name": "reviewed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_framework_mappings",
+          "type": "map",
+          "inputs": [
+            "in-iam_framework_mappings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2400
+          },
+          "config": {
+            "table": "iam.iam_framework_mappings",
+            "assignments": [
+              {
+                "column": "mapping_id",
+                "expr": "mapping_id"
+              },
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "framework_name",
+                "expr": "framework_name"
+              },
+              {
+                "column": "framework_version",
+                "expr": "framework_version"
+              },
+              {
+                "column": "requirement_id",
+                "expr": "requirement_id"
+              },
+              {
+                "column": "requirement_title",
+                "expr": "requirement_title"
+              },
+              {
+                "column": "mapping_type",
+                "expr": "mapping_type"
+              },
+              {
+                "column": "mapping_rationale",
+                "expr": "mapping_rationale"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "reviewed_by",
+                "expr": "reviewed_by"
+              },
+              {
+                "column": "reviewed_at",
+                "expr": "reviewed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_framework_mappings",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_framework_mappings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2400
+          },
+          "config": {
+            "table": "iam.iam_framework_mappings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_governance_findings",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2520
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_governance_findings/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_type",
+                "type": "string"
+              },
+              {
+                "name": "lifecycle_event_id",
+                "type": "string"
+              },
+              {
+                "name": "request_id",
+                "type": "string"
+              },
+              {
+                "name": "review_item_id",
+                "type": "string"
+              },
+              {
+                "name": "campaign_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "description",
+                "type": "string"
+              },
+              {
+                "name": "recommended_action",
+                "type": "string"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_governance_findings",
+          "type": "map",
+          "inputs": [
+            "in-iam_governance_findings"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2520
+          },
+          "config": {
+            "table": "iam.iam_governance_findings",
+            "assignments": [
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "lifecycle_event_id",
+                "expr": "lifecycle_event_id"
+              },
+              {
+                "column": "request_id",
+                "expr": "request_id"
+              },
+              {
+                "column": "review_item_id",
+                "expr": "review_item_id"
+              },
+              {
+                "column": "campaign_id",
+                "expr": "campaign_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "title",
+                "expr": "title"
+              },
+              {
+                "column": "description",
+                "expr": "description"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_governance_findings",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_governance_findings"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2520
+          },
+          "config": {
+            "table": "iam.iam_governance_findings",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_identity_risk",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2640
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_identity_risk/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "overall_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "inventory_score",
+                "type": "double"
+              },
+              {
+                "name": "governance_score",
+                "type": "double"
+              },
+              {
+                "name": "access_score",
+                "type": "double"
+              },
+              {
+                "name": "activity_score",
+                "type": "double"
+              },
+              {
+                "name": "pam_score",
+                "type": "double"
+              },
+              {
+                "name": "active_signal_count",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_signal_count",
+                "type": "bigint"
+              },
+              {
+                "name": "privileged_account_count",
+                "type": "bigint"
+              },
+              {
+                "name": "critical_resource_count",
+                "type": "bigint"
+              },
+              {
+                "name": "last_risky_activity_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "top_risk_reason",
+                "type": "string"
+              },
+              {
+                "name": "previous_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_change",
+                "type": "double"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_identity_risk",
+          "type": "map",
+          "inputs": [
+            "in-iam_identity_risk"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2640
+          },
+          "config": {
+            "table": "iam.iam_identity_risk",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "column": "governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "column": "access_score",
+                "expr": "access_score"
+              },
+              {
+                "column": "activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "column": "pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "column": "active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "column": "critical_signal_count",
+                "expr": "critical_signal_count"
+              },
+              {
+                "column": "privileged_account_count",
+                "expr": "privileged_account_count"
+              },
+              {
+                "column": "critical_resource_count",
+                "expr": "critical_resource_count"
+              },
+              {
+                "column": "last_risky_activity_at",
+                "expr": "last_risky_activity_at"
+              },
+              {
+                "column": "top_risk_reason",
+                "expr": "top_risk_reason"
+              },
+              {
+                "column": "previous_risk_score",
+                "expr": "previous_risk_score"
+              },
+              {
+                "column": "risk_change",
+                "expr": "risk_change"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_identity_risk",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_identity_risk"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2640
+          },
+          "config": {
+            "table": "iam.iam_identity_risk",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_identity_risk_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2760
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_identity_risk_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "snapshot_date",
+                "type": "date"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "overall_risk_score",
+                "type": "double"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "inventory_score",
+                "type": "double"
+              },
+              {
+                "name": "governance_score",
+                "type": "double"
+              },
+              {
+                "name": "access_score",
+                "type": "double"
+              },
+              {
+                "name": "activity_score",
+                "type": "double"
+              },
+              {
+                "name": "pam_score",
+                "type": "double"
+              },
+              {
+                "name": "active_signal_count",
+                "type": "bigint"
+              },
+              {
+                "name": "risk_change_reason",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_identity_risk_history",
+          "type": "map",
+          "inputs": [
+            "in-iam_identity_risk_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2760
+          },
+          "config": {
+            "table": "iam.iam_identity_risk_history",
+            "assignments": [
+              {
+                "column": "snapshot_date",
+                "expr": "snapshot_date"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "overall_risk_score",
+                "expr": "overall_risk_score"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "inventory_score",
+                "expr": "inventory_score"
+              },
+              {
+                "column": "governance_score",
+                "expr": "governance_score"
+              },
+              {
+                "column": "access_score",
+                "expr": "access_score"
+              },
+              {
+                "column": "activity_score",
+                "expr": "activity_score"
+              },
+              {
+                "column": "pam_score",
+                "expr": "pam_score"
+              },
+              {
+                "column": "active_signal_count",
+                "expr": "active_signal_count"
+              },
+              {
+                "column": "risk_change_reason",
+                "expr": "risk_change_reason"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_identity_risk_history",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_identity_risk_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2760
+          },
+          "config": {
+            "table": "iam.iam_identity_risk_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_ingestion_runs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 2880
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_ingestion_runs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "ingestion_run_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "dataset_name",
+                "type": "string"
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "records_received",
+                "type": "bigint"
+              },
+              {
+                "name": "records_accepted",
+                "type": "bigint"
+              },
+              {
+                "name": "records_rejected",
+                "type": "bigint"
+              },
+              {
+                "name": "records_created",
+                "type": "bigint"
+              },
+              {
+                "name": "records_updated",
+                "type": "bigint"
+              },
+              {
+                "name": "records_unchanged",
+                "type": "bigint"
+              },
+              {
+                "name": "duplicate_records",
+                "type": "bigint"
+              },
+              {
+                "name": "watermark_value",
+                "type": "string"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_ingestion_runs",
+          "type": "map",
+          "inputs": [
+            "in-iam_ingestion_runs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 2880
+          },
+          "config": {
+            "table": "iam.iam_ingestion_runs",
+            "assignments": [
+              {
+                "column": "ingestion_run_id",
+                "expr": "ingestion_run_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "column": "started_at",
+                "expr": "started_at"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "records_received",
+                "expr": "records_received"
+              },
+              {
+                "column": "records_accepted",
+                "expr": "records_accepted"
+              },
+              {
+                "column": "records_rejected",
+                "expr": "records_rejected"
+              },
+              {
+                "column": "records_created",
+                "expr": "records_created"
+              },
+              {
+                "column": "records_updated",
+                "expr": "records_updated"
+              },
+              {
+                "column": "records_unchanged",
+                "expr": "records_unchanged"
+              },
+              {
+                "column": "duplicate_records",
+                "expr": "duplicate_records"
+              },
+              {
+                "column": "watermark_value",
+                "expr": "watermark_value"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_ingestion_runs",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_ingestion_runs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 2880
+          },
+          "config": {
+            "table": "iam.iam_ingestion_runs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_lifecycle_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3000
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_lifecycle_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "lifecycle_event_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "effective_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "detected_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "previous_department",
+                "type": "string"
+              },
+              {
+                "name": "new_department",
+                "type": "string"
+              },
+              {
+                "name": "previous_manager_id",
+                "type": "string"
+              },
+              {
+                "name": "new_manager_id",
+                "type": "string"
+              },
+              {
+                "name": "previous_job_title",
+                "type": "string"
+              },
+              {
+                "name": "new_job_title",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "processing_status",
+                "type": "string"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "sla_due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_lifecycle_events",
+          "type": "map",
+          "inputs": [
+            "in-iam_lifecycle_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3000
+          },
+          "config": {
+            "table": "iam.iam_lifecycle_events",
+            "assignments": [
+              {
+                "column": "lifecycle_event_id",
+                "expr": "lifecycle_event_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "effective_at",
+                "expr": "effective_at"
+              },
+              {
+                "column": "detected_at",
+                "expr": "detected_at"
+              },
+              {
+                "column": "previous_department",
+                "expr": "previous_department"
+              },
+              {
+                "column": "new_department",
+                "expr": "new_department"
+              },
+              {
+                "column": "previous_manager_id",
+                "expr": "previous_manager_id"
+              },
+              {
+                "column": "new_manager_id",
+                "expr": "new_manager_id"
+              },
+              {
+                "column": "previous_job_title",
+                "expr": "previous_job_title"
+              },
+              {
+                "column": "new_job_title",
+                "expr": "new_job_title"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "processing_status",
+                "expr": "processing_status"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "sla_due_at",
+                "expr": "sla_due_at"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_lifecycle_events",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_lifecycle_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3000
+          },
+          "config": {
+            "table": "iam.iam_lifecycle_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_permissions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3120
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_permissions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "permission_id",
+                "type": "string"
+              },
+              {
+                "name": "access_object_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "effect",
+                "type": "string"
+              },
+              {
+                "name": "scope",
+                "type": "string"
+              },
+              {
+                "name": "condition",
+                "type": "string"
+              },
+              {
+                "name": "is_sensitive_permission",
+                "type": "boolean"
+              },
+              {
+                "name": "is_wildcard_permission",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_permissions",
+          "type": "map",
+          "inputs": [
+            "in-iam_permissions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3120
+          },
+          "config": {
+            "table": "iam.iam_permissions",
+            "assignments": [
+              {
+                "column": "permission_id",
+                "expr": "permission_id"
+              },
+              {
+                "column": "access_object_id",
+                "expr": "access_object_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "effect",
+                "expr": "effect"
+              },
+              {
+                "column": "scope",
+                "expr": "scope"
+              },
+              {
+                "column": "condition",
+                "expr": "condition"
+              },
+              {
+                "column": "is_sensitive_permission",
+                "expr": "is_sensitive_permission"
+              },
+              {
+                "column": "is_wildcard_permission",
+                "expr": "is_wildcard_permission"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_permissions",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_permissions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3120
+          },
+          "config": {
+            "table": "iam.iam_permissions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_processing_jobs",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3240
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_processing_jobs/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "job_run_id",
+                "type": "string"
+              },
+              {
+                "name": "job_name",
+                "type": "string"
+              },
+              {
+                "name": "job_type",
+                "type": "string"
+              },
+              {
+                "name": "dependency_run_ids",
+                "type": "string"
+              },
+              {
+                "name": "started_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "records_processed",
+                "type": "bigint"
+              },
+              {
+                "name": "records_failed",
+                "type": "bigint"
+              },
+              {
+                "name": "retry_count",
+                "type": "bigint"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "output_dataset",
+                "type": "string"
+              },
+              {
+                "name": "output_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_processing_jobs",
+          "type": "map",
+          "inputs": [
+            "in-iam_processing_jobs"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3240
+          },
+          "config": {
+            "table": "iam.iam_processing_jobs",
+            "assignments": [
+              {
+                "column": "job_run_id",
+                "expr": "job_run_id"
+              },
+              {
+                "column": "job_name",
+                "expr": "job_name"
+              },
+              {
+                "column": "job_type",
+                "expr": "job_type"
+              },
+              {
+                "column": "dependency_run_ids",
+                "expr": "dependency_run_ids"
+              },
+              {
+                "column": "started_at",
+                "expr": "started_at"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "records_processed",
+                "expr": "records_processed"
+              },
+              {
+                "column": "records_failed",
+                "expr": "records_failed"
+              },
+              {
+                "column": "retry_count",
+                "expr": "retry_count"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "output_dataset",
+                "expr": "output_dataset"
+              },
+              {
+                "column": "output_version",
+                "expr": "output_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_processing_jobs",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_processing_jobs"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3240
+          },
+          "config": {
+            "table": "iam.iam_processing_jobs",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_relationships",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3360
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_relationships/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "relationship_id",
+                "type": "string"
+              },
+              {
+                "name": "source_entity_type",
+                "type": "string"
+              },
+              {
+                "name": "source_entity_id",
+                "type": "string"
+              },
+              {
+                "name": "relationship_type",
+                "type": "string"
+              },
+              {
+                "name": "target_entity_type",
+                "type": "string"
+              },
+              {
+                "name": "target_entity_id",
+                "type": "string"
+              },
+              {
+                "name": "is_direct",
+                "type": "boolean"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "last_observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_relationships",
+          "type": "map",
+          "inputs": [
+            "in-iam_relationships"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3360
+          },
+          "config": {
+            "table": "iam.iam_relationships",
+            "assignments": [
+              {
+                "column": "relationship_id",
+                "expr": "relationship_id"
+              },
+              {
+                "column": "source_entity_type",
+                "expr": "source_entity_type"
+              },
+              {
+                "column": "source_entity_id",
+                "expr": "source_entity_id"
+              },
+              {
+                "column": "relationship_type",
+                "expr": "relationship_type"
+              },
+              {
+                "column": "target_entity_type",
+                "expr": "target_entity_type"
+              },
+              {
+                "column": "target_entity_id",
+                "expr": "target_entity_id"
+              },
+              {
+                "column": "is_direct",
+                "expr": "is_direct"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "last_observed_at",
+                "expr": "last_observed_at"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_relationships",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_relationships"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3360
+          },
+          "config": {
+            "table": "iam.iam_relationships",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_remediation_history",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3480
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_remediation_history/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "history_id",
+                "type": "string"
+              },
+              {
+                "name": "remediation_task_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "event_type",
+                "type": "string"
+              },
+              {
+                "name": "previous_value",
+                "type": "string"
+              },
+              {
+                "name": "new_value",
+                "type": "string"
+              },
+              {
+                "name": "changed_by",
+                "type": "string"
+              },
+              {
+                "name": "change_reason",
+                "type": "string"
+              },
+              {
+                "name": "changed_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_remediation_history",
+          "type": "map",
+          "inputs": [
+            "in-iam_remediation_history"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3480
+          },
+          "config": {
+            "table": "iam.iam_remediation_history",
+            "assignments": [
+              {
+                "column": "history_id",
+                "expr": "history_id"
+              },
+              {
+                "column": "remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "event_type",
+                "expr": "event_type"
+              },
+              {
+                "column": "previous_value",
+                "expr": "previous_value"
+              },
+              {
+                "column": "new_value",
+                "expr": "new_value"
+              },
+              {
+                "column": "changed_by",
+                "expr": "changed_by"
+              },
+              {
+                "column": "change_reason",
+                "expr": "change_reason"
+              },
+              {
+                "column": "changed_at",
+                "expr": "changed_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_remediation_history",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_remediation_history"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3480
+          },
+          "config": {
+            "table": "iam.iam_remediation_history",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_remediation_tasks",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3600
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_remediation_tasks/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "remediation_task_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "task_type",
+                "type": "string"
+              },
+              {
+                "name": "task_title",
+                "type": "string"
+              },
+              {
+                "name": "task_description",
+                "type": "string"
+              },
+              {
+                "name": "assigned_to",
+                "type": "string"
+              },
+              {
+                "name": "assigned_team",
+                "type": "string"
+              },
+              {
+                "name": "priority",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "created_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "assigned_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "completion_evidence",
+                "type": "string"
+              },
+              {
+                "name": "ticket_reference",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_remediation_tasks",
+          "type": "map",
+          "inputs": [
+            "in-iam_remediation_tasks"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3600
+          },
+          "config": {
+            "table": "iam.iam_remediation_tasks",
+            "assignments": [
+              {
+                "column": "remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "task_type",
+                "expr": "task_type"
+              },
+              {
+                "column": "task_title",
+                "expr": "task_title"
+              },
+              {
+                "column": "task_description",
+                "expr": "task_description"
+              },
+              {
+                "column": "assigned_to",
+                "expr": "assigned_to"
+              },
+              {
+                "column": "assigned_team",
+                "expr": "assigned_team"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "created_at",
+                "expr": "created_at"
+              },
+              {
+                "column": "assigned_at",
+                "expr": "assigned_at"
+              },
+              {
+                "column": "due_at",
+                "expr": "due_at"
+              },
+              {
+                "column": "completed_at",
+                "expr": "completed_at"
+              },
+              {
+                "column": "completion_evidence",
+                "expr": "completion_evidence"
+              },
+              {
+                "column": "ticket_reference",
+                "expr": "ticket_reference"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_remediation_tasks",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_remediation_tasks"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3600
+          },
+          "config": {
+            "table": "iam.iam_remediation_tasks",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_resource_access_events",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3720
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_resource_access_events/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "access_event_id",
+                "type": "string"
+              },
+              {
+                "name": "event_time",
+                "type": "timestamp"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "session_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "action",
+                "type": "string"
+              },
+              {
+                "name": "result",
+                "type": "string"
+              },
+              {
+                "name": "access_level",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged_action",
+                "type": "boolean"
+              },
+              {
+                "name": "data_volume",
+                "type": "bigint"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "source_country",
+                "type": "string"
+              },
+              {
+                "name": "device_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "raw_event_id",
+                "type": "string"
+              },
+              {
+                "name": "ingested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "correlation_status",
+                "type": "string"
+              },
+              {
+                "name": "activity_classification",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_resource_access_events",
+          "type": "map",
+          "inputs": [
+            "in-iam_resource_access_events"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3720
+          },
+          "config": {
+            "table": "iam.iam_resource_access_events",
+            "assignments": [
+              {
+                "column": "access_event_id",
+                "expr": "access_event_id"
+              },
+              {
+                "column": "event_time",
+                "expr": "event_time"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "session_id",
+                "expr": "session_id"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "action",
+                "expr": "action"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "access_level",
+                "expr": "access_level"
+              },
+              {
+                "column": "is_privileged_action",
+                "expr": "is_privileged_action"
+              },
+              {
+                "column": "data_volume",
+                "expr": "data_volume"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "source_country",
+                "expr": "source_country"
+              },
+              {
+                "column": "device_id",
+                "expr": "device_id"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "raw_event_id",
+                "expr": "raw_event_id"
+              },
+              {
+                "column": "ingested_at",
+                "expr": "ingested_at"
+              },
+              {
+                "column": "correlation_status",
+                "expr": "correlation_status"
+              },
+              {
+                "column": "activity_classification",
+                "expr": "activity_classification"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_resource_access_events",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_resource_access_events"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3720
+          },
+          "config": {
+            "table": "iam.iam_resource_access_events",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_resources",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3840
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_resources/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_name",
+                "type": "string"
+              },
+              {
+                "name": "resource_type",
+                "type": "string"
+              },
+              {
+                "name": "provider",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "business_service",
+                "type": "string"
+              },
+              {
+                "name": "data_classification",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "internet_exposed",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_resources",
+          "type": "map",
+          "inputs": [
+            "in-iam_resources"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3840
+          },
+          "config": {
+            "table": "iam.iam_resources",
+            "assignments": [
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_name",
+                "expr": "resource_name"
+              },
+              {
+                "column": "resource_type",
+                "expr": "resource_type"
+              },
+              {
+                "column": "provider",
+                "expr": "provider"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "business_service",
+                "expr": "business_service"
+              },
+              {
+                "column": "data_classification",
+                "expr": "data_classification"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "internet_exposed",
+                "expr": "internet_exposed"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_resources",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_resources"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3840
+          },
+          "config": {
+            "table": "iam.iam_resources",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_risk_signals",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 3960
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_risk_signals/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "risk_signal_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "signal_category",
+                "type": "string"
+              },
+              {
+                "name": "signal_type",
+                "type": "string"
+              },
+              {
+                "name": "signal_title",
+                "type": "string"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "base_score",
+                "type": "double"
+              },
+              {
+                "name": "weight",
+                "type": "double"
+              },
+              {
+                "name": "weighted_score",
+                "type": "double"
+              },
+              {
+                "name": "resource_id",
+                "type": "string"
+              },
+              {
+                "name": "resource_criticality",
+                "type": "string"
+              },
+              {
+                "name": "is_privileged",
+                "type": "boolean"
+              },
+              {
+                "name": "first_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "last_seen_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "expires_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "calculated_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_risk_signals",
+          "type": "map",
+          "inputs": [
+            "in-iam_risk_signals"
+          ],
+          "position": {
+            "x": 300,
+            "y": 3960
+          },
+          "config": {
+            "table": "iam.iam_risk_signals",
+            "assignments": [
+              {
+                "column": "risk_signal_id",
+                "expr": "risk_signal_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "signal_category",
+                "expr": "signal_category"
+              },
+              {
+                "column": "signal_type",
+                "expr": "signal_type"
+              },
+              {
+                "column": "signal_title",
+                "expr": "signal_title"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "base_score",
+                "expr": "base_score"
+              },
+              {
+                "column": "weight",
+                "expr": "weight"
+              },
+              {
+                "column": "weighted_score",
+                "expr": "weighted_score"
+              },
+              {
+                "column": "resource_id",
+                "expr": "resource_id"
+              },
+              {
+                "column": "resource_criticality",
+                "expr": "resource_criticality"
+              },
+              {
+                "column": "is_privileged",
+                "expr": "is_privileged"
+              },
+              {
+                "column": "first_seen_at",
+                "expr": "first_seen_at"
+              },
+              {
+                "column": "last_seen_at",
+                "expr": "last_seen_at"
+              },
+              {
+                "column": "expires_at",
+                "expr": "expires_at"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "calculated_at",
+                "expr": "calculated_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_risk_signals",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_risk_signals"
+          ],
+          "position": {
+            "x": 600,
+            "y": 3960
+          },
+          "config": {
+            "table": "iam.iam_risk_signals",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_rule_config",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4080
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_rule_config/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "rule_id",
+                "type": "string"
+              },
+              {
+                "name": "rule_name",
+                "type": "string"
+              },
+              {
+                "name": "threshold_days",
+                "type": "bigint"
+              },
+              {
+                "name": "severity",
+                "type": "string"
+              },
+              {
+                "name": "enabled",
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_rule_config",
+          "type": "map",
+          "inputs": [
+            "in-iam_rule_config"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4080
+          },
+          "config": {
+            "table": "iam.iam_rule_config",
+            "assignments": [
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "rule_name",
+                "expr": "rule_name"
+              },
+              {
+                "column": "threshold_days",
+                "expr": "threshold_days"
+              },
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "enabled",
+                "expr": "enabled"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_rule_config",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_rule_config"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4080
+          },
+          "config": {
+            "table": "iam.iam_rule_config",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-iam_verification_results",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4200
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/iam_verification_results/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "verification_id",
+                "type": "string"
+              },
+              {
+                "name": "finding_id",
+                "type": "string"
+              },
+              {
+                "name": "remediation_task_id",
+                "type": "string"
+              },
+              {
+                "name": "verification_method",
+                "type": "string"
+              },
+              {
+                "name": "verification_result",
+                "type": "string"
+              },
+              {
+                "name": "verified_by",
+                "type": "string"
+              },
+              {
+                "name": "verified_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "evidence_reference",
+                "type": "string"
+              },
+              {
+                "name": "failure_reason",
+                "type": "string"
+              },
+              {
+                "name": "next_verification_at",
+                "type": "timestamp"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-iam_verification_results",
+          "type": "map",
+          "inputs": [
+            "in-iam_verification_results"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4200
+          },
+          "config": {
+            "table": "iam.iam_verification_results",
+            "assignments": [
+              {
+                "column": "verification_id",
+                "expr": "verification_id"
+              },
+              {
+                "column": "finding_id",
+                "expr": "finding_id"
+              },
+              {
+                "column": "remediation_task_id",
+                "expr": "remediation_task_id"
+              },
+              {
+                "column": "verification_method",
+                "expr": "verification_method"
+              },
+              {
+                "column": "verification_result",
+                "expr": "verification_result"
+              },
+              {
+                "column": "verified_by",
+                "expr": "verified_by"
+              },
+              {
+                "column": "verified_at",
+                "expr": "verified_at"
+              },
+              {
+                "column": "evidence_reference",
+                "expr": "evidence_reference"
+              },
+              {
+                "column": "failure_reason",
+                "expr": "failure_reason"
+              },
+              {
+                "column": "next_verification_at",
+                "expr": "next_verification_at"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-iam_verification_results",
+          "type": "output.table",
+          "inputs": [
+            "map-iam_verification_results"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4200
+          },
+          "config": {
+            "table": "iam.iam_verification_results",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-identities",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4320
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/identities/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "tenant_id",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              },
+              {
+                "name": "source_record_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_type",
+                "type": "string"
+              },
+              {
+                "name": "display_name",
+                "type": "string"
+              },
+              {
+                "name": "email",
+                "type": "string"
+              },
+              {
+                "name": "department",
+                "type": "string"
+              },
+              {
+                "name": "manager",
+                "type": "string"
+              },
+              {
+                "name": "employment_status",
+                "type": "string"
+              },
+              {
+                "name": "join_date",
+                "type": "date"
+              },
+              {
+                "name": "termination_date",
+                "type": "date"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "risk_level",
+                "type": "string"
+              },
+              {
+                "name": "observed_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "schema_version",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-identities",
+          "type": "map",
+          "inputs": [
+            "in-identities"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4320
+          },
+          "config": {
+            "table": "iam.identities",
+            "assignments": [
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "source_record_id",
+                "expr": "source_record_id"
+              },
+              {
+                "column": "identity_type",
+                "expr": "identity_type"
+              },
+              {
+                "column": "display_name",
+                "expr": "display_name"
+              },
+              {
+                "column": "email",
+                "expr": "email"
+              },
+              {
+                "column": "department",
+                "expr": "department"
+              },
+              {
+                "column": "manager",
+                "expr": "manager"
+              },
+              {
+                "column": "employment_status",
+                "expr": "employment_status"
+              },
+              {
+                "column": "join_date",
+                "expr": "join_date"
+              },
+              {
+                "column": "termination_date",
+                "expr": "termination_date"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "risk_level",
+                "expr": "risk_level"
+              },
+              {
+                "column": "observed_at",
+                "expr": "observed_at"
+              },
+              {
+                "column": "schema_version",
+                "expr": "schema_version"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-identities",
+          "type": "output.table",
+          "inputs": [
+            "map-identities"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4320
+          },
+          "config": {
+            "table": "iam.identities",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-pam_access_requests",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4440
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/pam_access_requests/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "pam_request_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "privileged_account_id",
+                "type": "string"
+              },
+              {
+                "name": "target_system",
+                "type": "string"
+              },
+              {
+                "name": "request_type",
+                "type": "string"
+              },
+              {
+                "name": "business_justification",
+                "type": "string"
+              },
+              {
+                "name": "requested_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "approved_by",
+                "type": "string"
+              },
+              {
+                "name": "approval_status",
+                "type": "string"
+              },
+              {
+                "name": "approved_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_from",
+                "type": "timestamp"
+              },
+              {
+                "name": "valid_until",
+                "type": "timestamp"
+              },
+              {
+                "name": "checkout_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "checkin_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "request_status",
+                "type": "string"
+              },
+              {
+                "name": "ticket_reference",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-pam_access_requests",
+          "type": "map",
+          "inputs": [
+            "in-pam_access_requests"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4440
+          },
+          "config": {
+            "table": "iam.pam_access_requests",
+            "assignments": [
+              {
+                "column": "pam_request_id",
+                "expr": "pam_request_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "request_type",
+                "expr": "request_type"
+              },
+              {
+                "column": "business_justification",
+                "expr": "business_justification"
+              },
+              {
+                "column": "requested_at",
+                "expr": "requested_at"
+              },
+              {
+                "column": "approved_by",
+                "expr": "approved_by"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "approved_at",
+                "expr": "approved_at"
+              },
+              {
+                "column": "valid_from",
+                "expr": "valid_from"
+              },
+              {
+                "column": "valid_until",
+                "expr": "valid_until"
+              },
+              {
+                "column": "checkout_at",
+                "expr": "checkout_at"
+              },
+              {
+                "column": "checkin_at",
+                "expr": "checkin_at"
+              },
+              {
+                "column": "request_status",
+                "expr": "request_status"
+              },
+              {
+                "column": "ticket_reference",
+                "expr": "ticket_reference"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-pam_access_requests",
+          "type": "output.table",
+          "inputs": [
+            "map-pam_access_requests"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4440
+          },
+          "config": {
+            "table": "iam.pam_access_requests",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-pam_credentials",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4560
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/pam_credentials/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "credential_id",
+                "type": "string"
+              },
+              {
+                "name": "privileged_account_id",
+                "type": "string"
+              },
+              {
+                "name": "credential_type",
+                "type": "string"
+              },
+              {
+                "name": "management_status",
+                "type": "string"
+              },
+              {
+                "name": "rotation_enabled",
+                "type": "boolean"
+              },
+              {
+                "name": "last_rotated_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "next_rotation_due_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "rotation_status",
+                "type": "string"
+              },
+              {
+                "name": "rotation_frequency_days",
+                "type": "bigint"
+              },
+              {
+                "name": "last_verification_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "verification_status",
+                "type": "string"
+              },
+              {
+                "name": "checkout_required",
+                "type": "boolean"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-pam_credentials",
+          "type": "map",
+          "inputs": [
+            "in-pam_credentials"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4560
+          },
+          "config": {
+            "table": "iam.pam_credentials",
+            "assignments": [
+              {
+                "column": "credential_id",
+                "expr": "credential_id"
+              },
+              {
+                "column": "privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "column": "credential_type",
+                "expr": "credential_type"
+              },
+              {
+                "column": "management_status",
+                "expr": "management_status"
+              },
+              {
+                "column": "rotation_enabled",
+                "expr": "rotation_enabled"
+              },
+              {
+                "column": "last_rotated_at",
+                "expr": "last_rotated_at"
+              },
+              {
+                "column": "next_rotation_due_at",
+                "expr": "next_rotation_due_at"
+              },
+              {
+                "column": "rotation_status",
+                "expr": "rotation_status"
+              },
+              {
+                "column": "rotation_frequency_days",
+                "expr": "rotation_frequency_days"
+              },
+              {
+                "column": "last_verification_at",
+                "expr": "last_verification_at"
+              },
+              {
+                "column": "verification_status",
+                "expr": "verification_status"
+              },
+              {
+                "column": "checkout_required",
+                "expr": "checkout_required"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-pam_credentials",
+          "type": "output.table",
+          "inputs": [
+            "map-pam_credentials"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4560
+          },
+          "config": {
+            "table": "iam.pam_credentials",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-pam_privileged_accounts",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4680
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/pam_privileged_accounts/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "privileged_account_id",
+                "type": "string"
+              },
+              {
+                "name": "account_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "account_name",
+                "type": "string"
+              },
+              {
+                "name": "account_type",
+                "type": "string"
+              },
+              {
+                "name": "target_system",
+                "type": "string"
+              },
+              {
+                "name": "platform_type",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "managed_by_pam",
+                "type": "boolean"
+              },
+              {
+                "name": "vault_id",
+                "type": "string"
+              },
+              {
+                "name": "credential_id",
+                "type": "string"
+              },
+              {
+                "name": "is_shared",
+                "type": "boolean"
+              },
+              {
+                "name": "is_emergency",
+                "type": "boolean"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "last_used_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-pam_privileged_accounts",
+          "type": "map",
+          "inputs": [
+            "in-pam_privileged_accounts"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4680
+          },
+          "config": {
+            "table": "iam.pam_privileged_accounts",
+            "assignments": [
+              {
+                "column": "privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "column": "account_id",
+                "expr": "account_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "account_name",
+                "expr": "account_name"
+              },
+              {
+                "column": "account_type",
+                "expr": "account_type"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "platform_type",
+                "expr": "platform_type"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "managed_by_pam",
+                "expr": "managed_by_pam"
+              },
+              {
+                "column": "vault_id",
+                "expr": "vault_id"
+              },
+              {
+                "column": "credential_id",
+                "expr": "credential_id"
+              },
+              {
+                "column": "is_shared",
+                "expr": "is_shared"
+              },
+              {
+                "column": "is_emergency",
+                "expr": "is_emergency"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "last_used_at",
+                "expr": "last_used_at"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-pam_privileged_accounts",
+          "type": "output.table",
+          "inputs": [
+            "map-pam_privileged_accounts"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4680
+          },
+          "config": {
+            "table": "iam.pam_privileged_accounts",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-pam_sessions",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4800
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/pam_sessions/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "pam_session_id",
+                "type": "string"
+              },
+              {
+                "name": "pam_request_id",
+                "type": "string"
+              },
+              {
+                "name": "identity_id",
+                "type": "string"
+              },
+              {
+                "name": "privileged_account_id",
+                "type": "string"
+              },
+              {
+                "name": "target_system",
+                "type": "string"
+              },
+              {
+                "name": "session_start_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "session_end_at",
+                "type": "timestamp"
+              },
+              {
+                "name": "session_duration_seconds",
+                "type": "bigint"
+              },
+              {
+                "name": "source_ip",
+                "type": "string"
+              },
+              {
+                "name": "device_trust",
+                "type": "string"
+              },
+              {
+                "name": "protocol",
+                "type": "string"
+              },
+              {
+                "name": "mfa_used",
+                "type": "boolean"
+              },
+              {
+                "name": "was_approved",
+                "type": "boolean"
+              },
+              {
+                "name": "was_monitored",
+                "type": "boolean"
+              },
+              {
+                "name": "was_recorded",
+                "type": "boolean"
+              },
+              {
+                "name": "recording_reference",
+                "type": "string"
+              },
+              {
+                "name": "command_risk_level",
+                "type": "string"
+              },
+              {
+                "name": "session_result",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-pam_sessions",
+          "type": "map",
+          "inputs": [
+            "in-pam_sessions"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4800
+          },
+          "config": {
+            "table": "iam.pam_sessions",
+            "assignments": [
+              {
+                "column": "pam_session_id",
+                "expr": "pam_session_id"
+              },
+              {
+                "column": "pam_request_id",
+                "expr": "pam_request_id"
+              },
+              {
+                "column": "identity_id",
+                "expr": "identity_id"
+              },
+              {
+                "column": "privileged_account_id",
+                "expr": "privileged_account_id"
+              },
+              {
+                "column": "target_system",
+                "expr": "target_system"
+              },
+              {
+                "column": "session_start_at",
+                "expr": "session_start_at"
+              },
+              {
+                "column": "session_end_at",
+                "expr": "session_end_at"
+              },
+              {
+                "column": "session_duration_seconds",
+                "expr": "session_duration_seconds"
+              },
+              {
+                "column": "source_ip",
+                "expr": "source_ip"
+              },
+              {
+                "column": "device_trust",
+                "expr": "device_trust"
+              },
+              {
+                "column": "protocol",
+                "expr": "protocol"
+              },
+              {
+                "column": "mfa_used",
+                "expr": "mfa_used"
+              },
+              {
+                "column": "was_approved",
+                "expr": "was_approved"
+              },
+              {
+                "column": "was_monitored",
+                "expr": "was_monitored"
+              },
+              {
+                "column": "was_recorded",
+                "expr": "was_recorded"
+              },
+              {
+                "column": "recording_reference",
+                "expr": "recording_reference"
+              },
+              {
+                "column": "command_risk_level",
+                "expr": "command_risk_level"
+              },
+              {
+                "column": "session_result",
+                "expr": "session_result"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-pam_sessions",
+          "type": "output.table",
+          "inputs": [
+            "map-pam_sessions"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4800
+          },
+          "config": {
+            "table": "iam.pam_sessions",
+            "mode": "snapshot"
+          }
+        },
+        {
+          "id": "in-pam_vaults",
+          "type": "source.object-storage",
+          "position": {
+            "x": 0,
+            "y": 4920
+          },
+          "config": {
+            "dataSourceId": "",
+            "prefix": "iam/pam_vaults/",
+            "compression": "auto",
+            "container": "csv",
+            "fields": [
+              {
+                "name": "vault_id",
+                "type": "string"
+              },
+              {
+                "name": "vault_name",
+                "type": "string"
+              },
+              {
+                "name": "vault_type",
+                "type": "string"
+              },
+              {
+                "name": "owner_identity_id",
+                "type": "string"
+              },
+              {
+                "name": "environment",
+                "type": "string"
+              },
+              {
+                "name": "criticality",
+                "type": "string"
+              },
+              {
+                "name": "member_count",
+                "type": "bigint"
+              },
+              {
+                "name": "account_count",
+                "type": "bigint"
+              },
+              {
+                "name": "retention_days",
+                "type": "bigint"
+              },
+              {
+                "name": "status",
+                "type": "string"
+              },
+              {
+                "name": "source_system",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "id": "map-pam_vaults",
+          "type": "map",
+          "inputs": [
+            "in-pam_vaults"
+          ],
+          "position": {
+            "x": 300,
+            "y": 4920
+          },
+          "config": {
+            "table": "iam.pam_vaults",
+            "assignments": [
+              {
+                "column": "vault_id",
+                "expr": "vault_id"
+              },
+              {
+                "column": "vault_name",
+                "expr": "vault_name"
+              },
+              {
+                "column": "vault_type",
+                "expr": "vault_type"
+              },
+              {
+                "column": "owner_identity_id",
+                "expr": "owner_identity_id"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "criticality",
+                "expr": "criticality"
+              },
+              {
+                "column": "member_count",
+                "expr": "member_count"
+              },
+              {
+                "column": "account_count",
+                "expr": "account_count"
+              },
+              {
+                "column": "retention_days",
+                "expr": "retention_days"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          }
+        },
+        {
+          "id": "out-pam_vaults",
+          "type": "output.table",
+          "inputs": [
+            "map-pam_vaults"
+          ],
+          "position": {
+            "x": 600,
+            "y": 4920
+          },
+          "config": {
+            "table": "iam.pam_vaults",
+            "mode": "snapshot"
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "02:00"
+      }
+    }
+  }
+}

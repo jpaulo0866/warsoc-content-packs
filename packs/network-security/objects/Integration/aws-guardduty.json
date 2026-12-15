@@ -1,0 +1,103 @@
+{
+  "kind": "Integration",
+  "id": "aws-guardduty",
+  "name": "Amazon GuardDuty",
+  "spec": {
+    "name": "Amazon GuardDuty",
+    "domain": "network-security",
+    "domainLabel": "Network Security",
+    "maturity": "demo",
+    "demoActivation": true,
+    "dashboards": [],
+    "dashboardPrefixes": [
+      "aws-network-"
+    ],
+    "limitations": [
+      "All rows are synthetic WarSOC sample data. They exercise dashboards, joins and detections; they are not production evidence or a certified vendor export.",
+      "Configuration alone is not proof of reachability; attack paths are observed paths only."
+    ],
+    "vendor": "Amazon Web Services",
+    "module": "AWS",
+    "description": "GuardDuty network findings correlated with flows and assets.",
+    "sourceType": "cloud_account",
+    "ingestion": [
+      "rest_api",
+      "streaming"
+    ],
+    "formats": [
+      "JSON"
+    ],
+    "connectPath": "/cloud-accounts/new",
+    "recordScope": "vendor",
+    "staleAfterHours": 72,
+    "tables": [
+      {
+        "table": "network_security.ns_findings",
+        "purpose": "GuardDuty network findings correlated with flows and assets.",
+        "keyFields": [
+          "source_event_id"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_seen",
+        "sourceColumn": "source_product",
+        "sourceValue": "GUARDDUTY",
+        "qualityRules": [
+          "customer_id is the tenant boundary",
+          "raw IDs retained alongside normalized values"
+        ]
+      },
+      {
+        "table": "network_security.aws_network_telemetry_status",
+        "purpose": "Explicit telemetry coverage per source and account (unknown is not zero).",
+        "keyFields": [
+          "account_id",
+          "source"
+        ],
+        "tenantKey": "customer_id",
+        "timeColumn": "last_checked"
+      }
+    ],
+    "mappings": [
+      {
+        "sourceField": "finding",
+        "canonicalTable": "ns_findings",
+        "canonicalField": "canonical finding",
+        "availability": "normalized",
+        "sourceObject": "GuardDuty",
+        "caveat": "Preserve source_finding_id"
+      },
+      {
+        "sourceField": "finding",
+        "canonicalTable": "ns_findings",
+        "canonicalField": "canonical finding",
+        "availability": "normalized",
+        "sourceObject": "Security Hub",
+        "caveat": "Deduplicate upstream findings later"
+      }
+    ],
+    "mitre": [
+      "T1046",
+      "T1071",
+      "T1496"
+    ],
+    "useCases": [
+      {
+        "title": "Threat correlation"
+      },
+      {
+        "title": "Finding triage"
+      },
+      {
+        "title": "Telemetry blind spots",
+        "description": "Missing telemetry is reported as unknown, never as zero."
+      }
+    ],
+    "samplePackage": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data",
+    "validation": "backend/assets/WarSOC_AWS_Network_Security_Sample_Data/validation_report.json",
+    "references": [
+      "backend/docs/aws-network-security.md",
+      "docs/aws-network-security-step2.md",
+      "docs/adr/0088-aws-network-security-views-as-dashboards.md"
+    ]
+  }
+}

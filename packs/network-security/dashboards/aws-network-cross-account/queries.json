@@ -1,0 +1,99 @@
+{
+  "dash_id": "aws-network-cross-account",
+  "widgets": {
+    "ew-kpis": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "combined_sql": "WITH base AS (SELECT * FROM network_security.ns_flows WHERE 1 = 1 AND @filters), cur AS (SELECT count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(CASE WHEN traffic_scope = 'CROSS_VPC' THEN 1 END) AS cross_vpc, count(DISTINCT CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN src_account_id || '>' || dst_account_id END) AS account_pairs, count(DISTINCT CASE WHEN traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') THEN src_vpc_id || '>' || dst_vpc_id END) AS vpc_pairs, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (22, 3389, 5985, 5986) THEN 1 END) AS admin, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017) THEN 1 END) AS db FROM base WHERE event_time >= :start_ts AND event_time < :end_ts), prev AS (SELECT count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(CASE WHEN traffic_scope = 'CROSS_VPC' THEN 1 END) AS cross_vpc, count(DISTINCT CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN src_account_id || '>' || dst_account_id END) AS account_pairs, count(DISTINCT CASE WHEN traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') THEN src_vpc_id || '>' || dst_vpc_id END) AS vpc_pairs, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (22, 3389, 5985, 5986) THEN 1 END) AS admin, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017) THEN 1 END) AS db FROM base WHERE event_time >= :prev_start_ts AND event_time < :prev_end_ts), spark AS (SELECT date_trunc('day', event_time) AS b, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(CASE WHEN traffic_scope = 'CROSS_VPC' THEN 1 END) AS cross_vpc, count(DISTINCT CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN src_account_id || '>' || dst_account_id END) AS account_pairs, count(DISTINCT CASE WHEN traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') THEN src_vpc_id || '>' || dst_vpc_id END) AS vpc_pairs, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (22, 3389, 5985, 5986) THEN 1 END) AS admin, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' AND dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017) THEN 1 END) AS db FROM base WHERE event_time >= :start_ts AND event_time < :end_ts GROUP BY b) SELECT 'totals' AS _section, CAST(NULL AS STRING) AS hour_bucket, cross_account, cross_vpc, account_pairs, vpc_pairs, admin, db FROM cur UNION ALL SELECT 'prev' AS _section, CAST(NULL AS STRING) AS hour_bucket, cross_account, cross_vpc, account_pairs, vpc_pairs, admin, db FROM prev UNION ALL SELECT 'sparkline' AS _section, CAST(b AS STRING) AS hour_bucket, cross_account, cross_vpc, account_pairs, vpc_pairs, admin, db FROM spark ORDER BY _section, hour_bucket",
+      "kpi_group": [
+        {
+          "id": "cross_account",
+          "label": "Cross-account flows",
+          "totalsCol": "cross_account",
+          "prevCol": "cross_account",
+          "sparkCol": "cross_account"
+        },
+        {
+          "id": "cross_vpc",
+          "label": "Cross-VPC flows",
+          "totalsCol": "cross_vpc",
+          "prevCol": "cross_vpc",
+          "sparkCol": "cross_vpc"
+        },
+        {
+          "id": "account_pairs",
+          "label": "Account pairs",
+          "totalsCol": "account_pairs",
+          "prevCol": "account_pairs",
+          "sparkCol": "account_pairs"
+        },
+        {
+          "id": "vpc_pairs",
+          "label": "VPC pairs",
+          "totalsCol": "vpc_pairs",
+          "prevCol": "vpc_pairs",
+          "sparkCol": "vpc_pairs"
+        },
+        {
+          "id": "admin",
+          "label": "Cross-account admin flows",
+          "totalsCol": "admin",
+          "prevCol": "admin",
+          "sparkCol": "admin"
+        },
+        {
+          "id": "db",
+          "label": "Cross-account database flows",
+          "totalsCol": "db",
+          "prevCol": "db",
+          "sparkCol": "db"
+        }
+      ]
+    },
+    "ew-trend": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT date_trunc('day', event_time) AS bucket, count(CASE WHEN traffic_scope = 'CROSS_ACCOUNT' THEN 1 END) AS cross_account, count(CASE WHEN traffic_scope = 'CROSS_VPC' THEN 1 END) AS cross_vpc FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND event_time >= :start_ts AND event_time < :end_ts GROUP BY bucket ORDER BY bucket",
+      "series": [
+        {
+          "key": "cross_account",
+          "label": "Cross-account"
+        },
+        {
+          "key": "cross_vpc",
+          "label": "Cross-VPC"
+        }
+      ]
+    },
+    "ew-services": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CAST(dst_port AS STRING) AS label, count(*) AS cnt FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') AND event_time >= :start_ts AND event_time < :end_ts GROUP BY dst_port ORDER BY cnt DESC LIMIT 10"
+    },
+    "ew-accounts": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_account_id, dst_account_id, count(*) AS flows, sum(bytes) AS bytes, count(DISTINCT dst_port) AS ports, count(CASE WHEN dst_port IN (22, 3389, 5985, 5986) THEN 1 END) AS admin_flows, count(CASE WHEN dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017) THEN 1 END) AS db_flows, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, min(event_time) AS first_seen, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope = 'CROSS_ACCOUNT' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_account_id, dst_account_id ORDER BY admin_flows DESC, db_flows DESC, flows DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "ew-matrix": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_account_id, dst_account_id, dst_port, src_vpc_id, dst_vpc_id, action, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope = 'CROSS_ACCOUNT' AND event_time >= :start_ts AND event_time < :end_ts ORDER BY src_account_id, dst_account_id LIMIT @page_size OFFSET @page_offset"
+    },
+    "ew-graph": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT 'acct:' || src_account_id AS source_id, src_account_id AS source_label, 'Account' AS source_type, 'acct:' || dst_account_id AS target_id, dst_account_id AS target_label, 'Account' AS target_type, max(CASE WHEN dst_port IN (22, 3389, 5985, 5986) THEN 1 ELSE 0 END) = 1 AS is_privileged, CASE WHEN max(CASE WHEN dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017) THEN 1 ELSE 0 END) = 1 THEN 'HIGH' ELSE '' END AS resource_criticality FROM network_security.ns_flows WHERE traffic_scope = 'CROSS_ACCOUNT' AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_account_id, dst_account_id LIMIT 500"
+    },
+    "ew-vpcs": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT src_vpc_id, dst_vpc_id, traffic_scope, count(*) AS flows, sum(bytes) AS bytes, count(DISTINCT dst_port) AS ports, count(CASE WHEN action = 'REJECT' THEN 1 END) AS rejected, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') AND event_time >= :start_ts AND event_time < :end_ts GROUP BY src_vpc_id, dst_vpc_id, traffic_scope ORDER BY flows DESC LIMIT @page_size OFFSET @page_offset"
+    },
+    "ew-admin-db": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT CASE WHEN dst_port IN (22, 3389, 5985, 5986) THEN 'Administrative' ELSE 'Database' END AS service_class, src_account_id, dst_account_id, src_ip, dst_ip, dst_port, count(*) AS flows, max(event_time) AS last_seen, count(*) OVER () AS _total_count FROM network_security.ns_flows WHERE 1 = 1 AND @filters AND traffic_scope IN ('CROSS_ACCOUNT', 'CROSS_VPC') AND (dst_port IN (22, 3389, 5985, 5986) OR dst_port IN (1433, 1521, 3306, 5432, 6379, 9200, 27017)) AND event_time >= :start_ts AND event_time < :end_ts GROUP BY service_class, src_account_id, dst_account_id, src_ip, dst_ip, dst_port ORDER BY flows DESC LIMIT @page_size OFFSET @page_offset"
+    }
+  }
+}

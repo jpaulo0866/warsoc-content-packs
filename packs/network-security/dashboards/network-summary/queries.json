@@ -1,0 +1,188 @@
+{
+  "dash_id": "network-summary",
+  "widgets": {
+    "stat-dns": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_dns_logs.dns_logs WHERE log_ts >= :prev_start_ts AND log_ts < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_ts) AS bucket, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-proxy": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_proxy_logs.proxy_logs WHERE log_date >= :prev_start_ts AND log_date < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_date) AS bucket, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-vnet": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :prev_start_ts AND log_time < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_flow = 'Inbound' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "stat-waf": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "current_sql": "SELECT count(*) FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters",
+      "previous_sql": "SELECT count(*) FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :prev_start_ts AND time_stamp < :prev_end_ts AND @filters",
+      "sparkline_sql": "SELECT date_trunc('hour', time_stamp) AS bucket, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY bucket ORDER BY bucket"
+    },
+    "ring-vnet-direction": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT ft_flow, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY ft_flow ORDER BY cnt DESC"
+    },
+    "ring-dns-types": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT record_type, count(*) AS cnt FROM azure_dns_logs.dns_logs WHERE log_ts >= :start_ts AND log_ts < :end_ts AND @filters GROUP BY record_type ORDER BY cnt DESC LIMIT 10"
+    },
+    "ring-proxy-actions": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT action, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts AND @filters GROUP BY action ORDER BY cnt DESC"
+    },
+    "ring-waf-actions": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT action, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts AND @filters GROUP BY action ORDER BY cnt DESC"
+    },
+    "trend-security-blocks": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "series": [
+        {
+          "key": "vnet_denied",
+          "label": "NSG Denied"
+        },
+        {
+          "key": "proxy_blocked",
+          "label": "Proxy Blocked"
+        },
+        {
+          "key": "waf_blocked",
+          "label": "WAF Blocked"
+        }
+      ],
+      "sql": "WITH buckets AS (SELECT date_trunc('hour', log_time) AS bucket FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts UNION SELECT date_trunc('hour', log_date) FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts UNION SELECT date_trunc('hour', time_stamp) FROM azure_waf_logs.azure_waf_logs WHERE time_stamp >= :start_ts AND time_stamp < :end_ts), vnet AS (SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket), proxy AS (SELECT date_trunc('hour', log_date) AS bucket, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND log_date >= :start_ts AND log_date < :end_ts GROUP BY bucket), waf AS (SELECT date_trunc('hour', time_stamp) AS bucket, count(*) AS cnt FROM azure_waf_logs.azure_waf_logs WHERE action = 'Blocked' AND time_stamp >= :start_ts AND time_stamp < :end_ts GROUP BY bucket) SELECT b.bucket, coalesce(v.cnt, 0) AS vnet_denied, coalesce(p.cnt, 0) AS proxy_blocked, coalesce(w.cnt, 0) AS waf_blocked FROM (SELECT DISTINCT bucket FROM buckets) AS b LEFT JOIN vnet AS v ON b.bucket = v.bucket LEFT JOIN proxy AS p ON b.bucket = p.bucket LEFT JOIN waf AS w ON b.bucket = w.bucket ORDER BY b.bucket",
+      "sql_variants": {
+        "no_waf": {
+          "sql": "WITH buckets AS (SELECT date_trunc('hour', log_time) AS bucket FROM azure_vnet_flow_logs.vnet_flow_logs WHERE log_time >= :start_ts AND log_time < :end_ts UNION SELECT date_trunc('hour', log_date) FROM azure_proxy_logs.proxy_logs WHERE log_date >= :start_ts AND log_date < :end_ts), vnet AS (SELECT date_trunc('hour', log_time) AS bucket, count(*) AS cnt FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND log_time >= :start_ts AND log_time < :end_ts AND @filters GROUP BY bucket), proxy AS (SELECT date_trunc('hour', log_date) AS bucket, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND log_date >= :start_ts AND log_date < :end_ts GROUP BY bucket) SELECT b.bucket, coalesce(v.cnt, 0) AS vnet_denied, coalesce(p.cnt, 0) AS proxy_blocked FROM (SELECT DISTINCT bucket FROM buckets) AS b LEFT JOIN vnet AS v ON b.bucket = v.bucket LEFT JOIN proxy AS p ON b.bucket = p.bucket ORDER BY b.bucket",
+          "series": [
+            {
+              "key": "vnet_denied",
+              "label": "NSG Denied"
+            },
+            {
+              "key": "proxy_blocked",
+              "label": "Proxy Blocked"
+            }
+          ]
+        }
+      }
+    },
+    "rank-threats": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "tabs": [
+        {
+          "key": "source_ip",
+          "label": "Source IPs",
+          "panels": [
+            {
+              "title": "All Events",
+              "sql": "SELECT src_ip AS label, count(*) AS cnt FROM (SELECT src_ip, region FROM azure_dns_logs.dns_logs WHERE src_ip IS NOT NULL AND src_ip <> '' AND log_ts >= :start_ts AND log_ts < :end_ts UNION ALL SELECT src_ip, region FROM azure_proxy_logs.proxy_logs WHERE src_ip IS NOT NULL AND src_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_src_ip AS src_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts UNION ALL SELECT client_ip AS src_ip, region FROM azure_waf_logs.azure_waf_logs WHERE client_ip IS NOT NULL AND client_ip <> '' AND time_stamp >= :start_ts AND time_stamp < :end_ts) WHERE 1 = 1 AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Blocked Events",
+              "sql": "SELECT src_ip AS label, count(*) AS cnt FROM (SELECT ft_src_ip AS src_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts UNION ALL SELECT src_ip, region FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND src_ip IS NOT NULL AND src_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT client_ip AS src_ip, region FROM azure_waf_logs.azure_waf_logs WHERE action = 'Blocked' AND client_ip IS NOT NULL AND client_ip <> '' AND time_stamp >= :start_ts AND time_stamp < :end_ts) WHERE 1 = 1 AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "dest_ip",
+          "label": "Dest IPs",
+          "panels": [
+            {
+              "title": "All Events",
+              "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM (SELECT dest_ip, region FROM azure_proxy_logs.proxy_logs WHERE dest_ip IS NOT NULL AND dest_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_dest_ip AS dest_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts) WHERE 1 = 1 AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Blocked Events",
+              "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM (SELECT dest_ip, region FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND dest_ip IS NOT NULL AND dest_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_dest_ip AS dest_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts) WHERE 1 = 1 AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        },
+        {
+          "key": "domain",
+          "label": "Domains",
+          "panels": [
+            {
+              "title": "All Events",
+              "sql": "SELECT domain AS label, count(*) AS cnt FROM (SELECT url_domain AS domain, region FROM azure_dns_logs.dns_logs WHERE url_domain IS NOT NULL AND url_domain <> '' AND log_ts >= :start_ts AND log_ts < :end_ts UNION ALL SELECT url_domain AS domain, region FROM azure_proxy_logs.proxy_logs WHERE url_domain IS NOT NULL AND url_domain <> '' AND log_date >= :start_ts AND log_date < :end_ts) WHERE 1 = 1 AND @filters GROUP BY domain ORDER BY cnt DESC LIMIT 10"
+            },
+            {
+              "title": "Blocked Events",
+              "sql": "SELECT url_domain AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND url_domain IS NOT NULL AND url_domain <> '' AND log_date >= :start_ts AND log_date < :end_ts AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+            }
+          ]
+        }
+      ],
+      "sql_variants": {
+        "no_waf": {
+          "tabs": [
+            {
+              "key": "source_ip",
+              "label": "Source IPs",
+              "panels": [
+                {
+                  "title": "All Events",
+                  "sql": "SELECT src_ip AS label, count(*) AS cnt FROM (SELECT src_ip, region FROM azure_dns_logs.dns_logs WHERE src_ip IS NOT NULL AND src_ip <> '' AND log_ts >= :start_ts AND log_ts < :end_ts UNION ALL SELECT src_ip, region FROM azure_proxy_logs.proxy_logs WHERE src_ip IS NOT NULL AND src_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_src_ip AS src_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts) WHERE 1 = 1 AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+                },
+                {
+                  "title": "Blocked Events",
+                  "sql": "SELECT src_ip AS label, count(*) AS cnt FROM (SELECT ft_src_ip AS src_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts UNION ALL SELECT src_ip, region FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND src_ip IS NOT NULL AND src_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts) WHERE 1 = 1 AND @filters GROUP BY src_ip ORDER BY cnt DESC LIMIT 10"
+                }
+              ]
+            },
+            {
+              "key": "dest_ip",
+              "label": "Dest IPs",
+              "panels": [
+                {
+                  "title": "All Events",
+                  "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM (SELECT dest_ip, region FROM azure_proxy_logs.proxy_logs WHERE dest_ip IS NOT NULL AND dest_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_dest_ip AS dest_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts) WHERE 1 = 1 AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+                },
+                {
+                  "title": "Blocked Events",
+                  "sql": "SELECT dest_ip AS label, count(*) AS cnt FROM (SELECT dest_ip, region FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND dest_ip IS NOT NULL AND dest_ip <> '' AND log_date >= :start_ts AND log_date < :end_ts UNION ALL SELECT ft_dest_ip AS dest_ip, region FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_dest_ip IS NOT NULL AND ft_dest_ip <> '' AND log_time >= :start_ts AND log_time < :end_ts) WHERE 1 = 1 AND @filters GROUP BY dest_ip ORDER BY cnt DESC LIMIT 10"
+                }
+              ]
+            },
+            {
+              "key": "domain",
+              "label": "Domains",
+              "panels": [
+                {
+                  "title": "All Events",
+                  "sql": "SELECT domain AS label, count(*) AS cnt FROM (SELECT url_domain AS domain, region FROM azure_dns_logs.dns_logs WHERE url_domain IS NOT NULL AND url_domain <> '' AND log_ts >= :start_ts AND log_ts < :end_ts UNION ALL SELECT url_domain AS domain, region FROM azure_proxy_logs.proxy_logs WHERE url_domain IS NOT NULL AND url_domain <> '' AND log_date >= :start_ts AND log_date < :end_ts) WHERE 1 = 1 AND @filters GROUP BY domain ORDER BY cnt DESC LIMIT 10"
+                },
+                {
+                  "title": "Blocked Events",
+                  "sql": "SELECT url_domain AS label, count(*) AS cnt FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND url_domain IS NOT NULL AND url_domain <> '' AND log_date >= :start_ts AND log_date < :end_ts AND @filters GROUP BY url_domain ORDER BY cnt DESC LIMIT 10"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "map-threat": {
+      "dialect": "warsql/1",
+      "source": "dynamic",
+      "sql": "SELECT lat, lon, ip, city, country_code, sum(blocked_count) AS blocked_count FROM (SELECT ft_src_ip_latitude AS lat, ft_src_ip_longitude AS lon, ft_src_ip AS ip, ft_src_ip_city AS city, ft_src_ip_country_code AS country_code, count(*) AS blocked_count FROM azure_vnet_flow_logs.vnet_flow_logs WHERE ft_decision = 'Denied' AND ft_src_ip IS NOT NULL AND ft_src_ip <> '' AND ft_src_ip_latitude IS NOT NULL AND ft_src_ip_longitude IS NOT NULL AND log_time >= :start_ts AND log_time < :end_ts GROUP BY ft_src_ip_latitude, ft_src_ip_longitude, ft_src_ip, ft_src_ip_city, ft_src_ip_country_code UNION ALL SELECT src_ip_latitude AS lat, src_ip_longitude AS lon, src_ip AS ip, src_ip_city AS city, src_ip_country_code AS country_code, count(*) AS blocked_count FROM azure_proxy_logs.proxy_logs WHERE action = 'blocked' AND src_ip IS NOT NULL AND src_ip <> '' AND src_ip_latitude IS NOT NULL AND src_ip_longitude IS NOT NULL AND log_date >= :start_ts AND log_date < :end_ts GROUP BY src_ip_latitude, src_ip_longitude, src_ip, src_ip_city, src_ip_country_code) WHERE 1 = 1 AND @filters GROUP BY lat, lon, ip, city, country_code ORDER BY blocked_count DESC LIMIT 500"
+    }
+  }
+}

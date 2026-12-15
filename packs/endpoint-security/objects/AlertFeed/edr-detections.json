@@ -1,0 +1,22 @@
+{
+  "kind": "AlertFeed",
+  "id": "edr-detections",
+  "name": "Endpoint detections",
+  "spec": {
+    "name": "Endpoint detections",
+    "domain": "endpoint-security",
+    "domainLabel": "Endpoint Security",
+    "integration": "edr-microsoft-defender-for-endpoint",
+    "plans": [
+      "aws-host-quarantine",
+      "network-c2-block"
+    ],
+    "simulationEntry": "asset",
+    "sql": "SELECT d.detection_id AS alert_id, d.title, d.severity, d.category AS rule_id, coalesce(d.primary_mitre_technique, m.technique_id) AS mitre, 'host' AS entity_type, d.endpoint_id AS entity_value, d.endpoint_id AS asset, CAST(NULL AS STRING) AS source_ip, d.event_time AS first_seen, d.event_time AS last_seen, CAST(d.confidence AS DOUBLE) / 100.0 AS confidence, d.status AS source_status, d.description FROM warsoc_endpoint_security.edr_detections AS d LEFT JOIN warsoc_endpoint_security.edr_mitre_mapping AS m ON m.detection_id = d.detection_id AND m.is_primary",
+    "description": "Endpoint detections from every EDR source, normalized to the vendor-neutral edr_* contract with their primary ATT&CK technique.",
+    "dashboards": [
+      "endpoint-security-detection-operations",
+      "endpoint-security-*"
+    ]
+  }
+}

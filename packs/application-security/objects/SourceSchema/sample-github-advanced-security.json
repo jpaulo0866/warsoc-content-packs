@@ -1,0 +1,74 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-github-advanced-security",
+  "name": "GitHub code scanning alerts",
+  "spec": {
+    "title": "GitHub code scanning alerts (sample-based)",
+    "vendor": "GitHub",
+    "description": "Fields seen in WarSOC's synthetic GitHub sample: the objects of its code_scanning_alerts array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "appsec-github-advanced-security",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "code_scanning_alerts",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "most_recent_instance_location_start_line",
+          "type": "bigint",
+          "path": "most_recent_instance.location.start_line"
+        },
+        {
+          "name": "most_recent_instance_location_path",
+          "type": "string",
+          "path": "most_recent_instance.location.path"
+        },
+        {
+          "name": "rule_security_severity_level",
+          "type": "string",
+          "path": "rule.security_severity_level"
+        },
+        {
+          "name": "rule_id",
+          "type": "string",
+          "path": "rule.id"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "path": "state"
+        },
+        {
+          "name": "number",
+          "type": "bigint",
+          "path": "number"
+        }
+      ]
+    },
+    "example": "{\"most_recent_instance\": {\"location\": {\"start_line\": 42, \"path\": \"src/db/query.ts\"}}, \"rule\": {\"security_severity_level\": \"high\", \"id\": \"js/sql-injection\"}, \"state\": \"open\", \"number\": 11}",
+    "mappings": [
+      {
+        "table": "warsoc_appsec.appsec_finding",
+        "assignments": [
+          {
+            "column": "source_finding_id",
+            "expr": "to_string(number)"
+          },
+          {
+            "column": "severity",
+            "expr": "rule_security_severity_level"
+          },
+          {
+            "column": "status",
+            "expr": "state"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      }
+    ]
+  }
+}

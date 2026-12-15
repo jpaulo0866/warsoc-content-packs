@@ -1,0 +1,4189 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "views-iam-2",
+  "name": "Dataset views: iam (2 of 4)",
+  "spec": {
+    "title": "Dataset views: iam (2 of 4)",
+    "description": "Derives 10 views of the WarSOC sample dataset schema iam (iam.iam_compliance_by_control, iam.iam_compliance_by_scope, iam.iam_compliance_overview, iam.iam_compliance_trends, \u2026) from the dataset tables the \"Dataset:\" pipelines publish. Each run recomputes every view. It runs daily at 03:30 UTC (ADR-0173).",
+    "sourceTypes": [],
+    "suggest": false,
+    "pipeline": {
+      "id": "views-iam-2",
+      "name": "Dataset views: iam (2 of 4)",
+      "nodes": [
+        {
+          "id": "iam_compliance_by_control-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "r__control_result_id",
+                "expr": "control_result_id"
+              },
+              {
+                "name": "r__control_id",
+                "expr": "control_id"
+              },
+              {
+                "name": "r__evaluation_date",
+                "expr": "evaluation_date"
+              },
+              {
+                "name": "r__scope_type",
+                "expr": "scope_type"
+              },
+              {
+                "name": "r__scope_id",
+                "expr": "scope_id"
+              },
+              {
+                "name": "r__scope_name",
+                "expr": "scope_name"
+              },
+              {
+                "name": "r__population_count",
+                "expr": "population_count"
+              },
+              {
+                "name": "r__compliant_count",
+                "expr": "compliant_count"
+              },
+              {
+                "name": "r__noncompliant_count",
+                "expr": "noncompliant_count"
+              },
+              {
+                "name": "r__unknown_count",
+                "expr": "unknown_count"
+              },
+              {
+                "name": "r__compliance_percentage",
+                "expr": "compliance_percentage"
+              },
+              {
+                "name": "r__result",
+                "expr": "result"
+              },
+              {
+                "name": "r__evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "name": "r__exception_count",
+                "expr": "exception_count"
+              },
+              {
+                "name": "r__evaluated_at",
+                "expr": "evaluated_at"
+              },
+              {
+                "name": "r__control_version",
+                "expr": "control_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_control-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_catalog"
+          },
+          "position": {
+            "x": 0,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "c__control_id",
+                "expr": "control_id"
+              },
+              {
+                "name": "c__control_name",
+                "expr": "control_name"
+              },
+              {
+                "name": "c__control_category",
+                "expr": "control_category"
+              },
+              {
+                "name": "c__control_description",
+                "expr": "control_description"
+              },
+              {
+                "name": "c__control_objective",
+                "expr": "control_objective"
+              },
+              {
+                "name": "c__evaluation_method",
+                "expr": "evaluation_method"
+              },
+              {
+                "name": "c__evaluation_frequency",
+                "expr": "evaluation_frequency"
+              },
+              {
+                "name": "c__severity_on_failure",
+                "expr": "severity_on_failure"
+              },
+              {
+                "name": "c__control_owner",
+                "expr": "control_owner"
+              },
+              {
+                "name": "c__enabled",
+                "expr": "enabled"
+              },
+              {
+                "name": "c__control_version",
+                "expr": "control_version"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_control-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-join-1",
+          "type": "join",
+          "config": {
+            "kind": "inner",
+            "on": [
+              {
+                "left": "r__control_id",
+                "right": "c__control_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_control-prefix-1",
+            "iam_compliance_by_control-prefix-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "control_id",
+                "expr": "r__control_id"
+              },
+              {
+                "name": "control_name",
+                "expr": "c__control_name"
+              },
+              {
+                "name": "control_category",
+                "expr": "c__control_category"
+              },
+              {
+                "name": "result",
+                "expr": "r__result"
+              },
+              {
+                "name": "compliance_percentage",
+                "expr": "r__compliance_percentage"
+              },
+              {
+                "name": "coverage_percentage",
+                "expr": "((((100.0 * ((r__population_count - r__unknown_count)))) / nullif(r__population_count, 0)))"
+              },
+              {
+                "name": "failed_objects",
+                "expr": "r__noncompliant_count"
+              },
+              {
+                "name": "unknown_objects",
+                "expr": "r__unknown_count"
+              },
+              {
+                "name": "evidence_count",
+                "expr": "r__evidence_count"
+              },
+              {
+                "name": "evidence_freshness",
+                "expr": "if((((r__evaluated_at < (date_add(now(), -30, \"day\"))))), (\"stale\"), \"current\")"
+              },
+              {
+                "name": "control_owner",
+                "expr": "c__control_owner"
+              },
+              {
+                "name": "evaluated_at",
+                "expr": "r__evaluated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_control-join-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_compliance_by_control",
+            "assignments": [
+              {
+                "column": "control_id",
+                "expr": "control_id"
+              },
+              {
+                "column": "control_name",
+                "expr": "control_name"
+              },
+              {
+                "column": "control_category",
+                "expr": "control_category"
+              },
+              {
+                "column": "result",
+                "expr": "result"
+              },
+              {
+                "column": "compliance_percentage",
+                "expr": "compliance_percentage"
+              },
+              {
+                "column": "coverage_percentage",
+                "expr": "coverage_percentage"
+              },
+              {
+                "column": "failed_objects",
+                "expr": "failed_objects"
+              },
+              {
+                "column": "unknown_objects",
+                "expr": "unknown_objects"
+              },
+              {
+                "column": "evidence_count",
+                "expr": "evidence_count"
+              },
+              {
+                "column": "evidence_freshness",
+                "expr": "evidence_freshness"
+              },
+              {
+                "column": "control_owner",
+                "expr": "control_owner"
+              },
+              {
+                "column": "evaluated_at",
+                "expr": "evaluated_at"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_control-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_control-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_compliance_by_control-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_compliance_by_control"
+          },
+          "position": {
+            "x": 1600,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "compliance_percentage"
+              },
+              {
+                "name": "arg1",
+                "expr": "((((100.0 * ((population_count - unknown_count)))) / nullif(population_count, 0)))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((result == \"failed\"))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_scope-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "avg",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_scope-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "\"Global\""
+              },
+              {
+                "name": "environment",
+                "expr": "\"Organization\""
+              },
+              {
+                "name": "compliance_percentage",
+                "expr": "agg0"
+              },
+              {
+                "name": "coverage_percentage",
+                "expr": "agg1"
+              },
+              {
+                "name": "failed_controls",
+                "expr": "agg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_scope-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_compliance_by_scope",
+            "assignments": [
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "environment",
+                "expr": "environment"
+              },
+              {
+                "column": "compliance_percentage",
+                "expr": "compliance_percentage"
+              },
+              {
+                "column": "coverage_percentage",
+                "expr": "coverage_percentage"
+              },
+              {
+                "column": "failed_controls",
+                "expr": "failed_controls"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_by_scope-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_by_scope-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_compliance_by_scope-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_compliance_by_scope"
+          },
+          "position": {
+            "x": 1600,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_overview-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_overview-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_catalog"
+          },
+          "position": {
+            "x": 0,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_compliance_overview-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((severity_on_failure == \"critical\"))"
+          },
+          "inputs": [
+            "iam_compliance_overview-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_overview-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "control_id",
+                "expr": "control_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_overview-members-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "control_id"
+            ],
+            "aggregates": [
+              {
+                "name": "member_rows",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-select-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_overview-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "m5__control_id",
+                "expr": "control_id"
+              },
+              {
+                "name": "m5__member_rows",
+                "expr": "member_rows"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-members-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_overview-member-1",
+          "type": "join",
+          "config": {
+            "kind": "left",
+            "on": [
+              {
+                "left": "control_id",
+                "right": "m5__control_id"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-table-1",
+            "iam_compliance_overview-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_compliance_overview-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_compliance_overview-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\"))"
+          },
+          "inputs": [
+            "iam_compliance_overview-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_compliance_overview-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_overview-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_overview-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_overview-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_compliance_overview-member-1",
+            "iam_compliance_overview-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_compliance_overview-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_compliance_overview-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_compliance_overview-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_compliance_overview-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_compliance_overview-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_compliance_overview-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_compliance_overview-scalar-1",
+            "iam_compliance_overview-prefix-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sq1__col0",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "cond1",
+                "expr": "((result == \"passed\"))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((result == \"partial\"))"
+              },
+              {
+                "name": "cond3",
+                "expr": "((result == \"failed\"))"
+              },
+              {
+                "name": "cond4",
+                "expr": "((result == \"not assessed\"))"
+              },
+              {
+                "name": "arg5",
+                "expr": "compliance_percentage"
+              },
+              {
+                "name": "arg6",
+                "expr": "((((100.0 * ((population_count - unknown_count)))) / nullif(population_count, 0)))"
+              },
+              {
+                "name": "cond7",
+                "expr": "((((result == \"failed\")) and ((m5__member_rows is not null))))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-scalar-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0",
+              "sq1__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              },
+              {
+                "name": "agg5",
+                "fn": "avg",
+                "field": "arg5"
+              },
+              {
+                "name": "agg6",
+                "fn": "avg",
+                "field": "arg6"
+              },
+              {
+                "name": "agg7",
+                "fn": "count",
+                "where": "cond7"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-pre-1"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "controls_evaluated",
+                "expr": "agg0"
+              },
+              {
+                "name": "controls_passed",
+                "expr": "agg1"
+              },
+              {
+                "name": "controls_partially_compliant",
+                "expr": "agg2"
+              },
+              {
+                "name": "controls_failed",
+                "expr": "agg3"
+              },
+              {
+                "name": "controls_not_assessed",
+                "expr": "agg4"
+              },
+              {
+                "name": "overall_compliance_percentage",
+                "expr": "agg5"
+              },
+              {
+                "name": "overall_coverage_percentage",
+                "expr": "agg6"
+              },
+              {
+                "name": "critical_control_failures",
+                "expr": "agg7"
+              },
+              {
+                "name": "open_compliance_findings",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "approved_exceptions",
+                "expr": "sq1__col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-aggregate-3"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_compliance_overview",
+            "assignments": [
+              {
+                "column": "controls_evaluated",
+                "expr": "controls_evaluated"
+              },
+              {
+                "column": "controls_passed",
+                "expr": "controls_passed"
+              },
+              {
+                "column": "controls_partially_compliant",
+                "expr": "controls_partially_compliant"
+              },
+              {
+                "column": "controls_failed",
+                "expr": "controls_failed"
+              },
+              {
+                "column": "controls_not_assessed",
+                "expr": "controls_not_assessed"
+              },
+              {
+                "column": "overall_compliance_percentage",
+                "expr": "overall_compliance_percentage"
+              },
+              {
+                "column": "overall_coverage_percentage",
+                "expr": "overall_coverage_percentage"
+              },
+              {
+                "column": "critical_control_failures",
+                "expr": "critical_control_failures"
+              },
+              {
+                "column": "open_compliance_findings",
+                "expr": "open_compliance_findings"
+              },
+              {
+                "column": "approved_exceptions",
+                "expr": "approved_exceptions"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_overview-select-4"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_overview-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_compliance_overview-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_compliance_overview"
+          },
+          "position": {
+            "x": 3840,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_compliance_trends-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_compliance_trends-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_compliance_trends-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_compliance_trends-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_compliance_trends-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_compliance_trends-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_compliance_trends-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_compliance_trends-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_compliance_trends-table-1",
+            "iam_compliance_trends-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_compliance_trends-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "arg0",
+                "expr": "compliance_percentage"
+              },
+              {
+                "name": "arg1",
+                "expr": "((((100.0 * ((population_count - unknown_count)))) / nullif(population_count, 0)))"
+              },
+              {
+                "name": "cond2",
+                "expr": "((result == \"passed\"))"
+              },
+              {
+                "name": "cond3",
+                "expr": "((result == \"failed\"))"
+              },
+              {
+                "name": "cond4",
+                "expr": "((((result == \"failed\")) and ((control_id in (\"CTRL-IAM-001\", \"CTRL-IAM-002\", \"CTRL-IAM-005\", \"CTRL-IAM-011\")))))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-scalar-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_trends-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "avg",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count",
+                "where": "cond2"
+              },
+              {
+                "name": "agg3",
+                "fn": "count",
+                "where": "cond3"
+              },
+              {
+                "name": "agg4",
+                "fn": "count",
+                "where": "cond4"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-pre-1"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_trends-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "evaluation_date",
+                "expr": "to_date(now())"
+              },
+              {
+                "name": "compliance_percentage",
+                "expr": "agg0"
+              },
+              {
+                "name": "coverage_percentage",
+                "expr": "agg1"
+              },
+              {
+                "name": "controls_passed",
+                "expr": "agg2"
+              },
+              {
+                "name": "failed_controls",
+                "expr": "agg3"
+              },
+              {
+                "name": "critical_failures",
+                "expr": "agg4"
+              },
+              {
+                "name": "exceptions",
+                "expr": "sq0__col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-aggregate-2"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_trends-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_compliance_trends",
+            "assignments": [
+              {
+                "column": "evaluation_date",
+                "expr": "evaluation_date"
+              },
+              {
+                "column": "compliance_percentage",
+                "expr": "compliance_percentage"
+              },
+              {
+                "column": "coverage_percentage",
+                "expr": "coverage_percentage"
+              },
+              {
+                "column": "controls_passed",
+                "expr": "controls_passed"
+              },
+              {
+                "column": "failed_controls",
+                "expr": "failed_controls"
+              },
+              {
+                "column": "critical_failures",
+                "expr": "critical_failures"
+              },
+              {
+                "column": "exceptions",
+                "expr": "exceptions"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_compliance_trends-select-2"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_compliance_trends-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_compliance_trends-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_compliance_trends"
+          },
+          "position": {
+            "x": 3200,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_data_quality_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_ingestion_runs"
+          },
+          "position": {
+            "x": 0,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_data_health_overview-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((completed_at < (date_add(now(), -24, \"hour\"))))"
+          },
+          "inputs": [
+            "iam_data_health_overview-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_data_health_overview-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_data_health_overview-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_data_health_overview-table-1",
+            "iam_data_health_overview-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_ingestion_runs"
+          },
+          "position": {
+            "x": 0,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_data_health_overview-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "records_rejected"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "sum",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_data_health_overview-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_data_health_overview-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_data_health_overview-scalar-1",
+            "iam_data_health_overview-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_correlation_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_data_health_overview-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((correlation_status == \"unmatched\"))"
+          },
+          "inputs": [
+            "iam_data_health_overview-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_data_health_overview-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq2__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_data_health_overview-scalar-3",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_data_health_overview-scalar-2",
+            "iam_data_health_overview-prefix-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_correlation_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_data_health_overview-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((correlation_status == \"ambiguous\"))"
+          },
+          "inputs": [
+            "iam_data_health_overview-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_data_health_overview-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq3__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_data_health_overview-scalar-4",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_data_health_overview-scalar-3",
+            "iam_data_health_overview-prefix-4"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_data_health_overview-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_processing_jobs"
+          },
+          "position": {
+            "x": 0,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_data_health_overview-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"failed\"))"
+          },
+          "inputs": [
+            "iam_data_health_overview-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-5"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_data_health_overview-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq4__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-5"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_data_health_overview-scalar-5",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_data_health_overview-scalar-4",
+            "iam_data_health_overview-prefix-5"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_data_health_overview-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sq1__col0",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "sq2__col0",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "sq3__col0",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "sq4__col0",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "arg0",
+                "expr": "source_system"
+              },
+              {
+                "name": "arg1",
+                "expr": "source_system"
+              },
+              {
+                "name": "cond1",
+                "expr": "((status == \"successful\"))"
+              },
+              {
+                "name": "arg2",
+                "expr": "quality_percentage"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-scalar-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_data_health_overview-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0",
+              "sq1__col0",
+              "sq2__col0",
+              "sq3__col0",
+              "sq4__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count_distinct",
+                "field": "arg0"
+              },
+              {
+                "name": "agg1",
+                "fn": "count_distinct",
+                "field": "arg1",
+                "where": "cond1"
+              },
+              {
+                "name": "agg2",
+                "fn": "avg",
+                "field": "arg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-pre-2"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_data_health_overview-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "connected_sources",
+                "expr": "agg0"
+              },
+              {
+                "name": "healthy_sources",
+                "expr": "agg1"
+              },
+              {
+                "name": "stale_datasets",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "rejected_records",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "unmatched_accounts",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "ambiguous_identities",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "failed_processing_jobs",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "overall_quality_score",
+                "expr": "agg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-aggregate-6"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_data_health_overview-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_data_health_overview",
+            "assignments": [
+              {
+                "column": "connected_sources",
+                "expr": "connected_sources"
+              },
+              {
+                "column": "healthy_sources",
+                "expr": "healthy_sources"
+              },
+              {
+                "column": "stale_datasets",
+                "expr": "stale_datasets"
+              },
+              {
+                "column": "rejected_records",
+                "expr": "rejected_records"
+              },
+              {
+                "column": "unmatched_accounts",
+                "expr": "unmatched_accounts"
+              },
+              {
+                "column": "ambiguous_identities",
+                "expr": "ambiguous_identities"
+              },
+              {
+                "column": "failed_processing_jobs",
+                "expr": "failed_processing_jobs"
+              },
+              {
+                "column": "overall_quality_score",
+                "expr": "overall_quality_score"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_health_overview-select-6"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_data_health_overview-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_data_health_overview-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_data_health_overview"
+          },
+          "position": {
+            "x": 4480,
+            "y": 0
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_data_quality_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((status in (\"warning\", \"failed\")))"
+          },
+          "inputs": [
+            "iam_data_issue_queue-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "severity",
+                "expr": "severity"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "name": "rule_id",
+                "expr": "quality_dimension"
+              },
+              {
+                "name": "affected_records",
+                "expr": "records_failed"
+              },
+              {
+                "name": "last_detected",
+                "expr": "evaluated_at"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Investigate source quality and reconcile canonical records\""
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_issue_queue-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_correlation_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((correlation_status in (\"unmatched\", \"ambiguous\")))"
+          },
+          "inputs": [
+            "iam_data_issue_queue-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_issue_queue-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_issue_queue-pre-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "severity",
+                "expr": "\"high\""
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "dataset_name",
+                "expr": "\"correlation\""
+              },
+              {
+                "name": "rule_id",
+                "expr": "\"CORRELATION_UNRESOLVED\""
+              },
+              {
+                "name": "affected_records",
+                "expr": "agg0"
+              },
+              {
+                "name": "last_detected",
+                "expr": "now()"
+              },
+              {
+                "name": "status",
+                "expr": "\"open\""
+              },
+              {
+                "name": "recommended_action",
+                "expr": "\"Resolve unmatched or ambiguous records\""
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_issue_queue-aggregate-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1210
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-union-1",
+          "type": "union",
+          "config": {},
+          "inputs": [
+            "iam_data_issue_queue-select-1",
+            "iam_data_issue_queue-select-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_data_issue_queue",
+            "assignments": [
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "dataset_name",
+                "expr": "dataset_name"
+              },
+              {
+                "column": "rule_id",
+                "expr": "rule_id"
+              },
+              {
+                "column": "affected_records",
+                "expr": "affected_records"
+              },
+              {
+                "column": "last_detected",
+                "expr": "last_detected"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "recommended_action",
+                "expr": "recommended_action"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_data_issue_queue-union-1"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_data_issue_queue-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_data_issue_queue-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_data_issue_queue"
+          },
+          "position": {
+            "x": 2240,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_exception_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_exceptions"
+          },
+          "position": {
+            "x": 0,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_exception_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "name": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_exception_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_exception_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "exception_type",
+              "approval_status",
+              "status"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_exception_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_exception_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "name": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "exception_count",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_exception_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_exception_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_exception_summary",
+            "assignments": [
+              {
+                "column": "exception_type",
+                "expr": "exception_type"
+              },
+              {
+                "column": "approval_status",
+                "expr": "approval_status"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "exception_count",
+                "expr": "exception_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_exception_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1320
+          }
+        },
+        {
+          "id": "iam_exception_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_exception_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_exception_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 660
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_executive_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "overall_risk_score"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1430
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_identity_risk"
+          },
+          "position": {
+            "x": 0,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_executive_summary-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((risk_level == \"critical\"))"
+          },
+          "inputs": [
+            "iam_executive_summary-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1540
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-prefix-1",
+            "iam_executive_summary-prefix-2"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 770
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_executive_summary-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((lower(severity) == \"critical\")) and ((status == \"open\"))"
+          },
+          "inputs": [
+            "iam_executive_summary-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq2__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1650
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-1",
+            "iam_executive_summary-prefix-3"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_attack_paths"
+          },
+          "position": {
+            "x": 0,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_executive_summary-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((path_risk_score >= 80))"
+          },
+          "inputs": [
+            "iam_executive_summary-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq3__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1760
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-3",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-2",
+            "iam_executive_summary-prefix-4"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_privileged_accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_executive_summary-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "(managed_by_pam)"
+          },
+          "inputs": [
+            "iam_executive_summary-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-5"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq4__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-5"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1870
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-4",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-3",
+            "iam_executive_summary-prefix-5"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "iam.pam_privileged_accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-6"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq5__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-6"
+          ],
+          "position": {
+            "x": 960,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-5",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-4",
+            "iam_executive_summary-prefix-6"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-7",
+          "type": "source.table",
+          "config": {
+            "table": "iam.accounts"
+          },
+          "position": {
+            "x": 0,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_executive_summary-filter-5",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"active\"))"
+          },
+          "inputs": [
+            "iam_executive_summary-table-7"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_executive_summary-pre-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "if((mfa_registered), (100), 0)"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-filter-5"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-7",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-pre-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-7",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-7"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 1980
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-7",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq6__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-7"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 880
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-6",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-5",
+            "iam_executive_summary-prefix-7"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_executive_summary-table-8",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_control_results"
+          },
+          "position": {
+            "x": 0,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_executive_summary-pre-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "arg0",
+                "expr": "compliance_percentage"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-table-8"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_executive_summary-aggregate-8",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "avg",
+                "field": "arg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-pre-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-8",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-aggregate-8"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_executive_summary-prefix-8",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq7__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-8"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2090
+          }
+        },
+        {
+          "id": "iam_executive_summary-scalar-7",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-6",
+            "iam_executive_summary-prefix-8"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_executive_summary-select-9",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "overall_iam_risk",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "critical_risk_identities",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "critical_iam_findings",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "critical_attack_paths",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "pam_coverage",
+                "expr": "((((sq4__col0 / nullif(sq5__col0, 0))) * 100))"
+              },
+              {
+                "name": "mfa_compliance",
+                "expr": "sq6__col0"
+              },
+              {
+                "name": "overall_control_compliance",
+                "expr": "sq7__col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-scalar-7"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_executive_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_executive_summary",
+            "assignments": [
+              {
+                "column": "overall_iam_risk",
+                "expr": "overall_iam_risk"
+              },
+              {
+                "column": "critical_risk_identities",
+                "expr": "critical_risk_identities"
+              },
+              {
+                "column": "critical_iam_findings",
+                "expr": "critical_iam_findings"
+              },
+              {
+                "column": "critical_attack_paths",
+                "expr": "critical_attack_paths"
+              },
+              {
+                "column": "pam_coverage",
+                "expr": "pam_coverage"
+              },
+              {
+                "column": "mfa_compliance",
+                "expr": "mfa_compliance"
+              },
+              {
+                "column": "overall_control_compliance",
+                "expr": "overall_control_compliance"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_executive_summary-select-9"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_executive_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_executive_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_executive_summary"
+          },
+          "position": {
+            "x": 4480,
+            "y": 110
+          }
+        },
+        {
+          "id": "iam_findings_summary-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_findings_summary-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "severity",
+                "expr": "severity"
+              },
+              {
+                "name": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "name": "status",
+                "expr": "status"
+              },
+              {
+                "name": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "name": "arg1",
+                "expr": "nullif(identity_id, \"\")"
+              },
+              {
+                "name": "arg2",
+                "expr": "nullif(account_id, \"\")"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_findings_summary-table-1"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_findings_summary-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "severity",
+              "finding_type",
+              "status",
+              "source_system"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count_distinct",
+                "field": "arg1"
+              },
+              {
+                "name": "agg2",
+                "fn": "count_distinct",
+                "field": "arg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_findings_summary-pre-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_findings_summary-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "severity",
+                "expr": "lower(coalesce(severity, \"unknown\"))"
+              },
+              {
+                "name": "finding_type",
+                "expr": "if((((finding_type == \"TERMINATED_IDENTITY_ACTIVE\"))), (\"ACTIVE_ACCOUNT_FOR_TERMINATED_IDENTITY\"), coalesce(finding_type, \"UNKNOWN\"))"
+              },
+              {
+                "name": "status",
+                "expr": "lower(coalesce(status, \"unknown\"))"
+              },
+              {
+                "name": "source_system",
+                "expr": "if((((lower(coalesce(source_system, \"unknown\")) == \"microsoft_entra_id\"))), (\"Microsoft Entra ID\"), if((((lower(coalesce(source_system, \"unknown\")) == \"okta\"))), (\"Okta\"), if((((lower(coalesce(source_system, \"unknown\")) == \"sailpoint\"))), (\"SailPoint\"), if((((lower(coalesce(source_system, \"unknown\")) == \"cyberark\"))), (\"CyberArk\"), \"Unknown\"))))"
+              },
+              {
+                "name": "finding_count",
+                "expr": "agg0"
+              },
+              {
+                "name": "affected_identity_count",
+                "expr": "agg1"
+              },
+              {
+                "name": "affected_account_count",
+                "expr": "agg2"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_findings_summary-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_findings_summary-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_findings_summary",
+            "assignments": [
+              {
+                "column": "severity",
+                "expr": "severity"
+              },
+              {
+                "column": "finding_type",
+                "expr": "finding_type"
+              },
+              {
+                "column": "status",
+                "expr": "status"
+              },
+              {
+                "column": "source_system",
+                "expr": "source_system"
+              },
+              {
+                "column": "finding_count",
+                "expr": "finding_count"
+              },
+              {
+                "column": "affected_identity_count",
+                "expr": "affected_identity_count"
+              },
+              {
+                "column": "affected_account_count",
+                "expr": "affected_account_count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_findings_summary-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2200
+          }
+        },
+        {
+          "id": "iam_findings_summary-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_findings_summary-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_findings_summary"
+          },
+          "position": {
+            "x": 1600,
+            "y": 990
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-1",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_lifecycle_events"
+          },
+          "position": {
+            "x": 0,
+            "y": 2970
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-2",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_requests"
+          },
+          "position": {
+            "x": 0,
+            "y": 3080
+          }
+        },
+        {
+          "id": "iam_governance_overview-filter-1",
+          "type": "filter",
+          "config": {
+            "condition": "((((approval_status == \"pending\")) or ((provisioning_status == \"pending\"))))"
+          },
+          "inputs": [
+            "iam_governance_overview-table-2"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-1",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-filter-1"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-1"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_governance_overview-prefix-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-1"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2310
+          }
+        },
+        {
+          "id": "iam_governance_overview-scalar-1",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_governance_overview-table-1",
+            "iam_governance_overview-prefix-1"
+          ],
+          "position": {
+            "x": 1600,
+            "y": 1100
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-3",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_requests"
+          },
+          "position": {
+            "x": 0,
+            "y": 3190
+          }
+        },
+        {
+          "id": "iam_governance_overview-filter-2",
+          "type": "filter",
+          "config": {
+            "condition": "((risk_level == \"high\"))"
+          },
+          "inputs": [
+            "iam_governance_overview-table-3"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-2",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-filter-2"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-2"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_governance_overview-prefix-2",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq1__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-2"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2420
+          }
+        },
+        {
+          "id": "iam_governance_overview-scalar-2",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_governance_overview-scalar-1",
+            "iam_governance_overview-prefix-2"
+          ],
+          "position": {
+            "x": 1920,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-4",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_reviews"
+          },
+          "position": {
+            "x": 0,
+            "y": 3300
+          }
+        },
+        {
+          "id": "iam_governance_overview-filter-3",
+          "type": "filter",
+          "config": {
+            "condition": "((review_status == \"pending\")) and ((campaign_due_at < now()))"
+          },
+          "inputs": [
+            "iam_governance_overview-table-4"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-3",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-filter-3"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-3"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_governance_overview-prefix-3",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq2__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-3"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2530
+          }
+        },
+        {
+          "id": "iam_governance_overview-scalar-3",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_governance_overview-scalar-2",
+            "iam_governance_overview-prefix-3"
+          ],
+          "position": {
+            "x": 2240,
+            "y": 550
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-5",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_access_reviews"
+          },
+          "position": {
+            "x": 0,
+            "y": 3410
+          }
+        },
+        {
+          "id": "iam_governance_overview-filter-4",
+          "type": "filter",
+          "config": {
+            "condition": "((review_decision == \"revoke\")) and ((remediation_status != \"completed\"))"
+          },
+          "inputs": [
+            "iam_governance_overview-table-5"
+          ],
+          "position": {
+            "x": 320,
+            "y": 2970
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-4",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-filter-4"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-4"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_governance_overview-prefix-4",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq3__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-4"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2640
+          }
+        },
+        {
+          "id": "iam_governance_overview-scalar-4",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_governance_overview-scalar-3",
+            "iam_governance_overview-prefix-4"
+          ],
+          "position": {
+            "x": 2560,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_governance_overview-table-6",
+          "type": "source.table",
+          "config": {
+            "table": "iam.iam_governance_findings"
+          },
+          "position": {
+            "x": 0,
+            "y": 3520
+          }
+        },
+        {
+          "id": "iam_governance_overview-filter-5",
+          "type": "filter",
+          "config": {
+            "condition": "((status == \"open\")) and ((severity == \"critical\"))"
+          },
+          "inputs": [
+            "iam_governance_overview-table-6"
+          ],
+          "position": {
+            "x": 320,
+            "y": 3080
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-5",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-filter-5"
+          ],
+          "position": {
+            "x": 640,
+            "y": 2970
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "col0",
+                "expr": "agg0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-5"
+          ],
+          "position": {
+            "x": 960,
+            "y": 2860
+          }
+        },
+        {
+          "id": "iam_governance_overview-prefix-5",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq4__col0",
+                "expr": "col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-5"
+          ],
+          "position": {
+            "x": 1280,
+            "y": 2750
+          }
+        },
+        {
+          "id": "iam_governance_overview-scalar-5",
+          "type": "join",
+          "config": {
+            "kind": "cross"
+          },
+          "inputs": [
+            "iam_governance_overview-scalar-4",
+            "iam_governance_overview-prefix-5"
+          ],
+          "position": {
+            "x": 2880,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_governance_overview-pre-1",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "sq0__col0",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "sq1__col0",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "sq2__col0",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "sq3__col0",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "sq4__col0",
+                "expr": "sq4__col0"
+              },
+              {
+                "name": "cond1",
+                "expr": "((processing_status != \"completed\"))"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-scalar-5"
+          ],
+          "position": {
+            "x": 3200,
+            "y": 440
+          }
+        },
+        {
+          "id": "iam_governance_overview-aggregate-6",
+          "type": "aggregate",
+          "config": {
+            "groupBy": [
+              "sq0__col0",
+              "sq1__col0",
+              "sq2__col0",
+              "sq3__col0",
+              "sq4__col0"
+            ],
+            "aggregates": [
+              {
+                "name": "agg0",
+                "fn": "count"
+              },
+              {
+                "name": "agg1",
+                "fn": "count",
+                "where": "cond1"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-pre-1"
+          ],
+          "position": {
+            "x": 3520,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_governance_overview-select-6",
+          "type": "select",
+          "config": {
+            "fields": [
+              {
+                "name": "lifecycle_events",
+                "expr": "agg0"
+              },
+              {
+                "name": "lifecycle_sla_violations",
+                "expr": "agg1"
+              },
+              {
+                "name": "pending_access_requests",
+                "expr": "sq0__col0"
+              },
+              {
+                "name": "high_risk_requests",
+                "expr": "sq1__col0"
+              },
+              {
+                "name": "overdue_access_reviews",
+                "expr": "sq2__col0"
+              },
+              {
+                "name": "pending_revocations",
+                "expr": "sq3__col0"
+              },
+              {
+                "name": "critical_governance_findings",
+                "expr": "sq4__col0"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-aggregate-6"
+          ],
+          "position": {
+            "x": 3840,
+            "y": 330
+          }
+        },
+        {
+          "id": "iam_governance_overview-map-1",
+          "type": "map",
+          "config": {
+            "table": "iam.iam_governance_overview",
+            "assignments": [
+              {
+                "column": "lifecycle_events",
+                "expr": "lifecycle_events"
+              },
+              {
+                "column": "lifecycle_sla_violations",
+                "expr": "lifecycle_sla_violations"
+              },
+              {
+                "column": "pending_access_requests",
+                "expr": "pending_access_requests"
+              },
+              {
+                "column": "high_risk_requests",
+                "expr": "high_risk_requests"
+              },
+              {
+                "column": "overdue_access_reviews",
+                "expr": "overdue_access_reviews"
+              },
+              {
+                "column": "pending_revocations",
+                "expr": "pending_revocations"
+              },
+              {
+                "column": "critical_governance_findings",
+                "expr": "critical_governance_findings"
+              }
+            ]
+          },
+          "inputs": [
+            "iam_governance_overview-select-6"
+          ],
+          "position": {
+            "x": 4160,
+            "y": 220
+          }
+        },
+        {
+          "id": "iam_governance_overview-out",
+          "type": "output.table",
+          "inputs": [
+            "iam_governance_overview-map-1"
+          ],
+          "config": {
+            "table": "iam.iam_governance_overview"
+          },
+          "position": {
+            "x": 4480,
+            "y": 220
+          }
+        }
+      ],
+      "schedule": {
+        "daily": "03:30"
+      }
+    }
+  }
+}

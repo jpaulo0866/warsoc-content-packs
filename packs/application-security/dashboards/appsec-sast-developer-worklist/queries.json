@@ -1,0 +1,8 @@
+{
+  "dash_id": "appsec-sast-developer-worklist",
+  "widgets": {
+    "worklist": {"dialect": "warsql/1", "source": "dynamic", "sql": "SELECT finding_id, title, severity, status, finding_type, cwe_id, cve_id, package_id, canonical_key, first_seen_at, last_seen_at, date_diff('day', CAST(first_seen_at AS DATE), CURRENT_DATE) AS age_days, count(*) OVER () AS _total_count FROM warsoc_appsec.appsec_finding WHERE last_seen_at >= :start_ts AND last_seen_at < :end_ts AND @filters ORDER BY age_days DESC, severity LIMIT @page_size OFFSET @page_offset"},
+    "aging": {"dialect": "warsql/1", "source": "dynamic", "sql": "SELECT CASE WHEN date_diff('day', CAST(first_seen_at AS DATE), CURRENT_DATE) < 7 THEN '0-6 days' WHEN date_diff('day', CAST(first_seen_at AS DATE), CURRENT_DATE) < 30 THEN '7-29 days' WHEN date_diff('day', CAST(first_seen_at AS DATE), CURRENT_DATE) < 90 THEN '30-89 days' ELSE '90+ days' END AS label, count(DISTINCT finding_id) AS cnt FROM warsoc_appsec.appsec_finding WHERE status IN ('open', 'triaged') AND last_seen_at >= :start_ts AND last_seen_at < :end_ts AND @filters GROUP BY label ORDER BY cnt DESC"},
+    "instances": {"dialect": "warsql/1", "source": "dynamic", "sql": "SELECT finding_id, instance_id, file_path, start_line, end_line, code_snippet_hash, count(*) OVER () AS _total_count FROM warsoc_appsec.appsec_finding_instance WHERE created_at >= :start_ts AND created_at < :end_ts AND @filters ORDER BY created_at DESC LIMIT @page_size OFFSET @page_offset"}
+  }
+}

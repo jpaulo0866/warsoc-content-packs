@@ -1,0 +1,96 @@
+{
+  "kind": "SourceSchema",
+  "id": "sample-uptycs",
+  "name": "Uptycs alerts",
+  "spec": {
+    "title": "Uptycs alerts (sample-based)",
+    "vendor": "Uptycs",
+    "description": "Fields seen in WarSOC's synthetic Uptycs sample (Uptycs security findings/alerts API): the objects of its records array. Not a certified vendor export: check the fields against your own data.",
+    "sourceTypes": [],
+    "integration": "edr-uptycs",
+    "basis": "sample-based",
+    "container": "json-array",
+    "recordsPath": "records",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "alert_id",
+          "type": "string",
+          "path": "alert_id"
+        },
+        {
+          "name": "device_id",
+          "type": "string",
+          "path": "device_id"
+        },
+        {
+          "name": "hostname",
+          "type": "string",
+          "path": "hostname"
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "path": "severity"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "mitre_technique",
+          "type": "string",
+          "path": "mitre_technique"
+        }
+      ]
+    },
+    "example": "{\"alert_id\": \"UP-50001\", \"device_id\": \"END-001\", \"hostname\": \"FIN-LT-042\", \"severity\": \"high\", \"title\": \"Credential access behavior\", \"mitre_technique\": \"T1003.001\"}",
+    "mappings": [
+      {
+        "table": "warsoc_endpoint_security.es_detection",
+        "assignments": [
+          {
+            "column": "source_detection_id",
+            "expr": "alert_id"
+          },
+          {
+            "column": "severity",
+            "expr": "severity"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_endpoint",
+        "assignments": [
+          {
+            "column": "endpoint_id",
+            "expr": "device_id"
+          },
+          {
+            "column": "hostname",
+            "expr": "hostname"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          }
+        ]
+      },
+      {
+        "table": "warsoc_endpoint_security.es_mitre_technique",
+        "assignments": [
+          {
+            "column": "technique_id",
+            "expr": "mitre_technique"
+          }
+        ]
+      }
+    ]
+  }
+}
