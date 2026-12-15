@@ -88,7 +88,7 @@ Noisy alert rules can be tuned safely before changes go live:
 
 Open an alert to investigate it:
 
-- **Why it fired** explains the detection. Expand **Source evidence** to see the full record from the source.
+- **Why it fired** explains the detection. Expand **Source evidence** to see the full record from the source. For an alert from one of your [detection rules](26-Detection%20Engineering.md), it also lists every hit with the fields the rule returned, and **Open the rule's data in Search** opens the rule's table for that entity, from the first hit until now. Every ATT&CK technique of the rule is shown beside the severity.
 - **Investigate** takes you to the entity's page and behavioural baseline, an attack-path simulation from the affected asset, the MITRE technique's coverage, the module's detection page or the integration behind the alert, the **detection rule** that raised it, and its **source dashboard**.
 - **Connections** shows everything else about the entity: other detections, cases and notebooks.
 - **Respond** lists the recommended Marschall Actions with their targets filled in, and any responses already run for this alert.
