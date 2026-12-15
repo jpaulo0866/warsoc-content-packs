@@ -21,7 +21,7 @@ A rule's status is:
 
 ## Starter rules
 
-WarSOC ships starter rules for endpoints, networks, identities and cloud posture, from LSASS credential theft and port scans to RDP open to the internet. They start disabled: open one, run its backtest to see what it would have found in your data, and enable it. To change one, edit it: your organization gets its own copy, and **Revert to built-in** brings back WarSOC's version. Thresholds such as "2 MB sent to the internet in a day" are starting points; set them to what is normal for you.
+WarSOC ships starter rules for endpoints, networks, identities and cloud posture, from LSASS credential theft and port scans to RDP open to the internet. They start disabled: open one, run its backtest to see what it would have found in your data, and enable it. To change one, edit it: your organization gets its own copy, and **Revert to built-in** brings back WarSOC's version. Enabling or disabling a built-in rule makes your copy too, and your copy keeps running when a content pack update changes the rule. When that happens, the rule list says **Pack update available** and the rule shows what changed; **Update to the pack version** brings the change in (if it changes what the rule finds, the rule stops until you backtest and enable it again). Thresholds such as "2 MB sent to the internet in a day" are starting points; set them to what is normal for you.
 
 ## Write a rule
 
