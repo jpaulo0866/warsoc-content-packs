@@ -1,0 +1,35 @@
+{
+  "id": "car-2014-11-008",
+  "kind": "DetectionRule",
+  "name": "Command Launched from WinLogon",
+  "spec": {
+    "id": "",
+    "title": "Command Launched from WinLogon",
+    "description": "An adversary can use [accessibility features](https://attack.mitre.org/techniques/T1546/008) (Ease of Access), such as StickyKeys or Utilman, to launch a command shell from the logon screen and gain SYSTEM access. Since an adversary does not have physical access to the machine, this technique must be run within [Remote Desktop](https://attack.mitre.org/techniques/T1021/001). To prevent an adversary from getting to the login screen without first authenticating, Network-Level Authentication (NLA) must be enabled. If a debugger is set up for one of the accessibility features, then it will intercept the process launch of the feature and instead execute a new command line. This analytic looks for instances of `cmd.exe` or `powershell.exe` launched directly from the logon process, `winlogon.exe`. It should be used in tandem with [CAR-2014-11-003](../CAR-2014-11-003), which detects the accessibility programs in the command line.\n\nSeveral accessibility programs can be run using the Ease of Access center\n\n-   `sethc.exe` handles StickyKeys\n-   `utilman.exe` is the Ease of Access menu\n-   `osk.exe` runs the On-Screen Keyboard\n-   `narrator.exe` reads screen text over audio\n-   `magnify.exe` magnifies the view of the screen near the cursor",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"winlogon.exe\") and (process_name ==~ \"cmd.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1546.008"
+    ],
+    "tags": [
+      "car",
+      "ttp"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "car",
+      "upstreamId": "CAR-2014-11-008",
+      "author": "MITRE",
+      "license": "Apache-2.0",
+      "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2014-11-008.yaml"
+    },
+    "version": 0
+  }
+}

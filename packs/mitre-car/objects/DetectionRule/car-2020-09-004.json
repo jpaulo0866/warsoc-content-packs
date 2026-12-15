@@ -1,0 +1,36 @@
+{
+  "id": "car-2020-09-004",
+  "kind": "DetectionRule",
+  "name": "Credentials in Files \u0026 Registry",
+  "spec": {
+    "id": "",
+    "title": "Credentials in Files \u0026 Registry",
+    "description": "Adversaries may search the Windows Registry on compromised systems for insecurely stored credentials for credential access. This can be accomplished using the query functionality of the reg.exe system utility, by looking for keys and values that contain strings such as \"password\". In addition, adversaries may use toolkits such as [PowerSploit](https://powersploit.readthedocs.io/en/latest/) in order to dump credentials from various applications such as IIS.Accordingly, this analytic looks for invocations of reg.exe in this capacity as well as that of several powersploit modules with similar functionality.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line like~ \"*reg* query HKLM /f password /t REG_SZ /s*\") or (command_line like~ \"reg* query HKCU /f password /t REG_SZ /s\") or (command_line contains~ \"Get-UnattendedInstallFile\") or (command_line contains~ \"Get-Webconfig\") or (command_line contains~ \"Get-ApplicationHost\") or (command_line contains~ \"Get-SiteListPassword\") or (command_line contains~ \"Get-CachedGPPPassword\") or (command_line contains~ \"Get-RegistryAutoLogon\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1552.001",
+      "T1552.002"
+    ],
+    "tags": [
+      "car",
+      "ttp"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "car",
+      "upstreamId": "CAR-2020-09-004",
+      "author": "Olaf Hartong",
+      "license": "Apache-2.0",
+      "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2020-09-004.yaml"
+    },
+    "version": 0
+  }
+}
