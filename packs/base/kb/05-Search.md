@@ -28,6 +28,7 @@ vulnerability_findings
 - Ignoring case: `contains~ "powershell"`, `startswith~`, `endswith~`, and `like~ "mail*.ex?mple.com"` where `*` stands for any text and `?` for one character. In Search these can't contain a backslash, and `contains~` and `like~` can't match a literal `%` or `_`; detection rules have no such limit.
 - Addresses: `cidr "10.0.0.0/8"` keeps IPv4 addresses inside a block, `!cidr` those outside it. Values that aren't IPv4 addresses match neither.
 - Empty values: `field exists` keeps rows where the field has a value, `field isnull` rows where it is empty.
+- Combine conditions with `and`, `or` and `not`, and group them with parentheses: `where action == "REJECT" and not (dst_port in (22, 3389) or src_ip cidr "10.0.0.0/8")`. A condition on an empty value doesn't match, so `not` of it does.
 - Text values use double quotes: `"critical"`.
 - Relative time uses `ago(...)`: `ago(7d)` for seven days ago, `ago(24h)` for 24 hours ago.
 - Grouping by time uses `bin(...)`: `bin(last_seen, 1h)` buckets a time field into one-hour groups.
