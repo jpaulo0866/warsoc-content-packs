@@ -1122,6 +1122,11 @@
         "area": "Content Packs",
         "text": "Customize a default content pack to change its dashboards, data formats, pipelines and other content in the new pack editor, discard your changes at any time, or create packs of your own for your team's runbooks and dashboards",
         "link": "/platform-admin"
+      },
+      {
+        "area": "Content Packs",
+        "text": "Bring new WarSOC versions into your customized content packs with a merge review that keeps your changes and lets you choose where both sides changed the same setting; default packs update with one click, or automatically when you turn it on",
+        "link": "/platform-admin"
       }
     ],
     "upgrade_notes": [
@@ -1143,7 +1148,8 @@
       "Project documents (ADR-0189, ADR-0190): the stack adds a private S3 bucket warsoc-<env>-artifacts-<account> and gives the BFF OBJECT_STORE_BUCKET and OBJECT_STORE_REGION with access to arch/* through its task role. Without OBJECT_STORE_BUCKET, document uploads answer 503 and AI discovery can't run. Other installations set OBJECT_STORE_* (an endpoint, path-style addressing and keys for an S3-compatible server). Discovery uses the configured chat model; with Ollama, image documents need OLLAMA_VISION_MODEL.",
       "Security Approvals (ADR-0196): the role SADD_APPROVAL is now SECURITY_APPROVAL and the toggle feature.sadd-approval is feature.security-approvals; the old toggle key stays an alias, so saved values keep working. At start the Keycloak image gives SECURITY_APPROVAL to every user who holds SADD_APPROVAL and then deletes the old role (realm-role-renames.txt). Role-mapping rules that grant SADD_APPROVAL must be changed to SECURITY_APPROVAL by hand. Deploying it signs every user out (ADR-0178).",
       "Content packs (ADR-0200): the default content packs now come from the warsoc-content-packs repository. The BFF still installs the packs embedded in its image at start, and also reads the latest release catalog from GitHub (CONTENT_PACKS_REGISTRY_URL, default https://github.com/jpaulo0866/warsoc-content-packs/releases/latest/download). Installations without internet egress set CONTENT_PACKS_REGISTRY_URL=off. KNOWLEDGE_BASE_PATH is no longer needed: knowledge-base articles come from the installed packs.",
-      "Content packs (ADR-0201): default packs are now read-only. At the first start of this version, a pack with dashboards or other objects you had changed (forks) becomes a customized pack, so your changes stay; from then on, new default versions are not installed over it until you merge them or discard your changes. Changes made outside a customized or custom pack (for example by the emergency dashboard seeder) are overwritten by the next upgrade."
+      "Content packs (ADR-0201): default packs are now read-only. At the first start of this version, a pack with dashboards or other objects you had changed (forks) becomes a customized pack, so your changes stay; from then on, new default versions are not installed over it until you merge them or discard your changes. Changes made outside a customized or custom pack (for example by the emergency dashboard seeder) are overwritten by the next upgrade.",
+      "Content packs (ADR-0202): the BFF checks the content release registry every CONTENT_PACKS_CHECK_INTERVAL (6h) and offers updates of default packs; set the runtime setting CONTENT_PACKS_AUTO_UPDATE=true (Admin Page → Settings, or the environment) to install them automatically. Registry archives must be signed by a trusted key, as uploads are. PlatformAdmins are notified once per new version of a pack they customized."
     ]
   }
 }
