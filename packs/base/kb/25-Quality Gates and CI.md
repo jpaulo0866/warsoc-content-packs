@@ -22,6 +22,8 @@ One gate is the **company default**: every project without an assigned gate uses
 
 Select **Preview** on a gate and pick a project to see the comment a pull request would get right now. Nothing is stored.
 
+Gates marked **Built-in** come with your content packs, for example **No open Critical findings**. Assign them or make one the default like your own. **Customize** changes a built-in gate for your company everywhere it is used; **Revert** brings back the shipped version. Platform administrators can copy one of your own gates into a content pack with **Add to pack**.
+
 DevOps Managers and organization administrators create, change and delete gates and choose the default. Everyone else sees them read-only. The default gate and gates assigned to projects can't be deleted.
 
 ## A project's gate
@@ -54,6 +56,14 @@ On the **Connections** tab, a DevOps Manager can add a connection to GitHub, Git
 
 **DevSecOps → Evaluations** lists every check, newest first: repository, pull request and branch, the projects and gates, the result, and whether it was enforced and who posted the comment. Filter by part of the repository name or by result. Open one to see the conditions as they were at that moment and the comment exactly as the pull request shows it. Evaluations are kept for 90 days.
 
+A gate counts the same findings as the components' findings gate in [Projects and Components](24-Projects%20and%20Components.md#logging-and-findings-gates), including open critical and high posture findings and alerts from WarSOC detection rules on the components.
+
+## When a gate fails
+
+- The owners of the projects whose gate failed and the DevOps Managers get a notification that opens the evaluation. Running the pipeline again with the same result doesn't notify again; the first passing run afterwards tells them it passes again.
+- When a failing gate requires enforcement and the change has to go in anyway, a DevOps Manager or a Security Approver opens the evaluation and selects **Override**, with a reason. The check then passes for that commit, the comment says who overrode it and why, and if WarSOC posts the comment it also updates the pull request's status. A new commit is checked again. The person who opened the pull request can't override its gate.
+- The executive report shows how many pull requests were checked, failed and overridden in its period, and the projects that failed most (see [Governance and Compliance](21-Governance%20and%20Compliance.md#executive-reports)).
+
 ## Settings
 
 The **Settings** tab chooses what a pull request gets when no component is bound to its repository: **Pass with a warning** (the default) or **Fail the check**.
@@ -62,5 +72,6 @@ The **Settings** tab chooses what a pull request gets when no component is bound
 
 - **DevOps Manager** creates and changes gates, assigns them to projects, and manages CI tokens, connections and settings. Organization and platform administrators can do the same.
 - Everyone who can read WarSOC sees gates, project gates and evaluations.
+- **DevOps Managers** and **Security Approvers** can override a blocking evaluation.
 
 Organization administrators grant the DevOps Manager role in **User Management**.

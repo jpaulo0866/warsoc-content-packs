@@ -91,10 +91,10 @@ Select **Sync**. WarSOC downloads the rules and converts each one, then lists wh
 
 - **New**: ready to import. Select the ones you want and **Import as drafts**.
 - **Changed upstream**: you imported it before and the original changed. **Update** rewrites your copy; an enabled rule goes back to testing if what it finds changed.
-- **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it. Above the list, **What would unlock the rules that couldn't be converted** ranks the reasons: log types no table holds yet (a Data Studio table and a field map would unlock those rules), fields a table has no column for, and rule features WarSOC can't convert yet, each with how many rules it blocks.
+- **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it. Above the list, **What would unlock the rules that couldn't be converted** ranks the reasons: log types no table holds yet (a Data Studio table and a field map would unlock those rules), fields a table has no column for, and rule features WarSOC can't convert yet, each with how many rules it blocks. For a missing log type, **Find a source** searches the integration catalog for it, next to links to Data Studio Streams and a new pipeline.
 - **Already shipped**: a WarSOC content pack already includes it.
 
-Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original.
+Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original. Platform administrators can copy a rule you wrote or imported into a content pack with **Add to pack** in the rule editor; it ships disabled and without your exceptions.
 
 You may not need to import the well-known collections yourself: WarSOC ships converted rules from SigmaHQ, Splunk ESCU, Google SecOps and MITRE CAR in their own content packs, disabled until you enable them. See [Sigma Community Rules](27-Sigma%20Community%20Rules.md), [Splunk ESCU Rules](28-Splunk%20ESCU%20Rules.md), [Google SecOps Community Rules](29-Google%20SecOps%20Community%20Rules.md) and [MITRE CAR Analytics](30-MITRE%20CAR%20Analytics.md). Elastic's rules are never shipped (their licence doesn't allow it); import them yourself.
 
@@ -117,7 +117,7 @@ Waryn then works it out with you:
 4. When the checklist is complete it drafts the rule, checks it and previews it over the last 7 days. The **Draft** panel shows the query, where it would run and each revision; **Changes since revision** shows what changed. Ask for changes in your own words ("only count rejected flows"), and Waryn writes a new revision.
 5. **Create draft rule** saves the revision as a draft rule and opens it in the rule editor, where you backtest and enable it as usual. Waryn never creates, changes or enables a rule itself.
 
-If none of your data records the activity, the intent is marked **Needs data**, and **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. Use **Reopen** once the data arrives.
+If none of your data records the activity, the intent is marked **Needs data**, and **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. **Where to fix it** links to the integrations that fill the table the rule needs, to the integration catalog filtered to that table, to Data Studio Streams and to a new pipeline. Use **Reopen** once the data arrives.
 
 Values that identify people or machines reach Waryn masked (as in every Waryn conversation when masking is on); the rule you create holds the real values.
 

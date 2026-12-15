@@ -33,10 +33,12 @@ Each installed SAP module provides its own **Overview**, **Use cases**, and **Op
 
 | Defense plane | Modules |
 |---|---|
-| **Identity, Access & Authorization** | **UAS** (User & Session Anomalies), **AUT** (Authorization & Role Changes), **PAM** (Privileged & Firefighter Access), **IAM** (SAP Identity Lifecycle), **SOD** (Segregation of Duties) |
-| **Code, Change & Interfaces** | **AUD** (Security Audit Log), **CHG** (Transport & Configuration Changes), **ABAP** (Custom Code & Debug Security), **INT** (Integration, RFC, IDoc & BTP Interface Security — see [INT Operational Runbook](11-INT%20Operational%20Runbook.md)), **GWY** (Gateway, ICM & Web Dispatcher) |
-| **Data, Platform & Vulnerability** | **DAT** (Sensitive Table Read & Download Monitoring), **HANA** (SAP HANA Database Security), **BAS** (Basis & Kernel Hardening), **VUL** (SAP Security Notes & Patch Posture), **SCI** (Secure Configuration Inspection) |
-| **Analytics, Threat & Governance** | **UBA** (User Behavior Analytics), **XDR** (Cross-Domain SAP Threat Correlation), **CMP** (SAP Compliance & Financial Control Readiness — see [CMP Production Readiness and Handover](12-CMP%20Production%20Readiness%20and%20Handover.md)) |
+| **Identity, Access & Authorization** | **UAS** (User Activity Security), **AUT** (Authorization and Access), **GRC** (Governance, Risk and Compliance) |
+| **Code, Change & Interfaces** | **ABP** (ABAP Security — see [ABP Operational Runbook](39-ABP%20Operational%20Runbook.md)), **TRN** (Transport Security), **CFG** (Configuration Security), **INT** (Integration Security — see [INT Operational Runbook](11-INT%20Operational%20Runbook.md)), **RFC** (RFC Security), **JOB** (Background Job Security), **SCI** (Supply Chain and Integration) |
+| **Data, Platform & Network** | **DAT** (Data Access Threats), **HDB** (HANA Database Security), **WEB** (SAP Web Security), **NET** (SAP Network Security), **CLD** (SAP Cloud Security — see [CLD Operational Runbook](38-CLD%20Operational%20Runbook.md)) |
+| **Analytics, Threat & Governance** | **UBA** (User Behavior Analytics — see [UBA Operational Runbook](36-UBA%20Operational%20Runbook.md)), **XDR** (Extended Detection and Response — see [XDR Operational Runbook](37-XDR%20Operational%20Runbook.md)), **CMP** (Compliance and Audit — see [CMP Production Readiness and Handover](12-CMP%20Production%20Readiness%20and%20Handover.md)) |
+
+Only the modules your organization has installed appear in the SAP menu.
 
 Select any detection row in a module queue to open its detection detail workbench showing primary evidence, 30-day entity baselines, correlated module hits, and recommended [Marschall containment actions](06-Alerts.md#respond-with-marschall-actions).
 

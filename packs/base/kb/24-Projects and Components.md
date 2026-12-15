@@ -36,7 +36,7 @@ A component that a project still uses cannot be deleted: remove it from those pr
 WarSOC checks every component against two gates, through its bindings:
 
 - **Logging**: every binding that WarSOC can check for logging has a source that saw it recently, for example an endpoint agent that checked in, network flow logs, the AWS account's telemetry or data-access events. Most sources must have seen it within 24 hours; asset inventory within 7 days.
-- **Findings**: no open critical or high finding on any binding, for example vulnerabilities, endpoint detections, cloud posture findings, data security findings or SAP security detections.
+- **Findings**: no open critical or high finding on any binding, for example vulnerabilities, endpoint detections, cloud posture findings, data security findings or SAP security detections. Open critical and high posture findings from your [detection rules](26-Detection%20Engineering.md#posture-findings) and open alerts from WarSOC detection rules count too, when they name one of the component's hosts, addresses or other bindings. A posture finding accepted in **Alert Center → Findings** shows as accepted here.
 
 Each gate shows one of:
 
@@ -132,11 +132,11 @@ Hover a chip to see why: the binding it matched (for example *bound Host web-01*
 
 When WarSOC can't see the connection, link the item yourself: on a detection or case, choose **Link to project or component**. Anyone can add a link; the person who added it, the owners of the component or project and organization administrators can remove it.
 
-A project's **Security** tab, and the **Security** section of a component, list everything attributed to it: open and closed detections by severity, cases, Threat Intel matches, Marschall runs and the items linked by hand.
+A project's **Security** tab, and the **Security** section of a component, list everything attributed to it: open and closed detections by severity, posture findings (open and accepted, by severity, with a link to **Alert Center → Findings**), cases, Threat Intel matches, Marschall runs and the items linked by hand.
 
 ## Stay informed about your components
 
-Every few minutes WarSOC checks what is new on each component: critical and high detections, Threat Intel matches and open cases. When something new lands on a component, its owners and the owners of its projects get one notification that lists what arrived; open it to go to the component. security approvers are told too when a critical item lands on an approved project, and WarSOC checks that project's gates at once (it only becomes *Drifted* if a gate now fails).
+Every few minutes WarSOC checks what is new on each component: critical and high detections, critical and high posture findings, Threat Intel matches and open cases. When something new lands on a component, its owners and the owners of its projects get one notification that lists what arrived; open it to go to the component. security approvers are told too when a critical item lands on an approved project, and WarSOC checks that project's gates at once (it only becomes *Drifted* if a gate now fails).
 
 - Binding a component to a host that already has detections tells you about them once.
 - Cases get a timeline entry when WarSOC sees that they concern a component.

@@ -186,6 +186,8 @@ Open **Alert Center → Cases** to track cross-domain incidents from initial tri
 
 Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and organization administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Engineering.md#posture-findings).
 
+Expand a finding and use **Work on it** to act on it: **Open case** opens a case with the finding's rule, entity, severity and evidence (or opens the finding's case if it already has an open one), the ticket panel opens a ticket in your ticketing system, and **Run** opens Marschall with the entity as the target, either with one of the rule's recommended actions or any action you choose. Cases and tickets opened this way appear in the finding's history. Open critical and high findings on a component also count against its findings gate and its project's Quality Gate.
+
 ## Check Notifications
 
 Open **Alert Center → Notifications** (or select the bell icon in the header) to review rule breaches, case assignments, Marschall approval requests, and triage updates, and mark items read as you work through them.

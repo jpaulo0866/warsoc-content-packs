@@ -66,7 +66,7 @@ A new stream is **Not applied** until you apply it.
 - **Versions** on the collector page lists every apply. **View** shows the files of a version, and the download button gives them as an archive. **Roll back** runs an earlier version's streams again as a new version.
 - **Delete** takes the stream off its collector. Its landed events stay, and Data Studio marks its source as gone.
 
-WarSOC checks every collector and landing bucket every five minutes (Admin Page → Settings → Background jobs). When a stream becomes degraded, changed or loses its landing bucket, whoever last applied its collector gets one notification, which opens the stream.
+WarSOC checks every collector and landing bucket every five minutes (Admin Page → Settings → Background jobs). Every stream also appears in the integration catalog (**Integrations**, domain *Streaming Layer*) with the same state and its last landed time; select it to open the stream. When a stream becomes degraded, changed or loses its landing bucket, whoever last applied its collector gets one notification, which opens the stream.
 
 ## Turn a stream into a table
 

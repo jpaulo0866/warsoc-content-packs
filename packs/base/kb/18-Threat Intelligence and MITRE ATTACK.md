@@ -20,7 +20,7 @@ Select the **Threat Hunts** tab to convert newly published threat advisories, CE
 2. **Extract indicators and techniques.** WarSOC parses candidate IP addresses, domains, hashes, CVEs, and MITRE ATT&CK techniques for your review.
 3. **Review drafted multi-domain queries.** WarSOC prepares guarded read-only Search queries spanning DNS, proxy, network flows, WAF, endpoint detections, identity sign-ins, and SAP logs.
 4. **Scope the hunt (optional).** Choose **Scope** next to the hunt title to run every query only on one project's or component's data, for example the systems behind a business service named in the advisory.
-5. **Run and promote findings.** Execute each hunt query across your chosen time window, save high-value queries to **Investigation Notebooks**, or promote confirmed hits directly into a [Case](06-Alerts.md#work-with-cases) or scheduled [Alert](06-Alerts.md).
+5. **Run and promote findings.** Execute each hunt query across your chosen time window, save high-value queries to **Investigation Notebooks**, or promote confirmed hits directly into a [Case](06-Alerts.md#work-with-cases) or scheduled [Alert](06-Alerts.md). Platform administrators can keep a hunt as a notebook template in a content pack with **Add to pack**.
 
 ## Audit MITRE ATT&CK Coverage
 
@@ -36,7 +36,7 @@ Select any technique cell in the matrix to inspect:
 
 - **Active detections and alerts** mapped to that technique across cloud, network, endpoint, data, and SAP modules,
 - **Recent queue alerts** that fired under that technique,
-- **Detection rules** your organization enabled in [Detection Engineering](26-Detection%20Engineering.md) for that technique or one of its sub-techniques. A rule counts toward coverage only while its table received data in the last 7 days; otherwise it shows **Rule, no data**, because a rule over a table nothing writes can't detect anything. Rules count in the **All Domains** view. Below them, **Installed, not enabled** names the rules from your content packs (including the Sigma, Splunk ESCU, Google SecOps and MITRE CAR packs) that would cover the technique once backtested and enabled; they don't count until then. **All in Detection Engineering** opens the rule list filtered to the technique, where you can select them and backtest them together.
+- **Detection rules** your organization enabled in [Detection Engineering](26-Detection%20Engineering.md) for that technique or one of its sub-techniques. A rule counts toward coverage only while its table received data in the last 7 days; otherwise it shows **Rule, no data**, because a rule over a table nothing writes can't detect anything; the technique's dialog names the empty table and links to the integrations that fill it, to Data Studio Streams and to a new pipeline. Rules count in the **All Domains** view. Below them, **Installed, not enabled** names the rules from your content packs (including the Sigma, Splunk ESCU, Google SecOps and MITRE CAR packs) that would cover the technique once backtested and enabled; they don't count until then. **All in Detection Engineering** opens the rule list filtered to the technique, where you can select them and backtest them together.
 - **Coverage gaps and remediation**, linking directly to [Integrations](08-Cloud%20Accounts.md) when telemetry needs to be onboarded or to [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md#query-composer) and **SAP Threat Content Packs** when detection rules can close the gap.
 
 ## Related guides

@@ -117,6 +117,54 @@ Marschall enforces separation of duties on controlled containment runs:
 
 Marschall Plans resolve each step against the newest matching telemetry in your environment. If a step reports that no matching record is currently available, check whether the underlying domain or SAP content pack is enabled and widen your active time window if investigating older activity.
 
+## A detection rule doesn't raise alerts
+
+Open the rule in **Detection Engineering** and check, in order:
+
+- **Status.** Only an **Enabled** rule runs. If you changed what an enabled rule finds (its query, kind, entity, schedule, look back or alert window), saving it stopped the rule: run a new backtest on the **Backtest** tab and select **Enable** again.
+- **Runs tab.** Each run shows the window it read, its hits and any error. No runs at all means the rule hasn't been enabled long enough: the first run starts within a minute of enabling. A run reads data up to two minutes before it starts, so a very recent event is picked up by the next run.
+- **Effective schedule.** Your administrator's **Alert Rules: Minimum Interval** (Admin Page → Settings → Background jobs) also applies to detection rules. When it is longer than the rule's schedule, **Run every** in the editor shows how often the rule really runs.
+- **Where it runs.** On the **Where it runs** tab, a pipeline marked **Near real time** runs the rule as data arrives; its hits reach the Detections Queue on the **Detection Rules: Pipeline Hit Ingest Interval**, so they can arrive later than the events. A rule that counts over a window raises its alert only after the window ends and later data arrives. **On schedule** means the pipeline can't run the rule (the reason is shown) and the rule runs as a batch on its schedule instead. **Added within a minute** means WarSOC is still updating the pipeline.
+- **Exceptions.** Under **Doesn't alert on**, an entity with an active exception raises no alert even though backtests still show it.
+- **Data.** Run a **Preview** over the last 7 days. If it finds nothing, check in **Search** that the table has recent rows for the values the rule matches.
+
+A rule marked **Degraded** failed three runs in a row; whoever enabled it was notified. Read the error on the **Runs** tab (often a table or column that changed), fix the rule or the data, and the next good run clears it. A run that found more than 500 hits keeps the first 500: narrow the rule or add an exception for a noisy entity.
+
+A posture rule never raises alerts: its results are on **Alert Center → Findings**. A finding is only resolved by a complete run, so a failed run, a cut-short run or a table without data leaves findings open.
+
+See [Detection Engineering](26-Detection%20Engineering.md).
+
+## A Security Intent doesn't start or stops
+
+- **Security Intents** needs detection rules and Waryn enabled for your organization. Everyone who can read detections can open intents; only detection engineers can start one, answer its questions and create a draft rule from it.
+- If the intent is marked **Needs data**, none of your data records the activity yet. **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. Select **Reopen** once the data arrives.
+- While Waryn is writing, identifying values can appear masked (for example `user:1a2b3c4d`). The saved conversation, shown once the turn ends, has the real values.
+- A draft can be valid and still catch the wrong thing. Read its preview and the **Changes since revision** view, and ask Waryn for a fix before you select **Create draft rule**. The draft rule still needs a backtest before you can enable it.
+
+## A pull request gets no Quality Gate result, or the wrong one
+
+- **The step can't authenticate.** Check that the pipeline's `WARSOC_CI_TOKEN` secret holds a token from **DevSecOps → CI Integrations → Tokens** that hasn't been revoked, and that the token's repository patterns (for example `github.com/acme/*`) include this repository.
+- **"No component is bound to this repository".** Add a **Source repository** binding to the component the repository builds. Whether such a pull request passes with a warning or fails is chosen on the **Settings** tab.
+- **Findings show as zero with a warning.** WarSOC has no findings data for repository bindings. A component bound only to its repository has its findings counted as zero, and the comment says so. Add a host, cloud resource or other binding WarSOC can check to the component.
+- **Only Critical and High findings count.** Gates can't count Medium or Low findings.
+- **The check passed but merging wasn't blocked.** WarSOC can't block a merge itself. Require the quality gate job, or the `warsoc/quality-gate` status, in branch protection, and turn on **enforce** in the step (unless the gate has **Enforcement required**).
+- **WarSOC couldn't be reached.** The step's **on-error** option decides whether the job then fails or passes.
+
+Open **DevSecOps → Evaluations** to see what WarSOC answered for a pull request. See [Quality Gates and CI](25-Quality%20Gates%20and%20CI.md).
+
+## A Security Approval can't be granted, or a project shows Drifted
+
+- **A gate shows Unknown (?).** WarSOC can't check that component: it has no bindings, its binding types have no data source (repositories, Kubernetes workloads and cloud identities for both gates; Azure, Google Cloud, domain, container image and application bindings for logging), or a check failed. Add a host, IP address, cloud account or resource binding, or ask a security approver to accept the risk. A project can only be approved when every gate passes or is accepted.
+- **Approve is refused.** WarSOC evaluates every gate again when you approve; a finding that appeared since the request blocks it. You also can't approve a request you made yourself.
+- **The project is Drifted.** A component was added or removed, a binding changed, a new finding appeared, logging stopped, or an accepted risk expired. Drift never removes the approval; a security approver reviews the project and approves again or revokes. The regular check runs every hour by default; your administrator can change it under **Security Approvals Drift Check Interval**.
+- **Approvers get no notification.** Notifications reach approvers listed with the role in WarSOC's user directory. If your organization grants the role through identity-provider rules, approvers should check **Inventory → Security Approvals**.
+
+See [Projects and Components](24-Projects%20and%20Components.md#security-approvals).
+
+## Documents can't be uploaded
+
+When a project's **Documents** tab says that file storage is not configured, this WarSOC installation has no file storage, so documents, AI architecture discovery and file uploads to **Import rules** are off. Ask your administrator to turn on file storage. Detection rules can still be imported from a Git repository.
+
 ## An external MCP client cannot connect
 
 - Open **API Tokens** from the user menu and verify the token has not expired or been revoked.
