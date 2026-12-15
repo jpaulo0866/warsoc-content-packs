@@ -1,0 +1,40 @@
+{
+  "id": "secops-mr_ad21bd09-c624-48c8-a949-a82a40fbb88c",
+  "kind": "DetectionRule",
+  "name": "Process Memory Dump Via Comsvcs.DLL",
+  "spec": {
+    "id": "",
+    "title": "Process Memory Dump Via Comsvcs.DLL",
+    "description": "Detects a process memory dump via comsvcs.dll using rundll32, covering multiple different techniques",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((((executable_path matches \"(?i)\\\\rundll32\\.exe$\") or (command_line contains~ \"rundll32\")) and (((command_line contains~ \"comsvcs\") and (command_line contains~ \"full\")) or ((command_line contains \"#-\") or (command_line contains \"#+\") or (command_line contains \"#24\") or (command_line contains~ \"minidump\")))) or (((command_line contains \"24\") and (command_line contains~ \"comsvcs\") and (command_line contains~ \"full\")) and ((command_line contains \" #\") or (command_line contains \",#\") or (command_line contains \", #\")))) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_rundll32_process_dump_via_comsvcs.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_ad21bd09-c624-48c8-a949-a82a40fbb88c",
+      "author": "Florian Roth (Nextron Systems), Modexp, Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/process_memory_dump_via_comsvcs_dll.yaral"
+    },
+    "version": 0
+  }
+}

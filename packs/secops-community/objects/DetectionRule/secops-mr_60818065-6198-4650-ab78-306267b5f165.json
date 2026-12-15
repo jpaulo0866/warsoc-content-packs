@@ -1,0 +1,37 @@
+{
+  "id": "secops-mr_60818065-6198-4650-ab78-306267b5f165",
+  "kind": "DetectionRule",
+  "name": "Potential Tampering With RDP Related Registry Keys Via Reg.EXE",
+  "spec": {
+    "id": "",
+    "title": "Potential Tampering With RDP Related Registry Keys Via Reg.EXE",
+    "description": "Detects the execution of reg.exe for enabling/disabling the RDP service on the host by tampering with the CurrentControlSet\\Control\\Terminal Server values",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path matches \"(?i)\\\\reg\\.exe$\") and (command_line contains~ \" add \") and (command_line contains~ \"\\currentcontrolset\\control\\terminal server\") and (command_line contains~ \"REG_DWORD\") and (command_line contains~ \" /f\") and (((command_line contains~ \"licensing core\") and (command_line contains~ \"enableconcurrentsessions\")) or ((command_line contains~ \"winstations\\rdp-tcp\") or (command_line contains~ \"maxinstancecount\") or (command_line contains~ \"fenablewinstation\") or (command_line contains~ \"tsuserenabled\") or (command_line contains~ \"tsenabled\") or (command_line contains~ \"tsapcompat\") or (command_line contains~ \"idlewinstationpoolcount\") or (command_line contains~ \"tsadvertise\") or (command_line contains~ \"allowtsconnections\") or (command_line contains~ \"fsinglesessionperuser\") or (command_line contains~ \"fdenytsconnections\"))) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1112"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_reg_rdp_keys_tamper.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_60818065-6198-4650-ab78-306267b5f165",
+      "author": "pH-T (Nextron Systems), @Kostastsale, TheDFIRReport",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/potential_tampering_with_rdp_related_registry_keys_via_reg_exe.yaral"
+    },
+    "version": 0
+  }
+}

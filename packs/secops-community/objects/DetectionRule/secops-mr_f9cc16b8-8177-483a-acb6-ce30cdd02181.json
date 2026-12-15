@@ -1,0 +1,40 @@
+{
+  "id": "secops-mr_f9cc16b8-8177-483a-acb6-ce30cdd02181",
+  "kind": "DetectionRule",
+  "name": "Reg Add Suspicious Paths",
+  "spec": {
+    "id": "",
+    "title": "Reg Add Suspicious Paths",
+    "description": "Detects when an adversary uses the reg.exe utility to add or modify new keys or subkeys",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path matches \"(?i)\\\\reg\\.exe$\") and ((command_line contains~ \"\\appdatalow\\software\\microsoft\\\") or (command_line contains~ \"\\policies\\microsoft\\windows\\oobe\") or (command_line contains~ \"\\policies\\microsoft\\windows nt\\currentversion\\winlogon\") or (command_line contains~ \"\\software\\microsoft\\windows nt\\currentversion\\winlogon\") or (command_line contains~ \"\\currentcontrolset\\control\\securityproviders\\wdigest\") or (command_line contains~ \"\\microsoft\\windows defender\\\")) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1562.001"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "falsePositives": [
+      "Rare legitimate add to registry via cli (to these locations)"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_reg_susp_paths.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_f9cc16b8-8177-483a-acb6-ce30cdd02181",
+      "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/reg_add_suspicious_paths.yaral"
+    },
+    "version": 0
+  }
+}

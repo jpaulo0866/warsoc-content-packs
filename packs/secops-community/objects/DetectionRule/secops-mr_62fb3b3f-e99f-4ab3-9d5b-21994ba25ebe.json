@@ -1,0 +1,37 @@
+{
+  "id": "secops-mr_62fb3b3f-e99f-4ab3-9d5b-21994ba25ebe",
+  "kind": "DetectionRule",
+  "name": "Suspicious Invoke-WebRequest Execution",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Invoke-WebRequest Execution",
+    "description": "Detects a suspicious call to Invoke-WebRequest cmdlet where the and output is located in a suspicious location",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path matches \"(?i)\\\\powershell\\.exe$\") or (executable_path matches \"(?i)\\\\pwsh\\.exe$\")) and ((command_line contains~ \"curl \") or (command_line contains~ \"invoke-webrequest\") or (command_line contains~ \"iwr \") or (command_line contains~ \"wget \")) and ((command_line contains~ \" -ur\") or (command_line contains~ \" -o\")) and ((command_line contains~ \"\\appdata\\\") or (command_line contains~ \"\\desktop\\\") or (command_line contains~ \"\\temp\\\") or (command_line contains~ \"\\users\\public\\\") or (command_line contains~ \"%appdata%\") or (command_line contains~ \"%public%\") or (command_line contains~ \"%temp%\") or (command_line contains~ \"%tmp%\") or (command_line contains~ \":\\windows\\\")) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1105"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_invoke_webrequest_download.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_62fb3b3f-e99f-4ab3-9d5b-21994ba25ebe",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/suspicious_invoke_webrequest_execution.yaral"
+    },
+    "version": 0
+  }
+}

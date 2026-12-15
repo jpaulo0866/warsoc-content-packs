@@ -1,0 +1,40 @@
+{
+  "id": "secops-mr_b031bea5-d00b-43ae-a74c-b4df380262e8",
+  "kind": "DetectionRule",
+  "name": "Direct Autorun Keys Modification",
+  "spec": {
+    "id": "",
+    "title": "Direct Autorun Keys Modification",
+    "description": "Detects direct modification of autostart extensibility point (ASEP) in registry using reg.exe",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path matches \"(?i)\\\\reg\\.exe$\") and (command_line contains~ \"add\") and ((command_line contains~ \"\\software\\microsoft\\windows\\currentversion\\run\") or (command_line contains~ \"\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit\") or (command_line contains~ \"\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell\") or (command_line contains~ \"\\software\\microsoft\\windows nt\\currentversion\\windows\") or (command_line contains~ \"\\software\\microsoft\\windows\\currentversion\\explorer\\user shell folders\") or (command_line contains~ \"\\system\\currentcontrolset\\control\\safeboot\\alternateshell\")) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1547.001"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "falsePositives": [
+      "Legitimate software automatically sets up autorun keys for legitimate reasons"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_reg_direct_asep_registry_keys_modification.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_b031bea5-d00b-43ae-a74c-b4df380262e8",
+      "author": "Victor Sergeev, Daniil Yugoslavskiy, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/direct_autorun_keys_modification.yaral"
+    },
+    "version": 0
+  }
+}

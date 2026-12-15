@@ -1,0 +1,40 @@
+{
+  "id": "secops-mr_acc184c7-6291-47e2-b65d-c27d60abaa94",
+  "kind": "DetectionRule",
+  "name": "Copy From Or To Admin Share Or Sysvol Folder",
+  "spec": {
+    "id": "",
+    "title": "Copy From Or To Admin Share Or Sysvol Folder",
+    "description": "Detects a copy command or a copy utility execution to or from an Admin share or remote",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line matches \"\\\\[a-zA-Z]*\\$\") or (command_line contains~ \"\\sysvol\\\")) and (((executable_path matches \"(?i)\\\\robocopy\\.exe$\") or (executable_path matches \"(?i)\\\\xcopy\\.exe$\")) or ((executable_path matches \"(?i)\\\\cmd\\.exe$\") and (command_line contains~ \"copy\")) or (((executable_path contains~ \"\\powershell.exe\") or (executable_path contains~ \"\\pwsh.exe\")) and ((command_line contains~ \"copy-item\") or (command_line contains~ \"copy \") or (command_line contains~ \"cpi \") or (command_line contains~ \" cp \") or (command_line contains~ \"move \") or (command_line contains~ \"move-item\") or (command_line contains~ \" mi \") or (command_line contains~ \" mv \")))) and (endpoint_id exists)",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1021.002"
+    ],
+    "tags": [
+      "yaral"
+    ],
+    "falsePositives": [
+      "Administrative scripts"
+    ],
+    "references": [
+      "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_susp_copy_lateral_movement.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "yaral",
+      "upstreamId": "mr_acc184c7-6291-47e2-b65d-c27d60abaa94",
+      "author": "Florian Roth (Nextron Systems), oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, Nasreddine Bencherchali",
+      "license": "DRL-1.1",
+      "url": "https://github.com/chronicle/detection-rules/blob/4577100f0b9daa10ec0b306c66803af4f14673cf/rules/community/microsoft/windows/copy_from_or_to_admin_share_or_sysvol_folder.yaral"
+    },
+    "version": 0
+  }
+}
