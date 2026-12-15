@@ -74,5 +74,5 @@ Repository secrets the workflows need:
 
 | Secret | Value |
 |---|---|
-| `CONTENT_PACK_RELEASE_KEY` | The WarSOC release private key, `ed25519-seed:<base64>` (ADR-0082). |
-| `WARSOC_DEMO_READ_TOKEN` | A token with read access to `jpaulo0866/warsoc-demo`, which holds the validator. |
+| `CONTENT_PACK_RELEASE_KEY` | The WarSOC release private key, `ed25519-seed:<base64>` (ADR-0082): release key 2 (key id `f1bef5b2a91bb5e8`), whose public key every WarSOC BFF since 2026-12-15 trusts. A new key must be added to `releasePublicKeys` in warsoc-demo before it signs a release. |
+| `WARSOC_DEMO_DEPLOY_KEY` | The private half of a read-only deploy key on `jpaulo0866/warsoc-demo` (which holds the validator); the workflows check that repository out over SSH with it. |
