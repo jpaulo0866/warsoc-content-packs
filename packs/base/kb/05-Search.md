@@ -25,6 +25,7 @@ vulnerability_findings
 
 - Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`, and `in (a, b, c)`.
 - Text: `startswith "mail."`, `endswith ".ru"`, `matches "^[a-z0-9]{20,}"` (a regular expression), and `==~` / `in~ (a, b)` to compare while ignoring upper and lower case. In `matches`, write character classes such as `[0-9]` and `[.]` instead of backslashes.
+- Ignoring case: `contains~ "powershell"`, `startswith~`, `endswith~`, and `like~ "mail*.ex?mple.com"` where `*` stands for any text and `?` for one character. In Search these can't contain a backslash, and `contains~` and `like~` can't match a literal `%` or `_`; detection rules have no such limit.
 - Addresses: `cidr "10.0.0.0/8"` keeps IPv4 addresses inside a block, `!cidr` those outside it. Values that aren't IPv4 addresses match neither.
 - Empty values: `field exists` keeps rows where the field has a value, `field isnull` rows where it is empty.
 - Text values use double quotes: `"critical"`.

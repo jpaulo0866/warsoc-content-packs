@@ -52,7 +52,7 @@ from iam.iam_authentication_events
 
 A window (`over`) must divide a day evenly: 1m, 5m, 10m, 15m, 30m, 1h, 2h, 6h, 12h or 24h.
 
-Besides the Search operators, rules can use `startswith`, `endswith`, `matches` (a regular expression), `==~` and `in~` (ignore case), `cidr` and `!cidr` (IPv4 address blocks), `exists` and `isnull`.
+Besides the Search operators, rules can use `startswith`, `endswith`, `matches` (a regular expression), `==~`, `in~`, `contains~`, `startswith~`, `endswith~` and `like~` (ignore case; `like~ "c:\users\*\appdata\*"` takes `*` and `?` wildcards and Windows paths as written), `cidr` and `!cidr` (IPv4 address blocks), `exists` and `isnull`.
 
 Fill in the rule's title, kind, severity, the **entity** it is about (a type such as `user`, `host` or `ip`, and the column that holds it), the ATT&CK techniques of a threat rule, how often it runs, and how often one entity may raise an alert.
 
