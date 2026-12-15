@@ -88,6 +88,22 @@ Nothing is imported until you choose. Imported rules start as drafts: preview, b
 
 You may not need to import the well-known collections yourself: WarSOC ships converted rules from SigmaHQ, Splunk ESCU, Google SecOps and MITRE CAR in their own content packs, disabled until you enable them. See [Sigma Community Rules](27-Sigma%20Community%20Rules.md), [Splunk ESCU Rules](28-Splunk%20ESCU%20Rules.md), [Google SecOps Community Rules](29-Google%20SecOps%20Community%20Rules.md) and [MITRE CAR Analytics](30-MITRE%20CAR%20Analytics.md). Elastic's rules are never shipped (their licence doesn't allow it); import them yourself.
 
+## Build a rule with Waryn: Security Intents
+
+When you know what you want to catch but not where it is recorded or how to write it, start a **Security Intent**: Detection Engineering → **Security Intents** → **New intent**, and describe the goal in your own words ("alert when a service account logs on interactively").
+
+Waryn then works it out with you:
+
+1. It looks for the tables that record the activity and checks that your organization has data in them, reading real values from the columns it needs.
+2. It settles what it can itself and marks it on the **Checklist** with where each item came from: **You** (your answer), **Seed** (what the intent started from), **Data** (what the data shows) or **Assumed** (a default it chose; tell it if it is wrong).
+3. It asks what only you can answer, one question at a time, on a card with choices taken from your data. Pick a choice or type your own answer.
+4. When the checklist is complete it drafts the rule, checks it and previews it over the last 7 days. The **Draft** panel shows the query, where it would run and each revision; **Changes since revision** shows what changed. Ask for changes in your own words ("only count rejected flows"), and Waryn writes a new revision.
+5. **Create draft rule** saves the revision as a draft rule and opens it in the rule editor, where you backtest and enable it as usual. Waryn never creates, changes or enables a rule itself.
+
+If none of your data records the activity, the intent is marked **Needs data**, and **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. Use **Reopen** once the data arrives.
+
+Values that identify people or machines reach Waryn masked (as in every Waryn conversation when masking is on); the rule you create holds the real values.
+
 ## Ask Waryn about a rule
 
 On a rule's page, ask Waryn "explain this rule" or "why does this rule run on a schedule?": it reads the rule on screen, where it runs, its last backtest and its latest runs. Anywhere in the portal you can ask it to list rules ("which rules cover T1046?"). Waryn never changes, backtests or enables a rule; you do that on the page. The same two read tools are available to AI assistants connected over MCP.
