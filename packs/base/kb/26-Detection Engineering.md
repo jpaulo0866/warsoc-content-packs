@@ -145,6 +145,8 @@ Every alert a threat rule raises appears in the **Detections Queue** under **Det
 
 Alerts you closed (resolved, false positive, suppressed or accepted risk) are deleted 90 days after you closed them, and resolved posture findings 90 days after they were resolved. Open alerts and findings are kept however old they are.
 
+**Analyst feedback.** A threat rule's page shows how analysts closed its alerts in the Detections Queue and how many of them were false positives. When one entity keeps setting a rule off for a good reason (your vulnerability scanner, a deployment agent), open its alert and select **Stop alerting on this entity** under **Respond**: say why and for how long (7 days to a year). The rule keeps running and its backtests still show that entity, but it raises no alert for it until the exception ends. The rule's page lists its exceptions under **Doesn't alert on**, where you can end one early.
+
 The **Runs** tab lists the rule's latest runs: the time window each one read, how many hits it found, how many alerts it raised or updated, and any error. If three runs in a row fail, the rule is marked **Degraded** and whoever enabled it is notified; it keeps trying, and the next good run clears it. If a run finds more than 500 hits, it keeps the first 500, and whoever enabled the rule is told once that the rule is flooding, so it can be narrowed.
 
 ## Posture findings
