@@ -1,0 +1,28 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-temp-executable",
+  "name": "Executable written to a user Temp folder",
+  "spec": {
+    "title": "Executable written to a user Temp folder",
+    "description": "A new executable or script in a user's Temp folder. Droppers and downloaded payloads often land there before they run.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_file_events | where action == \"created\" and file_name matches \"(?i)[.](exe|dll|scr|ps1)$\" and file_path matches \"(?i)appdata.(local.)?temp\" | project file_path, file_name, sha256",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "confidence": 0.4,
+    "mitre": [
+      "T1105"
+    ],
+    "tags": [
+      "endpoint"
+    ],
+    "falsePositives": [
+      "Installers that unpack themselves to Temp",
+      "Browser downloads that a user opens straight away"
+    ],
+    "status": "disabled"
+  }
+}

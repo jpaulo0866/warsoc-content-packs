@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-port-fanout",
+  "name": "One address probing many ports",
+  "spec": {
+    "title": "One address probing many ports",
+    "description": "One source address that connected to six or more different destination ports in a day, the pattern of a port scan.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | summarize ports = dcount(dst_port), peers = dcount(dst_ip) by src_ip over 1d | where ports >= 6",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1046"
+    ],
+    "tags": [
+      "network",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Vulnerability scanners and asset discovery tools",
+      "Load balancers and proxies that reach many services"
+    ],
+    "status": "disabled"
+  }
+}

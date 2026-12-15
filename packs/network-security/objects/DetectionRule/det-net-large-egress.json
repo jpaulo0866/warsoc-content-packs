@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-large-egress",
+  "name": "Large outbound transfer to the internet",
+  "spec": {
+    "title": "Large outbound transfer to the internet",
+    "description": "One address that sent more than about 2 MB to the internet in a day. Raise the threshold to the normal traffic of your hosts; above it, this can be data leaving.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where traffic_scope == \"INTERNET_OUTBOUND\" | summarize sent = sum(bytes), flows = count() by src_ip over 1d | where sent >= 2000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.3,
+    "schedule": "1h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1048"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Backups and software distribution to cloud storage",
+      "Hosts that upload logs or metrics"
+    ],
+    "status": "disabled"
+  }
+}

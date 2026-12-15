@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-attacks",
+  "name": "Repeated web attacks from one address",
+  "spec": {
+    "title": "Repeated web attacks from one address",
+    "description": "Three or more SQL injection, cross-site scripting or path traversal requests from one address in a day, even when the WAF blocked them: someone is probing your web applications.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where attack_type in (\"SQL_INJECTION\", \"CROSS_SITE_SCRIPTING\", \"PATH_TRAVERSAL\") | summarize attacks = count(), uris = dcount(uri) by src_ip over 1d | where attacks >= 3",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Your own application security scanners",
+      "Penetration tests"
+    ],
+    "status": "disabled"
+  }
+}

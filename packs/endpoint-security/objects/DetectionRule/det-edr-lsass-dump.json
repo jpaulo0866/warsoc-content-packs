@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-lsass-dump",
+  "name": "LSASS memory read from the command line",
+  "spec": {
+    "title": "LSASS memory read from the command line",
+    "description": "A process whose command line names lsass, the Windows process that holds sign-in secrets. Dumping its memory is how tools such as Mimikatz and ProcDump steal credentials.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line contains \"lsass\" | project user_name, process_name, command_line",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "endpoint",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "Crash-dump collection by support tools that a technician started on purpose",
+      "Security products that inspect lsass and log their own command line"
+    ],
+    "status": "disabled"
+  }
+}

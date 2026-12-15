@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-rdp-open-to-internet",
+  "name": "RDP open to the whole internet",
+  "spec": {
+    "title": "RDP open to the whole internet",
+    "description": "A security group or network ACL rule that lets anyone on the internet reach port 3389 (RDP).",
+    "kind": "posture",
+    "query": "from network_security.aws_network_config | where source_cidr == \"0.0.0.0/0\" and from_port <= 3389 and to_port >= 3389 | project resource_type, resource_name, vpc_id, rule_name",
+    "entity": {
+      "type": "resource",
+      "field": "resource_id"
+    },
+    "severity": "high",
+    "schedule": "1h",
+    "lookback": "1d",
+    "controls": [
+      "CIS AWS 5.3",
+      "NIST SP 800-53 SC-7"
+    ],
+    "tags": [
+      "network",
+      "aws"
+    ],
+    "falsePositives": [
+      "Rules in front of a remote desktop gateway that is meant to be public"
+    ],
+    "status": "disabled"
+  }
+}

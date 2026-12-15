@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-admin-port-rejects",
+  "name": "Rejected connections to admin ports",
+  "spec": {
+    "title": "Rejected connections to admin ports",
+    "description": "Flows to SSH, RDP or PostgreSQL that the network rejected. They show who is trying to reach administrative services they should not.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where action == \"REJECT\" and dst_port in (22, 3389, 5432) | project dst_ip, dst_port, protocol",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.4,
+    "mitre": [
+      "T1021",
+      "T1110"
+    ],
+    "tags": [
+      "network"
+    ],
+    "falsePositives": [
+      "Monitoring systems that check whether these ports are closed",
+      "Misconfigured jump hosts"
+    ],
+    "status": "disabled"
+  }
+}

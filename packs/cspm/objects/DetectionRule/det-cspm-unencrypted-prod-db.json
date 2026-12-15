@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-unencrypted-prod-db",
+  "name": "Customers with unencrypted production databases",
+  "spec": {
+    "title": "Customers with unencrypted production databases",
+    "description": "Customer tenants with production databases that are not encrypted at rest.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_resources | where resource_category == \"DATABASE\" and environment == \"PROD\" and is_encrypted == \"false\" | summarize databases = count(), accounts = dcount(cloud_account_id) by tenant_id",
+    "entity": {
+      "type": "tenant",
+      "field": "tenant_id"
+    },
+    "severity": "high",
+    "schedule": "1h",
+    "lookback": "1d",
+    "controls": [
+      "CIS AWS 2.3.1",
+      "NIST SP 800-53 SC-28"
+    ],
+    "tags": [
+      "cspm",
+      "multi-customer"
+    ],
+    "falsePositives": [
+      "Databases encrypted by a mechanism the cloud provider does not report"
+    ],
+    "status": "disabled"
+  }
+}

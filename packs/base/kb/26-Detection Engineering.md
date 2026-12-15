@@ -19,6 +19,10 @@ A rule's status is:
 - **Degraded**: its last runs failed.
 - **Invalid**: the table or a column it uses is gone.
 
+## Starter rules
+
+WarSOC ships starter rules for endpoints, networks, identities and cloud posture, from LSASS credential theft and port scans to RDP open to the internet. They start disabled: open one, run its backtest to see what it would have found in your data, and enable it. To change one, edit it: your organization gets its own copy, and **Revert to built-in** brings back WarSOC's version. Thresholds such as "2 MB sent to the internet in a day" are starting points; set them to what is normal for you.
+
 ## Write a rule
 
 Select **New rule**. A rule starts with `from` and the table it reads, followed by the same pipe stages as Search:
