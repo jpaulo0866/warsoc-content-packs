@@ -74,7 +74,7 @@ What Waryn can reach depends on your roles and on the features your organization
 | You are | Waryn can |
 |---|---|
 | Anyone signed in | Search these guides and explain how WarSOC works. |
-| Analyst (dashboard access) | Read and explain dashboard widgets; list, create and change your AI Visualization boards; draft Search queries; list cases and propose new ones; propose investigation notebooks and add cells to them. |
+| Analyst (dashboard access) | List and explain alerts in the Detections Queue and propose a status change; read and explain dashboard widgets; list, create and change your AI Visualization boards; draft Search queries; list cases and propose new ones; propose investigation notebooks and add cells to them. |
 | Inventory reader | List projects, explain a component, show a project's or component's open detections, findings and approvals, show connection telemetry, and say which project or component a host, address or ARN belongs to. |
 | Security approver | List the approvals waiting for you and propose an approval, a rejection, a revocation or a risk acceptance (see below). |
 | Detection reader | List detection rules and explain one: what it looks for, where it runs, its last runs and alerts. |
@@ -82,12 +82,12 @@ What Waryn can reach depends on your roles and on the features your organization
 | Data Studio reader | List pipelines and streams, explain a pipeline, a step or a stream, and describe known source formats. |
 | Data engineer | Draft a pipeline, change the draft on screen, and preview a step on the captured sample. Deploying stays with you. |
 
-Waryn knows the page you are on. On a dashboard it gets the time range, filters, region and the widget you asked about; in the pipeline editor, the pipeline and step; on a project, component, detection rule, Security Intent or stream page, that record; on **Security Approvals**, the queue. Elsewhere, name what you mean.
+Waryn knows the page you are on. On a dashboard it gets the time range, filters, region and the widget you asked about; in the pipeline editor, the pipeline and step; on an alert, project, component, detection rule, Security Intent or stream page, that record; on **Security Approvals**, the queue. Elsewhere, name what you mean.
 
 ## What Waryn does by itself, and what you confirm
 
 - **Done directly, at your request:** creating and renaming your own boards, pinning and generating widgets on them, and adding a cell to a notebook you started. A notebook cell runs its query and writes a takeaway, as if you had added it yourself.
-- **Shown on a card for you to confirm:** opening a case, starting a notebook, deleting a board. Waryn checks the request and shows a card with what it will do; nothing happens until you press its button. A card can be used once and expires after 10 minutes.
+- **Shown on a card for you to confirm:** opening a case, starting a notebook, deleting a board, changing an alert's status. Waryn checks the request and shows a card with what it will do; nothing happens until you press its button. A card can be used once and expires after 10 minutes.
 - **Drafted, never applied:** Search queries, pipeline drafts and detection rules. A draft pipeline is deployed by a data engineer; a drafted rule becomes a rule only when you select **Create draft rule**, and you still backtest and enable it yourself.
 - **Proposed, then confirmed by you:** approval decisions and risk acceptances. Waryn checks the request and shows a confirmation card; nothing happens until you select **Confirm** on the card. A card can be used once and expires after 10 minutes.
 - **Never:** Waryn never approves, enables or deploys anything on its own, never changes manual links between data and components, and never sees another person's notebooks or boards unless they are shared with you.
