@@ -73,6 +73,19 @@ Rules that count over a window raise their alert after the window ends and some 
 
 An alert rule you built in Search, or a query you composed in the Query Composer, can become a detection rule. On **Alert Center → Alert Rules**, use the shield button on an alert; in the Query Composer, use **Promote to Detection Rule**. WarSOC opens a new rule with the query rewritten for its table, an entity and an ATT&CK technique it guessed, and a note on every choice it made. Nothing is saved until you review it and select **Save**; then backtest and enable it like any rule. Your alert rule keeps working as before.
 
+## Import rules from a public repository or a file
+
+Select **Import rules** on the Detection Engineering page to bring in rules you keep elsewhere. Add a source: a public Git repository on GitHub, GitLab or Bitbucket (with a branch or tag, and optionally a folder such as `rules/windows/process_creation/`), or a zip of rule files you upload. Choose its format: Sigma, Splunk ESCU, Google SecOps (YARA-L), MITRE CAR or Elastic.
+
+Select **Sync**. WarSOC downloads the rules and converts each one, then lists what it found:
+
+- **New**: ready to import. Select the ones you want and **Import as drafts**.
+- **Changed upstream**: you imported it before and the original changed. **Update** rewrites your copy; an enabled rule goes back to testing if what it finds changed.
+- **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it.
+- **Already shipped**: a WarSOC content pack already includes it.
+
+Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original.
+
 ## Ask Waryn about a rule
 
 On a rule's page, ask Waryn "explain this rule" or "why does this rule run on a schedule?": it reads the rule on screen, where it runs, its last backtest and its latest runs. Anywhere in the portal you can ask it to list rules ("which rules cover T1046?"). Waryn never changes, backtests or enables a rule; you do that on the page. The same two read tools are available to AI assistants connected over MCP.
