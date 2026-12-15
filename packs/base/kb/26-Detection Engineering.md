@@ -62,7 +62,7 @@ Below the rule's settings you can also say what to do about its alerts and where
 
 - **Marschall actions** (threat rules): tick the response actions the rule's alerts should recommend. They appear under **Respond** on each alert.
 - **Dashboards**: the dashboards that show the rule's data, by ID, or a prefix ending in `*` for a family such as `aws-network-*`.
-- **Known false positives** and **References**: one per line. References must be web links.
+- **Known false positives** and **References**: one per line. A reference is a web link or a short note such as "Internal Research".
 
 Changing these never stops an enabled rule.
 
