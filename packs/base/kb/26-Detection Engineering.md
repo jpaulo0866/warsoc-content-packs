@@ -69,6 +69,10 @@ When you enable, change or disable a rule, WarSOC updates those pipelines about 
 
 Rules that count over a window raise their alert after the window ends and some later data arrives, about ten minutes after the window on Databricks.
 
+## Ask Waryn about a rule
+
+On a rule's page, ask Waryn "explain this rule" or "why does this rule run on a schedule?": it reads the rule on screen, where it runs, its last backtest and its latest runs. Anywhere in the portal you can ask it to list rules ("which rules cover T1046?"). Waryn never changes, backtests or enables a rule; you do that on the page. The same two read tools are available to AI assistants connected over MCP.
+
 ## Preview a rule
 
 On the **Preview** tab, choose a window (the last hour, 24 hours or 7 days) and select **Run preview**. WarSOC runs the rule without saving it and shows how many times it would have fired, a chart of hits over time, and the first 100 hits with their entity, first and last time seen, and evidence.
