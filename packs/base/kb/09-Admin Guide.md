@@ -138,6 +138,7 @@ Dashboards and other product content ship as **content packs**: versioned bundle
 - **Upload** installs a pack file (`.warsocpack`) from your organization or a partner. **Export** downloads an installed pack, including your changes, to move it to another WarSOC installation.
 - **Signed packs only.** An uploaded pack installs only when it is signed by a key your installation trusts: the WarSOC release key, your own installation's key, or a key you added under **Signing and trusted keys**. A pack changed after it was signed is refused.
 - **Moving content between installations.** Export the pack on the source installation and send its file. On the target, compare the source installation's key fingerprint with its administrator through another channel (a call, not the same email), then select **Trust key** with the source's public key and upload the pack. **Revoke** a key to stop accepting new packs from it; packs already installed stay.
+- **Where the default packs come from.** WarSOC's default packs are published as releases of the WarSOC content repository. Each WarSOC version brings the packs it was built with, so a new installation works without internet access. The **Available** column also shows **Latest release** when a newer version of a pack has been published; WarSOC checks for releases every few hours.
 - **Recent content pack changes** lists who installed, upgraded or removed which pack and when.
 
 ## Feature toggles
