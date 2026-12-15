@@ -24,6 +24,9 @@ vulnerability_findings
 ### Comparisons and values
 
 - Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`, and `in (a, b, c)`.
+- Text: `startswith "mail."`, `endswith ".ru"`, `matches "^[a-z0-9]{20,}"` (a regular expression), and `==~` / `in~ (a, b)` to compare while ignoring upper and lower case. In `matches`, write character classes such as `[0-9]` and `[.]` instead of backslashes.
+- Addresses: `cidr "10.0.0.0/8"` keeps IPv4 addresses inside a block, `!cidr` those outside it. Values that aren't IPv4 addresses match neither.
+- Empty values: `field exists` keeps rows where the field has a value, `field isnull` rows where it is empty.
 - Text values use double quotes: `"critical"`.
 - Relative time uses `ago(...)`: `ago(7d)` for seven days ago, `ago(24h)` for 24 hours ago.
 - Grouping by time uses `bin(...)`: `bin(last_seen, 1h)` buckets a time field into one-hour groups.

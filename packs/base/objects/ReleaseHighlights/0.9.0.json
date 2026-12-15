@@ -1161,6 +1161,42 @@
         "area": "Content Packs",
         "text": "Content packs now carry saved queries, notebook templates and alert templates: use them from the Search library, Start from in New Notebook and From template on the Alerts page, and add your team's saved searches, notebooks, alert rules, pipelines and tables to a pack with Add to content pack",
         "link": "/search"
+      },
+      {
+        "area": "Search",
+        "text": "Search has new operators: startswith, endswith, matches (regular expressions), ==~ and in~ to ignore case, cidr and !cidr for IPv4 address blocks, and exists / isnull for empty values",
+        "link": "/search",
+        "featureKey": "feature.search"
+      },
+      {
+        "area": "Detect & Respond",
+        "text": "New Detection Engineering page: write threat and posture detection rules in WarSOC's query language, see as you type what is wrong and whether each rule runs as data arrives or on a schedule, preview what it would have found over the last hour, day or week, backtest it over 30 days, then enable it and keep every version",
+        "link": "/detections",
+        "featureKey": "feature.detection-rules"
+      },
+      {
+        "area": "User Management",
+        "text": "New Detection Engineer role: assign it in User Management to the people who write and enable detection rules",
+        "link": "/team-access",
+        "featureKey": "feature.user-management"
+      },
+      {
+        "area": "Detect & Respond",
+        "text": "Enabled detection rules run on their schedule and raise alerts in the Detections Queue, one per entity and alert window, with the evidence of each hit; see every run of a rule on its Runs tab",
+        "link": "/alerts/queue",
+        "featureKey": "feature.detection-rules"
+      },
+      {
+        "area": "Detect & Respond",
+        "text": "New Findings tab in the Alert Center: weaknesses found by posture rules stay open until fixed, resolve on their own when a rule no longer finds them, and can be accepted for up to 90 days with a reason; entity pages list their findings",
+        "link": "/alerts/findings",
+        "featureKey": "feature.posture-findings"
+      },
+      {
+        "area": "Detect & Respond",
+        "text": "Threat rules now run inside your Data Studio pipelines as data arrives: enabling or changing a rule updates those pipelines within a minute, and a rule's Where it runs tab shows which pipelines run it",
+        "link": "/detections",
+        "featureKey": "feature.detection-nrt"
       }
     ],
     "upgrade_notes": [
@@ -1185,7 +1221,8 @@
       "Quality Gates and CI integrations (ADR-0203): Keycloak creates the DEVOPS_MANAGER role in an existing realm at its next start (realm-roles.txt); grant it in User Management. build-and-push.yml pushes the warsoc-gate CI image to the new private warsoc-gate ECR repository (output ecr_gate_repository_url); mirror it to a registry your customers' pipelines can pull, or have them build it (integrations/ci/README.md).",
       "Content packs (ADR-0200): the default content packs now come from the warsoc-content-packs repository. The BFF still installs the packs embedded in its image at start, and also reads the latest release catalog from GitHub (CONTENT_PACKS_REGISTRY_URL, default https://github.com/jpaulo0866/warsoc-content-packs/releases/latest/download). Installations without internet egress set CONTENT_PACKS_REGISTRY_URL=off. KNOWLEDGE_BASE_PATH is no longer needed: knowledge-base articles come from the installed packs.",
       "Content packs (ADR-0201): default packs are now read-only. At the first start of this version, a pack with dashboards or other objects you had changed (forks) becomes a customized pack, so your changes stay; from then on, new default versions are not installed over it until you merge them or discard your changes. Changes made outside a customized or custom pack (for example by the emergency dashboard seeder) are overwritten by the next upgrade.",
-      "Content packs (ADR-0202): the BFF checks the content release registry every CONTENT_PACKS_CHECK_INTERVAL (6h) and offers updates of default packs; set the runtime setting CONTENT_PACKS_AUTO_UPDATE=true (Admin Page → Settings, or the environment) to install them automatically. Registry archives must be signed by a trusted key, as uploads are. PlatformAdmins are notified once per new version of a pack they customized."
+      "Content packs (ADR-0202): the BFF checks the content release registry every CONTENT_PACKS_CHECK_INTERVAL (6h) and offers updates of default packs; set the runtime setting CONTENT_PACKS_AUTO_UPDATE=true (Admin Page → Settings, or the environment) to install them automatically. Registry archives must be signed by a trusted key, as uploads are. PlatformAdmins are notified once per new version of a pack they customized.",
+      "Detection rules (ADR-0199): new portal role DETECTION_ENGINEER (\"Detection Engineer\"), assignable in User Management. The Keycloak image creates the realm role at start from realm-roles.txt; this release changes backend/keycloak/, so deploying it signs every user out (ADR-0178). A realm imported before the role existed has no demo user acme-detection-engineer. Role-mapping rules must grant DETECTION_ENGINEER for identity providers that don't send WarSOC role names."
     ]
   }
 }
