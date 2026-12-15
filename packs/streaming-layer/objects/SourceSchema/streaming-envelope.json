@@ -1,0 +1,125 @@
+{
+  "kind": "SourceSchema",
+  "id": "streaming-envelope",
+  "name": "WarSOC Streaming Layer envelope",
+  "spec": {
+    "title": "WarSOC Streaming Layer envelope",
+    "description": "One JSON line per event, as Cribl and Logstash streams land it: the original event in _raw plus who received it, when and from where. Parse the original event further with a second parse step on event_raw (syslog, CEF, LEEF or JSON).",
+    "vendor": "WarSOC",
+    "sourceTypes": [
+      "streaming-layer.syslog",
+      "streaming-layer.hec",
+      "streaming-layer.http",
+      "streaming-layer.beats",
+      "streaming-layer.otlp",
+      "streaming-layer.http-poll",
+      "streaming-layer.file",
+      "streaming-layer.s3",
+      "streaming-layer.kafka"
+    ],
+    "basis": "documented",
+    "reference": "https://github.com/warsoc/warsoc/blob/main/backend/docs/streaming-layer.md",
+    "container": "lines",
+    "parse": {
+      "format": "json",
+      "columns": [
+        {
+          "name": "event_raw",
+          "type": "string",
+          "path": "_raw"
+        },
+        {
+          "name": "time_received",
+          "type": "timestamp",
+          "path": "_time_received"
+        },
+        {
+          "name": "stream_id",
+          "type": "string",
+          "path": "_stream"
+        },
+        {
+          "name": "collector_id",
+          "type": "string",
+          "path": "_collector"
+        },
+        {
+          "name": "source_host",
+          "type": "string",
+          "path": "_host"
+        },
+        {
+          "name": "envelope_tenant",
+          "type": "string",
+          "path": "_tenant"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "event_raw",
+        "description": "The event as the collector received it, unchanged."
+      },
+      {
+        "name": "time_received",
+        "description": "When the collector received the event (UTC)."
+      },
+      {
+        "name": "stream_id",
+        "description": "The WarSOC stream that received it."
+      },
+      {
+        "name": "collector_id",
+        "description": "The collector that received it."
+      },
+      {
+        "name": "source_host",
+        "description": "The sender's address for received events; the API, bucket or topic for fetched ones."
+      },
+      {
+        "name": "envelope_tenant",
+        "description": "The organization the collector's configuration names."
+      }
+    ],
+    "example": "{\"_raw\":\"<165>1 2026-12-15T10:00:00Z fw01 PAN-OS - - - deny tcp 10.0.0.5:51515 -> 203.0.113.9:443\",\"_time_received\":\"2026-12-15T10:00:00.123Z\",\"_stream\":\"st-7f3c1a\",\"_tenant\":\"acme\",\"_collector\":\"col-2b9e04\",\"_host\":\"10.0.0.5\",\"_tags\":{\"vendor\":\"palo-alto\"}}",
+    "mappings": [
+      {
+        "table": "warsoc_streaming.raw_events",
+        "assignments": [
+          {
+            "column": "event_id",
+            "expr": "md5(concat(stream_id, \"|\", to_string(time_received), \"|\", event_raw))"
+          },
+          {
+            "column": "tenant_id",
+            "expr": "_tenant"
+          },
+          {
+            "column": "stream_id",
+            "expr": "stream_id"
+          },
+          {
+            "column": "collector_id",
+            "expr": "collector_id"
+          },
+          {
+            "column": "received_at",
+            "expr": "time_received"
+          },
+          {
+            "column": "source_host",
+            "expr": "source_host"
+          },
+          {
+            "column": "event_raw",
+            "expr": "event_raw"
+          },
+          {
+            "column": "source_file",
+            "expr": "_source_file"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "streaming-events-to-raw-events",
+  "name": "Streaming Layer events to raw events",
+  "spec": {
+    "title": "Streaming Layer events to raw events",
+    "description": "Reads what any stream landed and writes each event, unparsed, to warsoc_streaming.raw_events with who received it, when and from where. Start here, then add parse steps on event_raw for the stream's format.",
+    "sourceTypes": [
+      "streaming-layer.syslog",
+      "streaming-layer.hec",
+      "streaming-layer.http",
+      "streaming-layer.beats",
+      "streaming-layer.otlp",
+      "streaming-layer.http-poll",
+      "streaming-layer.file",
+      "streaming-layer.s3",
+      "streaming-layer.kafka"
+    ],
+    "pipeline": {
+      "id": "streaming-events-to-raw-events",
+      "name": "Streaming Layer events to raw events",
+      "nodes": [
+        {
+          "id": "source",
+          "type": "source.object-storage",
+          "label": "Stream landing zone",
+          "config": {
+            "dataSourceId": "",
+            "compression": "auto",
+            "container": "lines"
+          },
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "envelope",
+          "type": "parse",
+          "label": "Read the WarSOC envelope",
+          "inputs": [
+            "source"
+          ],
+          "config": {
+            "format": "json",
+            "schema": "streaming-envelope",
+            "columns": [
+              {
+                "name": "event_raw",
+                "type": "string",
+                "path": "_raw"
+              },
+              {
+                "name": "time_received",
+                "type": "timestamp",
+                "path": "_time_received"
+              },
+              {
+                "name": "stream_id",
+                "type": "string",
+                "path": "_stream"
+              },
+              {
+                "name": "collector_id",
+                "type": "string",
+                "path": "_collector"
+              },
+              {
+                "name": "source_host",
+                "type": "string",
+                "path": "_host"
+              },
+              {
+                "name": "envelope_tenant",
+                "type": "string",
+                "path": "_tenant"
+              }
+            ]
+          },
+          "position": {
+            "x": 300,
+            "y": 140
+          }
+        },
+        {
+          "id": "map",
+          "type": "map",
+          "label": "Map to raw events",
+          "inputs": [
+            "envelope"
+          ],
+          "config": {
+            "table": "warsoc_streaming.raw_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "md5(concat(stream_id, \"|\", to_string(time_received), \"|\", event_raw))"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "stream_id",
+                "expr": "stream_id"
+              },
+              {
+                "column": "collector_id",
+                "expr": "collector_id"
+              },
+              {
+                "column": "received_at",
+                "expr": "time_received"
+              },
+              {
+                "column": "source_host",
+                "expr": "source_host"
+              },
+              {
+                "column": "event_raw",
+                "expr": "event_raw"
+              },
+              {
+                "column": "source_file",
+                "expr": "_source_file"
+              }
+            ]
+          },
+          "position": {
+            "x": 600,
+            "y": 140
+          }
+        },
+        {
+          "id": "events",
+          "type": "output.table",
+          "label": "warsoc_streaming.raw_events",
+          "inputs": [
+            "map"
+          ],
+          "config": {
+            "table": "warsoc_streaming.raw_events"
+          },
+          "position": {
+            "x": 900,
+            "y": 140
+          }
+        }
+      ]
+    }
+  }
+}

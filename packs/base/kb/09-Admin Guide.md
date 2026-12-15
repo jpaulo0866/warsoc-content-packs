@@ -85,6 +85,10 @@ Ticketing connections are configured under **Integrations → Ticketing & ITSM S
 
 A cloud account connection's provider, account, and scope cannot be edited after creation. If a connection was set up with the wrong account or scope, remove it from the connection's detail page and create a new connection with the correct details.
 
+## Collectors (Streaming Layer)
+
+Organization and platform administrators connect the organization's Cribl Stream Leader or Logstash on **Data Studio → Streams → Collectors**, and issue the Logstash config fetcher's tokens there. A Cribl password or API secret is stored encrypted and never shown again; a fetcher token is shown once. Data engineers then create and apply streams on those collectors. See [Streaming Layer](27-Streaming%20Layer.md).
+
 ## Data Platforms
 
 On **Admin → Data Platforms**, organization and platform administrators connect the organization's own analytics platform. That is either a Databricks workspace (its URL, a SQL warehouse, the catalog that holds the WarSOC tables, and a service principal's client ID and secret or an access token) or a PostgreSQL database (host, database, user, password and TLS mode). The secret or password is stored encrypted and never shown again.
@@ -160,6 +164,7 @@ Platform administrators can turn any feature, domain, SAP module or dashboard on
 - **Inventory** (`category.inventory`) turns off the whole Inventory menu. Within it, **Projects** (`feature.projects`) also covers the Inventory Map, **Components** (`feature.components`) needs Projects, and **Security approvals** (`feature.security-approvals`) needs Projects. **Architecture discovery** (`feature.architecture-discovery`, under Projects) turns off AI discovery on project documents; documents stay. Document uploads also need file storage: without `OBJECT_STORE_BUCKET` the Documents tab says file storage is not configured.
 - **Detections** (`category.detections`) turns off Detection Engineering. Within it, **Detection rules** (`feature.detection-rules`) covers the rules themselves, **Near-real-time detections** (`feature.detection-nrt`, needs Data Studio) runs rules inside your pipelines, and **Posture findings** (`feature.posture-findings`) the findings of posture rules.
 - **DevSecOps** (`category.devsecops`) turns off the DevSecOps menu. Within it, **Quality Gates** (`feature.quality-gates`) needs Projects, and **CI integrations** (`feature.ci-integrations`) needs Quality Gates; turning CI integrations off makes pipelines' evaluation calls answer 404, so their quality gate step follows its on-error setting. See [Quality Gates and CI](25-Quality%20Gates%20and%20CI.md).
+- **Streaming Layer** (`feature.streaming-layer`) needs Data Studio. Turning it off hides **Data Studio → Streams** and Waryn's stream tools, and makes the Logstash config fetchers' calls answer 404, so they keep their current files. Streams keep running on your collectors and landed events stay in their buckets. See [Streaming Layer](27-Streaming%20Layer.md).
 - **Ticketing & ITSM** (`feature.ticketing`) controls ticketing connections and external ticket creation modals across Alerts, Cases, Notebooks, and SOAR playbooks.
 - Changes apply within seconds, without a restart. **Recent toggle changes** shows who changed which toggle, for which scope, from what to what.
 
@@ -176,6 +181,7 @@ After changing a feature, verify the experience with an account that has the int
 - **Security Approvals Drift Check Interval** is how often approved projects are checked against their gates again.
 - **Data Studio Maintenance Interval** is how often expired samples are removed and failed pipeline runs are reported.
 - **Search Catalog Refresh Cadence** is how often new warehouse tables become searchable.
+- **Streaming Layer Status Interval** is how often stream health, event counts and landed data are read from your collectors and landing buckets. It doesn't start your warehouse.
 
 Enter a duration such as `15m`, `1h` or `6h`, from one minute to 24 hours. Each job shows when it last ran. Changes apply within a minute, without a restart. Each run can start your Data Platform's warehouse, which then bills until it stops again, so longer intervals cost less; alerts, notifications and drift are found later in exchange.
 

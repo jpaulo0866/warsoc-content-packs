@@ -1,0 +1,61 @@
+{
+  "kind": "SourceSchema",
+  "id": "cef",
+  "name": "Common Event Format (CEF)",
+  "spec": {
+    "title": "Common Event Format (CEF)",
+    "description": "ArcSight CEF, alone or after a syslog header: CEF:Version|Device Vendor|Device Product|Device Version|Signature ID|Name|Severity|Extension. Escaped pipes (\\|) inside a header field are not split out; the extension's key=value pairs stay as text for a key-value parse step.",
+    "vendor": "OpenText ArcSight",
+    "sourceTypes": [
+      "streaming-layer.syslog"
+    ],
+    "basis": "documented",
+    "reference": "https://www.microfocus.com/documentation/arcsight/arcsight-smartconnectors-8.4/pdfdoc/cef-implementation-standard/cef-implementation-standard.pdf",
+    "container": "lines",
+    "parse": {
+      "format": "regex",
+      "pattern": "^(?:.*? )?CEF:(?P<cef_version>[0-9]+)\\|(?P<device_vendor>[^|]*)\\|(?P<device_product>[^|]*)\\|(?P<device_version>[^|]*)\\|(?P<signature_id>[^|]*)\\|(?P<name>[^|]*)\\|(?P<severity>[^|]*)\\|(?P<extension>.*)$",
+      "columns": [
+        {
+          "name": "cef_version",
+          "type": "bigint"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "cef_version",
+        "description": "CEF version."
+      },
+      {
+        "name": "device_vendor",
+        "description": "Vendor of the sending product."
+      },
+      {
+        "name": "device_product",
+        "description": "The sending product."
+      },
+      {
+        "name": "device_version",
+        "description": "Its version."
+      },
+      {
+        "name": "signature_id",
+        "description": "The event type's ID."
+      },
+      {
+        "name": "name",
+        "description": "What happened."
+      },
+      {
+        "name": "severity",
+        "description": "0-10, or Low/Medium/High/Very-High."
+      },
+      {
+        "name": "extension",
+        "description": "The key=value pairs."
+      }
+    ],
+    "example": "<134>Dec 15 10:00:00 fw01 CEF:0|Palo Alto Networks|PAN-OS|11.1|THREAT|Spyware detected|8|src=10.0.0.5 dst=203.0.113.9 spt=51515 dpt=443 act=deny"
+  }
+}

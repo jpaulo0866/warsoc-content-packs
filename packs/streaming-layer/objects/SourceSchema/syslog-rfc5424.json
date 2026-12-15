@@ -1,0 +1,69 @@
+{
+  "kind": "SourceSchema",
+  "id": "syslog-rfc5424",
+  "name": "Syslog (RFC 5424)",
+  "spec": {
+    "title": "Syslog (RFC 5424)",
+    "description": "The IETF syslog format: <PRI>VERSION TIMESTAMP HOSTNAME APP-NAME PROCID MSGID STRUCTURED-DATA MSG. A dash stands for an unknown value.",
+    "vendor": "IETF",
+    "sourceTypes": [
+      "streaming-layer.syslog"
+    ],
+    "basis": "documented",
+    "reference": "https://www.rfc-editor.org/rfc/rfc5424",
+    "container": "lines",
+    "parse": {
+      "format": "regex",
+      "pattern": "^<(?P<priority>\\d{1,3})>(?P<version>\\d{1,2}) (?P<timestamp>\\S+) (?P<hostname>\\S+) (?P<app_name>\\S+) (?P<proc_id>\\S+) (?P<msg_id>\\S+) (?P<structured_data>-|(?:\\[[^\\]]*\\])+) ?(?P<message>.*)$",
+      "columns": [
+        {
+          "name": "priority",
+          "type": "bigint"
+        },
+        {
+          "name": "version",
+          "type": "bigint"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "name": "priority",
+        "description": "PRI: facility × 8 + severity."
+      },
+      {
+        "name": "version",
+        "description": "Syslog protocol version (1)."
+      },
+      {
+        "name": "timestamp",
+        "description": "When the sender wrote the message (ISO 8601; - when unknown)."
+      },
+      {
+        "name": "hostname",
+        "description": "The sender's host name (- when unknown)."
+      },
+      {
+        "name": "app_name",
+        "description": "The application that wrote the message."
+      },
+      {
+        "name": "proc_id",
+        "description": "Its process ID."
+      },
+      {
+        "name": "msg_id",
+        "description": "The message type."
+      },
+      {
+        "name": "structured_data",
+        "description": "Structured data elements ([id key=\"value\" …]) or -."
+      },
+      {
+        "name": "message",
+        "description": "The free-text message."
+      }
+    ],
+    "example": "<165>1 2026-12-15T10:00:00.123Z fw01 PAN-OS 4242 TRAFFIC [meta sequenceId=\"1\"] deny tcp 10.0.0.5:51515 -> 203.0.113.9:443"
+  }
+}

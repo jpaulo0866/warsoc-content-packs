@@ -1,0 +1,213 @@
+{
+  "kind": "PipelineTemplate",
+  "id": "streaming-syslog-to-syslog-events",
+  "name": "Streaming Layer syslog to syslog events",
+  "spec": {
+    "title": "Streaming Layer syslog to syslog events",
+    "description": "Reads what a syslog stream landed, takes the original line out of the WarSOC envelope, splits its RFC 5424 header and writes warsoc_streaming.syslog_events. Lines that are not RFC 5424 go to the dead-letter table; for BSD syslog, CEF or LEEF pick that format in the second parse step.",
+    "sourceTypes": [
+      "streaming-layer.syslog"
+    ],
+    "pipeline": {
+      "id": "streaming-syslog-to-syslog-events",
+      "name": "Streaming Layer syslog to syslog events",
+      "nodes": [
+        {
+          "id": "source",
+          "type": "source.object-storage",
+          "label": "Stream landing zone",
+          "config": {
+            "dataSourceId": "",
+            "compression": "auto",
+            "container": "lines"
+          },
+          "position": {
+            "x": 0,
+            "y": 140
+          }
+        },
+        {
+          "id": "envelope",
+          "type": "parse",
+          "label": "Read the WarSOC envelope",
+          "inputs": [
+            "source"
+          ],
+          "config": {
+            "format": "json",
+            "schema": "streaming-envelope",
+            "columns": [
+              {
+                "name": "event_raw",
+                "type": "string",
+                "path": "_raw"
+              },
+              {
+                "name": "time_received",
+                "type": "timestamp",
+                "path": "_time_received"
+              },
+              {
+                "name": "stream_id",
+                "type": "string",
+                "path": "_stream"
+              },
+              {
+                "name": "collector_id",
+                "type": "string",
+                "path": "_collector"
+              },
+              {
+                "name": "source_host",
+                "type": "string",
+                "path": "_host"
+              },
+              {
+                "name": "envelope_tenant",
+                "type": "string",
+                "path": "_tenant"
+              }
+            ]
+          },
+          "position": {
+            "x": 300,
+            "y": 140
+          }
+        },
+        {
+          "id": "syslog",
+          "type": "parse",
+          "label": "Parse the syslog header (RFC 5424)",
+          "inputs": [
+            "envelope"
+          ],
+          "config": {
+            "format": "regex",
+            "field": "event_raw",
+            "schema": "syslog-rfc5424",
+            "pattern": "^<(?P<priority>\\d{1,3})>(?P<version>\\d{1,2}) (?P<timestamp>\\S+) (?P<hostname>\\S+) (?P<app_name>\\S+) (?P<proc_id>\\S+) (?P<msg_id>\\S+) (?P<structured_data>-|(?:\\[[^\\]]*\\])+) ?(?P<message>.*)$",
+            "columns": [
+              {
+                "name": "priority",
+                "type": "bigint"
+              },
+              {
+                "name": "version",
+                "type": "bigint"
+              }
+            ]
+          },
+          "position": {
+            "x": 600,
+            "y": 140
+          }
+        },
+        {
+          "id": "map",
+          "type": "map",
+          "label": "Map to syslog events",
+          "inputs": [
+            "syslog"
+          ],
+          "config": {
+            "table": "warsoc_streaming.syslog_events",
+            "assignments": [
+              {
+                "column": "event_id",
+                "expr": "md5(concat(stream_id, \"|\", to_string(time_received), \"|\", event_raw))"
+              },
+              {
+                "column": "tenant_id",
+                "expr": "_tenant"
+              },
+              {
+                "column": "stream_id",
+                "expr": "stream_id"
+              },
+              {
+                "column": "collector_id",
+                "expr": "collector_id"
+              },
+              {
+                "column": "received_at",
+                "expr": "time_received"
+              },
+              {
+                "column": "source_host",
+                "expr": "source_host"
+              },
+              {
+                "column": "event_time",
+                "expr": "to_timestamp(nullif(timestamp, \"-\"))"
+              },
+              {
+                "column": "priority",
+                "expr": "priority"
+              },
+              {
+                "column": "hostname",
+                "expr": "nullif(hostname, \"-\")"
+              },
+              {
+                "column": "app_name",
+                "expr": "nullif(app_name, \"-\")"
+              },
+              {
+                "column": "proc_id",
+                "expr": "nullif(proc_id, \"-\")"
+              },
+              {
+                "column": "msg_id",
+                "expr": "nullif(msg_id, \"-\")"
+              },
+              {
+                "column": "structured_data",
+                "expr": "nullif(structured_data, \"-\")"
+              },
+              {
+                "column": "message",
+                "expr": "message"
+              },
+              {
+                "column": "event_raw",
+                "expr": "event_raw"
+              }
+            ]
+          },
+          "position": {
+            "x": 900,
+            "y": 60
+          }
+        },
+        {
+          "id": "events",
+          "type": "output.table",
+          "label": "warsoc_streaming.syslog_events",
+          "inputs": [
+            "map"
+          ],
+          "config": {
+            "table": "warsoc_streaming.syslog_events"
+          },
+          "position": {
+            "x": 1200,
+            "y": 60
+          }
+        },
+        {
+          "id": "dead-letter",
+          "type": "output.dead-letter",
+          "label": "Not RFC 5424",
+          "inputs": [
+            "syslog"
+          ],
+          "config": {},
+          "position": {
+            "x": 900,
+            "y": 260
+          }
+        }
+      ]
+    }
+  }
+}
