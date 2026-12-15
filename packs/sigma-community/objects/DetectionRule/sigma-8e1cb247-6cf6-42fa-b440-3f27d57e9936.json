@@ -1,0 +1,43 @@
+{
+  "id": "sigma-8e1cb247-6cf6-42fa-b440-3f27d57e9936",
+  "kind": "DetectionRule",
+  "name": "Potential Persistence Via Microsoft Office Add-In",
+  "spec": {
+    "id": "",
+    "title": "Potential Persistence Via Microsoft Office Add-In",
+    "description": "Detects potential persistence activity via startup add-ins that load when Microsoft Office starts (.wll/.xll are simply .dll fit for Word or Excel).",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and (((file_path contains~ \"\\Microsoft\\Addins\\\") and ((file_path endswith~ \".xlam\") or (file_path endswith~ \".xla\") or (file_path endswith~ \".ppam\"))) or ((file_path contains~ \"\\Microsoft\\Word\\Startup\\\") and (file_path endswith~ \".wll\")) or ((file_path contains~ \"Microsoft\\Excel\\XLSTART\\\") and (file_path endswith~ \".xlam\")) or ((file_path contains~ \"\\Microsoft\\Excel\\Startup\\\") and (file_path endswith~ \".xll\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1137.006"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Legitimate add-ins"
+    ],
+    "references": [
+      "Internal Research",
+      "https://labs.withsecure.com/publications/add-in-opportunities-for-office-persistence",
+      "https://github.com/redcanaryco/atomic-red-team/blob/4ae9580a1a8772db87a1b6cdb0d03e5af231e966/atomics/T1137.006/T1137.006.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "8e1cb247-6cf6-42fa-b440-3f27d57e9936",
+      "author": "NVISO",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_office_addin_persistence.yml"
+    },
+    "version": 0
+  }
+}

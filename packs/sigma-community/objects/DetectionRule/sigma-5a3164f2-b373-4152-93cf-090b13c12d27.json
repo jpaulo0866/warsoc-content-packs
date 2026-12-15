@@ -1,0 +1,44 @@
+{
+  "id": "sigma-5a3164f2-b373-4152-93cf-090b13c12d27",
+  "kind": "DetectionRule",
+  "name": "Potentially Suspicious Child Process Of VsCode",
+  "spec": {
+    "id": "",
+    "title": "Potentially Suspicious Child Process Of VsCode",
+    "description": "Detects uncommon or suspicious child processes spawning from a VsCode \"code.exe\" process. This could indicate an attempt of persistence via VsCode tasks or terminal profiles.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"code.exe\") and ((((command_line contains~ \"Invoke-Expressions\") or (command_line contains~ \"IEX\") or (command_line contains~ \"Invoke-Command\") or (command_line contains~ \"ICM\") or (command_line contains~ \"DownloadString\") or (command_line contains~ \"rundll32\") or (command_line contains~ \"regsvr32\") or (command_line contains~ \"wscript\") or (command_line contains~ \"cscript\")) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\cmd.exe\"))) or ((executable_path endswith~ \"\\calc.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\wscript.exe\")) or ((executable_path contains~ \":\\Users\\Public\\\") or (executable_path contains~ \":\\Windows\\Temp\\\") or (executable_path contains~ \":\\Temp\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218",
+      "T1202"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "In development environment where VsCode is used heavily. False positives may occur when developers use task to compile or execute different types of code. Remove or add processes accordingly"
+    ],
+    "references": [
+      "https://twitter.com/nas_bench/status/1618021838407495681",
+      "https://twitter.com/nas_bench/status/1618021415852335105"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5a3164f2-b373-4152-93cf-090b13c12d27",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_vscode_child_processes_anomalies.yml"
+    },
+    "version": 0
+  }
+}

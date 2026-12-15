@@ -1,0 +1,44 @@
+{
+  "id": "sigma-1c0e41cd-21bb-4433-9acc-4a2cd6367b9b",
+  "kind": "DetectionRule",
+  "name": "Suspicious Modification Of Scheduled Tasks",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Modification Of Scheduled Tasks",
+    "description": "Detects when an attacker tries to modify an already existing scheduled tasks to run from a suspicious location\nAttackers can create a simple looking task in order to avoid detection on creation as it's often the most focused on\nInstead they modify the task after creation to include their malicious payload",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" /Change \") and (command_line contains~ \" /TN \")) and (executable_path endswith~ \"\\schtasks.exe\")) and ((command_line contains~ \"regsvr32\") or (command_line contains~ \"rundll32\") or (command_line contains~ \"cmd /c \") or (command_line contains~ \"cmd /k \") or (command_line contains~ \"cmd /r \") or (command_line contains~ \"cmd.exe /c \") or (command_line contains~ \"cmd.exe /k \") or (command_line contains~ \"cmd.exe /r \") or (command_line contains~ \"powershell\") or (command_line contains~ \"mshta\") or (command_line contains~ \"wscript\") or (command_line contains~ \"cscript\") or (command_line contains~ \"certutil\") or (command_line contains~ \"bitsadmin\") or (command_line contains~ \"bash.exe\") or (command_line contains~ \"bash \") or (command_line contains~ \"scrcons\") or (command_line contains~ \"wmic \") or (command_line contains~ \"wmic.exe\") or (command_line contains~ \"forfiles\") or (command_line contains~ \"scriptrunner\") or (command_line contains~ \"hh.exe\") or (command_line contains~ \"hh \")) and ((command_line contains~ \"\\AppData\\Local\\Temp\") or (command_line contains~ \"\\AppData\\Roaming\\\") or (command_line contains~ \"\\Users\\Public\\\") or (command_line contains~ \"\\WINDOWS\\Temp\\\") or (command_line contains~ \"\\Desktop\\\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Temporary Internet\") or (command_line contains~ \"C:\\ProgramData\\\") or (command_line contains~ \"C:\\Perflogs\\\") or (command_line contains~ \"%ProgramData%\") or (command_line contains~ \"%appdata%\") or (command_line contains~ \"%comspec%\") or (command_line contains~ \"%localappdata%\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "Internal Research",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "1c0e41cd-21bb-4433-9acc-4a2cd6367b9b",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_change.yml"
+    },
+    "version": 0
+  }
+}

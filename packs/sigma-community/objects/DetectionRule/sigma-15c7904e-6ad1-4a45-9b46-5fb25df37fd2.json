@@ -1,0 +1,43 @@
+{
+  "id": "sigma-15c7904e-6ad1-4a45-9b46-5fb25df37fd2",
+  "kind": "DetectionRule",
+  "name": "Malicious PE Execution by Microsoft Visual Studio Debugger",
+  "spec": {
+    "id": "",
+    "title": "Malicious PE Execution by Microsoft Visual Studio Debugger",
+    "description": "There is an option for a MS VS Just-In-Time Debugger \"vsjitdebugger.exe\" to launch specified executable and attach a debugger.\nThis option may be used adversaries to execute malicious code by signed verified binary.\nThe debugger is installed alongside with Microsoft Visual Studio package.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"vsjitdebugger.exe\") and (not ((executable_path like~ \"*\\vsimmersiveactivatehelper*.exe\") or (executable_path endswith~ \"\\devenv.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "The process spawned by vsjitdebugger.exe is uncommon."
+    ],
+    "references": [
+      "https://twitter.com/pabraeken/status/990758590020452353",
+      "https://lolbas-project.github.io/lolbas/OtherMSBinaries/Vsjitdebugger/",
+      "https://learn.microsoft.com/en-us/visualstudio/debugger/debug-using-the-just-in-time-debugger?view=vs-2019"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "15c7904e-6ad1-4a45-9b46-5fb25df37fd2",
+      "author": "Agro (@agro_sev), Ensar Şamil (@sblmsrsn), oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_use_of_vsjitdebugger_bin.yml"
+    },
+    "version": 0
+  }
+}

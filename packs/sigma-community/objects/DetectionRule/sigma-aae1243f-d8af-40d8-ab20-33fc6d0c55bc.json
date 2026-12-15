@@ -1,0 +1,47 @@
+{
+  "id": "sigma-aae1243f-d8af-40d8-ab20-33fc6d0c55bc",
+  "kind": "DetectionRule",
+  "name": "Suspicious Use of PsLogList",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Use of PsLogList",
+    "description": "Detects usage of the PsLogList utility to dump event log in order to extract admin accounts and perform account discovery or delete events logs",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" security\") or (command_line contains~ \" application\") or (command_line contains~ \" system\")) and (((command_line contains~ \" -d\") or (command_line contains~ \" /d\") or (command_line contains~ \" –d\") or (command_line contains~ \" —d\") or (command_line contains~ \" ―d\")) or ((command_line contains~ \" -x\") or (command_line contains~ \" /x\") or (command_line contains~ \" –x\") or (command_line contains~ \" —x\") or (command_line contains~ \" ―x\")) or ((command_line contains~ \" -s\") or (command_line contains~ \" /s\") or (command_line contains~ \" –s\") or (command_line contains~ \" —s\") or (command_line contains~ \" ―s\")) or ((command_line contains~ \" -c\") or (command_line contains~ \" /c\") or (command_line contains~ \" –c\") or (command_line contains~ \" —c\") or (command_line contains~ \" ―c\")) or ((command_line contains~ \" -g\") or (command_line contains~ \" /g\") or (command_line contains~ \" –g\") or (command_line contains~ \" —g\") or (command_line contains~ \" ―g\"))) and ((executable_path endswith~ \"\\psloglist.exe\") or (executable_path endswith~ \"\\psloglist64.exe\") or (executable_path endswith~ \"\\psloglist64a.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1087",
+      "T1087.001",
+      "T1087.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Another tool that uses the command line switches of PsLogList",
+      "Legitimate use of PsLogList by an administrator"
+    ],
+    "references": [
+      "https://web.archive.org/web/20241202132129/https://research.nccgroup.com/2021/01/12/abusing-cloud-services-to-fly-under-the-radar/",
+      "https://web.archive.org/web/20220322171203/https://www.cybereason.com/blog/deadringer-exposing-chinese-threat-actors-targeting-major-telcos",
+      "https://github.com/3CORESec/MAL-CL/tree/master/Descriptors/Sysinternals/PsLogList",
+      "https://twitter.com/EricaZelic/status/1614075109827874817"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "aae1243f-d8af-40d8-ab20-33fc6d0c55bc",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sysinternals_psloglist.yml"
+    },
+    "version": 0
+  }
+}

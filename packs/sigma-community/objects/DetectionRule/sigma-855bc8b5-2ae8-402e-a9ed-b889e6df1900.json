@@ -1,0 +1,48 @@
+{
+  "id": "sigma-855bc8b5-2ae8-402e-a9ed-b889e6df1900",
+  "kind": "DetectionRule",
+  "name": "Copy From Or To Admin Share Or Sysvol Folder",
+  "spec": {
+    "id": "",
+    "title": "Copy From Or To Admin Share Or Sysvol Folder",
+    "description": "Detects a copy command or a copy utility execution to or from an Admin share or remote",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line like~ \"*\\\\*\\*$*\") or (command_line contains~ \"\\Sysvol\\\")) and (((executable_path endswith~ \"\\robocopy.exe\") or (executable_path endswith~ \"\\xcopy.exe\")) or ((command_line contains~ \"copy\") and (executable_path endswith~ \"\\cmd.exe\")) or (((command_line contains~ \"copy-item\") or (command_line contains~ \"copy \") or (command_line contains~ \"cpi \") or (command_line contains~ \" cp \") or (command_line contains~ \"move \") or (command_line contains~ \" move-item\") or (command_line contains~ \" mi \") or (command_line contains~ \" mv \")) and ((executable_path contains~ \"\\powershell_ise.exe\") or (executable_path contains~ \"\\powershell.exe\") or (executable_path contains~ \"\\pwsh.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1039",
+      "T1048",
+      "T1021.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.lateral-movement",
+      "attack.collection",
+      "attack.exfiltration"
+    ],
+    "falsePositives": [
+      "Administrative scripts"
+    ],
+    "references": [
+      "https://twitter.com/SBousseaden/status/1211636381086339073",
+      "https://drive.google.com/file/d/1lKya3_mLnR3UQuCoiYruO3qgu052_iS_/view",
+      "https://www.elastic.co/guide/en/security/current/remote-file-copy-to-a-hidden-share.html",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/18/defenders-beware-a-case-for-post-ransomware-investigations/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "855bc8b5-2ae8-402e-a9ed-b889e6df1900",
+      "author": "Florian Roth (Nextron Systems), oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, Nasreddine Bencherchali",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_copy_lateral_movement.yml"
+    },
+    "version": 0
+  }
+}

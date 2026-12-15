@@ -1,0 +1,43 @@
+{
+  "id": "sigma-e32f92d1-523e-49c3-9374-bdb13b46a3ba",
+  "kind": "DetectionRule",
+  "name": "Suspicious Mshta.EXE Execution Patterns",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Mshta.EXE Execution Patterns",
+    "description": "Detects suspicious mshta process execution patterns",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\mshta.exe\") and (((command_line contains~ \"\\AppData\\Local\\\") or (command_line contains~ \"C:\\ProgramData\\\") or (command_line contains~ \"C:\\Users\\Public\\\") or (command_line contains~ \"C:\\Windows\\Temp\\\")) and (parent_process_name in~ (\"cmd.exe\", \"cscript.exe\", \"powershell.exe\", \"pwsh.exe\", \"regsvr32.exe\", \"rundll32.exe\", \"wscript.exe\")))) or ((executable_path endswith~ \"\\mshta.exe\") and (not (((executable_path startswith~ \"C:\\Windows\\System32\\\") or (executable_path startswith~ \"C:\\Windows\\SysWOW64\\\")) or ((command_line contains~ \".htm\") or (command_line contains~ \".hta\")) or ((command_line endswith~ \"mshta.exe\") or (command_line endswith~ \"mshta\")))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1106"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/HTML_Application",
+      "https://www.echotrail.io/insights/search/mshta.exe",
+      "https://app.any.run/tasks/34221348-072d-4b70-93f3-aa71f6ebecad/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "e32f92d1-523e-49c3-9374-bdb13b46a3ba",
+      "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_mshta_susp_pattern.yml"
+    },
+    "version": 0
+  }
+}

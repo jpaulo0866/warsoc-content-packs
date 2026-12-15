@@ -1,0 +1,43 @@
+{
+  "id": "sigma-82880171-b475-4201-b811-e9c826cd5eaa",
+  "kind": "DetectionRule",
+  "name": "Exports Critical Registry Keys To a File",
+  "spec": {
+    "id": "",
+    "title": "Exports Critical Registry Keys To a File",
+    "description": "Detects the export of a crital Registry key to a file.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" -E \") or (command_line contains~ \" /E \") or (command_line contains~ \" –E \") or (command_line contains~ \" —E \") or (command_line contains~ \" ―E \")) and ((command_line contains~ \"hklm\") or (command_line contains~ \"hkey_local_machine\")) and ((command_line endswith~ \"\\sam\") or (command_line endswith~ \"\\sam \") or (command_line endswith~ \"\\sam\"\"\") or (command_line endswith~ \"\\sam\"\" \") or (command_line endswith~ \"\\security\") or (command_line endswith~ \"\\security \") or (command_line endswith~ \"\\security\"\"\") or (command_line endswith~ \"\\security\"\" \") or (command_line endswith~ \"\\system\") or (command_line endswith~ \"\\system \") or (command_line endswith~ \"\\system\"\"\") or (command_line endswith~ \"\\system\"\" \")) and (executable_path endswith~ \"\\regedit.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1012"
+    ],
+    "tags": [
+      "sigma",
+      "attack.exfiltration",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Dumping hives for legitimate purpouse i.e. backup or forensic investigation"
+    ],
+    "references": [
+      "https://lolbas-project.github.io/lolbas/Binaries/Regedit/",
+      "https://gist.github.com/api0cradle/cdd2d0d0ec9abb686f0e89306e277b8f"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "82880171-b475-4201-b811-e9c826cd5eaa",
+      "author": "Oddvar Moe, Sander Wiebing, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_regedit_export_critical_keys.yml"
+    },
+    "version": 0
+  }
+}

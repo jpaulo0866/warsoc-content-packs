@@ -1,0 +1,44 @@
+{
+  "id": "sigma-89ca78fd-b37c-4310-b3d3-81a023f83936",
+  "kind": "DetectionRule",
+  "name": "Schtasks Creation Or Modification With SYSTEM Privileges",
+  "spec": {
+    "id": "",
+    "title": "Schtasks Creation Or Modification With SYSTEM Privileges",
+    "description": "Detects the creation or update of a scheduled task to run with \"NT AUTHORITY\\SYSTEM\" privileges",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((((command_line contains~ \" /change \") or (command_line contains~ \" /create \")) and (executable_path endswith~ \"\\schtasks.exe\")) and (command_line contains~ \"/ru \") and ((command_line contains~ \"NT AUT\") or (command_line contains~ \" SYSTEM \"))) and (not (((command_line contains~ \"/Create /F /RU System /SC WEEKLY /TN AviraSystemSpeedupVerify /TR \") or (command_line contains~ \":\\Program Files (x86)\\Avira\\System Speedup\\setup\\avira_speedup_setup.exe\") or (command_line contains~ \"/VERIFY /VERYSILENT /NOSTART /NODOTNET /NORESTART\"\" /RL HIGHEST\")) or ((command_line contains~ \"Subscription Heartbeat\") and (command_line contains~ \"\\HeartbeatConfig.xml\") and (command_line contains~ \"\\Microsoft Shared\\OFFICE\")) or (((command_line contains~ \"/TN TVInstallRestore\") and (command_line contains~ \"\\TeamViewer_.exe\")) and (executable_path endswith~ \"\\schtasks.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.execution",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.elastic.co/security-labs/exploring-the-qbot-attack-pattern",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "89ca78fd-b37c-4310-b3d3-81a023f83936",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_system.yml"
+    },
+    "version": 0
+  }
+}

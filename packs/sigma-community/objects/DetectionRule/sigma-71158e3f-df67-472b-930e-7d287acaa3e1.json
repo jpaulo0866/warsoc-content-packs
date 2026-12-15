@@ -1,0 +1,43 @@
+{
+  "id": "sigma-71158e3f-df67-472b-930e-7d287acaa3e1",
+  "kind": "DetectionRule",
+  "name": "Execution Of Non-Existing File",
+  "spec": {
+    "id": "",
+    "title": "Execution Of Non-Existing File",
+    "description": "Detects process creation events where the Image field lacks an absolute path,\nwhich occurs when the backing file no longer exists on disk at the time of\nlogging - commonly caused by Process Ghosting or other unorthodox process creation techniques.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (not (executable_path contains~ \"\\\")) and (not (((executable_path in~ (\"MemCompression\", \"Registry\", \"System\", \"vmmem\", \"vmmemWSL\")) or (command_line in~ (\"MemCompression\", \"Registry\", \"vmmem\", \"vmmemWSL\"))) or (executable_path in~ (\"-\", \"\")) or (executable_path isnull)))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1055"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth",
+      "attack.privilege-escalation"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://pentestlaboratories.com/2021/12/08/process-ghosting/",
+      "https://www.elastic.co/blog/process-ghosting-a-new-executable-image-tampering-attack"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "71158e3f-df67-472b-930e-7d287acaa3e1",
+      "author": "Max Altgelt (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_image_missing.yml"
+    },
+    "version": 0
+  }
+}

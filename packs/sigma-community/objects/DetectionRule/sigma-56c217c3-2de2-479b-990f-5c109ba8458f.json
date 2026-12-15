@@ -1,0 +1,49 @@
+{
+  "id": "sigma-56c217c3-2de2-479b-990f-5c109ba8458f",
+  "kind": "DetectionRule",
+  "name": "HackTool - Default PowerSploit/Empire Scheduled Task Creation",
+  "spec": {
+    "id": "",
+    "title": "HackTool - Default PowerSploit/Empire Scheduled Task Creation",
+    "description": "Detects the creation of a schtask via PowerSploit or Empire Default Configuration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"/SC ONLOGON\") or (command_line contains~ \"/SC DAILY /ST\") or (command_line contains~ \"/SC ONIDLE\") or (command_line contains~ \"/SC HOURLY\")) and ((command_line contains~ \"/Create\") and (command_line contains~ \"powershell.exe -NonI\") and (command_line contains~ \"/TN Updater /TR\")) and (executable_path endswith~ \"\\schtasks.exe\") and (parent_process_name in~ (\"powershell.exe\", \"pwsh.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005",
+      "T1059.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.persistence",
+      "attack.privilege-escalation",
+      "attack.s0111",
+      "attack.g0022",
+      "attack.g0060",
+      "car.2013-08-001"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://github.com/PowerShellMafia/PowerSploit/blob/8690399ef70d2cad10213575ac67e8fa90ddf7c3/Persistence/Persistence.psm1",
+      "https://github.com/EmpireProject/Empire/blob/08cbd274bef78243d7a8ed6443b8364acd1fc48b/lib/modules/powershell/persistence/userland/schtasks.py"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "56c217c3-2de2-479b-990f-5c109ba8458f",
+      "author": "Markus Neis, @Karneades",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_hktl_powersploit_empire_default_schtasks.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "sigma-0c92f2e6-f08f-4b73-9216-ecb0ca634689",
+  "kind": "DetectionRule",
+  "name": "PUA - Potential PE Metadata Tamper Using Rcedit",
+  "spec": {
+    "id": "",
+    "title": "PUA - Potential PE Metadata Tamper Using Rcedit",
+    "description": "Detects the use of rcedit to potentially alter executable PE metadata properties, which could conceal efforts to rename system utilities for defense evasion.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"OriginalFileName\") or (command_line contains~ \"CompanyName\") or (command_line contains~ \"FileDescription\") or (command_line contains~ \"ProductName\") or (command_line contains~ \"ProductVersion\") or (command_line contains~ \"LegalCopyright\")) and (command_line contains~ \"--set-\") and ((executable_path endswith~ \"\\rcedit-x64.exe\") or (executable_path endswith~ \"\\rcedit-x86.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1036.003",
+      "T1036",
+      "T1027.005",
+      "T1027"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate use of the tool by administrators or users to update metadata of a binary"
+    ],
+    "references": [
+      "https://security.stackexchange.com/questions/210843/is-it-possible-to-change-original-filename-of-an-exe",
+      "https://www.virustotal.com/gui/file/02e8e8c5d430d8b768980f517b62d7792d690982b9ba0f7e04163cbc1a6e7915",
+      "https://github.com/electron/rcedit"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "0c92f2e6-f08f-4b73-9216-ecb0ca634689",
+      "author": "Micah Babinski",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_pua_rcedit_execution.yml"
+    },
+    "version": 0
+  }
+}

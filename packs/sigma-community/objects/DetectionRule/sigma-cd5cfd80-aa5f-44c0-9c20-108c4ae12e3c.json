@@ -1,0 +1,43 @@
+{
+  "id": "sigma-cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c",
+  "kind": "DetectionRule",
+  "name": "New Firewall Rule Added Via Netsh.EXE",
+  "spec": {
+    "id": "",
+    "title": "New Firewall Rule Added Via Netsh.EXE",
+    "description": "Detects the addition of a new rule to the Windows firewall via netsh",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" firewall \") and (command_line contains~ \" add \")) and (executable_path endswith~ \"\\netsh.exe\")) and (not ((command_line like~ \"*advfirewall firewall add rule name=Dropbox dir=in action=allow \"\"program=?:\\Program Files (x86)\\Dropbox\\Client\\Dropbox.exe\"\" enable=yes profile=Any*\") or (command_line like~ \"*advfirewall firewall add rule name=Dropbox dir=in action=allow \"\"program=?:\\Program Files\\Dropbox\\Client\\Dropbox.exe\"\" enable=yes profile=Any*\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1686.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment",
+      "attack.s0246"
+    ],
+    "falsePositives": [
+      "Legitimate administration activity",
+      "Software installations"
+    ],
+    "references": [
+      "https://web.archive.org/web/20190508165435/https://www.operationblockbuster.com/wp-content/uploads/2016/02/Operation-Blockbuster-RAT-and-Staging-Report.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c",
+      "author": "Markus Neis, Sander Wiebing",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_netsh_fw_add_rule.yml"
+    },
+    "version": 0
+  }
+}

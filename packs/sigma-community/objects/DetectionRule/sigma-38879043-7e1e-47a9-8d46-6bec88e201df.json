@@ -1,0 +1,45 @@
+{
+  "id": "sigma-38879043-7e1e-47a9-8d46-6bec88e201df",
+  "kind": "DetectionRule",
+  "name": "Potential Persistence Attempt Via Existing Service Tampering",
+  "spec": {
+    "id": "",
+    "title": "Potential Persistence Attempt Via Existing Service Tampering",
+    "description": "Detects the modification of an existing service in order to execute an arbitrary payload when the service is started or killed as a potential method for persistence.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"sc \") and (command_line contains~ \"config \") and (command_line contains~ \"binpath=\")) or ((command_line contains~ \"sc \") and (command_line contains~ \"failure\") and (command_line contains~ \"command=\"))) or (((command_line contains~ \".sh\") or (command_line contains~ \".exe\") or (command_line contains~ \".dll\") or (command_line contains~ \".bin$\") or (command_line contains~ \".bat\") or (command_line contains~ \".cmd\") or (command_line contains~ \".js\") or (command_line contains~ \".msh$\") or (command_line contains~ \".reg$\") or (command_line contains~ \".scr\") or (command_line contains~ \".ps\") or (command_line contains~ \".vb\") or (command_line contains~ \".jar\") or (command_line contains~ \".pl\")) and (((command_line contains~ \"reg \") and (command_line contains~ \"add \") and (command_line contains~ \"FailureCommand\")) or ((command_line contains~ \"reg \") and (command_line contains~ \"add \") and (command_line contains~ \"ImagePath\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1543.003",
+      "T1574.011"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://pentestlab.blog/2020/01/22/persistence-modify-existing-service/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "38879043-7e1e-47a9-8d46-6bec88e201df",
+      "author": "Sreeman",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sc_service_tamper_for_persistence.yml"
+    },
+    "version": 0
+  }
+}

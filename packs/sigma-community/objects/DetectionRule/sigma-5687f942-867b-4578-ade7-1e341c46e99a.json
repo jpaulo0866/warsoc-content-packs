@@ -1,0 +1,44 @@
+{
+  "id": "sigma-5687f942-867b-4578-ade7-1e341c46e99a",
+  "kind": "DetectionRule",
+  "name": "VMToolsd Suspicious Child Process",
+  "spec": {
+    "id": "",
+    "title": "VMToolsd Suspicious Child Process",
+    "description": "Detects suspicious child process creations of VMware Tools process which may indicate persistence setup",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\mshta.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\wscript.exe\")) and (parent_process_name ==~ \"vmtoolsd.exe\")) and (not (((command_line ==~ \"\") and (executable_path endswith~ \"\\cmd.exe\")) or ((command_line isnull) and (executable_path endswith~ \"\\cmd.exe\")) or (((command_line contains~ \"\\VMware\\VMware Tools\\poweron-vm-default.bat\") or (command_line contains~ \"\\VMware\\VMware Tools\\poweroff-vm-default.bat\") or (command_line contains~ \"\\VMware\\VMware Tools\\resume-vm-default.bat\") or (command_line contains~ \"\\VMware\\VMware Tools\\suspend-vm-default.bat\")) and (executable_path endswith~ \"\\cmd.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Legitimate use by VM administrator"
+    ],
+    "references": [
+      "https://bohops.com/2021/10/08/analyzing-and-detecting-a-vmtools-persistence-technique/",
+      "https://user-images.githubusercontent.com/61026070/136518004-b68cce7d-f9b8-4e9a-9b7b-53b1568a9a94.png",
+      "https://github.com/vmware/open-vm-tools/blob/master/open-vm-tools/tools.conf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5687f942-867b-4578-ade7-1e341c46e99a",
+      "author": "bohops, Bhabesh Raj",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_vmware_vmtoolsd_susp_child_process.yml"
+    },
+    "version": 0
+  }
+}

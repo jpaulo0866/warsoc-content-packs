@@ -1,0 +1,48 @@
+{
+  "id": "sigma-add64136-62e5-48ea-807e-88638d02df1e",
+  "kind": "DetectionRule",
+  "name": "Fsutil Suspicious Invocation",
+  "spec": {
+    "id": "",
+    "title": "Fsutil Suspicious Invocation",
+    "description": "Detects suspicious parameters of fsutil (deleting USN journal, configuring it with small size, etc).\nMight be used by ransomwares during the attack (seen by NotPetya and others).",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"deletejournal\") or (command_line contains~ \"createjournal\") or (command_line contains~ \"setZeroData\")) and (executable_path endswith~ \"\\fsutil.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070",
+      "T1485"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Admin activity",
+      "Scripts and administrative tools used in the monitored environment"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-usn",
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070/T1070.md",
+      "https://eqllib.readthedocs.io/en/latest/analytics/c91f422a-5214-4b17-8664-c5fcf115c0a2.html",
+      "https://github.com/albertzsigovits/malware-notes/blob/558898932c1579ff589290092a2c8febefc3a4c9/Ransomware/Lockbit.md",
+      "https://blog.cluster25.duskrise.com/2023/05/22/back-in-black-blackbyte-nt"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "add64136-62e5-48ea-807e-88638d02df1e",
+      "author": "Ecco, E.M. Anhaus, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_fsutil_usage.yml"
+    },
+    "version": 0
+  }
+}

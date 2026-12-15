@@ -1,0 +1,45 @@
+{
+  "id": "sigma-f2c64357-b1d2-41b7-849f-34d2682c0fad",
+  "kind": "DetectionRule",
+  "name": "Suspicious Command Patterns In Scheduled Task Creation",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Command Patterns In Scheduled Task Creation",
+    "description": "Detects scheduled task creation using \"schtasks\" that contain potentially suspicious or uncommon commands",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"/Create \") and (executable_path endswith~ \"\\schtasks.exe\")) and ((((command_line contains~ \"/sc minute \") or (command_line contains~ \"/ru system \")) and ((command_line contains~ \"cmd /c\") or (command_line contains~ \"cmd /k\") or (command_line contains~ \"cmd /r\") or (command_line contains~ \"cmd.exe /c \") or (command_line contains~ \"cmd.exe /k \") or (command_line contains~ \"cmd.exe /r \"))) or ((command_line contains~ \" -decode \") or (command_line contains~ \" -enc \") or (command_line contains~ \" -w hidden \") or (command_line contains~ \" bypass \") or (command_line contains~ \" IEX\") or (command_line contains~ \".DownloadData\") or (command_line contains~ \".DownloadFile\") or (command_line contains~ \".DownloadString\") or (command_line contains~ \"/c start /min \") or (command_line contains~ \"FromBase64String\") or (command_line contains~ \"mshta http\") or (command_line contains~ \"mshta.exe http\")) or (((command_line contains~ \":\\ProgramData\\\") or (command_line contains~ \":\\Temp\\\") or (command_line contains~ \":\\Tmp\\\") or (command_line contains~ \":\\Users\\Public\\\") or (command_line contains~ \":\\Windows\\Temp\\\") or (command_line contains~ \"\\AppData\\\") or (command_line contains~ \"%AppData%\") or (command_line contains~ \"%Temp%\") or (command_line contains~ \"%tmp%\")) and ((command_line contains~ \"cscript\") or (command_line contains~ \"curl\") or (command_line contains~ \"wscript\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Software installers that run from temporary folders and also install scheduled tasks are expected to generate some false positives"
+    ],
+    "references": [
+      "https://app.any.run/tasks/512c1352-6380-4436-b27d-bb62f0c020d6/",
+      "https://twitter.com/RedDrip7/status/1506480588827467785",
+      "https://www.ncsc.gov.uk/files/NCSC-MAR-Devil-Bait.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "f2c64357-b1d2-41b7-849f-34d2682c0fad",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_susp_pattern.yml"
+    },
+    "version": 0
+  }
+}

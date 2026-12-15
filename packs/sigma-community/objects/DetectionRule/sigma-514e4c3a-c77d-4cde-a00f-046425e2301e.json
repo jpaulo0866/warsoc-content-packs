@@ -1,0 +1,45 @@
+{
+  "id": "sigma-514e4c3a-c77d-4cde-a00f-046425e2301e",
+  "kind": "DetectionRule",
+  "name": "Abuse of Service Permissions to Hide Services Via Set-Service",
+  "spec": {
+    "id": "",
+    "title": "Abuse of Service Permissions to Hide Services Via Set-Service",
+    "description": "Detects usage of the \"Set-Service\" powershell cmdlet to configure a new SecurityDescriptor that allows a service to be hidden from other utilities such as \"sc.exe\", \"Get-Service\"...etc. (Works only in powershell 7)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"-SecurityDescriptorSddl \") or (command_line contains~ \"-sd \")) and (executable_path endswith~ \"\\pwsh.exe\") and ((command_line contains~ \"Set-Service \") and (command_line contains~ \"DCLCWPDTSD\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.011"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.privilege-escalation",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Rare intended use of hidden services"
+    ],
+    "references": [
+      "https://twitter.com/Alh4zr3d/status/1580925761996828672",
+      "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-service?view=powershell-7.2"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "514e4c3a-c77d-4cde-a00f-046425e2301e",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_hide_services_via_set_service.yml"
+    },
+    "version": 0
+  }
+}

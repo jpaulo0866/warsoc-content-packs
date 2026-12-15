@@ -1,0 +1,45 @@
+{
+  "id": "sigma-de46c52b-0bf8-4936-a327-aace94f94ac6",
+  "kind": "DetectionRule",
+  "name": "Process Explorer Driver Creation By Non-Sysinternals Binary",
+  "spec": {
+    "id": "",
+    "title": "Process Explorer Driver Creation By Non-Sysinternals Binary",
+    "description": "Detects creation of the Process Explorer drivers by processes other than Process Explorer (procexp) itself.\nHack tools or malware may use the Process Explorer driver to elevate privileges, drops it to disk for a few moments, runs a service using that driver and removes it afterwards.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((file_path contains~ \"\\PROCEXP\") and (file_path endswith~ \".sys\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.privilege-escalation"
+    ],
+    "falsePositives": [
+      "Some false positives may occur with legitimate renamed process explorer binaries"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer",
+      "https://github.com/Yaxser/Backstab",
+      "https://www.elastic.co/security-labs/stopping-vulnerable-driver-attacks",
+      "https://news.sophos.com/en-us/2023/04/19/aukill-edr-killer-malware-abuses-process-explorer-driver/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "de46c52b-0bf8-4936-a327-aace94f94ac6",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_sysinternals_procexp_driver_susp_creation.yml"
+    },
+    "version": 0
+  }
+}

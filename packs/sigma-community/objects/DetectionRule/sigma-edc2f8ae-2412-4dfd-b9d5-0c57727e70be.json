@@ -1,0 +1,43 @@
+{
+  "id": "sigma-edc2f8ae-2412-4dfd-b9d5-0c57727e70be",
+  "kind": "DetectionRule",
+  "name": "Potential Powershell ReverseShell Connection",
+  "spec": {
+    "id": "",
+    "title": "Potential Powershell ReverseShell Connection",
+    "description": "Detects usage of the \"TcpClient\" class. Which can be abused to establish remote connections and reverse-shells. As seen used by the Nishang \"Invoke-PowerShellTcpOneLine\" reverse shell and other.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" Net.Sockets.TCPClient\") and (command_line contains~ \".GetStream(\") and (command_line contains~ \".Write(\")) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "In rare administrative cases, this function might be used to check network connectivity"
+    ],
+    "references": [
+      "https://www.volexity.com/blog/2021/03/02/active-exploitation-of-microsoft-exchange-zero-day-vulnerabilities/",
+      "https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/",
+      "https://github.com/samratashok/nishang/blob/414ee1104526d7057f9adaeee196d91ae447283e/Shells/Invoke-PowerShellTcpOneLine.ps1"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "edc2f8ae-2412-4dfd-b9d5-0c57727e70be",
+      "author": "FPT.EagleEye, wagga, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_reverse_shell_connection.yml"
+    },
+    "version": 0
+  }
+}

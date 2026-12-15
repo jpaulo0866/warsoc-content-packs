@@ -1,0 +1,44 @@
+{
+  "id": "sigma-1a1ed54a-2ba4-4221-94d5-01dee560d71e",
+  "kind": "DetectionRule",
+  "name": "Renamed CreateDump Utility Execution",
+  "spec": {
+    "id": "",
+    "title": "Renamed CreateDump Utility Execution",
+    "description": "Detects uses of a renamed legitimate createdump.exe LOLOBIN utility to dump process memory",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" -u \") and (command_line contains~ \" -f \") and (command_line contains~ \".dmp\")) or ((command_line contains~ \" --full \") and (command_line contains~ \" --name \") and (command_line contains~ \".dmp\"))) and (not (executable_path endswith~ \"\\createdump.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1036",
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Command lines that use the same flags"
+    ],
+    "references": [
+      "https://www.crowdstrike.com/blog/overwatch-exposes-aquatic-panda-in-possession-of-log-4-shell-exploit-tools/",
+      "https://twitter.com/bopin2020/status/1366400799199272960"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "1a1ed54a-2ba4-4221-94d5-01dee560d71e",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_renamed_createdump.yml"
+    },
+    "version": 0
+  }
+}

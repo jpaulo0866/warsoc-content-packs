@@ -1,0 +1,45 @@
+{
+  "id": "sigma-e1693bc8-7168-4eab-8718-cdcaa68a1738",
+  "kind": "DetectionRule",
+  "name": "Suspicious WMIC Execution Via Office Process",
+  "spec": {
+    "id": "",
+    "title": "Suspicious WMIC Execution Via Office Process",
+    "description": "Office application called wmic to proxye execution through a LOLBIN process. This is often used to break suspicious parent-child chain (Office app spawns LOLBin).",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"WINWORD.EXE\", \"EXCEL.EXE\", \"POWERPNT.exe\", \"MSPUB.exe\", \"VISIO.exe\", \"MSACCESS.EXE\", \"EQNEDT32.EXE\", \"ONENOTE.EXE\", \"wordpad.exe\", \"wordview.exe\")) and (((command_line contains~ \"regsvr32\") or (command_line contains~ \"rundll32\") or (command_line contains~ \"msiexec\") or (command_line contains~ \"mshta\") or (command_line contains~ \"verclsid\") or (command_line contains~ \"wscript\") or (command_line contains~ \"cscript\")) and ((command_line contains~ \"process\") and (command_line contains~ \"create\") and (command_line contains~ \"call\"))) and (executable_path endswith~ \"\\wbem\\WMIC.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1204.002",
+      "T1047",
+      "T1218.010"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/",
+      "https://github.com/vadim-hunter/Detection-Ideas-Rules/blob/02bcbfc2bfb8b4da601bb30de0344ae453aa1afe/Threat%20Intelligence/The%20DFIR%20Report/20210329_Sodinokibi_(aka_REvil)_Ransomware.yaml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "e1693bc8-7168-4eab-8718-cdcaa68a1738",
+      "author": "Vadim Khrykov, Cyb3rEng",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wmic_susp_execution_via_office_process.yml"
+    },
+    "version": 0
+  }
+}

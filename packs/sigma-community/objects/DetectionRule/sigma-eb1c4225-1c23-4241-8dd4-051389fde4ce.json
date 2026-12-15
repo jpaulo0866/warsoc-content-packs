@@ -1,0 +1,45 @@
+{
+  "id": "sigma-eb1c4225-1c23-4241-8dd4-051389fde4ce",
+  "kind": "DetectionRule",
+  "name": "Suspicious DumpMinitool Execution",
+  "spec": {
+    "id": "",
+    "title": "Suspicious DumpMinitool Execution",
+    "description": "Detects suspicious ways to use the \"DumpMinitool.exe\" binary",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\DumpMinitool.exe\") or (executable_path endswith~ \"\\DumpMinitool.x86.exe\") or (executable_path endswith~ \"\\DumpMinitool.arm64.exe\")) and ((not ((executable_path contains~ \"\\Microsoft Visual Studio\\\") or (executable_path contains~ \"\\Extensions\\\"))) or (command_line contains~ \".txt\") or (((command_line contains~ \" Full\") or (command_line contains~ \" Mini\") or (command_line contains~ \" WithHeap\")) and (not (command_line contains~ \"--dumpType\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1036",
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://twitter.com/mrd0x/status/1511415432888131586",
+      "https://twitter.com/mrd0x/status/1511489821247684615",
+      "https://lolbas-project.github.io/lolbas/OtherMSBinaries/DumpMinitool/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "eb1c4225-1c23-4241-8dd4-051389fde4ce",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_dumpminitool_susp_execution.yml"
+    },
+    "version": 0
+  }
+}

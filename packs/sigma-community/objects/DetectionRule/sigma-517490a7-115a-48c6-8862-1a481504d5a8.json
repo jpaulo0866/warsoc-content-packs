@@ -1,0 +1,42 @@
+{
+  "id": "sigma-517490a7-115a-48c6-8862-1a481504d5a8",
+  "kind": "DetectionRule",
+  "name": "Potential Shim Database Persistence via Sdbinst.EXE",
+  "spec": {
+    "id": "",
+    "title": "Potential Shim Database Persistence via Sdbinst.EXE",
+    "description": "Detects installation of a new shim using sdbinst.exe.\nAdversaries may establish persistence and/or elevate privileges by executing malicious content triggered by application shims",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \".sdb\") and (executable_path endswith~ \"\\sdbinst.exe\")) and (not (((command_line contains~ \":\\Program Files (x86)\\IIS Express\\iisexpressshim.sdb\") or (command_line contains~ \":\\Program Files\\IIS Express\\iisexpressshim.sdb\")) and (parent_process_name ==~ \"msiexec.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1546.011"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.privilege-escalation"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.mandiant.com/resources/blog/fin7-shim-databases-persistence"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "517490a7-115a-48c6-8862-1a481504d5a8",
+      "author": "Markus Neis",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sdbinst_shim_persistence.yml"
+    },
+    "version": 0
+  }
+}

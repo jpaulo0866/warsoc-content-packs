@@ -1,0 +1,42 @@
+{
+  "id": "sigma-85a8e5ba-bd03-4bfb-bbfa-a4409a8f8b98",
+  "kind": "DetectionRule",
+  "name": "Folder Compress To Potentially Suspicious Output Via Compress-Archive Cmdlet",
+  "spec": {
+    "id": "",
+    "title": "Folder Compress To Potentially Suspicious Output Via Compress-Archive Cmdlet",
+    "description": "Detects PowerShell scripts that make use of the \"Compress-Archive\" Cmdlet in order to compress folders and files where the output is stored in a potentially suspicious location that is used often by malware for exfiltration.\nAn adversary might compress data (e.g., sensitive documents) that is collected prior to exfiltration in order to make it portable and minimize the amount of data sent over the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line like~ \"*Compress-Archive -Path*-DestinationPath $env:TEMP*\") or (command_line like~ \"*Compress-Archive -Path*-DestinationPath*\\AppData\\Local\\Temp\\*\") or (command_line like~ \"*Compress-Archive -Path*-DestinationPath*:\\Windows\\Temp\\*\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1074.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.collection"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1074.001/T1074.001.md",
+      "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-347a"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "85a8e5ba-bd03-4bfb-bbfa-a4409a8f8b98",
+      "author": "Nasreddine Bencherchali (Nextron Systems), frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_zip_compress.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "sigma-fff9d2b7-e11c-4a69-93d3-40ef66189767",
+  "kind": "DetectionRule",
+  "name": "Suspicious Copy From or To System Directory",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Copy From or To System Directory",
+    "description": "Detects a suspicious copy operation that tries to copy a program from system (System32, SysWOW64, WinSxS) directories to another on disk.\nOften used to move LOLBINs such as 'certutil' or 'desktopimgdownldr' to a different location with a different name in order to bypass detections based on locations.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"copy \") and (executable_path endswith~ \"\\cmd.exe\")) or ((executable_path endswith~ \"\\robocopy.exe\") or (executable_path endswith~ \"\\xcopy.exe\")) or (((command_line contains~ \"copy-item\") or (command_line contains~ \" copy \") or (command_line contains~ \"cpi \") or (command_line contains~ \" cp \")) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\")))) and (command_line matches \"(?i)\\s['\"\"]?C:\\\\Windows\\\\(?:System32|SysWOW64|WinSxS)\") and (not (((command_line contains~ \"C:\\Program Files\\Avira\\\") or (command_line contains~ \"C:\\Program Files (x86)\\Avira\\\")) and ((command_line contains~ \"/c copy\") and (command_line contains~ \"\\Temp\\\") and (command_line contains~ \"\\avira_system_speedup.exe\")) and (executable_path endswith~ \"\\cmd.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1036.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Depend on scripts and administrative tools used in the monitored environment (For example an admin scripts like https://www.itexperience.net/sccm-batch-files-and-32-bits-processes-on-64-bits-os/)",
+      "When cmd.exe and xcopy.exe are called directly",
+      "When the command contains the keywords but not in the correct order"
+    ],
+    "references": [
+      "https://www.hybrid-analysis.com/sample/8da5b75b6380a41eee3a399c43dfe0d99eeefaa1fd21027a07b1ecaa4cd96fdd?environmentId=120",
+      "https://web.archive.org/web/20180331144337/https://www.fireeye.com/blog/threat-research/2018/03/sanny-malware-delivery-method-updated-in-recently-observed-attacks.html",
+      "https://thedfirreport.com/2023/08/28/html-smuggling-leads-to-domain-wide-ransomware/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "fff9d2b7-e11c-4a69-93d3-40ef66189767",
+      "author": "Florian Roth (Nextron Systems), Markus Neis, Tim Shelton (HAWK.IO), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_copy_system_dir.yml"
+    },
+    "version": 0
+  }
+}

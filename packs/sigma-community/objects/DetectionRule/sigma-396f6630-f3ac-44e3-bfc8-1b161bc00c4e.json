@@ -1,0 +1,45 @@
+{
+  "id": "sigma-396f6630-f3ac-44e3-bfc8-1b161bc00c4e",
+  "kind": "DetectionRule",
+  "name": "Suspicious Child Process Of Wermgr.EXE",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Child Process Of Wermgr.EXE",
+    "description": "Detects suspicious Windows Error Reporting manager (wermgr.exe) child process",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\ipconfig.exe\") or (executable_path endswith~ \"\\mshta.exe\") or (executable_path endswith~ \"\\net.exe\") or (executable_path endswith~ \"\\net1.exe\") or (executable_path endswith~ \"\\netstat.exe\") or (executable_path endswith~ \"\\nslookup.exe\") or (executable_path endswith~ \"\\powershell_ise.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\systeminfo.exe\") or (executable_path endswith~ \"\\whoami.exe\") or (executable_path endswith~ \"\\wscript.exe\")) and (parent_process_name ==~ \"wermgr.exe\")) and (not (((command_line contains~ \"-queuereporting\") or (command_line contains~ \"-responsepester\")) and ((command_line contains~ \"C:\\Windows\\system32\\WerConCpl.dll\") and (command_line contains~ \"LaunchErcApp \")) and (executable_path endswith~ \"\\rundll32.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1055",
+      "T1036"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.trendmicro.com/en_us/research/22/j/black-basta-infiltrates-networks-via-qakbot-brute-ratel-and-coba.html",
+      "https://www.echotrail.io/insights/search/wermgr.exe",
+      "https://github.com/binderlabs/DirCreate2System"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "396f6630-f3ac-44e3-bfc8-1b161bc00c4e",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wermgr_susp_child_process.yml"
+    },
+    "version": 0
+  }
+}

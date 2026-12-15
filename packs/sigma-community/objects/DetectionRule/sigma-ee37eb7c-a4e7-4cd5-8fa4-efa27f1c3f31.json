@@ -1,0 +1,48 @@
+{
+  "id": "sigma-ee37eb7c-a4e7-4cd5-8fa4-efa27f1c3f31",
+  "kind": "DetectionRule",
+  "name": "PUA - Ngrok Execution",
+  "spec": {
+    "id": "",
+    "title": "PUA - Ngrok Execution",
+    "description": "Detects the use of Ngrok, a utility used for port forwarding and tunneling, often used by threat actors to make local protected services publicly available.\nInvolved domains are bin.equinox.io for download and *.ngrok.io for connections.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" tcp 139\") or (command_line contains~ \" tcp 445\") or (command_line contains~ \" tcp 3389\") or (command_line contains~ \" tcp 5985\") or (command_line contains~ \" tcp 5986\")) or ((command_line contains~ \" start \") and (command_line contains~ \"--all\") and (command_line contains~ \"--config\") and (command_line contains~ \".yml\")) or (((command_line contains~ \" tcp \") or (command_line contains~ \" http \") or (command_line contains~ \" authtoken \")) and (executable_path endswith~ \"ngrok.exe\")) or ((command_line contains~ \".exe authtoken \") or (command_line contains~ \".exe start --all\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1572"
+    ],
+    "tags": [
+      "sigma",
+      "attack.command-and-control"
+    ],
+    "falsePositives": [
+      "Another tool that uses the command line switches of Ngrok",
+      "Ngrok http 3978 (https://learn.microsoft.com/en-us/azure/bot-service/bot-service-debug-channel-ngrok?view=azure-bot-service-4.0)"
+    ],
+    "references": [
+      "https://ngrok.com/docs",
+      "https://www.fireeye.com/blog/threat-research/2021/05/shining-a-light-on-darkside-ransomware-operations.html",
+      "https://stackoverflow.com/questions/42442320/ssh-tunnel-to-ngrok-and-initiate-rdp",
+      "https://www.virustotal.com/gui/file/58d21840d915aaf4040ceb89522396124c82f325282f805d1085527e1e2ccfa1/detection",
+      "https://cybleinc.com/2021/02/15/ngrok-platform-abused-by-hackers-to-deliver-a-new-wave-of-phishing-attacks/",
+      "https://twitter.com/xorJosh/status/1598646907802451969",
+      "https://www.softwaretestinghelp.com/how-to-use-ngrok/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "ee37eb7c-a4e7-4cd5-8fa4-efa27f1c3f31",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_pua_ngrok.yml"
+    },
+    "version": 0
+  }
+}

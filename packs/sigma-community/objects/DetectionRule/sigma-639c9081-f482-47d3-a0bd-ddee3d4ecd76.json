@@ -1,0 +1,46 @@
+{
+  "id": "sigma-639c9081-f482-47d3-a0bd-ddee3d4ecd76",
+  "kind": "DetectionRule",
+  "name": "All Backups Deleted Via Wbadmin.EXE",
+  "spec": {
+    "id": "",
+    "title": "All Backups Deleted Via Wbadmin.EXE",
+    "description": "Detects the deletion of all backups or system state backups via \"wbadmin.exe\".\nThis technique is used by numerous ransomware families and actors.\nThis may only be successful on server platforms that have Windows Backup enabled.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"keepVersions:0\") and ((command_line contains~ \"delete\") and (command_line contains~ \"backup\"))) and (executable_path endswith~ \"\\wbadmin.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md#atomic-test-5---windows---delete-volume-shadow-copies-via-wmi-with-powershell",
+      "https://github.com/albertzsigovits/malware-notes/blob/558898932c1579ff589290092a2c8febefc3a4c9/Ransomware/Lockbit.md",
+      "https://www.sentinelone.com/labs/ranzy-ransomware-better-encryption-among-new-features-of-thunderx-derivative/",
+      "https://www.trendmicro.com/vinfo/us/security/news/cybercrime-and-digital-threats/ransomware-report-avaddon-and-new-techniques-emerge-industrial-sector-targeted",
+      "https://www.trendmicro.com/content/dam/trendmicro/global/en/research/24/b/lockbit-attempts-to-stay-afloat-with-a-new-version/technical-appendix-lockbit-ng-dev-analysis.pdf",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-delete-systemstatebackup"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "639c9081-f482-47d3-a0bd-ddee3d4ecd76",
+      "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wbadmin_delete_all_backups.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sigma-d2125259-ddea-4c1c-9c22-977eb5b29cf0",
+  "kind": "DetectionRule",
+  "name": "New Root Certificate Installed Via Certutil.EXE",
+  "spec": {
+    "id": "",
+    "title": "New Root Certificate Installed Via Certutil.EXE",
+    "description": "Detects execution of \"certutil\" with the \"addstore\" flag in order to install a new certificate on the system.\nAdversaries may install a root certificate on a compromised system to avoid warnings when connecting to adversary controlled web servers.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"-addstore\") or (command_line contains~ \"/addstore\") or (command_line contains~ \"–addstore\") or (command_line contains~ \"—addstore\") or (command_line contains~ \"―addstore\")) and (command_line contains~ \"root\") and (executable_path endswith~ \"\\certutil.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1553.004"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Help Desk or IT may need to manually add a corporate Root CA on occasion. Need to test if GPO push doesn't trigger FP"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1553.004/T1553.004.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "d2125259-ddea-4c1c-9c22-977eb5b29cf0",
+      "author": "oscd.community, @redcanary, Zach Stanford @svch0st",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_certutil_certificate_installation.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "sigma-11701de9-d5a5-44aa-8238-84252f131895",
+  "kind": "DetectionRule",
+  "name": "Docker Container Discovery Via Dockerenv Listing",
+  "spec": {
+    "id": "",
+    "title": "Docker Container Discovery Via Dockerenv Listing",
+    "description": "Detects listing or file reading of \".dockerenv\" which can be a sing of potential container discovery",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line endswith~ \".dockerenv\") and ((executable_path endswith~ \"/cat\") or (executable_path endswith~ \"/dir\") or (executable_path endswith~ \"/find\") or (executable_path endswith~ \"/ls\") or (executable_path endswith~ \"/stat\") or (executable_path endswith~ \"/test\") or (executable_path endswith~ \"grep\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1082"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate system administrator usage of these commands",
+      "Some container tools or deployments may use these techniques natively to determine how they proceed with execution, and will need to be filtered"
+    ],
+    "references": [
+      "https://blog.skyplabs.net/posts/container-detection/",
+      "https://stackoverflow.com/questions/20010199/how-to-determine-if-a-process-runs-inside-lxc-docker"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "11701de9-d5a5-44aa-8238-84252f131895",
+      "author": "Seth Hanford",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_susp_dockerenv_recon.yml"
+    },
+    "version": 0
+  }
+}

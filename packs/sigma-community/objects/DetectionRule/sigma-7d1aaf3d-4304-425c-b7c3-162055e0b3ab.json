@@ -1,0 +1,41 @@
+{
+  "id": "sigma-7d1aaf3d-4304-425c-b7c3-162055e0b3ab",
+  "kind": "DetectionRule",
+  "name": "Potential Data Exfiltration Activity Via CommandLine Tools",
+  "spec": {
+    "id": "",
+    "title": "Potential Data Exfiltration Activity Via CommandLine Tools",
+    "description": "Detects the use of various CLI utilities exfiltrating data via web requests",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((((command_line contains~ \"curl \") or (command_line contains~ \"Invoke-RestMethod\") or (command_line contains~ \"Invoke-WebRequest\") or (command_line contains~ \"irm \") or (command_line contains~ \"iwr \") or (command_line contains~ \"wget \")) and ((command_line contains~ \" -ur\") and (command_line contains~ \" -me\") and (command_line contains~ \" -b\") and (command_line contains~ \" POST \")) and ((executable_path endswith~ \"\\powershell_ise.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\cmd.exe\"))) or (((command_line contains~ \"--ur\") and (executable_path endswith~ \"\\curl.exe\")) and ((command_line contains~ \" -d \") or (command_line contains~ \" --data \"))) or (((command_line contains~ \"--post-data\") or (command_line contains~ \"--post-file\")) and (executable_path endswith~ \"\\wget.exe\"))) and (((command_line matches \"(?i)net\\s+view\") or (command_line matches \"(?i)sc\\s+query\")) or ((command_line contains~ \"Get-Content\") or (command_line contains~ \"GetBytes\") or (command_line contains~ \"hostname\") or (command_line contains~ \"ifconfig\") or (command_line contains~ \"ipconfig\") or (command_line contains~ \"netstat\") or (command_line contains~ \"nltest\") or (command_line contains~ \"qprocess\") or (command_line contains~ \"systeminfo\") or (command_line contains~ \"tasklist\") or (command_line contains~ \"ToBase64String\") or (command_line contains~ \"whoami\")) or ((command_line contains~ \"type \") and (command_line contains~ \" \u003e \") and (command_line contains~ \" C:\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://www.sentinelone.com/blog/living-off-windows-defender-lockbit-ransomware-sideloads-cobalt-strike-through-microsoft-security-tool/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "7d1aaf3d-4304-425c-b7c3-162055e0b3ab",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_data_exfiltration_via_cli.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sigma-3da70954-0f2c-4103-adff-b7440368f50e",
+  "kind": "DetectionRule",
+  "name": "Suspicious PROCEXP152.sys File Created In TMP",
+  "spec": {
+    "id": "",
+    "title": "Suspicious PROCEXP152.sys File Created In TMP",
+    "description": "Detects the creation of the PROCEXP152.sys file in the application-data local temporary folder.\nThis driver is used by Sysinternals Process Explorer but also by KDU (https://github.com/hfiref0x/KDU) or Ghost-In-The-Logs (https://github.com/bats3c/Ghost-In-The-Logs), which uses KDU.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((file_path contains~ \"\\AppData\\Local\\Temp\\\") and (file_path endswith~ \"PROCEXP152.sys\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Other legimate tools using this driver and filename (like Sysinternals). Note - Clever attackers may easily bypass this detection by just renaming the driver filename. Therefore just Medium-level and don't rely on it."
+    ],
+    "references": [
+      "https://web.archive.org/web/20230331181619/https://blog.dylan.codes/evading-sysmon-and-windows-event-logging/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "3da70954-0f2c-4103-adff-b7440368f50e",
+      "author": "xknow (@xknow_infosec), xorxes (@xor_xes)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_susp_procexplorer_driver_created_in_tmp_folder.yml"
+    },
+    "version": 0
+  }
+}

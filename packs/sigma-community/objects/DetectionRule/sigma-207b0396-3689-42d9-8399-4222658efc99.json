@@ -1,0 +1,44 @@
+{
+  "id": "sigma-207b0396-3689-42d9-8399-4222658efc99",
+  "kind": "DetectionRule",
+  "name": "Potential Privilege Escalation To LOCAL SYSTEM",
+  "spec": {
+    "id": "",
+    "title": "Potential Privilege Escalation To LOCAL SYSTEM",
+    "description": "Detects unknown program using commandline flags usually used by tools such as PsExec and PAExec to start programs with SYSTEM Privileges",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" -s cmd\") or (command_line contains~ \" /s cmd\") or (command_line contains~ \" –s cmd\") or (command_line contains~ \" —s cmd\") or (command_line contains~ \" ―s cmd\")) or ((command_line contains~ \" -s -i cmd\") or (command_line contains~ \" /s /i cmd\") or (command_line contains~ \" –s –i cmd\") or (command_line contains~ \" —s —i cmd\") or (command_line contains~ \" ―s ―i cmd\")) or ((command_line contains~ \" -i -s cmd\") or (command_line contains~ \" /i /s cmd\") or (command_line contains~ \" –i –s cmd\") or (command_line contains~ \" —i —s cmd\") or (command_line contains~ \" ―i ―s cmd\")) or ((command_line contains~ \" -s pwsh\") or (command_line contains~ \" /s pwsh\") or (command_line contains~ \" –s pwsh\") or (command_line contains~ \" —s pwsh\") or (command_line contains~ \" ―s pwsh\")) or ((command_line contains~ \" -s -i pwsh\") or (command_line contains~ \" /s /i pwsh\") or (command_line contains~ \" –s –i pwsh\") or (command_line contains~ \" —s —i pwsh\") or (command_line contains~ \" ―s ―i pwsh\")) or ((command_line contains~ \" -i -s pwsh\") or (command_line contains~ \" /i /s pwsh\") or (command_line contains~ \" –i –s pwsh\") or (command_line contains~ \" —i —s pwsh\") or (command_line contains~ \" ―i ―s pwsh\")) or ((command_line contains~ \" -s powershell\") or (command_line contains~ \" /s powershell\") or (command_line contains~ \" –s powershell\") or (command_line contains~ \" —s powershell\") or (command_line contains~ \" ―s powershell\")) or ((command_line contains~ \" -s -i powershell\") or (command_line contains~ \" /s /i powershell\") or (command_line contains~ \" –s –i powershell\") or (command_line contains~ \" —s —i powershell\") or (command_line contains~ \" ―s ―i powershell\")) or ((command_line contains~ \" -i -s powershell\") or (command_line contains~ \" /i /s powershell\") or (command_line contains~ \" –i –s powershell\") or (command_line contains~ \" —i —s powershell\") or (command_line contains~ \" ―i ―s powershell\"))) and (not ((command_line contains~ \"paexec\") or (command_line contains~ \"PsExec\") or (command_line contains~ \"accepteula\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1587.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.resource-development"
+    ],
+    "falsePositives": [
+      "Weird admins that rename their tools",
+      "Software companies that bundle PsExec/PAExec with their software and rename it, so that it is less embarrassing"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/sysinternals/downloads/psexec",
+      "https://www.poweradmin.com/paexec/",
+      "https://www.fireeye.com/blog/threat-research/2020/10/kegtap-and-singlemalt-with-a-ransomware-chaser.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "207b0396-3689-42d9-8399-4222658efc99",
+      "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sysinternals_susp_psexec_paexec_flags.yml"
+    },
+    "version": 0
+  }
+}

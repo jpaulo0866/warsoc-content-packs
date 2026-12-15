@@ -1,0 +1,41 @@
+{
+  "id": "sigma-13c02350-4177-4e45-ac17-cf7ca628ff5e",
+  "kind": "DetectionRule",
+  "name": "Files With System DLL Name In Unsuspected Locations",
+  "spec": {
+    "id": "",
+    "title": "Files With System DLL Name In Unsuspected Locations",
+    "description": "Detects the creation of a file with the \".dll\" extension that has the name of a System DLL in uncommon or unsuspected locations. (Outside of \"System32\", \"SysWOW64\", etc.).\nIt is highly recommended to perform an initial baseline before using this rule in production.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and (((file_path endswith~ \"\\secur32.dll\") or (file_path endswith~ \"\\tdh.dll\")) and (not ((file_path contains~ \"C:\\$WINDOWS.~BT\\\") or (file_path contains~ \"C:\\$WinREAgent\\\") or (file_path contains~ \"C:\\Windows\\SoftwareDistribution\\\") or (file_path contains~ \"C:\\Windows\\System32\\\") or (file_path contains~ \"C:\\Windows\\SysWOW64\\\") or (file_path contains~ \"C:\\Windows\\WinSxS\\\") or (file_path contains~ \"C:\\Windows\\uus\\\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1036.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Third party software might bundle specific versions of system DLLs."
+    ],
+    "references": [
+      "Internal Research"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "13c02350-4177-4e45-ac17-cf7ca628ff5e",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_creation_system_dll_files.yml"
+    },
+    "version": 0
+  }
+}

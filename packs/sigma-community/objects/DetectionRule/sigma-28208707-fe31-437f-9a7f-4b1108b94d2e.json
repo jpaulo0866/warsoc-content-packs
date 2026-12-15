@@ -1,0 +1,46 @@
+{
+  "id": "sigma-28208707-fe31-437f-9a7f-4b1108b94d2e",
+  "kind": "DetectionRule",
+  "name": "Suspicious Startup Folder Persistence",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Startup Folder Persistence",
+    "description": "Detects the creation of potentially malicious script and executable files in Windows startup folders, which is a common persistence technique used by threat actors.\nThese files (.ps1, .vbs, .js, .bat, etc.) are automatically executed when a user logs in, making the Startup folder an attractive target for attackers.\nThis technique is frequently observed in malvertising campaigns and malware distribution where attackers attempt to maintain long-term access to compromised systems.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((file_path contains~ \"\\Windows\\Start Menu\\Programs\\Startup\\\") and ((file_path endswith~ \".bat\") or (file_path endswith~ \".cmd\") or (file_path endswith~ \".dll\") or (file_path endswith~ \".hta\") or (file_path endswith~ \".jar\") or (file_path endswith~ \".js\") or (file_path endswith~ \".jse\") or (file_path endswith~ \".msi\") or (file_path endswith~ \".ps1\") or (file_path endswith~ \".psd1\") or (file_path endswith~ \".psm1\") or (file_path endswith~ \".scr\") or (file_path endswith~ \".url\") or (file_path endswith~ \".vba\") or (file_path endswith~ \".vbe\") or (file_path endswith~ \".vbs\") or (file_path endswith~ \".wsf\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1204.002",
+      "T1547.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.execution",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Rare legitimate usage of some of the extensions mentioned in the rule"
+    ],
+    "references": [
+      "https://github.com/last-byte/PersistenceSniper",
+      "https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/5ede8f21e42ebe37e0a6eff757dba60bcfa85859/atomics/T1547.001/T1547.001.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "28208707-fe31-437f-9a7f-4b1108b94d2e",
+      "author": "Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_susp_startup_folder_persistence.yml"
+    },
+    "version": 0
+  }
+}

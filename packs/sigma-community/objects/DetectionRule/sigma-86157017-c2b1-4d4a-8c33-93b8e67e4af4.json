@@ -1,0 +1,41 @@
+{
+  "id": "sigma-86157017-c2b1-4d4a-8c33-93b8e67e4af4",
+  "kind": "DetectionRule",
+  "name": "Potential Suspicious Change To Sensitive/Critical Files",
+  "spec": {
+    "id": "",
+    "title": "Potential Suspicious Change To Sensitive/Critical Files",
+    "description": "Detects changes of sensitive and critical files. Monitors files that you don't expect to change without planning on Linux system.\nThese files include, but are not limited to, system configuration files, authentication files, and critical application files.\nAttackers often target these files to maintain persistence, escalate privileges, or disrupt system operations.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"\u003e\") and ((executable_path endswith~ \"/cat\") or (executable_path endswith~ \"/echo\") or (executable_path endswith~ \"/grep\") or (executable_path endswith~ \"/head\") or (executable_path endswith~ \"/more\") or (executable_path endswith~ \"/tail\"))) or ((executable_path endswith~ \"/emacs\") or (executable_path endswith~ \"/nano\") or (executable_path endswith~ \"/sed\") or (executable_path endswith~ \"/vi\") or (executable_path endswith~ \"/vim\") or (executable_path endswith~ \"/vim.basic\") or (executable_path endswith~ \"/vim.tiny\"))) and (((command_line contains~ \"/bin/login\") or (command_line contains~ \"/bin/passwd\") or (command_line contains~ \"/boot/\") or (command_line contains~ \"/etc/cron.\") or (command_line contains~ \"/etc/crontab\") or (command_line contains~ \"/etc/hosts\") or (command_line contains~ \"/etc/init.d\") or (command_line contains~ \"/etc/sudoers\") or (command_line contains~ \"/opt/bin/\") or (command_line contains~ \"/sbin\") or (command_line contains~ \"/usr/bin/\") or (command_line contains~ \"/usr/local/bin/\")) or (command_line like~ \"*/etc/*.conf*\")) and (not ((command_line endswith~ \"/etc/mdadm/mdadm.conf\") and ((command_line like~ \"sed -i /^**\") or (command_line startswith~ \"sed -ne s/^\")) and (executable_path endswith~ \"/bin/sed\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1565.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Some false positives are to be expected on user or administrator machines. Apply additional filters as needed."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview#which-files-should-i-monitor"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "86157017-c2b1-4d4a-8c33-93b8e67e4af4",
+      "author": "@d4ns4n_ (Wuerth-Phoenix)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_susp_sensitive_file_access.yml"
+    },
+    "version": 0
+  }
+}

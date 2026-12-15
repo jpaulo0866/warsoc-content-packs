@@ -1,0 +1,43 @@
+{
+  "id": "sigma-a95b9b42-1308-4735-a1af-abb1c5e6f5ac",
+  "kind": "DetectionRule",
+  "name": "Suspicious Service DACL Modification Via Set-Service Cmdlet",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Service DACL Modification Via Set-Service Cmdlet",
+    "description": "Detects suspicious DACL modifications via the \"Set-Service\" cmdlet using the \"SecurityDescriptorSddl\" flag (Only available with PowerShell 7) that can be used to hide services or make them unstopable",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path endswith~ \"\\pwsh.exe\") and ((command_line contains~ \"-SecurityDescriptorSddl \") or (command_line contains~ \"-sd \")) and (((command_line contains~ \";;;IU\") or (command_line contains~ \";;;SU\") or (command_line contains~ \";;;BA\") or (command_line contains~ \";;;SY\") or (command_line contains~ \";;;WD\")) and ((command_line contains~ \"Set-Service \") and (command_line contains~ \"D;;\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1543.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.sans.org/blog/red-team-tactics-hiding-windows-services/",
+      "https://learn.microsoft.com/pt-br/windows/win32/secauthz/sid-strings"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a95b9b42-1308-4735-a1af-abb1c5e6f5ac",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_service_dacl_modification_set_service.yml"
+    },
+    "version": 0
+  }
+}

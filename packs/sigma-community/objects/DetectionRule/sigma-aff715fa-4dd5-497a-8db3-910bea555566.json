@@ -1,0 +1,46 @@
+{
+  "id": "sigma-aff715fa-4dd5-497a-8db3-910bea555566",
+  "kind": "DetectionRule",
+  "name": "DNS Query to External Service Interaction Domains",
+  "spec": {
+    "id": "",
+    "title": "DNS Query to External Service Interaction Domains",
+    "description": "Detects DNS queries to well-known out-of-band application security testing (OAST) and callback domains.\nThese services (e.g. Burp Collaborator, interactsh, canarytokens, dnslog.cn) are used by security\nresearchers and attackers alike to confirm blind vulnerabilities such as SSRF, XXE, blind RCE, and\nLog4Shell-style injections, where the exploit payload triggers an external DNS lookup to a controlled domain.\n\nA detection indicates that a host on your network resolved one of these domains, which may mean:\n    (1) an attacker is actively probing or exploiting a vulnerable service and using the callback to\n    confirm code execution or data exfiltration,\n    (2) a security scanner (e.g. Nuclei, Gobies) is running against internal targets.\n\nInvestigate the source host, the full DNS query string (the unique subdomain prefix encodes the callback session),\nand any concurrent outbound connections or process activity to determine intent.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_dns_events | where (((query_name endswith~ \".burpcollaborator.net\") or (query_name endswith~ \".canarytokens.com\") or (query_name endswith~ \".ceye.io\") or (query_name endswith~ \".ddns.1443.eu.org\") or (query_name endswith~ \".ddns.bypass.eu.org\") or (query_name endswith~ \".ddns.xn--gg8h.eu.org\") or (query_name endswith~ \".digimg.store\") or (query_name endswith~ \".dns.su18.org\") or (query_name endswith~ \".dnshook.site\") or (query_name endswith~ \".dnslog.cn\") or (query_name endswith~ \".dnslog.ink\") or (query_name endswith~ \".gobygo.net\") or (query_name endswith~ \".instances.httpworkbench.com\") or (query_name endswith~ \".interact.sh\") or (query_name endswith~ \".log.dnslog.pp.ua\") or (query_name endswith~ \".log.dnslog.qzz.io\") or (query_name endswith~ \".log.dnslogs.dpdns.org\") or (query_name endswith~ \".log.javaweb.org\") or (query_name endswith~ \".log.nat.cloudns.ph\") or (query_name endswith~ \".oast.fun\") or (query_name endswith~ \".oast.live\") or (query_name endswith~ \".oast.me\") or (query_name endswith~ \".oast.online\") or (query_name endswith~ \".oast.pro\") or (query_name endswith~ \".oast.site\") or (query_name endswith~ \".oastify.com\") or (query_name endswith~ \".p8.lol\") or (query_name endswith~ \".requestbin.net\") or (query_name endswith~ \".requestrepo.com\")) or (query_name ==~ \"requestrepo.com\")) and (not (query_name contains~ \"polling.oastify.com\"))",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1595.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.initial-access",
+      "attack.reconnaissance"
+    ],
+    "falsePositives": [
+      "Legitimate security scanning."
+    ],
+    "references": [
+      "https://twitter.com/breakersall/status/1533493587828260866",
+      "https://www.bitdefender.com/en-us/blog/businessinsights/bitdefender-advisory-critical-unauthenticated-rce-windows-server-update-services-cve-2025-59287",
+      "https://github.com/SigmaHQ/sigma/pull/5724#issuecomment-3466382234",
+      "https://hunt.io/blog/open-directory-nginx-rift-ghost-cms-multi-cve"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "aff715fa-4dd5-497a-8db3-910bea555566",
+      "author": "Florian Roth (Nextron Systems), Matt Kelly (list of domains)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/network/dns/net_dns_external_service_interaction_domains.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-45239e6a-b035-4aaf-b339-8ad379fcb67e",
+  "kind": "DetectionRule",
+  "name": "Process Proxy Execution Via Squirrel.EXE",
+  "spec": {
+    "id": "",
+    "title": "Process Proxy Execution Via Squirrel.EXE",
+    "description": "Detects the usage of the \"Squirrel.exe\" binary to execute arbitrary processes. This binary is part of multiple Electron based software installations (Slack, Teams, Discord, etc.)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"--processStart\") or (command_line contains~ \"--processStartAndWait\") or (command_line contains~ \"--createShortcut\")) and ((executable_path endswith~ \"\\squirrel.exe\") or (executable_path endswith~ \"\\update.exe\"))) and (not ((((command_line contains~ \"--createShortcut\") or (command_line contains~ \"--processStart\")) and ((command_line contains~ \":\\Users\\\") and (command_line contains~ \"\\AppData\\Local\\Discord\\Update.exe\") and (command_line contains~ \"Discord.exe\"))) or (((command_line contains~ \"--createShortcut\") or (command_line contains~ \"--processStartAndWait\")) and ((command_line contains~ \":\\Users\\\") and (command_line contains~ \"\\AppData\\Local\\GitHubDesktop\\Update.exe\") and (command_line contains~ \"GitHubDesktop.exe\"))) or (((command_line contains~ \"--processStart\") or (command_line contains~ \"--createShortcut\")) and ((command_line contains~ \":\\Users\\\") and (command_line contains~ \"\\AppData\\Local\\Microsoft\\Teams\\Update.exe\") and (command_line contains~ \"Teams.exe\"))) or (((command_line contains~ \"--processStart\") or (command_line contains~ \"--createShortcut\")) and ((command_line contains~ \":\\Users\\\") and (command_line contains~ \"\\AppData\\Local\\yammerdesktop\\Update.exe\") and (command_line contains~ \"Yammer.exe\")))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Expected FP with some Electron based applications such as (1Clipboard, Beaker Browser, Caret, Discord, GitHub Desktop, etc.)"
+    ],
+    "references": [
+      "https://lolbas-project.github.io/lolbas/OtherMSBinaries/Squirrel/",
+      "http://www.hexacorn.com/blog/2019/03/30/sqirrel-packages-manager-as-a-lolbin-a-k-a-many-electron-apps-are-lolbins-by-default/",
+      "http://www.hexacorn.com/blog/2018/08/16/squirrel-as-a-lolbin/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "45239e6a-b035-4aaf-b339-8ad379fcb67e",
+      "author": "Nasreddine Bencherchali (Nextron Systems), Karneades / Markus Neis, Jonhnathan Ribeiro, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_squirrel_proxy_execution.yml"
+    },
+    "version": 0
+  }
+}

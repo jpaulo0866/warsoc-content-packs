@@ -1,0 +1,42 @@
+{
+  "id": "sigma-30edb182-aa75-42c0-b0a9-e998bb29067c",
+  "kind": "DetectionRule",
+  "name": "Potential AMSI Bypass Via .NET Reflection",
+  "spec": {
+    "id": "",
+    "title": "Potential AMSI Bypass Via .NET Reflection",
+    "description": "Detects Request to \"amsiInitFailed\" that can be used to disable AMSI Scanning",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"System.Management.Automation.AmsiUtils\") and (command_line contains~ \"amsiInitFailed\")) or ((command_line contains~ \"[Ref].Assembly.GetType\") and (command_line contains~ \"SetValue($null,$true)\") and (command_line contains~ \"NonPublic,Static\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://s3cur3th1ssh1t.github.io/Bypass_AMSI_by_manual_modification/",
+      "https://www.mdsec.co.uk/2018/06/exploring-powershell-amsi-and-logging-evasion/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "30edb182-aa75-42c0-b0a9-e998bb29067c",
+      "author": "Markus Neis, @Kostastsale",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_amsi_init_failed_bypass.yml"
+    },
+    "version": 0
+  }
+}

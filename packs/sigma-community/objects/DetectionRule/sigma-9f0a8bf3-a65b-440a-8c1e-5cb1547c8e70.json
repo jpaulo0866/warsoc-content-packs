@@ -1,0 +1,46 @@
+{
+  "id": "sigma-9f0a8bf3-a65b-440a-8c1e-5cb1547c8e70",
+  "kind": "DetectionRule",
+  "name": "New DLL Registered Via Odbcconf.EXE",
+  "spec": {
+    "id": "",
+    "title": "New DLL Registered Via Odbcconf.EXE",
+    "description": "Detects execution of \"odbcconf\" with \"REGSVR\" in order to register a new DLL (equivalent to running regsvr32). Attackers abuse this to install and run malicious DLLs.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"REGSVR \") and (command_line contains~ \".dll\")) and (executable_path endswith~ \"\\odbcconf.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218.008"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate DLLs being registered via \"odbcconf\" will generate false positives. Investigate the path of the DLL and its content to determine if the action is authorized."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/sql/odbc/odbcconf-exe?view=sql-server-ver16",
+      "https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/",
+      "https://redcanary.com/blog/raspberry-robin/",
+      "https://web.archive.org/web/20191023232753/https://twitter.com/Hexacorn/status/1187143326673330176",
+      "https://www.hexacorn.com/blog/2020/08/23/odbcconf-lolbin-trifecta/",
+      "https://www.trendmicro.com/en_us/research/17/h/backdoor-carrying-emails-set-sights-on-russian-speaking-businesses.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "9f0a8bf3-a65b-440a-8c1e-5cb1547c8e70",
+      "author": "Kirill Kiryanov, Beyu Denis, Daniil Yugoslavskiy, oscd.community, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_odbcconf_register_dll_regsvr.yml"
+    },
+    "version": 0
+  }
+}

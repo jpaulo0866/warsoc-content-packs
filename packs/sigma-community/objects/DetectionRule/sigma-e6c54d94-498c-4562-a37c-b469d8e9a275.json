@@ -1,0 +1,42 @@
+{
+  "id": "sigma-e6c54d94-498c-4562-a37c-b469d8e9a275",
+  "kind": "DetectionRule",
+  "name": "Suspicious PowerShell Download and Execute Pattern",
+  "spec": {
+    "id": "",
+    "title": "Suspicious PowerShell Download and Execute Pattern",
+    "description": "Detects suspicious PowerShell download patterns that are often used in malicious scripts, stagers or downloaders (make sure that your backend applies the strings case-insensitive)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"IEX ((New-Object Net.WebClient).DownloadString\") or (command_line contains~ \"IEX (New-Object Net.WebClient).DownloadString\") or (command_line contains~ \"IEX((New-Object Net.WebClient).DownloadString\") or (command_line contains~ \"IEX(New-Object Net.WebClient).DownloadString\") or (command_line contains~ \" -command (New-Object System.Net.WebClient).DownloadFile(\") or (command_line contains~ \" -c (New-Object System.Net.WebClient).DownloadFile(\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Software installers that pull packages from remote systems and execute them"
+    ],
+    "references": [
+      "https://gist.github.com/jivoi/c354eaaf3019352ce32522f916c03d70",
+      "https://www.trendmicro.com/en_us/research/22/j/lv-ransomware-exploits-proxyshell-in-attack.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "e6c54d94-498c-4562-a37c-b469d8e9a275",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_susp_download_patterns.yml"
+    },
+    "version": 0
+  }
+}

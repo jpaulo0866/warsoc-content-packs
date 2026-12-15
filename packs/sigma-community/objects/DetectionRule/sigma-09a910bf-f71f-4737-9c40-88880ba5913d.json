@@ -1,0 +1,42 @@
+{
+  "id": "sigma-09a910bf-f71f-4737-9c40-88880ba5913d",
+  "kind": "DetectionRule",
+  "name": "Potential Base64 Decoded From Images",
+  "spec": {
+    "id": "",
+    "title": "Potential Base64 Decoded From Images",
+    "description": "Detects the use of tail to extract bytes at an offset from an image and then decode the base64 value to create a new file with the decoded content. The detected execution is a bash one-liner.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"base64\") and (command_line contains~ \"-d\") and (command_line contains~ \"\u003e\")) and ((command_line contains~ \".avif\") or (command_line contains~ \".gif\") or (command_line contains~ \".jfif\") or (command_line contains~ \".jpeg\") or (command_line contains~ \".jpg\") or (command_line contains~ \".pjp\") or (command_line contains~ \".pjpeg\") or (command_line contains~ \".png\") or (command_line contains~ \".svg\") or (command_line contains~ \".webp\")) and (executable_path endswith~ \"/bash\") and ((command_line contains~ \"tail\") and (command_line contains~ \"-c\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1140"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.virustotal.com/gui/file/16bafdf741e7a13137c489f3c8db1334f171c7cb13b62617d691b0a64783cc48/behavior",
+      "https://www.virustotal.com/gui/file/483fafc64a2b84197e1ef6a3f51e443f84dc5742602e08b9e8ec6ad690b34ed0/behavior"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "09a910bf-f71f-4737-9c40-88880ba5913d",
+      "author": "Joseliyo Sanchez, @Joseliyo_Jstnk",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_tail_base64_decode_from_image.yml"
+    },
+    "version": 0
+  }
+}

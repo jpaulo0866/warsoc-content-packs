@@ -1,0 +1,46 @@
+{
+  "id": "sigma-dd3ee8cc-f751-41c9-ba53-5a32ed47e563",
+  "kind": "DetectionRule",
+  "name": "Registry Modification of MS-settings Protocol Handler",
+  "spec": {
+    "id": "",
+    "title": "Registry Modification of MS-settings Protocol Handler",
+    "description": "Detects registry modifications to the 'ms-settings' protocol handler, which is frequently targeted for UAC bypass or persistence.\nAttackers can modify this registry to execute malicious code with elevated privileges by hijacking the command execution path.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"add\") and (executable_path endswith~ \"\\reg.exe\")) or (((command_line contains~ \"New-ItemProperty\") or (command_line contains~ \"Set-ItemProperty\") or (command_line contains~ \"ni \") or (command_line contains~ \"sp \")) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\")))) and (command_line contains~ \"\\ms-settings\\shell\\open\\command\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1548.002",
+      "T1546.001",
+      "T1112"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://thedfirreport.com/2021/12/13/diavol-ransomware/",
+      "https://www.trendmicro.com/en_us/research/25/f/water-curse.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "dd3ee8cc-f751-41c9-ba53-5a32ed47e563",
+      "author": "frack113, Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_registry_modification_of_ms_setting_protocol_handler.yml"
+    },
+    "version": 0
+  }
+}

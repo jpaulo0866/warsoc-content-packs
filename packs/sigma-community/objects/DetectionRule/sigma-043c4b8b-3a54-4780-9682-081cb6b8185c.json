@@ -1,0 +1,41 @@
+{
+  "id": "sigma-043c4b8b-3a54-4780-9682-081cb6b8185c",
+  "kind": "DetectionRule",
+  "name": "Suspicious IIS Module Registration",
+  "spec": {
+    "id": "",
+    "title": "Suspicious IIS Module Registration",
+    "description": "Detects a suspicious IIS module registration as described in Microsoft threat report on IIS backdoors",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"w3wp.exe\") and ((command_line contains~ \"appcmd.exe add module\") or ((command_line contains~ \" system.enterpriseservices.internal.publish\") and (executable_path endswith~ \"\\powershell.exe\")) or ((command_line contains~ \"gacutil\") and (command_line contains~ \" /I\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1505.004"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Administrative activity"
+    ],
+    "references": [
+      "https://www.microsoft.com/security/blog/2022/07/26/malicious-iis-extensions-quietly-open-persistent-backdoors-into-servers/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "043c4b8b-3a54-4780-9682-081cb6b8185c",
+      "author": "Florian Roth (Nextron Systems), Microsoft (idea)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_iis_susp_module_registration.yml"
+    },
+    "version": 0
+  }
+}

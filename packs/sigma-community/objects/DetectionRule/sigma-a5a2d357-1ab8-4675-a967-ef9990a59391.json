@@ -1,0 +1,48 @@
+{
+  "id": "sigma-a5a2d357-1ab8-4675-a967-ef9990a59391",
+  "kind": "DetectionRule",
+  "name": "LSASS Process Memory Dump Files",
+  "spec": {
+    "id": "",
+    "title": "LSASS Process Memory Dump Files",
+    "description": "Detects creation of files with names used by different memory dumping tools to create a memory dump of the LSASS process memory, which contains user credentials.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and (((file_path endswith~ \"\\Andrew.dmp\") or (file_path endswith~ \"\\Coredump.dmp\") or (file_path endswith~ \"\\lsass.dmp\") or (file_path endswith~ \"\\lsass.rar\") or (file_path endswith~ \"\\lsass.zip\") or (file_path endswith~ \"\\NotLSASS.zip\") or (file_path endswith~ \"\\PPLBlade.dmp\") or (file_path endswith~ \"\\rustive.dmp\")) or ((file_path contains~ \"\\lsass_2\") or (file_path contains~ \"\\lsassdmp\") or (file_path contains~ \"\\lsassdump\")) or ((file_path contains~ \"\\lsass\") and (file_path contains~ \".dmp\")) or ((file_path contains~ \"SQLDmpr\") and (file_path endswith~ \".mdmp\")) or (((file_path contains~ \"\\nanodump\") or (file_path contains~ \"\\proc_\")) and (file_path endswith~ \".dmp\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.google.com/search?q=procdump+lsass",
+      "https://medium.com/@markmotig/some-ways-to-dump-lsass-exe-c4a75fdc49bf",
+      "https://github.com/elastic/detection-rules/blob/c76a39796972ecde44cb1da6df47f1b6562c9770/rules/windows/credential_access_lsass_memdump_file_created.toml",
+      "https://web.archive.org/web/20240825073514/https://www.whiteoaksecurity.com/blog/attacks-defenses-dumping-lsass-no-mimikatz/",
+      "https://github.com/helpsystems/nanodump",
+      "https://github.com/CCob/MirrorDump",
+      "https://github.com/safedv/RustiveDump/blob/1a9b026b477587becfb62df9677cede619d42030/src/main.rs#L35",
+      "https://github.com/ricardojoserf/NativeDump/blob/01d8cd17f31f51f5955a38e85cd3c83a17596175/NativeDump/Program.cs#L258"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a5a2d357-1ab8-4675-a967-ef9990a59391",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_lsass_default_dump_file_names.yml"
+    },
+    "version": 0
+  }
+}

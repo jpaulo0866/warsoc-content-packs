@@ -1,0 +1,43 @@
+{
+  "id": "sigma-746c86fb-ccda-4816-8997-01386263acc4",
+  "kind": "DetectionRule",
+  "name": "Container Residence Discovery Via Proc Virtual FS",
+  "spec": {
+    "id": "",
+    "title": "Container Residence Discovery Via Proc Virtual FS",
+    "description": "Detects potential container discovery via listing of certain kernel features in the \"/proc\" virtual filesystem",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"awk\") or (executable_path endswith~ \"/cat\") or (executable_path endswith~ \"grep\") or (executable_path endswith~ \"/head\") or (executable_path endswith~ \"/less\") or (executable_path endswith~ \"/more\") or (executable_path endswith~ \"/nl\") or (executable_path endswith~ \"/tail\")) and ((command_line contains~ \"/proc/2/\") or ((command_line contains~ \"/proc/\") and ((command_line endswith~ \"/cgroup\") or (command_line endswith~ \"/sched\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1082"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate system administrator usage of these commands",
+      "Some container tools or deployments may use these techniques natively to determine how they proceed with execution, and will need to be filtered"
+    ],
+    "references": [
+      "https://blog.skyplabs.net/posts/container-detection/",
+      "https://stackoverflow.com/questions/20010199/how-to-determine-if-a-process-runs-inside-lxc-docker"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "746c86fb-ccda-4816-8997-01386263acc4",
+      "author": "Seth Hanford",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_susp_container_residence_discovery.yml"
+    },
+    "version": 0
+  }
+}

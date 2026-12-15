@@ -1,0 +1,43 @@
+{
+  "id": "sigma-ddf36b67-e872-4507-ab2e-46bda21b842c",
+  "kind": "DetectionRule",
+  "name": "Local System Accounts Discovery - MacOs",
+  "spec": {
+    "id": "",
+    "title": "Local System Accounts Discovery - MacOs",
+    "description": "Detects enumeration of local system accounts on MacOS systems.\nThis can be used by attackers to identify accounts for lateral movement or privilege escalation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"-q\") and (command_line contains~ \"user\")) and (executable_path endswith~ \"/dscacheutil\")) or (((command_line contains~ \"list\") and (command_line contains~ \"/users\")) and (executable_path endswith~ \"/dscl\")) or (((command_line endswith~ \"/Users\") or (command_line endswith~ \"/Users'\") or (command_line endswith~ \"/Users\"\"\")) and (executable_path endswith~ \"/ls\")) or (executable_path endswith~ \"/id\") or ((executable_path endswith~ \"/who\") or (executable_path endswith~ \"/w\") or (executable_path endswith~ \"/users\") or (executable_path endswith~ \"/last\")) or ((command_line contains~ \"com.apple.loginwindow\") and ((executable_path endswith~ \"/defaults\") or (executable_path endswith~ \"/plutil\"))) or ((command_line contains~ \"-u\") and (executable_path endswith~ \"/lsof\")) or (((command_line contains~ \"/etc/passwd\") or (command_line contains~ \"/etc/sudoers\")) and ((executable_path endswith~ \"/cat\") or (executable_path endswith~ \"/awk\") or (executable_path endswith~ \"/grep\"))) or (command_line like~ \"*'*:0:'*\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1087.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate administration activities"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1087.001/T1087.001.md",
+      "https://ss64.com/osx/dscl.html",
+      "https://ss64.com/mac/dscacheutil.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "ddf36b67-e872-4507-ab2e-46bda21b842c",
+      "author": "Alejandro Ortuno, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_local_account.yml"
+    },
+    "version": 0
+  }
+}

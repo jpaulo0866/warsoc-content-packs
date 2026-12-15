@@ -1,0 +1,42 @@
+{
+  "id": "sigma-21ff4ca9-f13a-41ad-b828-0077b2af2e40",
+  "kind": "DetectionRule",
+  "name": "Deletion of Volume Shadow Copies via WMI with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "Deletion of Volume Shadow Copies via WMI with PowerShell",
+    "description": "Detects deletion of Windows Volume Shadow Copies with PowerShell code and Get-WMIObject. This technique is used by numerous ransomware families such as Sodinokibi/REvil",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \".Delete()\") or (command_line contains~ \"Remove-WmiObject\") or (command_line contains~ \"rwmi\") or (command_line contains~ \"Remove-CimInstance\") or (command_line contains~ \"rcim\")) and ((command_line contains~ \"Get-WmiObject\") or (command_line contains~ \"gwmi\") or (command_line contains~ \"Get-CimInstance\") or (command_line contains~ \"gcim\")) and (command_line contains~ \"Win32_ShadowCopy\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md#atomic-test-5---windows---delete-volume-shadow-copies-via-wmi-with-powershell",
+      "https://www.elastic.co/guide/en/security/current/volume-shadow-copy-deletion-via-powershell.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "21ff4ca9-f13a-41ad-b828-0077b2af2e40",
+      "author": "Tim Rauch, Elastic (idea)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_shadowcopy_deletion.yml"
+    },
+    "version": 0
+  }
+}

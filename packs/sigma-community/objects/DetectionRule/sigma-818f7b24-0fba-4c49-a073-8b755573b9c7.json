@@ -1,0 +1,42 @@
+{
+  "id": "sigma-818f7b24-0fba-4c49-a073-8b755573b9c7",
+  "kind": "DetectionRule",
+  "name": "Linux Webshell Indicators",
+  "spec": {
+    "id": "",
+    "title": "Linux Webshell Indicators",
+    "description": "Detects suspicious sub processes of web server processes",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"httpd\", \"lighttpd\", \"nginx\", \"apache2\", \"node\", \"caddy\")) and ((executable_path endswith~ \"/whoami\") or (executable_path endswith~ \"/ifconfig\") or (executable_path endswith~ \"/ip\") or (executable_path endswith~ \"/bin/uname\") or (executable_path endswith~ \"/bin/cat\") or (executable_path endswith~ \"/bin/crontab\") or (executable_path endswith~ \"/hostname\") or (executable_path endswith~ \"/iptables\") or (executable_path endswith~ \"/netstat\") or (executable_path endswith~ \"/pwd\") or (executable_path endswith~ \"/route\")) and (not ((command_line contains~ \"ip neigh show\") and (parent_process_name ==~ \"node\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1505.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Web applications that invoke Linux command line tools"
+    ],
+    "references": [
+      "https://www.acunetix.com/blog/articles/web-shells-101-using-php-introduction-web-shells-part-2/",
+      "https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "818f7b24-0fba-4c49-a073-8b755573b9c7",
+      "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_webshell_detection.yml"
+    },
+    "version": 0
+  }
+}

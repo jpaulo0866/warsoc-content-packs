@@ -1,0 +1,43 @@
+{
+  "id": "sigma-95361ce5-c891-4b0a-87ca-e24607884a96",
+  "kind": "DetectionRule",
+  "name": "Binary Padding - MacOS",
+  "spec": {
+    "id": "",
+    "title": "Binary Padding - MacOS",
+    "description": "Adversaries may use binary padding to add junk data and change the on-disk representation of malware. This rule detect using dd and truncate to add a junk data to file.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"if=/dev/zero\") or (command_line contains~ \"if=/dev/random\") or (command_line contains~ \"if=/dev/urandom\")) and (executable_path endswith~ \"/dd\")) or ((command_line contains~ \"-s +\") and (executable_path endswith~ \"/truncate\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1027.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate script work"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1027.001/T1027.001.md",
+      "https://linux.die.net/man/1/truncate",
+      "https://linux.die.net/man/1/dd"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "95361ce5-c891-4b0a-87ca-e24607884a96",
+      "author": "Igor Fits, Mikhail Larin, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_binary_padding.yml"
+    },
+    "version": 0
+  }
+}

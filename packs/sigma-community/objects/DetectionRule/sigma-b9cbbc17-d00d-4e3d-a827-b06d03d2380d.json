@@ -1,0 +1,45 @@
+{
+  "id": "sigma-b9cbbc17-d00d-4e3d-a827-b06d03d2380d",
+  "kind": "DetectionRule",
+  "name": "Monitoring For Persistence Via BITS",
+  "spec": {
+    "id": "",
+    "title": "Monitoring For Persistence Via BITS",
+    "description": "BITS will allow you to schedule a command to execute after a successful download to notify you that the job is finished.\nWhen the job runs on the system the command specified in the BITS job will be executed.\nThis can be abused by actors to create a backdoor within the system and for persistence.\nIt will be chained in a BITS job to schedule the download of malware/additional binaries and execute the program after being downloaded.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path endswith~ \"\\bitsadmin.exe\") and (((command_line contains~ \"/SetNotifyCmdLine\") and ((command_line contains~ \"%COMSPEC%\") or (command_line contains~ \"cmd.exe\") or (command_line contains~ \"regsvr32.exe\"))) or ((command_line contains~ \"/Addfile\") and ((command_line contains~ \"http:\") or (command_line contains~ \"https:\") or (command_line contains~ \"ftp:\") or (command_line contains~ \"ftps:\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1197"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.fireeye.com/blog/threat-research/2020/10/kegtap-and-singlemalt-with-a-ransomware-chaser.html",
+      "http://0xthem.blogspot.com/2014/03/t-emporal-persistence-with-and-schtasks.html",
+      "https://isc.sans.edu/diary/Wipe+the+drive+Stealthy+Malware+Persistence+Mechanism+-+Part+1/15394"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "b9cbbc17-d00d-4e3d-a827-b06d03d2380d",
+      "author": "Sreeman",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_bitsadmin_potential_persistence.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "sigma-676381a6-15ca-4d73-a9c8-6a22e970b90d",
+  "kind": "DetectionRule",
+  "name": "Local Groups Discovery Attempt - Linux",
+  "spec": {
+    "id": "",
+    "title": "Local Groups Discovery Attempt - Linux",
+    "description": "Detects attempts to enumerate local groups and group membership via common Linux utilities and sensitive file access.\nAdversaries may read files such as /etc/group and /etc/gshadow, or use tools like getent and groups to identify\ngroup memberships and privilege assignments on a compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" group\") or (command_line contains~ \" gshadow\")) and (executable_path endswith~ \"/getent\")) or (executable_path endswith~ \"/groups\") or (((command_line contains~ \"group\") or (command_line contains~ \"gshadow\")) and ((executable_path endswith~ \"/cat\") or (executable_path endswith~ \"/ed\") or (executable_path endswith~ \"/emacs\") or (executable_path endswith~ \"/head\") or (executable_path endswith~ \"/less\") or (executable_path endswith~ \"/makemap\") or (executable_path endswith~ \"/more\") or (executable_path endswith~ \"/nano\") or (executable_path endswith~ \"/sqlite3\") or (executable_path endswith~ \"/tail\") or (executable_path endswith~ \"/vi\") or (executable_path endswith~ \"/vim\"))) or ((command_line contains~ \"group\") and (executable_path endswith~ \"/ypcat\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1069.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate administration activities"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1069.001/T1069.001.md",
+      "https://man7.org/linux/man-pages/man1/getent.1.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "676381a6-15ca-4d73-a9c8-6a22e970b90d",
+      "author": "Ömer Günal, Alejandro Ortuno, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_local_groups.yml"
+    },
+    "version": 0
+  }
+}

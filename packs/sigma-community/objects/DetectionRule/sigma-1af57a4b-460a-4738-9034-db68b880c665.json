@@ -1,0 +1,42 @@
+{
+  "id": "sigma-1af57a4b-460a-4738-9034-db68b880c665",
+  "kind": "DetectionRule",
+  "name": "PowerShell SAM Copy",
+  "spec": {
+    "id": "",
+    "title": "PowerShell SAM Copy",
+    "description": "Detects suspicious PowerShell scripts accessing SAM hives",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"\\HarddiskVolumeShadowCopy\") and (command_line contains~ \"System32\\config\\sam\")) and ((command_line contains~ \"Copy-Item\") or (command_line contains~ \"cp $_.\") or (command_line contains~ \"cpi $_.\") or (command_line contains~ \"copy $_.\") or (command_line contains~ \".File]::Copy(\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Some rare backup scenarios",
+      "PowerShell scripts fixing HiveNightmare / SeriousSAM ACLs"
+    ],
+    "references": [
+      "https://twitter.com/splinter_code/status/1420546784250769408"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "1af57a4b-460a-4738-9034-db68b880c665",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_sam_access.yml"
+    },
+    "version": 0
+  }
+}

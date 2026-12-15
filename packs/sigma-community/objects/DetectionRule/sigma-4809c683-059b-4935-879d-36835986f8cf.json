@@ -1,0 +1,48 @@
+{
+  "id": "sigma-4809c683-059b-4935-879d-36835986f8cf",
+  "kind": "DetectionRule",
+  "name": "System Information Discovery Using System_Profiler",
+  "spec": {
+    "id": "",
+    "title": "System Information Discovery Using System_Profiler",
+    "description": "Detects the execution of \"system_profiler\" with specific \"Data Types\" that have been seen being used by threat actors and malware. It provides system hardware and software configuration information.\nThis process is primarily used for system information discovery. However, \"system_profiler\" can also be used to determine if virtualization software is being run for defense evasion purposes.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"SPApplicationsDataType\") or (command_line contains~ \"SPHardwareDataType\") or (command_line contains~ \"SPNetworkDataType\") or (command_line contains~ \"SPUSBDataType\")) and ((executable_path endswith~ \"/system_profiler\") or (command_line contains~ \"system_profiler\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1082",
+      "T1497.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate administrative activities"
+    ],
+    "references": [
+      "https://www.trendmicro.com/en_za/research/20/k/new-macos-backdoor-connected-to-oceanlotus-surfaces.html",
+      "https://web.archive.org/web/20230330071958/https://www.sentinelone.com/wp-content/uploads/pdf-gen/1630910064/20-common-tools-techniques-used-by-macos-threat-actors-malware.pdf",
+      "https://ss64.com/mac/system_profiler.html",
+      "https://objective-see.org/blog/blog_0x62.html",
+      "https://www.welivesecurity.com/2019/04/09/oceanlotus-macos-malware-update/",
+      "https://gist.github.com/nasbench/9a1ba4bc7094ea1b47bc42bf172961af"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "4809c683-059b-4935-879d-36835986f8cf",
+      "author": "Stephen Lincoln `@slincoln_aiq` (AttackIQ)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_system_profiler_discovery.yml"
+    },
+    "version": 0
+  }
+}

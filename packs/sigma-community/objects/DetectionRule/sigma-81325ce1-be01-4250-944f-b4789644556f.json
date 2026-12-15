@@ -1,0 +1,46 @@
+{
+  "id": "sigma-81325ce1-be01-4250-944f-b4789644556f",
+  "kind": "DetectionRule",
+  "name": "Schedule Task Creation From Env Variable Or Potentially Suspicious Path Via Schtasks.EXE",
+  "spec": {
+    "id": "",
+    "title": "Schedule Task Creation From Env Variable Or Potentially Suspicious Path Via Schtasks.EXE",
+    "description": "Detects Schtask creations that point to a suspicious folder or an environment variable often used by malware",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \":\\Perflogs\") or (command_line contains~ \":\\Users\\All Users\\\") or (command_line contains~ \":\\Users\\Default\\\") or (command_line contains~ \":\\Users\\Public\") or (command_line contains~ \":\\Windows\\Temp\") or (command_line contains~ \"\\AppData\\Local\\\") or (command_line contains~ \"\\AppData\\Roaming\\\") or (command_line contains~ \"%AppData%\") or (command_line contains~ \"%Public%\")) and ((command_line contains~ \" /create \") and (executable_path endswith~ \"\\schtasks.exe\"))) and (not (((command_line contains~ \"/Create /Xml \") and (command_line contains~ \"\\Temp\\.CR.\") and (command_line contains~ \"\\Avira_Security_Installation.xml\")) or (((command_line contains~ \".tmp\\UpdateFallbackTask.xml\") or (command_line contains~ \".tmp\\WatchdogServiceControlManagerTimeout.xml\") or (command_line contains~ \".tmp\\SystrayAutostart.xml\") or (command_line contains~ \".tmp\\MaintenanceTask.xml\")) and ((command_line contains~ \"/Create /F /TN\") and (command_line contains~ \"/Xml \") and (command_line contains~ \"\\Temp\\\") and (command_line contains~ \"Avira_\"))) or ((command_line contains~ \"\\Temp\\\") and (command_line contains~ \"/Create /TN \"\"klcp_update\"\" /XML \") and (command_line contains~ \"\\klcp_update_task.xml\")) or (command_line contains~ \"update_task.xml\") or (command_line contains~ \"/Create /TN TVInstallRestore /TR\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Benign scheduled tasks creations or executions that happen often during software installations",
+      "Software that uses the AppData folder and scheduled tasks to update the software in the AppData folders"
+    ],
+    "references": [
+      "https://www.welivesecurity.com/2022/01/18/donot-go-do-not-respawn/",
+      "https://www.joesandbox.com/analysis/514608/0/html#324415FF7D8324231381BAD48A052F85DF04",
+      "https://blog.talosintelligence.com/gophish-powerrat-dcrat/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "81325ce1-be01-4250-944f-b4789644556f",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_env_folder.yml"
+    },
+    "version": 0
+  }
+}

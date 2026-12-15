@@ -1,0 +1,42 @@
+{
+  "id": "sigma-39f1f9f2-9636-45de-98f6-a4046aa8e4b9",
+  "kind": "DetectionRule",
+  "name": "Potential Webshell Creation On Static Website",
+  "spec": {
+    "id": "",
+    "title": "Potential Webshell Creation On Static Website",
+    "description": "Detects the creation of files with certain extensions on a static web site. This can be indicative of potential uploads of a web shell.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and (((((file_path contains~ \".ashx\") or (file_path contains~ \".asp\") or (file_path contains~ \".ph\") or (file_path contains~ \".soap\")) and (file_path contains~ \"\\inetpub\\wwwroot\\\")) or ((file_path contains~ \".ph\") and ((file_path contains~ \"\\www\\\") or (file_path contains~ \"\\htdocs\\\") or (file_path contains~ \"\\html\\\")))) and (not ((file_path contains~ \"\\xampp\") or ((file_path contains~ \"\\AppData\\Local\\Temp\\\") or (file_path contains~ \"\\Windows\\Temp\\\")))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1505.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Legitimate administrator or developer creating legitimate executable files in a web application folder"
+    ],
+    "references": [
+      "PT ESC rule and personal experience",
+      "https://github.com/swisskyrepo/PayloadsAllTheThings/blob/c95a0a1a2855dc0cd7f7327614545fe30482a636/Upload%20Insecure%20Files/README.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "39f1f9f2-9636-45de-98f6-a4046aa8e4b9",
+      "author": "Beyu Denis, oscd.community, Tim Shelton, Thurein Oo",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_webshell_creation_detect.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-cea72823-df4d-4567-950c-0b579eaf0846",
+  "kind": "DetectionRule",
+  "name": "Potential Dropper Script Execution Via WScript/CScript/MSHTA",
+  "spec": {
+    "id": "",
+    "title": "Potential Dropper Script Execution Via WScript/CScript/MSHTA",
+    "description": "Detects wscript/cscript/mshta executions of scripts located in user directories",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\wscript.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\mshta.exe\")) and ((command_line contains~ \".hta\") or (command_line contains~ \".js\") or (command_line contains~ \".jse\") or (command_line contains~ \".vba\") or (command_line contains~ \".vbe\") or (command_line contains~ \".vbs\") or (command_line contains~ \".wsf\") or (command_line contains~ \".wsh\")) and ((command_line contains~ \":\\Perflogs\\\") or (command_line contains~ \":\\Temp\\\") or (command_line contains~ \":\\Tmp\\\") or (command_line contains~ \":\\Users\\Public\\\") or (command_line contains~ \":\\Windows\\Temp\\\") or (command_line contains~ \"\\AppData\\Local\\Temp\\\") or (command_line contains~ \"\\AppData\\Roaming\\Temp\\\") or (command_line contains~ \"\\Start Menu\\Programs\\Startup\\\") or (command_line contains~ \"\\Temporary Internet\") or (command_line contains~ \"\\Windows\\Temp\") or (command_line contains~ \"%LocalAppData%\\Temp\\\") or (command_line contains~ \"%TEMP%\") or (command_line contains~ \"%TMP%\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1059.005",
+      "T1059.007"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Some installers might generate a similar behavior. An initial baseline is required"
+    ],
+    "references": [
+      "https://thedfirreport.com/2023/10/30/netsupport-intrusion-results-in-domain-compromise/",
+      "https://redcanary.com/blog/gootloader/",
+      "https://www.microsoft.com/en-us/security/blog/2025/03/06/malvertising-campaign-leads-to-info-stealers-hosted-on-github/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "cea72823-df4d-4567-950c-0b579eaf0846",
+      "author": "Margaritis Dimitrios (idea), Florian Roth (Nextron Systems), oscd.community, Nasreddine Bencherchali (Nextron Systems), Dave Johnson",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wscript_cscript_mshta_dropper.yml"
+    },
+    "version": 0
+  }
+}

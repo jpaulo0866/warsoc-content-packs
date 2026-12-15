@@ -1,0 +1,43 @@
+{
+  "id": "sigma-0e20c89d-2264-44ae-8238-aeeaba609ece",
+  "kind": "DetectionRule",
+  "name": "Potential Persistence Via Microsoft Office Startup Folder",
+  "spec": {
+    "id": "",
+    "title": "Potential Persistence Via Microsoft Office Startup Folder",
+    "description": "Detects creation of Microsoft Office files inside of one of the default startup folders in order to achieve persistence.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((((file_path endswith~ \".doc\") or (file_path endswith~ \".docm\") or (file_path endswith~ \".docx\") or (file_path endswith~ \".dot\") or (file_path endswith~ \".dotm\") or (file_path endswith~ \".rtf\")) and ((file_path contains~ \"\\Microsoft\\Word\\STARTUP\") or ((file_path contains~ \"\\Office\") and (file_path contains~ \"\\Program Files\") and (file_path contains~ \"\\STARTUP\")))) or (((file_path endswith~ \".xls\") or (file_path endswith~ \".xlsm\") or (file_path endswith~ \".xlsx\") or (file_path endswith~ \".xlt\") or (file_path endswith~ \".xltm\")) and ((file_path contains~ \"\\Microsoft\\Excel\\XLSTART\") or ((file_path contains~ \"\\Office\") and (file_path contains~ \"\\Program Files\") and (file_path contains~ \"\\XLSTART\")))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1137"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Loading a user environment from a backup or a domain controller",
+      "Synchronization of templates"
+    ],
+    "references": [
+      "https://insight-jp.nttsecurity.com/post/102hojk/operation-restylink-apt-campaign-targeting-japanese-companies",
+      "https://learn.microsoft.com/en-us/office/troubleshoot/excel/use-startup-folders"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "0e20c89d-2264-44ae-8238-aeeaba609ece",
+      "author": "Max Altgelt (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_office_startup_persistence.yml"
+    },
+    "version": 0
+  }
+}

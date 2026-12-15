@@ -1,0 +1,43 @@
+{
+  "id": "sigma-0fc35fc3-efe6-4898-8a37-0b233339524f",
+  "kind": "DetectionRule",
+  "name": "Suspicious ScreenSave Change by Reg.exe",
+  "spec": {
+    "id": "",
+    "title": "Suspicious ScreenSave Change by Reg.exe",
+    "description": "Adversaries may establish persistence by executing malicious content triggered by user inactivity.\nScreensavers are programs that execute after a configurable time of user inactivity and consist of Portable Executable (PE) files with a .scr file extension",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"HKEY_CURRENT_USER\\Control Panel\\Desktop\") or (command_line contains~ \"HKCU\\Control Panel\\Desktop\")) and (executable_path endswith~ \"\\reg.exe\")) and (((command_line contains~ \"/v ScreenSaveActive\") and (command_line contains~ \"/t REG_SZ\") and (command_line contains~ \"/d 1\") and (command_line contains~ \"/f\")) or ((command_line contains~ \"/v ScreenSaveTimeout\") and (command_line contains~ \"/t REG_SZ\") and (command_line contains~ \"/d \") and (command_line contains~ \"/f\")) or ((command_line contains~ \"/v ScreenSaverIsSecure\") and (command_line contains~ \"/t REG_SZ\") and (command_line contains~ \"/d 0\") and (command_line contains~ \"/f\")) or ((command_line contains~ \"/v SCRNSAVE.EXE\") and (command_line contains~ \"/t REG_SZ\") and (command_line contains~ \"/d \") and (command_line contains~ \".scr\") and (command_line contains~ \"/f\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1546.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.privilege-escalation"
+    ],
+    "falsePositives": [
+      "GPO"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1546.002/T1546.002.md",
+      "https://www.welivesecurity.com/wp-content/uploads/2017/08/eset-gazer.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "0fc35fc3-efe6-4898-8a37-0b233339524f",
+      "author": "frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_screensaver.yml"
+    },
+    "version": 0
+  }
+}

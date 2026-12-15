@@ -1,0 +1,44 @@
+{
+  "id": "sigma-7a02e22e-b885-4404-b38b-1ddc7e65258a",
+  "kind": "DetectionRule",
+  "name": "Suspicious Schtasks Schedule Type With High Privileges",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Schtasks Schedule Type With High Privileges",
+    "description": "Detects scheduled task creations or modification to be run with high privileges on a suspicious schedule type",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path endswith~ \"\\schtasks.exe\") and ((command_line contains~ \"NT AUT\") or (command_line contains~ \" SYSTEM\") or (command_line contains~ \"HIGHEST\")) and ((command_line contains~ \" ONLOGON \") or (command_line contains~ \" ONSTART \") or (command_line contains~ \" ONCE \") or (command_line contains~ \" ONIDLE \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Some installers were seen using this method of creation unfortunately. Filter them in your environment"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-change",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "7a02e22e-b885-4404-b38b-1ddc7e65258a",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_schedule_type_system.yml"
+    },
+    "version": 0
+  }
+}

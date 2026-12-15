@@ -1,0 +1,43 @@
+{
+  "id": "sigma-0a98a10c-685d-4ab0-bddc-b6bdd1d48458",
+  "kind": "DetectionRule",
+  "name": "Uncommon Userinit Child Process",
+  "spec": {
+    "id": "",
+    "title": "Uncommon Userinit Child Process",
+    "description": "Detects uncommon \"userinit.exe\" child processes, which could be a sign of uncommon shells or login scripts used for persistence.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"userinit.exe\") and (not (executable_path endswith~ \":\\WINDOWS\\explorer.exe\")) and (not (((executable_path endswith~ \":\\Program Files (x86)\\Citrix\\HDX\\bin\\cmstart.exe\") or (executable_path endswith~ \":\\Program Files (x86)\\Citrix\\HDX\\bin\\icast.exe\") or (executable_path endswith~ \":\\Program Files (x86)\\Citrix\\System32\\icast.exe\") or (executable_path endswith~ \":\\Program Files\\Citrix\\HDX\\bin\\cmstart.exe\") or (executable_path endswith~ \":\\Program Files\\Citrix\\HDX\\bin\\icast.exe\") or (executable_path endswith~ \":\\Program Files\\Citrix\\System32\\icast.exe\")) or (executable_path isnull) or ((command_line contains~ \"netlogon.bat\") or (command_line contains~ \"UsrLogon.cmd\")) or ((executable_path endswith~ \":\\Windows\\System32\\proquota.exe\") or (executable_path endswith~ \":\\Windows\\SysWOW64\\proquota.exe\")) or (command_line ==~ \"PowerShell.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1037.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Legitimate logon scripts or custom shells may trigger false positives. Apply additional filters accordingly."
+    ],
+    "references": [
+      "https://cocomelonc.github.io/persistence/2022/12/09/malware-pers-20.html",
+      "https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig#powershell-is-the-default-shell-on-server-core"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "0a98a10c-685d-4ab0-bddc-b6bdd1d48458",
+      "author": "Tom Ueltschi (@c_APT_ure), Tim Shelton",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_userinit_uncommon_child_processes.yml"
+    },
+    "version": 0
+  }
+}

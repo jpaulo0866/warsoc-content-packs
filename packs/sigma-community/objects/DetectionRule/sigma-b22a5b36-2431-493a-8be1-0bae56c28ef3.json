@@ -1,0 +1,41 @@
+{
+  "id": "sigma-b22a5b36-2431-493a-8be1-0bae56c28ef3",
+  "kind": "DetectionRule",
+  "name": "Hidden User Creation",
+  "spec": {
+    "id": "",
+    "title": "Hidden User Creation",
+    "description": "Detects creation of a hidden user account on macOS (UserID \u003c 500) or with IsHidden option",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"create\") and (executable_path endswith~ \"/dscl\")) and ((command_line contains~ \"UniqueID\") and (command_line matches \"([0-9]|[1-9][0-9]|[1-4][0-9]{2})\"))) or (((command_line contains~ \"create\") and (executable_path endswith~ \"/dscl\")) and ((command_line contains~ \"IsHidden\") and ((command_line contains~ \"true\") or (command_line contains~ \"yes\") or (command_line contains~ \"1\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1564.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate administration activities"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1564.002/T1564.002.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "b22a5b36-2431-493a-8be1-0bae56c28ef3",
+      "author": "Daniil Yugoslavskiy, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_create_hidden_account.yml"
+    },
+    "version": 0
+  }
+}

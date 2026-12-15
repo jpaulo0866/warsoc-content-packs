@@ -1,0 +1,42 @@
+{
+  "id": "sigma-817f252c-5143-4dae-b418-48c3e9f63728",
+  "kind": "DetectionRule",
+  "name": "Windows Recall Feature Enabled Via Reg.EXE",
+  "spec": {
+    "id": "",
+    "title": "Windows Recall Feature Enabled Via Reg.EXE",
+    "description": "Detects the enabling of the Windows Recall feature via registry manipulation.\nWindows Recall can be enabled by deleting the existing \"DisableAIDataAnalysis\" value, or setting it to 0.\nAdversaries may enable Windows Recall as part of post-exploitation discovery and collection activities.\nThis rule assumes that Recall is already explicitly disabled on the host, and subsequently enabled by the adversary.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path endswith~ \"\\reg.exe\") and ((command_line contains~ \"Microsoft\\Windows\\WindowsAI\") and (command_line contains~ \"DisableAIDataAnalysis\")) and (((command_line contains~ \"add\") or (command_line contains~ \"0\")) or (command_line contains~ \"delete\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1113"
+    ],
+    "tags": [
+      "sigma",
+      "attack.collection"
+    ],
+    "falsePositives": [
+      "Legitimate use/activation of Windows Recall"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows/client-management/manage-recall",
+      "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#disableaidataanalysis"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "817f252c-5143-4dae-b418-48c3e9f63728",
+      "author": "Sajid Nawaz Khan",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_enable_windows_recall.yml"
+    },
+    "version": 0
+  }
+}

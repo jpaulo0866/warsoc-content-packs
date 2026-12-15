@@ -1,0 +1,42 @@
+{
+  "id": "sigma-6902955a-01b7-432c-b32a-6f5f81d8f625",
+  "kind": "DetectionRule",
+  "name": "LSASS Process Dump Artefact In CrashDumps Folder",
+  "spec": {
+    "id": "",
+    "title": "LSASS Process Dump Artefact In CrashDumps Folder",
+    "description": "Detects the presence of an LSASS dump file in the \"CrashDumps\" folder. This could be a sign of LSASS credential dumping. Techniques such as the LSASS Shtinkering have been seen abusing the Windows Error Reporting to dump said process.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((file_path contains~ \"lsass.exe.\") and (file_path endswith~ \".dmp\") and (file_path startswith~ \"C:\\Windows\\System32\\config\\systemprofile\\AppData\\Local\\CrashDumps\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Rare legitimate dump of the process by the operating system due to a crash of lsass"
+    ],
+    "references": [
+      "https://github.com/deepinstinct/Lsass-Shtinkering",
+      "https://media.defcon.org/DEF%20CON%2030/DEF%20CON%2030%20presentations/Asaf%20Gilboa%20-%20LSASS%20Shtinkering%20Abusing%20Windows%20Error%20Reporting%20to%20Dump%20LSASS.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "6902955a-01b7-432c-b32a-6f5f81d8f625",
+      "author": "@pbssubhash",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_lsass_shtinkering.yml"
+    },
+    "version": 0
+  }
+}

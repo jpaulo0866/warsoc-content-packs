@@ -1,0 +1,42 @@
+{
+  "id": "sigma-379fa130-190e-4c3f-b7bc-6c8e834485f3",
+  "kind": "DetectionRule",
+  "name": "File Deletion Via Del",
+  "spec": {
+    "id": "",
+    "title": "File Deletion Via Del",
+    "description": "Detects execution of the builtin \"del\"/\"erase\" commands in order to delete files.\nAdversaries may delete files left behind by the actions of their intrusion activity.\nMalware, tools, or other non-native files dropped or created on a system by an adversary may leave traces to indicate to what was done within a network and how.\nRemoval of these files can occur during an intrusion, or as part of a post-intrusion process to minimize the adversary's footprint.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"del \") or (command_line contains~ \"erase \")) and (((command_line contains~ \" -f\") or (command_line contains~ \" /f\") or (command_line contains~ \" –f\") or (command_line contains~ \" —f\") or (command_line contains~ \" ―f\")) or ((command_line contains~ \" -s\") or (command_line contains~ \" /s\") or (command_line contains~ \" –s\") or (command_line contains~ \" —s\") or (command_line contains~ \" ―s\")) or ((command_line contains~ \" -q\") or (command_line contains~ \" /q\") or (command_line contains~ \" –q\") or (command_line contains~ \" —q\") or (command_line contains~ \" ―q\"))) and (executable_path endswith~ \"\\cmd.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1070.004"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "False positives levels will differ Depending on the environment. You can use a combination of ParentImage and other keywords from the CommandLine field to filter legitimate activity"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.004/T1070.004.md",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/erase"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "379fa130-190e-4c3f-b7bc-6c8e834485f3",
+      "author": "frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_cmd_del_execution.yml"
+    },
+    "version": 0
+  }
+}

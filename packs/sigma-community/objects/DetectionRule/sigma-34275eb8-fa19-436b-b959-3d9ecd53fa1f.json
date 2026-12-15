@@ -1,0 +1,42 @@
+{
+  "id": "sigma-34275eb8-fa19-436b-b959-3d9ecd53fa1f",
+  "kind": "DetectionRule",
+  "name": "Loaded Module Enumeration Via Tasklist.EXE",
+  "spec": {
+    "id": "",
+    "title": "Loaded Module Enumeration Via Tasklist.EXE",
+    "description": "Detects the enumeration of a specific DLL or EXE being used by a binary via \"tasklist.exe\".\nThis is often used by attackers in order to find the specific process identifier (PID) that is using the DLL in question.\nIn order to dump the process memory or perform other nefarious actions.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"-m\") or (command_line contains~ \"/m\") or (command_line contains~ \"–m\") or (command_line contains~ \"—m\") or (command_line contains~ \"―m\")) and (executable_path endswith~ \"\\tasklist.exe\") and (command_line contains~ \"rdpcorets.dll\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.n00py.io/2021/05/dumping-plaintext-rdp-credentials-from-svchost-exe/",
+      "https://pentestlab.blog/tag/svchost/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "34275eb8-fa19-436b-b959-3d9ecd53fa1f",
+      "author": "Swachchhanda Shrawan Poudel",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_tasklist_module_enumeration.yml"
+    },
+    "version": 0
+  }
+}

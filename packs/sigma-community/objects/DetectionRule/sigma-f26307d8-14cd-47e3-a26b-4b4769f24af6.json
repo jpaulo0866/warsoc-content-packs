@@ -1,0 +1,41 @@
+{
+  "id": "sigma-f26307d8-14cd-47e3-a26b-4b4769f24af6",
+  "kind": "DetectionRule",
+  "name": "HackTool - CrackMapExec Process Patterns",
+  "spec": {
+    "id": "",
+    "title": "HackTool - CrackMapExec Process Patterns",
+    "description": "Detects suspicious process patterns found in logs when CrackMapExec is used",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"cmd.exe /c \") or (command_line contains~ \"cmd.exe /r \") or (command_line contains~ \"cmd.exe /k \") or (command_line contains~ \"cmd /c \") or (command_line contains~ \"cmd /r \") or (command_line contains~ \"cmd /k \")) and ((command_line contains~ \"tasklist /fi \") and (command_line contains~ \"Imagename eq lsass.exe\")) and ((user_name contains~ \"AUTHORI\") or (user_name contains~ \"AUTORI\"))) or ((command_line contains~ \"do rundll32.exe C:\\windows\\System32\\comsvcs.dll, MiniDump\") and (command_line contains~ \"\\Windows\\Temp\\\") and (command_line contains~ \" full\") and (command_line contains~ \"%%B\")) or ((command_line contains~ \"tasklist /v /fo csv\") and (command_line contains~ \"findstr /i \"\"lsass\"\"\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://web.archive.org/web/20220625230734/https://mpgn.gitbook.io/crackmapexec/smb-protocol/obtaining-credentials/dump-lsass"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "f26307d8-14cd-47e3-a26b-4b4769f24af6",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_hktl_crackmapexec_patterns.yml"
+    },
+    "version": 0
+  }
+}

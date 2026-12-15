@@ -1,0 +1,42 @@
+{
+  "id": "sigma-6419afd1-3742-47a5-a7e6-b50386cd15f8",
+  "kind": "DetectionRule",
+  "name": "Chmod Targeting Sensitive Directories",
+  "spec": {
+    "id": "",
+    "title": "Chmod Targeting Sensitive Directories",
+    "description": "Detects chmod targeting files in sensitive directory paths on Linux systems.\nAttackers may use chmod to change permissions of files in these directories to maintain persistence, escalate privileges, or disrupt system operations.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"/tmp/\") or (command_line contains~ \"/.Library/\") or (command_line contains~ \"/etc/\") or (command_line contains~ \"/opt/\")) and (executable_path endswith~ \"/chmod\")) and (not ((command_line startswith~ \"chmod 700 /tmp/apt-key-gpghome.\") or (command_line ==~ \"chmod 0775 /etc/landscape/\") or (command_line startswith~ \"chmod 755 /var/tmp/mkinitramfs\") or (command_line ==~ \"chmod 644 /etc/apparmor.d/tunables/home.d/ubuntu\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1222.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Some false positives are to be expected. Apply additional filters as needed before pushing to production."
+    ],
+    "references": [
+      "https://www.intezer.com/blog/malware-analysis/new-backdoor-sysjoker/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1222.002/T1222.002.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "6419afd1-3742-47a5-a7e6-b50386cd15f8",
+      "author": "Christopher Peacock @SecurePeacock, SCYTHE @scythe_io",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_chmod_targeting_sensitive_directories.yml"
+    },
+    "version": 0
+  }
+}

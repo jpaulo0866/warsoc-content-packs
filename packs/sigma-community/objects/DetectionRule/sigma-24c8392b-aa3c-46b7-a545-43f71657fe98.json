@@ -1,0 +1,45 @@
+{
+  "id": "sigma-24c8392b-aa3c-46b7-a545-43f71657fe98",
+  "kind": "DetectionRule",
+  "name": "Suspicious Schtasks Schedule Types",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Schtasks Schedule Types",
+    "description": "Detects scheduled task creations or modification on a suspicious schedule type",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\schtasks.exe\") and ((command_line contains~ \" ONLOGON \") or (command_line contains~ \" ONSTART \") or (command_line contains~ \" ONCE \") or (command_line contains~ \" ONIDLE \"))) and (not ((command_line contains~ \"NT AUT\") or (command_line contains~ \" SYSTEM\") or (command_line contains~ \"HIGHEST\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Legitimate processes that run at logon. Filter according to your environment"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-change",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create",
+      "http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "24c8392b-aa3c-46b7-a545-43f71657fe98",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_schedule_type.yml"
+    },
+    "version": 0
+  }
+}

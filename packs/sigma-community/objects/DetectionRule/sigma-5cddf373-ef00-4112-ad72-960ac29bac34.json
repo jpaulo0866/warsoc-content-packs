@@ -1,0 +1,45 @@
+{
+  "id": "sigma-5cddf373-ef00-4112-ad72-960ac29bac34",
+  "kind": "DetectionRule",
+  "name": "HackTool - Koadic Execution",
+  "spec": {
+    "id": "",
+    "title": "HackTool - Koadic Execution",
+    "description": "Detects Koadic C2 implant command execution via cmd.exe, where it silently runs commands\nby chaining a codepage switch (chcp) with output redirection to a temporary file.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" /q /c \") and (command_line contains~ \"chcp \") and (command_line contains~ \" \u0026 \") and (command_line contains~ \" 1\u003e \")) and (executable_path endswith~ \"\\cmd.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.003",
+      "T1059.005",
+      "T1059.007"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://unit42.paloaltonetworks.com/unit42-sofacy-groups-parallel-attacks/",
+      "https://github.com/offsecginger/koadic/blob/457f9a3ff394c989cdb4c599ab90eb34fb2c762c/data/stager/js/stdlib.js#L955",
+      "https://blog.f-secure.com/hunting-for-koadic-a-com-based-rootkit/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5cddf373-ef00-4112-ad72-960ac29bac34",
+      "author": "wagga, Jonhnathan Ribeiro, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_hktl_koadic.yml"
+    },
+    "version": 0
+  }
+}

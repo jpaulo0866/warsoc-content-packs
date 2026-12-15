@@ -1,0 +1,43 @@
+{
+  "id": "sigma-bb76d96b-821c-47cf-944b-7ce377864492",
+  "kind": "DetectionRule",
+  "name": "Suspicious NTLM Authentication on the Printer Spooler Service",
+  "spec": {
+    "id": "",
+    "title": "Suspicious NTLM Authentication on the Printer Spooler Service",
+    "description": "Detects a privilege elevation attempt by coercing NTLM authentication on the Printer Spooler service",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"spoolss\") or (command_line contains~ \"srvsvc\") or (command_line contains~ \"/print/pipe/\")) and ((command_line contains~ \"C:\\windows\\system32\\davclnt.dll,DavSetCookie\") and (command_line contains~ \"http\"))) and (executable_path endswith~ \"\\rundll32.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1212"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://twitter.com/med0x2e/status/1520402518685200384",
+      "https://github.com/elastic/detection-rules/blob/dd224fb3f81d0b4bf8593c5f02a029d647ba2b2d/rules/windows/credential_access_relay_ntlm_auth_via_http_spoolss.toml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "bb76d96b-821c-47cf-944b-7ce377864492",
+      "author": "Elastic (idea), Tobias Michalski (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_rundll32_ntlmrelay.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "sigma-65236ec7-ace0-4f0c-82fd-737b04fd4dcb",
+  "kind": "DetectionRule",
+  "name": "EVTX Created In Uncommon Location",
+  "spec": {
+    "id": "",
+    "title": "EVTX Created In Uncommon Location",
+    "description": "Detects the creation of new files with the \".evtx\" extension in non-common or non-standard location.\nThis could indicate tampering with default EVTX locations in order to evade security controls or simply exfiltration of event log to search for sensitive information within.\nNote that backup software and legitimate administrator might perform similar actions during troubleshooting.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action == \"created\") and ((file_path endswith~ \".evtx\") and (not (((file_path contains~ \"\\Windows\\System32\\winevt\\Logs\\\") and (file_path startswith~ \"C:\\ProgramData\\Microsoft\\Windows\\Containers\\BaseImages\\\")) or (file_path startswith~ \"C:\\Windows\\System32\\winevt\\Logs\\\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Administrator or backup activity",
+      "An unknown bug seems to trigger the Windows \"svchost\" process to drop EVTX files in the \"C:\\Windows\\Temp\" directory in the form \"\u003clog_name\"\u003e_\u003cuuid\u003e.evtx\". See https://superuser.com/questions/1371229/low-disk-space-after-filling-up-c-windows-temp-with-evtx-and-txt-files"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows/win32/eventlog/eventlog-key"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "65236ec7-ace0-4f0c-82fd-737b04fd4dcb",
+      "author": "D3F7A5105",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/file/file_event/file_event_win_create_evtx_non_common_locations.yml"
+    },
+    "version": 0
+  }
+}

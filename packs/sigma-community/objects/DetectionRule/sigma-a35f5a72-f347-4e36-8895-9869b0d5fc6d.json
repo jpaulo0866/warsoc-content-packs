@@ -1,0 +1,42 @@
+{
+  "id": "sigma-a35f5a72-f347-4e36-8895-9869b0d5fc6d",
+  "kind": "DetectionRule",
+  "name": "Suspicious Program Location Whitelisted In Firewall Via Netsh.EXE",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Program Location Whitelisted In Firewall Via Netsh.EXE",
+    "description": "Detects Netsh command execution that whitelists a program located in a suspicious location in the Windows Firewall",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"firewall\") and (command_line contains~ \"add\") and (command_line contains~ \"allowedprogram\")) or ((command_line contains~ \"advfirewall\") and (command_line contains~ \"firewall\") and (command_line contains~ \"add\") and (command_line contains~ \"rule\") and (command_line contains~ \"action=allow\") and (command_line contains~ \"program=\"))) and (executable_path endswith~ \"\\netsh.exe\") and ((command_line contains~ \":\\$Recycle.bin\\\") or (command_line contains~ \":\\RECYCLER.BIN\\\") or (command_line contains~ \":\\RECYCLERS.BIN\\\") or (command_line contains~ \":\\SystemVolumeInformation\\\") or (command_line contains~ \":\\Temp\\\") or (command_line contains~ \":\\Users\\Default\\\") or (command_line contains~ \":\\Users\\Desktop\\\") or (command_line contains~ \":\\Users\\Public\\\") or (command_line contains~ \":\\Windows\\addins\\\") or (command_line contains~ \":\\Windows\\cursors\\\") or (command_line contains~ \":\\Windows\\debug\\\") or (command_line contains~ \":\\Windows\\drivers\\\") or (command_line contains~ \":\\Windows\\fonts\\\") or (command_line contains~ \":\\Windows\\help\\\") or (command_line contains~ \":\\Windows\\system32\\tasks\\\") or (command_line contains~ \":\\Windows\\Tasks\\\") or (command_line contains~ \":\\Windows\\Temp\\\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Local Settings\\Temporary Internet Files\\\") or (command_line contains~ \"\\Temporary Internet Files\\Content.Outlook\\\") or (command_line contains~ \"%Public%\\\") or (command_line contains~ \"%TEMP%\") or (command_line contains~ \"%TMP%\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1686.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.virusradar.com/en/Win32_Kasidet.AD/description",
+      "https://www.hybrid-analysis.com/sample/07e789f4f2f3259e7559fdccb36e96814c2dbff872a21e1fa03de9ee377d581f?environmentId=100"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a35f5a72-f347-4e36-8895-9869b0d5fc6d",
+      "author": "Sander Wiebing, Jonhnathan Ribeiro, Daniil Yugoslavskiy, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_netsh_fw_allow_program_in_susp_location.yml"
+    },
+    "version": 0
+  }
+}

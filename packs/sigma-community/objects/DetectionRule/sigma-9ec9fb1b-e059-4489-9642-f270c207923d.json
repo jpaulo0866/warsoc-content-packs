@@ -1,0 +1,44 @@
+{
+  "id": "sigma-9ec9fb1b-e059-4489-9642-f270c207923d",
+  "kind": "DetectionRule",
+  "name": "Hiding User Account Via SpecialAccounts Registry Key - CommandLine",
+  "spec": {
+    "id": "",
+    "title": "Hiding User Account Via SpecialAccounts Registry Key - CommandLine",
+    "description": "Detects changes to the registry key \"HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\SpecialAccounts\\Userlist\" where the value is set to \"0\" in order to hide user account from being listed on the logon screen.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\SpecialAccounts\\UserList\") and (command_line contains~ \"add\") and (command_line contains~ \"/v\") and (command_line contains~ \"/d 0\")) and (executable_path endswith~ \"\\reg.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1564.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "System administrator activities"
+    ],
+    "references": [
+      "https://thedfirreport.com/2024/01/29/buzzing-on-christmas-eve-trigona-ransomware-in-3-hours/",
+      "https://thedfirreport.com/2024/04/01/from-onenote-to-ransomnote-an-ice-cold-intrusion/",
+      "https://thedfirreport.com/2024/04/29/from-icedid-to-dagon-locker-ransomware-in-29-days/",
+      "https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "9ec9fb1b-e059-4489-9642-f270c207923d",
+      "author": "@Kostastsale, TheDFIRReport",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_registry_special_accounts_hide_user.yml"
+    },
+    "version": 0
+  }
+}

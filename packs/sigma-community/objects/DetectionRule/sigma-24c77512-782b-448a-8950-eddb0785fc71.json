@@ -1,0 +1,45 @@
+{
+  "id": "sigma-24c77512-782b-448a-8950-eddb0785fc71",
+  "kind": "DetectionRule",
+  "name": "SQLite Chromium Profile Data DB Access",
+  "spec": {
+    "id": "",
+    "title": "SQLite Chromium Profile Data DB Access",
+    "description": "Detect usage of the \"sqlite\" binary to query databases in Chromium-based browsers for potential data stealing.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"\\User Data\\\") or (command_line contains~ \"\\Opera Software\\\") or (command_line contains~ \"\\ChromiumViewer\\\")) and ((command_line contains~ \"Login Data\") or (command_line contains~ \"Cookies\") or (command_line contains~ \"Web Data\") or (command_line contains~ \"History\") or (command_line contains~ \"Bookmarks\")) and ((executable_path endswith~ \"\\sqlite.exe\") or (executable_path endswith~ \"\\sqlite3.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1539",
+      "T1555.003",
+      "T1005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access",
+      "attack.collection"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/84d9edaaaa2c5511144521b0e4af726d1c7276ce/atomics/T1539/T1539.md#atomic-test-2---steal-chrome-cookies-windows",
+      "https://blog.cyble.com/2022/04/21/prynt-stealer-a-new-info-stealer-performing-clipper-and-keylogger-activities/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "24c77512-782b-448a-8950-eddb0785fc71",
+      "author": "TropChaud",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sqlite_chromium_profile_data.yml"
+    },
+    "version": 0
+  }
+}

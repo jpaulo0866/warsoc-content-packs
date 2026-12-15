@@ -1,0 +1,45 @@
+{
+  "id": "sigma-b7e2a8d4-74bb-4b78-adc9-3f92af2d4829",
+  "kind": "DetectionRule",
+  "name": "Reg Add Suspicious Paths",
+  "spec": {
+    "id": "",
+    "title": "Reg Add Suspicious Paths",
+    "description": "Detects when an adversary uses the reg.exe utility to add or modify new keys or subkeys",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"\\AppDataLow\\Software\\Microsoft\\\") or (command_line contains~ \"\\Policies\\Microsoft\\Windows\\OOBE\") or (command_line contains~ \"\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\") or (command_line contains~ \"\\SOFTWARE\\Microsoft\\Windows NT\\Currentversion\\Winlogon\") or (command_line contains~ \"\\CurrentControlSet\\Control\\SecurityProviders\\WDigest\") or (command_line contains~ \"\\Microsoft\\Windows Defender\\\")) and (executable_path endswith~ \"\\reg.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1112",
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Rare legitimate add to registry via cli (to these locations)"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1112/T1112.md",
+      "https://github.com/redcanaryco/atomic-red-team/blob/40b77d63808dd4f4eafb83949805636735a1fd15/atomics/T1562.001/T1562.001.md",
+      "https://www.absolomb.com/2018-01-26-Windows-Privilege-Escalation-Guide/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "b7e2a8d4-74bb-4b78-adc9-3f92af2d4829",
+      "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_susp_paths.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-de25eeb8-3655-4643-ac3a-b662d3f26b6b",
+  "kind": "DetectionRule",
+  "name": "Disable Or Stop Services",
+  "spec": {
+    "id": "",
+    "title": "Disable Or Stop Services",
+    "description": "Detects the usage of utilities such as 'systemctl', 'service'...etc to stop or disable tools and services on Linux systems.\nAttackers may stop or disable security tools and services to evade detection, maintain persistence, or disrupt system operations.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" stop \") or (command_line contains~ \" disable \")) and ((executable_path endswith~ \"/service\") or (executable_path endswith~ \"/systemctl\") or (executable_path endswith~ \"/chkconfig\"))) and (not (((command_line contains~ \"--no-reload disable snap-snapd-\") or (command_line contains~ \" stop snap-snapd-\")) and (executable_path endswith~ \"/systemctl\"))) and (not ((command_line endswith~ \"snap.amazon-ssm-agent.amazon-ssm-agent.service\") and (executable_path endswith~ \"/systemctl\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1685",
+      "T1489"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Legitimate administration activities",
+      "Some false positives are to be expected. Apply additional filters as needed before pushing to production."
+    ],
+    "references": [
+      "https://www.trendmicro.com/pl_pl/research/20/i/the-evolution-of-malicious-shell-scripts.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "de25eeb8-3655-4643-ac3a-b662d3f26b6b",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_services_stop_and_disable.yml"
+    },
+    "version": 0
+  }
+}

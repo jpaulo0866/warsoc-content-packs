@@ -1,0 +1,45 @@
+{
+  "id": "sigma-b45e3d6f-42c6-47d8-a478-df6bd6cf534c",
+  "kind": "DetectionRule",
+  "name": "Local System Accounts Discovery Attempt - Linux",
+  "spec": {
+    "id": "",
+    "title": "Local System Accounts Discovery Attempt - Linux",
+    "description": "Detects attempts to enumerate local user accounts via common Linux utilities and sensitive file access.\nAdversaries may read files such as /etc/passwd, /etc/shadow, and /etc/sudoers, or use tools like getent,\nid, who, and finger to identify accounts and privilege levels on a compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" passwd\") or (command_line contains~ \" shadow\")) and (executable_path endswith~ \"/getent\")) or (executable_path endswith~ \"/id\") or ((executable_path endswith~ \"/lastlog\") or (executable_path endswith~ \"/last\") or (executable_path endswith~ \"/lastb\")) or ((command_line contains~ \"-u\") and (executable_path endswith~ \"/lsof\")) or (((command_line contains~ \"/etc/passwd\") or (command_line contains~ \"/etc/shadow\") or (command_line contains~ \"/etc/sudoers\") or (command_line contains~ \"master.passwd\") or (command_line contains~ \"pwd.db\")) and ((executable_path endswith~ \"/cat\") or (executable_path endswith~ \"/ed\") or (executable_path endswith~ \"/emacs\") or (executable_path endswith~ \"/head\") or (executable_path endswith~ \"/less\") or (executable_path endswith~ \"/makemap\") or (executable_path endswith~ \"/more\") or (executable_path endswith~ \"/nano\") or (executable_path endswith~ \"/sqlite3\") or (executable_path endswith~ \"/tail\") or (executable_path endswith~ \"/vi\") or (executable_path endswith~ \"/vim\") or (executable_path endswith~ \"/vim.basic\") or (executable_path endswith~ \"/vim.tiny\"))) or (command_line contains~ \"x:0:\") or ((executable_path endswith~ \"/finger\") or (executable_path endswith~ \"/users\") or (executable_path endswith~ \"/w\") or (executable_path endswith~ \"/w.procps\") or (executable_path endswith~ \"/who\")) or ((command_line contains~ \"passwd\") and (executable_path endswith~ \"/ypcat\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1087.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate administration activities"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1087.001/T1087.001.md",
+      "https://my.f5.com/manage/s/article/K589",
+      "https://man.freebsd.org/cgi/man.cgi?pwd_mkdb",
+      "https://man7.org/linux/man-pages/man1/getent.1.html",
+      "https://linux.die.net/man/1/finger"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "b45e3d6f-42c6-47d8-a478-df6bd6cf534c",
+      "author": "Alejandro Ortuno, oscd.community, CheraghiMilad",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_local_account.yml"
+    },
+    "version": 0
+  }
+}

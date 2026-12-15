@@ -1,0 +1,43 @@
+{
+  "id": "sigma-74a2b202-73e0-4693-9a3a-9d36146d0775",
+  "kind": "DetectionRule",
+  "name": "Remote Access Tool - MeshAgent Command Execution via MeshCentral",
+  "spec": {
+    "id": "",
+    "title": "Remote Access Tool - MeshAgent Command Execution via MeshCentral",
+    "description": "Detects the use of MeshAgent to execute commands on the target host, particularly when threat actors might abuse it to execute commands directly.\nMeshAgent can execute commands on the target host by leveraging win-console to obscure their activities and win-dispatcher to run malicious code through IPC with child processes.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\")) and (parent_process_name ==~ \"meshagent.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1219.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.command-and-control"
+    ],
+    "falsePositives": [
+      "False positives can be found in environments using MeshAgent for remote management, analysis should prioritize the grandparent process, MeshAgent.exe, and scrutinize the resulting child processes triggered by any suspicious interactive commands directed at the target host."
+    ],
+    "references": [
+      "https://github.com/Ylianst/MeshAgent",
+      "https://github.com/Ylianst/MeshAgent/blob/52cf129ca43d64743181fbaf940e0b4ddb542a37/modules/win-dispatcher.js#L173",
+      "https://github.com/Ylianst/MeshAgent/blob/52cf129ca43d64743181fbaf940e0b4ddb542a37/modules/win-info.js#L55"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "74a2b202-73e0-4693-9a3a-9d36146d0775",
+      "author": "@Kostastsale",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_remote_access_tools_meshagent_exec.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "sigma-2fcda7e2-8c57-4904-86ac-37fc3157e09d",
+  "kind": "DetectionRule",
+  "name": "Sensitive File Dump Via Print.EXE",
+  "spec": {
+    "id": "",
+    "title": "Sensitive File Dump Via Print.EXE",
+    "description": "Detects the abuse of the Print.exe utility for credential harvesting which involves using Print.Exe to copy sensitive files such as ntds.dit, SAM, SECURITY, or SYSTEM from the Windows directory in order to extract credentials, locally or remotely.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"\\config\\SAM\") or (command_line contains~ \"\\config\\SECURITY\") or (command_line contains~ \"\\config\\SYSTEM\") or (command_line contains~ \"\\windows\\ntds\\ntds.dit\")) and (command_line contains~ \"/D\")) and (executable_path endswith~ \"\\print.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.003",
+      "T1003.002",
+      "T1218"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2026/02/06/active-exploitation-solarwinds-web-help-desk/",
+      "https://www.huntress.com/blog/credential-theft-expanding-your-reach-pt-2",
+      "https://lolbas-project.github.io/lolbas/Binaries/Print/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "2fcda7e2-8c57-4904-86ac-37fc3157e09d",
+      "author": "Ayush Anand (Securityinbits)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_print_dump_sensitive_files.yml"
+    },
+    "version": 0
+  }
+}

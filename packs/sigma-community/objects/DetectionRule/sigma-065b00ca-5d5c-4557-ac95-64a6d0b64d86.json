@@ -1,0 +1,42 @@
+{
+  "id": "sigma-065b00ca-5d5c-4557-ac95-64a6d0b64d86",
+  "kind": "DetectionRule",
+  "name": "Remote Access Tool - Anydesk Execution From Suspicious Folder",
+  "spec": {
+    "id": "",
+    "title": "Remote Access Tool - Anydesk Execution From Suspicious Folder",
+    "description": "An adversary may use legitimate desktop support and remote access software, such as Team Viewer, Go2Assist, LogMein, AmmyyAdmin, etc, to establish an interactive command and control channel to target systems within networks.\nThese services are commonly used as legitimate technical support software, and may be allowed by application control within a target environment.\nRemote access tools like VNC, Ammyy, and Teamviewer are used frequently when compared with other legitimate software commonly used by adversaries. (Citation: Symantec Living off the Land)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\AnyDesk.exe\") or (executable_path endswith~ \"\\AnyDeskMSI.exe\")) and (not ((executable_path contains~ \"\\AppData\\\") or (executable_path contains~ \"Program Files (x86)\\AnyDesk\") or (executable_path contains~ \"Program Files\\AnyDesk\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1219.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.command-and-control"
+    ],
+    "falsePositives": [
+      "Legitimate use of AnyDesk from a non-standard folder"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1219/T1219.md#atomic-test-2---anydesk-files-detected-test-on-windows",
+      "https://thedfirreport.com/2025/02/24/confluence-exploit-leads-to-lockbit-ransomware/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "065b00ca-5d5c-4557-ac95-64a6d0b64d86",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_remote_access_tools_anydesk_susp_exec.yml"
+    },
+    "version": 0
+  }
+}

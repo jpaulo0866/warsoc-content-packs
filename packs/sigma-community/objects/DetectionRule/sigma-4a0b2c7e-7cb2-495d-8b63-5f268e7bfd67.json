@@ -1,0 +1,42 @@
+{
+  "id": "sigma-4a0b2c7e-7cb2-495d-8b63-5f268e7bfd67",
+  "kind": "DetectionRule",
+  "name": "Renamed ProcDump Execution",
+  "spec": {
+    "id": "",
+    "title": "Renamed ProcDump Execution",
+    "description": "Detects the execution of a renamed ProcDump executable.\nThis often done by attackers or malware in order to evade defensive mechanisms.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((((command_line contains~ \" -ma \") or (command_line contains~ \" /ma \") or (command_line contains~ \" –ma \") or (command_line contains~ \" —ma \") or (command_line contains~ \" ―ma \")) or ((command_line contains~ \" -mp \") or (command_line contains~ \" /mp \") or (command_line contains~ \" –mp \") or (command_line contains~ \" —mp \") or (command_line contains~ \" ―mp \"))) and (command_line contains~ \" /accepteula\")) and (not ((executable_path endswith~ \"\\procdump.exe\") or (executable_path endswith~ \"\\procdump64.exe\") or (executable_path endswith~ \"\\procdump64a.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1036.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Procdump illegally bundled with legitimate software.",
+      "Administrators who rename binaries (should be investigated)."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/sysinternals/downloads/procdump"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "4a0b2c7e-7cb2-495d-8b63-5f268e7bfd67",
+      "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_renamed_sysinternals_procdump.yml"
+    },
+    "version": 0
+  }
+}

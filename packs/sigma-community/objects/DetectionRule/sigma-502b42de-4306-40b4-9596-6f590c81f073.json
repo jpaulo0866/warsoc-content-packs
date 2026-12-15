@@ -1,0 +1,42 @@
+{
+  "id": "sigma-502b42de-4306-40b4-9596-6f590c81f073",
+  "kind": "DetectionRule",
+  "name": "Local Accounts Discovery",
+  "spec": {
+    "id": "",
+    "title": "Local Accounts Discovery",
+    "description": "Local accounts, System Owner/User discovery using operating systems utilities",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((((command_line contains~ \" /c\") and (command_line contains~ \"dir \") and (command_line contains~ \"\\Users\\\")) and (executable_path endswith~ \"\\cmd.exe\")) and (not (command_line contains~ \" rmdir \"))) or (((command_line contains~ \"user\") and ((executable_path endswith~ \"\\net.exe\") or (executable_path endswith~ \"\\net1.exe\"))) and (not ((command_line contains~ \"/domain\") or (command_line contains~ \"/add\") or (command_line contains~ \"/delete\") or (command_line contains~ \"/active\") or (command_line contains~ \"/expires\") or (command_line contains~ \"/passwordreq\") or (command_line contains~ \"/scriptpath\") or (command_line contains~ \"/times\") or (command_line contains~ \"/workstations\")))) or (((command_line contains~ \" /l\") and (executable_path endswith~ \"\\cmdkey.exe\")) or ((executable_path endswith~ \"\\whoami.exe\") or (executable_path endswith~ \"\\quser.exe\") or (executable_path endswith~ \"\\qwinsta.exe\")) or (((command_line contains~ \"useraccount\") and (command_line contains~ \"get\")) and (executable_path endswith~ \"\\wmic.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1033",
+      "T1087.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate administrator or user enumerates local users for legitimate reason"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1033/T1033.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "502b42de-4306-40b4-9596-6f590c81f073",
+      "author": "Timur Zinniatullin, Daniil Yugoslavskiy, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_local_system_owner_account_discovery.yml"
+    },
+    "version": 0
+  }
+}

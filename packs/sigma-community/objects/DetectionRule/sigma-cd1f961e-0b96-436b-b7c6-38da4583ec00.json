@@ -1,0 +1,44 @@
+{
+  "id": "sigma-cd1f961e-0b96-436b-b7c6-38da4583ec00",
+  "kind": "DetectionRule",
+  "name": "Suspicious Windows Trace ETW Session Tamper Via Logman.EXE",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Windows Trace ETW Session Tamper Via Logman.EXE",
+    "description": "Detects the execution of \"logman\" utility in order to disable or delete Windows trace sessions",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"stop \") or (command_line contains~ \"delete \")) and (executable_path endswith~ \"\\logman.exe\") and ((command_line contains~ \"Circular Kernel Context Logger\") or (command_line contains~ \"EventLog-\") or (command_line contains~ \"SYSMON TRACE\") or (command_line contains~ \"SysmonDnsEtwSession\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685",
+      "T1685.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Legitimate deactivation by administrative staff",
+      "Installer tools that disable services, e.g. before log collection agent installation"
+    ],
+    "references": [
+      "https://twitter.com/0gtweet/status/1359039665232306183?s=21",
+      "https://ss64.com/nt/logman.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "cd1f961e-0b96-436b-b7c6-38da4583ec00",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_logman_disable_eventlog.yml"
+    },
+    "version": 0
+  }
+}

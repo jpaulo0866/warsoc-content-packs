@@ -1,0 +1,43 @@
+{
+  "id": "sigma-6d3a3952-6530-44a3-8554-cf17c116c615",
+  "kind": "DetectionRule",
+  "name": "Potentially Suspicious JWT Token Search Via CLI",
+  "spec": {
+    "id": "",
+    "title": "Potentially Suspicious JWT Token Search Via CLI",
+    "description": "Detects potentially suspicious search for JWT tokens via CLI by looking for the string \"eyJ0eX\" or \"eyJhbG\".\nJWT tokens are often used for access-tokens across various applications and services like Microsoft 365, Azure, AWS, Google Cloud, and others.\nThreat actors may search for these tokens to steal them for lateral movement or privilege escalation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"eyJ0eXAiOi\") or (command_line contains~ \"eyJhbGciOi\") or (command_line contains~ \" eyJ0eX\") or (command_line contains~ \" \"\"eyJ0eX\"\"\") or (command_line contains~ \" 'eyJ0eX'\") or (command_line contains~ \" eyJhbG\") or (command_line contains~ \" \"\"eyJhbG\"\"\") or (command_line contains~ \" 'eyJhbG'\")) and ((command_line contains~ \"find \") or (command_line contains~ \"find.exe\") or (command_line contains~ \"findstr\") or (command_line contains~ \"select-string \") or (command_line contains~ \"strings\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1528",
+      "T1552.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://mrd0x.com/stealing-tokens-from-office-applications/",
+      "https://www.scip.ch/en/?labs.20240523"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "6d3a3952-6530-44a3-8554-cf17c116c615",
+      "author": "Nasreddine Bencherchali (Nextron Systems), kagebunsher",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_jwt_token_search.yml"
+    },
+    "version": 0
+  }
+}

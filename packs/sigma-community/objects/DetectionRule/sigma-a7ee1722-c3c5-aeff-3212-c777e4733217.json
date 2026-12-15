@@ -1,0 +1,43 @@
+{
+  "id": "sigma-a7ee1722-c3c5-aeff-3212-c777e4733217",
+  "kind": "DetectionRule",
+  "name": "Disable Windows Defender AV Security Monitoring",
+  "spec": {
+    "id": "",
+    "title": "Disable Windows Defender AV Security Monitoring",
+    "description": "Detects attackers attempting to disable Windows Defender using Powershell",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\")) and ((command_line contains~ \"-DisableBehaviorMonitoring $true\") or (command_line contains~ \"-DisableRuntimeMonitoring $true\"))) or ((executable_path endswith~ \"\\sc.exe\") and (((command_line contains~ \"delete\") and (command_line contains~ \"WinDefend\")) or ((command_line contains~ \"config\") and (command_line contains~ \"WinDefend\") and (command_line contains~ \"start=disabled\")) or ((command_line contains~ \"stop\") and (command_line contains~ \"WinDefend\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Minimal, for some older versions of dev tools, such as pycharm, developers were known to sometimes disable Windows Defender to improve performance, but this generally is not considered a good security practice."
+    ],
+    "references": [
+      "https://www.nccgroup.com/research/wastedlocker-a-new-ransomware-variant-developed-by-the-evil-corp-group/",
+      "https://rvsec0n.wordpress.com/2020/01/24/malwares-that-bypass-windows-defender/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1562.001/T1562.001.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a7ee1722-c3c5-aeff-3212-c777e4733217",
+      "author": "ok @securonix invrep-de, oscd.community, frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_disable_defender_av_security_monitoring.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "sigma-ec570e53-4c76-45a9-804d-dc3f355ff7a7",
+  "kind": "DetectionRule",
+  "name": "7Zip Compressing Dump Files",
+  "spec": {
+    "id": "",
+    "title": "7Zip Compressing Dump Files",
+    "description": "Detects execution of 7z in order to compress a file with a \".dmp\"/\".dump\" extension, which could be a step in a process of dump file exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \".dmp\") or (command_line contains~ \".dump\") or (command_line contains~ \".hdmp\")) and ((executable_path endswith~ \"\\7z.exe\") or (executable_path endswith~ \"\\7zr.exe\") or (executable_path endswith~ \"\\7za.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1560.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.collection"
+    ],
+    "falsePositives": [
+      "Legitimate use of 7z with a command line in which \".dmp\" or \".dump\" appears accidentally",
+      "Legitimate use of 7z to compress WER \".dmp\" files for troubleshooting"
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/09/26/bumblebee-round-two/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "ec570e53-4c76-45a9-804d-dc3f355ff7a7",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_7zip_exfil_dmp_files.yml"
+    },
+    "version": 0
+  }
+}

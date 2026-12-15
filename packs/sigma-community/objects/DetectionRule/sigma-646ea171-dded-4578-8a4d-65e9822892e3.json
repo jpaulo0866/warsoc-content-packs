@@ -1,0 +1,51 @@
+{
+  "id": "sigma-646ea171-dded-4578-8a4d-65e9822892e3",
+  "kind": "DetectionRule",
+  "name": "Process Memory Dump Via Comsvcs.DLL",
+  "spec": {
+    "id": "",
+    "title": "Process Memory Dump Via Comsvcs.DLL",
+    "description": "Detects a process memory dump via \"comsvcs.dll\" using rundll32, covering multiple different techniques (ordinal, minidump function, etc.)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path endswith~ \"\\rundll32.exe\") or (command_line contains~ \"rundll32\")) and (((command_line contains~ \"#-\") or (command_line contains~ \"#+\") or (command_line contains~ \"#24\") or (command_line contains~ \"24 \") or (command_line contains~ \"MiniDump\") or (command_line contains~ \"#65560\")) and ((command_line contains~ \"comsvcs\") and (command_line contains~ \"full\")))) or (((command_line contains~ \" #\") or (command_line contains~ \",#\") or (command_line contains~ \", #\") or (command_line contains~ \"\"\"#\")) and ((command_line contains~ \"24\") and (command_line contains~ \"comsvcs\") and (command_line contains~ \"full\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1036",
+      "T1003.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access",
+      "attack.stealth",
+      "car.2013-05-009"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://twitter.com/shantanukhande/status/1229348874298388484",
+      "https://web.archive.org/web/20220203033027/https://twitter.com/PythonResponder/status/1385064506049630211",
+      "https://web.archive.org/web/20220215183046/https://twitter.com/Hexacorn/status/1224848930795552769",
+      "https://modexp.wordpress.com/2019/08/30/minidumpwritedump-via-com-services-dll/",
+      "https://twitter.com/SBousseaden/status/1167417096374050817",
+      "https://twitter.com/Wietze/status/1542107456507203586",
+      "https://github.com/Hackndo/lsassy/blob/14d8f8ae596ecf22b449bfe919829173b8a07635/lsassy/dumpmethod/comsvcs.py",
+      "https://www.youtube.com/watch?v=52tAmVLg1KM\u0026t=2070s"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "646ea171-dded-4578-8a4d-65e9822892e3",
+      "author": "Florian Roth (Nextron Systems), Modexp, Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_rundll32_process_dump_via_comsvcs.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-5e95028c-5229-4214-afae-d653d573d0ec",
+  "kind": "DetectionRule",
+  "name": "Security Service Disabled Via Reg.EXE",
+  "spec": {
+    "id": "",
+    "title": "Security Service Disabled Via Reg.EXE",
+    "description": "Detects execution of \"reg.exe\" to disable security services such as Windows Defender.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"\\AppIDSvc\") or (command_line contains~ \"\\MsMpSvc\") or (command_line contains~ \"\\NisSrv\") or (command_line contains~ \"\\SecurityHealthService\") or (command_line contains~ \"\\Sense\") or (command_line contains~ \"\\UsoSvc\") or (command_line contains~ \"\\WdBoot\") or (command_line contains~ \"\\WdFilter\") or (command_line contains~ \"\\WdNisDrv\") or (command_line contains~ \"\\WdNisSvc\") or (command_line contains~ \"\\WinDefend\") or (command_line contains~ \"\\wscsvc\") or (command_line contains~ \"\\wuauserv\")) and ((command_line contains~ \"d 4\") and (command_line contains~ \"v Start\"))) and ((command_line contains~ \"reg\") and (command_line contains~ \"add\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://twitter.com/JohnLaTwC/status/1415295021041979392",
+      "https://github.com/gordonbay/Windows-On-Reins/blob/e587ac7a0407847865926d575e3c46f68cf7c68d/wor.ps1",
+      "https://vms.drweb.fr/virus/?i=24144899",
+      "https://web.archive.org/web/20221222070510/https://bidouillesecurity.com/disable-windows-defender-in-powershell/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5e95028c-5229-4214-afae-d653d573d0ec",
+      "author": "Florian Roth (Nextron Systems), John Lambert (idea), elhoim",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_disable_sec_services.yml"
+    },
+    "version": 0
+  }
+}

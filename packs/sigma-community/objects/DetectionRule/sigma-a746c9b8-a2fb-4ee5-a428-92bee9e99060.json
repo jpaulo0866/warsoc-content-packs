@@ -1,0 +1,44 @@
+{
+  "id": "sigma-a746c9b8-a2fb-4ee5-a428-92bee9e99060",
+  "kind": "DetectionRule",
+  "name": "SQL Client Tools PowerShell Session Detection",
+  "spec": {
+    "id": "",
+    "title": "SQL Client Tools PowerShell Session Detection",
+    "description": "This rule detects execution of a PowerShell code through the sqltoolsps.exe utility, which is included in the standard set of utilities supplied with the Microsoft SQL Server Management studio.\nScript blocks are not logged in this case, so this utility helps to bypass protection mechanisms based on the analysis of these logs.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\sqltoolsps.exe\") or (parent_process_name ==~ \"sqltoolsps.exe\")) and (not (parent_process_name ==~ \"smss.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1059.001",
+      "T1127"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Direct PS command execution through SQLToolsPS.exe is uncommon, childprocess sqltoolsps.exe spawned by smss.exe is a legitimate action."
+    ],
+    "references": [
+      "https://github.com/LOLBAS-Project/LOLBAS/blob/8283d8d91552213ded165fd36deb6cb9534cb443/yml/OtherMSBinaries/Sqltoolsps.yml",
+      "https://twitter.com/pabraeken/status/993298228840992768"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a746c9b8-a2fb-4ee5-a428-92bee9e99060",
+      "author": "Agro (@agro_sev) oscd.communitly",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_mssql_sqltoolsps_susp_execution.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "sigma-0152550d-3a26-4efd-9f0e-54a0b28ae2f3",
+  "kind": "DetectionRule",
+  "name": "Detection of PowerShell Execution via Sqlps.exe",
+  "spec": {
+    "id": "",
+    "title": "Detection of PowerShell Execution via Sqlps.exe",
+    "description": "This rule detects execution of a PowerShell code through the sqlps.exe utility, which is included in the standard set of utilities supplied with the MSSQL Server.\nScript blocks are not logged in this case, so this utility helps to bypass protection mechanisms based on the analysis of these logs.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"sqlps.exe\") or ((executable_path endswith~ \"\\sqlps.exe\") and (not (parent_process_name ==~ \"sqlagent.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1059.001",
+      "T1127"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Direct PS command execution through SQLPS.exe is uncommon, childprocess sqlps.exe spawned by sqlagent.exe is a legitimate action."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/sql/tools/sqlps-utility?view=sql-server-ver15",
+      "https://lolbas-project.github.io/lolbas/OtherMSBinaries/Sqlps/",
+      "https://twitter.com/bryon_/status/975835709587075072"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "0152550d-3a26-4efd-9f0e-54a0b28ae2f3",
+      "author": "Agro (@agro_sev) oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_mssql_sqlps_susp_execution.yml"
+    },
+    "version": 0
+  }
+}

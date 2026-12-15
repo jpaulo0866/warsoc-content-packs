@@ -1,0 +1,44 @@
+{
+  "id": "sigma-99cf1e02-00fb-4c0d-8375-563f978dfd37",
+  "kind": "DetectionRule",
+  "name": "Deny Service Access Using Security Descriptor Tampering Via Sc.EXE",
+  "spec": {
+    "id": "",
+    "title": "Deny Service Access Using Security Descriptor Tampering Via Sc.EXE",
+    "description": "Detects suspicious DACL modifications to deny access to a service that affects critical trustees. This can be used to hide services or make them unstoppable.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path endswith~ \"\\sc.exe\") and ((command_line contains~ \"sdset\") and (command_line contains~ \"D;\")) and ((command_line contains~ \";IU\") or (command_line contains~ \";SU\") or (command_line contains~ \";BA\") or (command_line contains~ \";SY\") or (command_line contains~ \";WD\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1543.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.sans.org/blog/red-team-tactics-hiding-windows-services/",
+      "https://itconnect.uw.edu/tools-services-support/it-systems-infrastructure/msinf/other-help/understanding-sddl-syntax/",
+      "https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "99cf1e02-00fb-4c0d-8375-563f978dfd37",
+      "author": "Jonhnathan Ribeiro, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sc_sdset_deny_service_access.yml"
+    },
+    "version": 0
+  }
+}

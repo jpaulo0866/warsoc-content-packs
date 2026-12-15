@@ -1,0 +1,49 @@
+{
+  "id": "sigma-8d63dadf-b91b-4187-87b6-34a1114577ea",
+  "kind": "DetectionRule",
+  "name": "Potential Remote SquiblyTwo Technique Execution",
+  "spec": {
+    "id": "",
+    "title": "Potential Remote SquiblyTwo Technique Execution",
+    "description": "Detects potential execution of the SquiblyTwo technique that leverages Windows Management Instrumentation (WMI)\nto execute malicious code remotely. This technique bypasses application whitelisting by using wmic.exe to process\nmalicious XSL (eXtensible Stylesheet Language) scripts that can contain embedded JScript or VBScript.\nThe attack typically works by fetching XSL content from a remote source (using HTTP/HTTPS) and executing it\nwith full trust privileges directly in memory, avoiding disk-based detection mechanisms. This is a common\nLOLBin (Living Off The Land Binary) technique used for defense evasion and code execution.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"://\") or (command_line contains~ \"\\\\\")) and (command_line contains~ \"/format:\")) and (executable_path endswith~ \"\\wmic.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1047",
+      "T1220",
+      "T1059.005",
+      "T1059.007"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://web.archive.org/web/20190209154607/https://subt0x11.blogspot.com/2018/04/wmicexe-whitelisting-bypass-hacking.html",
+      "https://twitter.com/mattifestation/status/986280382042595328",
+      "https://atomicredteam.io/defense-evasion/T1220/",
+      "https://lolbas-project.github.io/lolbas/Binaries/Wmic/",
+      "https://x.com/byrne_emmy12099/status/1932346420226658668"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "8d63dadf-b91b-4187-87b6-34a1114577ea",
+      "author": "Markus Neis, Florian Roth, Swachchhanda Shrawan Poudel (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wmic_squiblytwo_bypass.yml"
+    },
+    "version": 0
+  }
+}

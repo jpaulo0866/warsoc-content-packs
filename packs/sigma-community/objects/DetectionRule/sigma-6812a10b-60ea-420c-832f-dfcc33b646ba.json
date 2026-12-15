@@ -1,0 +1,41 @@
+{
+  "id": "sigma-6812a10b-60ea-420c-832f-dfcc33b646ba",
+  "kind": "DetectionRule",
+  "name": "Potential PowerShell Execution Via DLL",
+  "spec": {
+    "id": "",
+    "title": "Potential PowerShell Execution Via DLL",
+    "description": "Detects potential PowerShell execution from a DLL instead of the usual PowerShell process as seen used in PowerShdll.\nThis detection assumes that PowerShell commands are passed via the CommandLine.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"Default.GetString\") or (command_line contains~ \"DownloadString\") or (command_line contains~ \"FromBase64String\") or (command_line contains~ \"ICM \") or (command_line contains~ \"IEX \") or (command_line contains~ \"Invoke-Command\") or (command_line contains~ \"Invoke-Expression\")) and ((executable_path endswith~ \"\\InstallUtil.exe\") or (executable_path endswith~ \"\\RegAsm.exe\") or (executable_path endswith~ \"\\RegSvcs.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/p3nt4/PowerShdll/blob/62cfa172fb4e1f7f4ac00ca942685baeb88ff356/README.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "6812a10b-60ea-420c-832f-dfcc33b646ba",
+      "author": "Markus Neis, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_powershell_execution_via_dll.yml"
+    },
+    "version": 0
+  }
+}

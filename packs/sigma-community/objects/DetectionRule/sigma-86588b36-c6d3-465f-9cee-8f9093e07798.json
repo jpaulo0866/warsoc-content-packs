@@ -1,0 +1,44 @@
+{
+  "id": "sigma-86588b36-c6d3-465f-9cee-8f9093e07798",
+  "kind": "DetectionRule",
+  "name": "Scheduled Task Executing Payload from Registry",
+  "spec": {
+    "id": "",
+    "title": "Scheduled Task Executing Payload from Registry",
+    "description": "Detects the creation of a schtasks that potentially executes a payload stored in the Windows Registry using PowerShell.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"/Create\") and ((command_line contains~ \"Get-ItemProperty\") or (command_line contains~ \" gp \")) and ((command_line contains~ \"HKCU:\") or (command_line contains~ \"HKLM:\") or (command_line contains~ \"registry::\") or (command_line contains~ \"HKEY_\")) and (executable_path endswith~ \"\\schtasks.exe\")) and (not ((command_line contains~ \"FromBase64String\") or (command_line contains~ \"encodedcommand\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1053.005",
+      "T1059.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.execution",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/02/21/qbot-and-zerologon-lead-to-full-domain-compromise/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "86588b36-c6d3-465f-9cee-8f9093e07798",
+      "author": "X__Junior (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_reg_loader.yml"
+    },
+    "version": 0
+  }
+}

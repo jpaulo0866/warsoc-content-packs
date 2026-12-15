@@ -1,0 +1,42 @@
+{
+  "id": "sigma-1444443e-6757-43e4-9ea4-c8fc705f79a2",
+  "kind": "DetectionRule",
+  "name": "Boot Configuration Tampering Via Bcdedit.EXE",
+  "spec": {
+    "id": "",
+    "title": "Boot Configuration Tampering Via Bcdedit.EXE",
+    "description": "Detects the use of the bcdedit command to tamper with the boot configuration data. This technique is often times used by malware or attackers as a destructive way before launching ransomware.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"bootstatuspolicy\") and (command_line contains~ \"ignoreallfailures\")) or ((command_line contains~ \"recoveryenabled\") and (command_line contains~ \"no\"))) and (executable_path endswith~ \"\\bcdedit.exe\") and (command_line contains~ \"set\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1490/T1490.md",
+      "https://eqllib.readthedocs.io/en/latest/analytics/c4732632-9c1d-4980-9fa8-1d98c93f918e.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "1444443e-6757-43e4-9ea4-c8fc705f79a2",
+      "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-98dedfdd-8333-49d4-9f23-d7018cccae53",
+  "kind": "DetectionRule",
+  "name": "Enable LM Hash Storage - ProcCreation",
+  "spec": {
+    "id": "",
+    "title": "Enable LM Hash Storage - ProcCreation",
+    "description": "Detects changes to the \"NoLMHash\" registry value in order to allow Windows to store LM Hashes.\nBy setting this registry value to \"0\" (DWORD), Windows will be allowed to store a LAN manager hash of your password in Active Directory and local SAM databases.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"\\System\\CurrentControlSet\\Control\\Lsa\") and (command_line contains~ \"NoLMHash\") and (command_line contains~ \" 0\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1112"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-347a",
+      "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/prevent-windows-store-lm-hash-password",
+      "https://www.sans.org/blog/protecting-privileged-domain-accounts-lm-hashes-the-good-the-bad-and-the-ugly/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "98dedfdd-8333-49d4-9f23-d7018cccae53",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_nolmhash.yml"
+    },
+    "version": 0
+  }
+}

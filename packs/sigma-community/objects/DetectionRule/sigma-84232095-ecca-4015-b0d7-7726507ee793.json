@@ -1,0 +1,43 @@
+{
+  "id": "sigma-84232095-ecca-4015-b0d7-7726507ee793",
+  "kind": "DetectionRule",
+  "name": "Suspicious DLL Loaded via CertOC.EXE",
+  "spec": {
+    "id": "",
+    "title": "Suspicious DLL Loaded via CertOC.EXE",
+    "description": "Detects when a user installs certificates by using CertOC.exe to load the target DLL file.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" -LoadDLL \") or (command_line contains~ \" /LoadDLL \") or (command_line contains~ \" –LoadDLL \") or (command_line contains~ \" —LoadDLL \") or (command_line contains~ \" ―LoadDLL \")) and (executable_path endswith~ \"\\certoc.exe\") and ((command_line contains~ \"\\Appdata\\Local\\Temp\\\") or (command_line contains~ \"\\Desktop\\\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Users\\Public\\\") or (command_line contains~ \"C:\\Windows\\Tasks\\\") or (command_line contains~ \"C:\\Windows\\Temp\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://twitter.com/sblmsrsn/status/1445758411803480072?s=20",
+      "https://github.com/elastic/protections-artifacts/commit/746086721fd385d9f5c6647cada1788db4aea95f#diff-fe98e74189873d6df72a15df2eaa0315c59ba9cdaca93ecd68afc4ea09194ef2",
+      "https://lolbas-project.github.io/lolbas/Binaries/Certoc/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "84232095-ecca-4015-b0d7-7726507ee793",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_certoc_load_dll_susp_locations.yml"
+    },
+    "version": 0
+  }
+}

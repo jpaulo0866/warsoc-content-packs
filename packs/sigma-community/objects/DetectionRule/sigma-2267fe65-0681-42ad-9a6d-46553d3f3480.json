@@ -1,0 +1,44 @@
+{
+  "id": "sigma-2267fe65-0681-42ad-9a6d-46553d3f3480",
+  "kind": "DetectionRule",
+  "name": "WSL Child Process Anomaly",
+  "spec": {
+    "id": "",
+    "title": "WSL Child Process Anomaly",
+    "description": "Detects uncommon or suspicious child processes spawning from a WSL process. This could indicate an attempt to evade parent/child relationship detections or persistence attempts via cron using WSL",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"wsl.exe\", \"wslhost.exe\")) and (((executable_path endswith~ \"\\calc.exe\") or (executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\mshta.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\wscript.exe\")) or ((executable_path contains~ \"\\AppData\\Local\\Temp\\\") or (executable_path contains~ \"C:\\Users\\Public\\\") or (executable_path contains~ \"C:\\Windows\\Temp\\\") or (executable_path contains~ \"C:\\Temp\\\") or (executable_path contains~ \"\\Downloads\\\") or (executable_path contains~ \"\\Desktop\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218",
+      "T1202"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://lolbas-project.github.io/lolbas/OtherMSBinaries/Wsl/",
+      "https://twitter.com/nas_bench/status/1535431474429808642"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "2267fe65-0681-42ad-9a6d-46553d3f3480",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wsl_child_processes_anomalies.yml"
+    },
+    "version": 0
+  }
+}

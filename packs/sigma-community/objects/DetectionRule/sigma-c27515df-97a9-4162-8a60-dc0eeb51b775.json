@@ -1,0 +1,43 @@
+{
+  "id": "sigma-c27515df-97a9-4162-8a60-dc0eeb51b775",
+  "kind": "DetectionRule",
+  "name": "Suspicious Microsoft OneNote Child Process",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Microsoft OneNote Child Process",
+    "description": "Detects suspicious child processes of the Microsoft OneNote application. This may indicate an attempt to execute malicious embedded objects from a .one file.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"onenote.exe\") and ((((command_line contains~ \".hta\") or (command_line contains~ \".vb\") or (command_line contains~ \".wsh\") or (command_line contains~ \".js\") or (command_line contains~ \".ps\") or (command_line contains~ \".scr\") or (command_line contains~ \".pif\") or (command_line contains~ \".bat\") or (command_line contains~ \".cmd\")) and (executable_path endswith~ \"\\explorer.exe\")) or ((executable_path endswith~ \"\\AppVLP.exe\") or (executable_path endswith~ \"\\bash.exe\") or (executable_path endswith~ \"\\bitsadmin.exe\") or (executable_path endswith~ \"\\certoc.exe\") or (executable_path endswith~ \"\\certutil.exe\") or (executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\cmstp.exe\") or (executable_path endswith~ \"\\control.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\curl.exe\") or (executable_path endswith~ \"\\forfiles.exe\") or (executable_path endswith~ \"\\hh.exe\") or (executable_path endswith~ \"\\ieexec.exe\") or (executable_path endswith~ \"\\installutil.exe\") or (executable_path endswith~ \"\\javaw.exe\") or (executable_path endswith~ \"\\mftrace.exe\") or (executable_path endswith~ \"\\Microsoft.Workflow.Compiler.exe\") or (executable_path endswith~ \"\\msbuild.exe\") or (executable_path endswith~ \"\\msdt.exe\") or (executable_path endswith~ \"\\mshta.exe\") or (executable_path endswith~ \"\\msidb.exe\") or (executable_path endswith~ \"\\msiexec.exe\") or (executable_path endswith~ \"\\msxsl.exe\") or (executable_path endswith~ \"\\odbcconf.exe\") or (executable_path endswith~ \"\\pcalua.exe\") or (executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\regasm.exe\") or (executable_path endswith~ \"\\regsvcs.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\schtasks.exe\") or (executable_path endswith~ \"\\scrcons.exe\") or (executable_path endswith~ \"\\scriptrunner.exe\") or (executable_path endswith~ \"\\sh.exe\") or (executable_path endswith~ \"\\svchost.exe\") or (executable_path endswith~ \"\\verclsid.exe\") or (executable_path endswith~ \"\\wmic.exe\") or (executable_path endswith~ \"\\workfolders.exe\") or (executable_path endswith~ \"\\wscript.exe\")) or ((executable_path contains~ \"\\AppData\\\") or (executable_path contains~ \"\\Users\\Public\\\") or (executable_path contains~ \"\\ProgramData\\\") or (executable_path contains~ \"\\Windows\\Tasks\\\") or (executable_path contains~ \"\\Windows\\Temp\\\") or (executable_path contains~ \"\\Windows\\System32\\Tasks\\\"))) and (not (((command_line endswith~ \"-Embedding\") and (executable_path contains~ \"\\AppData\\Local\\Microsoft\\OneDrive\\\") and (executable_path endswith~ \"\\FileCoAuth.exe\")) or ((command_line endswith~ \"-Embedding\") and (executable_path endswith~ \"\\AppData\\Local\\Microsoft\\Teams\\current\\Teams.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1566",
+      "T1566.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.initial-access"
+    ],
+    "falsePositives": [
+      "File located in the AppData folder with trusted signature"
+    ],
+    "references": [
+      "https://github.com/elastic/protections-artifacts/commit/746086721fd385d9f5c6647cada1788db4aea95f#diff-e34e43eb5666427602ddf488b2bf3b545bd9aae81af3e6f6c7949f9652abdf18",
+      "https://micahbabinski.medium.com/detecting-onenote-one-malware-delivery-407e9321ecf0"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "c27515df-97a9-4162-8a60-dc0eeb51b775",
+      "author": "Tim Rauch (Nextron Systems), Nasreddine Bencherchali (Nextron Systems), Elastic (idea)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_office_onenote_susp_child_processes.yml"
+    },
+    "version": 0
+  }
+}

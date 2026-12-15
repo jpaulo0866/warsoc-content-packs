@@ -1,0 +1,43 @@
+{
+  "id": "sigma-17a1be64-8d88-40bf-b5ff-a4f7a50ebcc8",
+  "kind": "DetectionRule",
+  "name": "Suspicious New Service Creation",
+  "spec": {
+    "id": "",
+    "title": "Suspicious New Service Creation",
+    "description": "Detects creation of a new service via \"sc\" command or the powershell \"new-service\" cmdlet with suspicious binary paths",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"New-Service\") and (command_line contains~ \"-BinaryPathName\")) or (((command_line contains~ \"create\") and (command_line contains~ \"binPath=\")) and (executable_path endswith~ \"\\sc.exe\"))) and ((command_line contains~ \"powershell\") or (command_line contains~ \"mshta\") or (command_line contains~ \"wscript\") or (command_line contains~ \"cscript\") or (command_line contains~ \"svchost\") or (command_line contains~ \"dllhost\") or (command_line contains~ \"cmd \") or (command_line contains~ \"cmd.exe /c\") or (command_line contains~ \"cmd.exe /k\") or (command_line contains~ \"cmd.exe /r\") or (command_line contains~ \"rundll32\") or (command_line contains~ \"C:\\Users\\Public\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Desktop\\\") or (command_line contains~ \"\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\\") or (command_line contains~ \"C:\\Windows\\TEMP\\\") or (command_line contains~ \"\\AppData\\Local\\Temp\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1543.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.persistence",
+      "attack.privilege-escalation"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1543.003/T1543.003.md",
+      "https://web.archive.org/web/20180331144337/https://www.fireeye.com/blog/threat-research/2018/03/sanny-malware-delivery-method-updated-in-recently-observed-attacks.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "17a1be64-8d88-40bf-b5ff-a4f7a50ebcc8",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_service_creation.yml"
+    },
+    "version": 0
+  }
+}

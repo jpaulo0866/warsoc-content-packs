@@ -1,0 +1,44 @@
+{
+  "id": "sigma-452bce90-6fb0-43cc-97a5-affc283139b3",
+  "kind": "DetectionRule",
+  "name": "Suspicious Windows Defender Registry Key Tampering Via Reg.EXE",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Windows Defender Registry Key Tampering Via Reg.EXE",
+    "description": "Detects the usage of \"reg.exe\" to tamper with different Windows Defender registry keys in order to disable some important features related to protection and detection",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\reg.exe\") and ((command_line contains~ \"SOFTWARE\\Microsoft\\Windows Defender\\\") or (command_line contains~ \"SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\") or (command_line contains~ \"SOFTWARE\\Policies\\Microsoft\\Windows Defender\\\"))) and ((((command_line contains~ \"DisallowExploitProtectionOverride\") or (command_line contains~ \"EnableControlledFolderAccess\") or (command_line contains~ \"MpEnablePus\") or (command_line contains~ \"PUAProtection\") or (command_line contains~ \"SpynetReporting\") or (command_line contains~ \"SubmitSamplesConsent\") or (command_line contains~ \"TamperProtection\")) and ((command_line contains~ \" add \") and (command_line contains~ \"d 0\"))) or (((command_line contains~ \"DisableAccess\") or (command_line contains~ \"DisableAntiSpyware\") or (command_line contains~ \"DisableAntiSpywareRealtimeProtection\") or (command_line contains~ \"DisableAntiVirus\") or (command_line contains~ \"DisableAntiVirusSignatures\") or (command_line contains~ \"DisableArchiveScanning\") or (command_line contains~ \"DisableBehaviorMonitoring\") or (command_line contains~ \"DisableBlockAtFirstSeen\") or (command_line contains~ \"DisableCloudProtection\") or (command_line contains~ \"DisableConfig\") or (command_line contains~ \"DisableEnhancedNotifications\") or (command_line contains~ \"DisableIntrusionPreventionSystem\") or (command_line contains~ \"DisableIOAVProtection\") or (command_line contains~ \"DisableNetworkProtection\") or (command_line contains~ \"DisableOnAccessProtection\") or (command_line contains~ \"DisablePrivacyMode\") or (command_line contains~ \"DisableRealtimeMonitoring\") or (command_line contains~ \"DisableRoutinelyTakingAction\") or (command_line contains~ \"DisableScanOnRealtimeEnable\") or (command_line contains~ \"DisableScriptScanning\") or (command_line contains~ \"DisableSecurityCenter\") or (command_line contains~ \"Notification_Suppress\") or (command_line contains~ \"SignatureDisableUpdateOnStartupWithoutEngine\")) and ((command_line contains~ \" add \") and (command_line contains~ \"d 1\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Rare legitimate use by administrators to test software (should always be investigated)"
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/03/21/apt35-automates-initial-access-using-proxyshell/",
+      "https://web.archive.org/web/20240111104527/https://github.com/swagkarna/Defeat-Defender-V1.2.0/tree/ae4059c4276da6f6303b8f53cdff085ecae88a91",
+      "https://www.elevenforum.com/t/video-guide-how-to-completely-disable-microsoft-defender-antivirus.14608/page-2",
+      "https://tria.ge/241231-j9yatstqbm/behavioral1"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "452bce90-6fb0-43cc-97a5-affc283139b3",
+      "author": "Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel, Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_windows_defender_tamper.yml"
+    },
+    "version": 0
+  }
+}

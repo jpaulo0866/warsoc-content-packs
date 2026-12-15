@@ -1,0 +1,52 @@
+{
+  "id": "sigma-c947b146-0abc-4c87-9c64-b17e9d7274a2",
+  "kind": "DetectionRule",
+  "name": "Shadow Copies Deletion Using Operating Systems Utilities",
+  "spec": {
+    "id": "",
+    "title": "Shadow Copies Deletion Using Operating Systems Utilities",
+    "description": "Shadow Copies deletion using operating systems utilities",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"shadow\") and (command_line contains~ \"delete\")) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\wmic.exe\") or (executable_path endswith~ \"\\vssadmin.exe\") or (executable_path endswith~ \"\\diskshadow.exe\"))) or (((command_line contains~ \"delete\") and (command_line contains~ \"catalog\") and (command_line contains~ \"quiet\")) and (executable_path endswith~ \"\\wbadmin.exe\")) or ((((command_line contains~ \"unbounded\") or (command_line contains~ \"/MaxSize=\")) and ((command_line contains~ \"resize\") and (command_line contains~ \"shadowstorage\"))) and (executable_path endswith~ \"\\vssadmin.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070",
+      "T1490"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Legitimate Administrator deletes Shadow Copies using operating systems utilities for legitimate reason",
+      "LANDesk LDClient Ivanti-PSModule (PS EncodedCommand)"
+    ],
+    "references": [
+      "https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment",
+      "https://blog.talosintelligence.com/2017/05/wannacry.html",
+      "https://securingtomorrow.mcafee.com/other-blogs/mcafee-labs/new-teslacrypt-ransomware-arrives-via-spam/",
+      "https://www.bleepingcomputer.com/news/security/why-everyone-should-disable-vssadmin-exe-now/",
+      "https://www.hybrid-analysis.com/sample/ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa?environmentId=100",
+      "https://github.com/Neo23x0/Raccine#the-process",
+      "https://github.com/Neo23x0/Raccine/blob/20a569fa21625086433dcce8bb2765d0ea08dcb6/yara/gen_ransomware_command_lines.yar",
+      "https://redcanary.com/blog/intelligence-insights-october-2021/",
+      "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/blackbyte-exbyte-ransomware"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "c947b146-0abc-4c87-9c64-b17e9d7274a2",
+      "author": "Florian Roth (Nextron Systems), Michael Haag, Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community, Andreas Hunkeler (@Karneades)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_shadow_copies_deletion.yml"
+    },
+    "version": 0
+  }
+}

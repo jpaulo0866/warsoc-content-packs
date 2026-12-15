@@ -1,0 +1,42 @@
+{
+  "id": "sigma-ae6f14e6-14de-45b0-9f44-c0986f50dc89",
+  "kind": "DetectionRule",
+  "name": "Change Default File Association To Executable Via Assoc",
+  "spec": {
+    "id": "",
+    "title": "Change Default File Association To Executable Via Assoc",
+    "description": "Detects when a program changes the default file association of any extension to an executable.\nWhen a file is opened, the default program used to open the file (also called the file association or handler) is checked. File association selections are stored in the Windows Registry and can be edited by users, administrators, or programs that have Registry access or by administrators using the built-in assoc utility. Applications can modify the file association for a given file extension to call an arbitrary program when a file with the given extension is opened.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"assoc \") and (command_line contains~ \"exefile\")) and (executable_path endswith~ \"\\cmd.exe\")) and (not (command_line contains~ \".exe=exefile\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1546.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/assoc"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "ae6f14e6-14de-45b0-9f44-c0986f50dc89",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_cmd_assoc_tamper_exe_file_association.yml"
+    },
+    "version": 0
+  }
+}

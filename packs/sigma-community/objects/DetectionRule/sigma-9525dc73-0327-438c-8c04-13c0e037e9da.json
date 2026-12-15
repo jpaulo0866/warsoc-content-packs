@@ -1,0 +1,42 @@
+{
+  "id": "sigma-9525dc73-0327-438c-8c04-13c0e037e9da",
+  "kind": "DetectionRule",
+  "name": "Regsvr32 Execution From Potential Suspicious Location",
+  "spec": {
+    "id": "",
+    "title": "Regsvr32 Execution From Potential Suspicious Location",
+    "description": "Detects execution of regsvr32 where the DLL is located in a potentially suspicious location.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \":\\ProgramData\\\") or (command_line contains~ \":\\Temp\\\") or (command_line contains~ \":\\Users\\Public\\\") or (command_line contains~ \":\\Windows\\Temp\\\") or (command_line contains~ \"\\AppData\\Local\\Temp\\\") or (command_line contains~ \"\\AppData\\Roaming\\\")) and (executable_path endswith~ \"\\regsvr32.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1218.010"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Some installers might execute \"regsvr32\" with DLLs located in %TEMP% or in %PROGRAMDATA%. Apply additional filters if necessary."
+    ],
+    "references": [
+      "https://web.archive.org/web/20171001085340/https://subt0x10.blogspot.com/2017/04/bypass-application-whitelisting-script.html",
+      "https://app.any.run/tasks/34221348-072d-4b70-93f3-aa71f6ebecad/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "9525dc73-0327-438c-8c04-13c0e037e9da",
+      "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_regsvr32_susp_exec_path_1.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "sigma-e0cfaecd-602d-41af-988d-f6ccebb2af26",
+  "kind": "DetectionRule",
+  "name": "Suspicious Installer Package Child Process",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Installer Package Child Process",
+    "description": "Detects the execution of suspicious child processes from macOS installer package parent process. This includes osascript, JXA, curl and wget amongst other interpreters",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"preinstall\") or (command_line contains~ \"postinstall\")) and ((executable_path endswith~ \"/sh\") or (executable_path endswith~ \"/bash\") or (executable_path endswith~ \"/dash\") or (executable_path endswith~ \"/python\") or (executable_path endswith~ \"/ruby\") or (executable_path endswith~ \"/perl\") or (executable_path endswith~ \"/php\") or (executable_path endswith~ \"/javascript\") or (executable_path endswith~ \"/osascript\") or (executable_path endswith~ \"/tclsh\") or (executable_path endswith~ \"/curl\") or (executable_path endswith~ \"/wget\")) and (parent_process_name in~ (\"package_script_service\", \"installer\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1059",
+      "T1059.007",
+      "T1071",
+      "T1071.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.command-and-control"
+    ],
+    "falsePositives": [
+      "Legitimate software uses the scripts (preinstall, postinstall)"
+    ],
+    "references": [
+      "https://redcanary.com/blog/clipping-silver-sparrows-wings/",
+      "https://github.com/elastic/detection-rules/blob/4312d8c9583be524578a14fe6295c3370b9a9307/rules/macos/execution_installer_package_spawned_network_event.toml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "e0cfaecd-602d-41af-988d-f6ccebb2af26",
+      "author": "Sohan G (D4rkCiph3r)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_installer_susp_child_process.yml"
+    },
+    "version": 0
+  }
+}

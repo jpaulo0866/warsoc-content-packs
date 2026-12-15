@@ -1,0 +1,48 @@
+{
+  "id": "sigma-fd877b94-9bb5-4191-bb25-d79cbd93c167",
+  "kind": "DetectionRule",
+  "name": "Dumping of Sensitive Hives Via Reg.EXE",
+  "spec": {
+    "id": "",
+    "title": "Dumping of Sensitive Hives Via Reg.EXE",
+    "description": "Detects the usage of \"reg.exe\" in order to dump sensitive registry hives. This includes SAM, SYSTEM and SECURITY hives.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" save \") or (command_line contains~ \" export \") or (command_line contains~ \" ˢave \") or (command_line contains~ \" eˣport \")) and (command_line matches \"(?i)(hk[l˪]m|hkey_[l˪]oca[l˪]_machine)\"\"?\\\\[sˢ](y[sˢ]tem|am|ecurity)(\\\\|\"\"|\\s|$)\") and (executable_path endswith~ \"\\reg.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.002",
+      "T1003.004",
+      "T1003.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access",
+      "car.2013-07-001"
+    ],
+    "falsePositives": [
+      "Dumping hives for legitimate purpouse i.e. backup or forensic investigation"
+    ],
+    "references": [
+      "https://www.slideshare.net/heirhabarov/hunting-for-credentials-dumping-in-windows-environment",
+      "https://eqllib.readthedocs.io/en/latest/analytics/aed95fc6-5e3f-49dc-8b35-06508613f979.html",
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1003/T1003.md",
+      "https://www.wietzebeukema.nl/blog/windows-command-line-obfuscation",
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1003.002/T1003.002.md#atomic-test-1---registry-dump-of-sam-creds-and-secrets"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "fd877b94-9bb5-4191-bb25-d79cbd93c167",
+      "author": "Teymur Kheirkhabarov, Endgame, JHasenbusch, Daniil Yugoslavskiy, oscd.community, frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_reg_dumping_sensitive_hives.yml"
+    },
+    "version": 0
+  }
+}

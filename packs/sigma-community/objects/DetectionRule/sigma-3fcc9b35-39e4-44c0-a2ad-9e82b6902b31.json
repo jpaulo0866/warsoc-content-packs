@@ -1,0 +1,43 @@
+{
+  "id": "sigma-3fcc9b35-39e4-44c0-a2ad-9e82b6902b31",
+  "kind": "DetectionRule",
+  "name": "Syslog Clearing or Removal Via System Utilities",
+  "spec": {
+    "id": "",
+    "title": "Syslog Clearing or Removal Via System Utilities",
+    "description": "Detects specific commands commonly used to remove or empty the syslog. Which is a technique often used by attacker as a method to hide their tracks",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"/var/log/syslog\") and (((command_line contains~ \"/dev/null\") and (executable_path endswith~ \"/cp\")) or (((command_line contains~ \"-sf \") or (command_line contains~ \"-sfn \") or (command_line contains~ \"-sfT \")) and ((command_line contains~ \"/dev/null \") and (command_line contains~ \"/var/log/syslog\")) and (executable_path endswith~ \"/ln\")) or (executable_path endswith~ \"/mv\") or (((command_line contains~ \" -r \") or (command_line contains~ \" -f \") or (command_line contains~ \" -rf \") or (command_line contains~ \"/var/log/syslog\")) and (executable_path endswith~ \"/rm\")) or ((command_line contains~ \"-u \") and (executable_path endswith~ \"/shred\")) or (((command_line contains~ \"-s \") or (command_line contains~ \"-c \") or (command_line contains~ \"--size\")) and ((command_line contains~ \"0 \") and (command_line contains~ \"/var/log/syslog\")) and (executable_path endswith~ \"/truncate\")) or (executable_path endswith~ \"/unlink\"))) or (((command_line contains~ \"journalctl --vacuum\") or (command_line contains~ \"journalctl --rotate\")) or ((command_line contains~ \" \u003e /var/log/syslog\") or (command_line contains~ \" \u003e/var/log/syslog\") or (command_line contains~ \" \u003e| /var/log/syslog\") or (command_line contains~ \": \u003e /var/log/syslog\") or (command_line contains~ \":\u003e /var/log/syslog\") or (command_line contains~ \":\u003e/var/log/syslog\") or (command_line contains~ \"\u003e|/var/log/syslog\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685.006"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Log rotation.",
+      "Maintenance."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1070.002/T1070.002.md",
+      "https://www.virustotal.com/gui/file/54d60fd58d7fa3475fa123985bfc1594df26da25c1f5fbc7dfdba15876dd8ac5/behavior"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "3fcc9b35-39e4-44c0-a2ad-9e82b6902b31",
+      "author": "Max Altgelt (Nextron Systems), Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/linux/process_creation/proc_creation_lnx_clear_syslog.yml"
+    },
+    "version": 0
+  }
+}

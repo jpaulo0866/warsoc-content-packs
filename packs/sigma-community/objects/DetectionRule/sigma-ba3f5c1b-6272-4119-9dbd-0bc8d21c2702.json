@@ -1,0 +1,41 @@
+{
+  "id": "sigma-ba3f5c1b-6272-4119-9dbd-0bc8d21c2702",
+  "kind": "DetectionRule",
+  "name": "Potential WinAPI Calls Via CommandLine",
+  "spec": {
+    "id": "",
+    "title": "Potential WinAPI Calls Via CommandLine",
+    "description": "Detects the use of WinAPI Functions via the commandline. As seen used by threat actors via the tool winapiexec",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"AddSecurityPackage\") or (command_line contains~ \"AdjustTokenPrivileges\") or (command_line contains~ \"Advapi32\") or (command_line contains~ \"CloseHandle\") or (command_line contains~ \"CreateProcessWithToken\") or (command_line contains~ \"CreatePseudoConsole\") or (command_line contains~ \"CreateRemoteThread\") or (command_line contains~ \"CreateThread\") or (command_line contains~ \"CreateUserThread\") or (command_line contains~ \"DangerousGetHandle\") or (command_line contains~ \"DuplicateTokenEx\") or (command_line contains~ \"EnumerateSecurityPackages\") or (command_line contains~ \"FreeHGlobal\") or (command_line contains~ \"FreeLibrary\") or (command_line contains~ \"GetDelegateForFunctionPointer\") or (command_line contains~ \"GetLogonSessionData\") or (command_line contains~ \"GetModuleHandle\") or (command_line contains~ \"GetProcAddress\") or (command_line contains~ \"GetProcessHandle\") or (command_line contains~ \"GetTokenInformation\") or (command_line contains~ \"ImpersonateLoggedOnUser\") or (command_line contains~ \"kernel32\") or (command_line contains~ \"LoadLibrary\") or (command_line contains~ \"memcpy\") or (command_line contains~ \"MiniDumpWriteDump\") or (command_line contains~ \"ntdll\") or (command_line contains~ \"OpenDesktop\") or (command_line contains~ \"OpenProcess\") or (command_line contains~ \"OpenProcessToken\") or (command_line contains~ \"OpenThreadToken\") or (command_line contains~ \"OpenWindowStation\") or (command_line contains~ \"PtrToString\") or (command_line contains~ \"QueueUserApc\") or (command_line contains~ \"ReadProcessMemory\") or (command_line contains~ \"RevertToSelf\") or (command_line contains~ \"RtlCreateUserThread\") or (command_line contains~ \"secur32\") or (command_line contains~ \"SetThreadToken\") or (command_line contains~ \"VirtualAlloc\") or (command_line contains~ \"VirtualFree\") or (command_line contains~ \"VirtualProtect\") or (command_line contains~ \"WaitForSingleObject\") or (command_line contains~ \"WriteInt32\") or (command_line contains~ \"WriteProcessMemory\") or (command_line contains~ \"ZeroFreeGlobalAllocUnicode\")) and (not ((((command_line contains~ \"FreeHGlobal\") or (command_line contains~ \"PtrToString\") or (command_line contains~ \"kernel32\") or (command_line contains~ \"CloseHandle\")) and (parent_process_name ==~ \"CompatTelRunner.exe\")) or ((command_line contains~ \"GetLoadLibraryWAddress32\") and (executable_path endswith~ \"\\MpCmdRun.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1106"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Some legitimate action or applications may use these functions. Investigate further to determine the legitimacy of the activity."
+    ],
+    "references": [
+      "https://twitter.com/m417z/status/1566674631788007425"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "ba3f5c1b-6272-4119-9dbd-0bc8d21c2702",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_inline_win_api_access.yml"
+    },
+    "version": 0
+  }
+}

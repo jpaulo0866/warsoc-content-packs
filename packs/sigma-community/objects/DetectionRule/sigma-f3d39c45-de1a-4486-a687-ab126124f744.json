@@ -1,0 +1,46 @@
+{
+  "id": "sigma-f3d39c45-de1a-4486-a687-ab126124f744",
+  "kind": "DetectionRule",
+  "name": "Sdiagnhost Calling Suspicious Child Process",
+  "spec": {
+    "id": "",
+    "title": "Sdiagnhost Calling Suspicious Child Process",
+    "description": "Detects sdiagnhost.exe calling a suspicious child process (e.g. used in exploits for Follina / CVE-2022-30190)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\") or (executable_path endswith~ \"\\cmd.exe\") or (executable_path endswith~ \"\\mshta.exe\") or (executable_path endswith~ \"\\cscript.exe\") or (executable_path endswith~ \"\\wscript.exe\") or (executable_path endswith~ \"\\taskkill.exe\") or (executable_path endswith~ \"\\regsvr32.exe\") or (executable_path endswith~ \"\\rundll32.exe\") or (executable_path endswith~ \"\\calc.exe\")) and (parent_process_name ==~ \"sdiagnhost.exe\")) and (not (((command_line contains~ \"bits\") and (executable_path endswith~ \"\\cmd.exe\")) or (((command_line endswith~ \"-noprofile -\") or (command_line endswith~ \"-noprofile\")) and (executable_path endswith~ \"\\powershell.exe\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1036",
+      "T1218"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://twitter.com/nao_sec/status/1530196847679401984",
+      "https://doublepulsar.com/follina-a-microsoft-office-code-execution-vulnerability-1a47fce5629e",
+      "https://app.any.run/tasks/713f05d2-fe78-4b9d-a744-f7c133e3fafb/",
+      "https://app.any.run/tasks/f420d295-0457-4e9b-9b9e-6732be227583/",
+      "https://app.any.run/tasks/c4117d9a-f463-461a-b90f-4cd258746798/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "f3d39c45-de1a-4486-a687-ab126124f744",
+      "author": "Nextron Systems, @Kostastsale",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_sdiagnhost_susp_child.yml"
+    },
+    "version": 0
+  }
+}

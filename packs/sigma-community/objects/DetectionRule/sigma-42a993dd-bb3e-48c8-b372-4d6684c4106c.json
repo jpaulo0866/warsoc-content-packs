@@ -1,0 +1,53 @@
+{
+  "id": "sigma-42a993dd-bb3e-48c8-b372-4d6684c4106c",
+  "kind": "DetectionRule",
+  "name": "HackTool - CrackMapExec Execution",
+  "spec": {
+    "id": "",
+    "title": "HackTool - CrackMapExec Execution",
+    "description": "This rule detect common flag combinations used by CrackMapExec in order to detect its use even if the binary has been replaced.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\crackmapexec.exe\") or ((command_line contains~ \" --local-auth\") and (command_line contains~ \" -u \") and (command_line contains~ \" -x \")) or ((command_line contains~ \" --local-auth\") and (command_line contains~ \" -u \") and (command_line contains~ \" -p \") and (command_line contains~ \" -H 'NTHASH'\")) or ((command_line contains~ \" mssql \") and (command_line contains~ \" -u \") and (command_line contains~ \" -p \") and (command_line contains~ \" -M \") and (command_line contains~ \" -d \")) or ((command_line contains~ \" smb \") and (command_line contains~ \" -u \") and (command_line contains~ \" -H \") and (command_line contains~ \" -M \") and (command_line contains~ \" -o \")) or ((command_line contains~ \" smb \") and (command_line contains~ \" -u \") and (command_line contains~ \" -p \") and (command_line contains~ \" --local-auth\")) or (command_line contains~ \" -M pe_inject \")) or (((command_line contains~ \" --local-auth\") and (command_line contains~ \" -u \") and (command_line contains~ \" -p \")) and ((command_line contains~ \" 10.\") and (command_line contains~ \" 192.168.\") and (command_line contains~ \"/24 \")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1047",
+      "T1053",
+      "T1059.003",
+      "T1059.001",
+      "T1110",
+      "T1201"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.persistence",
+      "attack.privilege-escalation",
+      "attack.credential-access",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://web.archive.org/web/20220625234519/https://mpgn.gitbook.io/crackmapexec/smb-protocol/authentication/checking-credentials-local",
+      "https://www.mandiant.com/resources/telegram-malware-iranian-espionage",
+      "https://www.infosecmatter.com/crackmapexec-module-library/?cmem=mssql-mimikatz",
+      "https://www.infosecmatter.com/crackmapexec-module-library/?cmem=smb-pe_inject"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "42a993dd-bb3e-48c8-b372-4d6684c4106c",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_hktl_crackmapexec_execution.yml"
+    },
+    "version": 0
+  }
+}

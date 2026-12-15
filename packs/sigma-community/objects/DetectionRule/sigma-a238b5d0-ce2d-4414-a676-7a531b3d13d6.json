@@ -1,0 +1,46 @@
+{
+  "id": "sigma-a238b5d0-ce2d-4414-a676-7a531b3d13d6",
+  "kind": "DetectionRule",
+  "name": "ETW Trace Evasion Activity",
+  "spec": {
+    "id": "",
+    "title": "ETW Trace Evasion Activity",
+    "description": "Detects command line activity that attempts to tamper with Event Tracing for Windows (ETW) by clearing or disabling\ntrace logs or providers. Adversaries may target ETW to blind security tooling and evade detection by removing\nvisibility into process activity, network connections, and other telemetry sources.\nTechniques include clearing logs via wevtutil, disabling trace sessions via logman, and removing or modifying\nETW providers using PowerShell cmdlets such as Remove-EtwTraceProvider and Set-EtwTraceProvider.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((executable_path endswith~ \"\\wevtutil.exe\") and ((((command_line contains~ \" cl \") or (command_line contains~ \"clear-log\")) and (command_line contains~ \"/Trace\")) or (((command_line contains~ \" sl \") or (command_line contains~ \"set-log\")) and (command_line contains~ \"/e:false\")))) or ((executable_path endswith~ \"\\logman.exe\") and ((command_line contains~ \"update\") and (command_line contains~ \"trace\") and (command_line contains~ \"--p\") and (command_line contains~ \"-ets\"))) or (((command_line contains~ \"Remove-EtwTraceProvider\") or ((command_line contains~ \"Set-EtwTraceProvider\") and (command_line contains~ \"0x11\")) or ((command_line contains~ \"Set-EtwTraceProvider\") and (command_line contains~ \" 17\")) or ((command_line contains~ \"Set-EtwTraceProvider\") and (command_line contains~ \"'17'\")) or ((command_line contains~ \"Set-EtwTraceProvider\") and (command_line contains~ \"\"\"17\"\"\"))) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070",
+      "T1685"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth",
+      "attack.defense-impairment",
+      "car.2016-04-002"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil",
+      "https://web.archive.org/web/20251017165652/https://www.abuse.io/lockergoga.txt",
+      "https://medium.com/palantir/tampering-with-windows-event-tracing-background-offense-and-defense-4be7ac62ac63"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a238b5d0-ce2d-4414-a676-7a531b3d13d6",
+      "author": "@neu5ron, Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_etw_trace_evasion.yml"
+    },
+    "version": 0
+  }
+}

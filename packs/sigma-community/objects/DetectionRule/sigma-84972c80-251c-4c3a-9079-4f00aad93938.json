@@ -1,0 +1,44 @@
+{
+  "id": "sigma-84972c80-251c-4c3a-9079-4f00aad93938",
+  "kind": "DetectionRule",
+  "name": "Sensitive File Recovery From Backup Via Wbadmin.EXE",
+  "spec": {
+    "id": "",
+    "title": "Sensitive File Recovery From Backup Via Wbadmin.EXE",
+    "description": "Detects the dump of highly sensitive files such as \"NTDS.DIT\" and \"SECURITY\" hive.\nAttackers can leverage the \"wbadmin\" utility in order to dump sensitive files that might contain credential or sensitive information.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \"\\config\\SAM\") or (command_line contains~ \"\\config\\SECURITY\") or (command_line contains~ \"\\config\\SYSTEM\") or (command_line contains~ \"\\Windows\\NTDS\\NTDS.dit\")) and ((command_line contains~ \" recovery\") and (command_line contains~ \"recoveryTarget\") and (command_line contains~ \"itemtype:File\"))) and (executable_path endswith~ \"\\wbadmin.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.003"
+    ],
+    "tags": [
+      "sigma",
+      "attack.credential-access"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/LOLBAS-Project/LOLBAS/blob/2cc01b01132b5c304027a658c698ae09dd6a92bf/yml/OSBinaries/Wbadmin.yml",
+      "https://lolbas-project.github.io/lolbas/Binaries/Wbadmin/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-recovery",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-backup"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "84972c80-251c-4c3a-9079-4f00aad93938",
+      "author": "Nasreddine Bencherchali (Nextron Systems), frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wbadmin_restore_sensitive_files.yml"
+    },
+    "version": 0
+  }
+}

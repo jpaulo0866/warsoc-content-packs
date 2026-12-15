@@ -1,0 +1,43 @@
+{
+  "id": "sigma-f57f8d16-1f39-4dcb-a604-6c73d9b54b3d",
+  "kind": "DetectionRule",
+  "name": "Sensitive File Access Via Volume Shadow Copy Backup",
+  "spec": {
+    "id": "",
+    "title": "Sensitive File Access Via Volume Shadow Copy Backup",
+    "description": "Detects a command that accesses the VolumeShadowCopy in order to extract sensitive files such as the Security or SAM registry hives or the AD database (ntds.dit)",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy\") and ((command_line contains~ \"\\NTDS.dit\") or (command_line contains~ \"\\SYSTEM\") or (command_line contains~ \"\\SECURITY\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "sigma",
+      "attack.impact"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://twitter.com/vxunderground/status/1423336151860002816?s=20",
+      "https://www.virustotal.com/gui/file/03e9b8c2e86d6db450e5eceec057d7e369ee2389b9daecaf06331a95410aa5f8/detection",
+      "https://pentestlab.blog/2018/07/04/dumping-domain-password-hashes/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "f57f8d16-1f39-4dcb-a604-6c73d9b54b3d",
+      "author": "Max Altgelt (Nextron Systems), Tobias Michalski (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_susp_sensitive_file_access_shadowcopy.yml"
+    },
+    "version": 0
+  }
+}

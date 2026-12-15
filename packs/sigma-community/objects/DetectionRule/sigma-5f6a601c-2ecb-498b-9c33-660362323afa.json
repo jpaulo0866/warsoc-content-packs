@@ -1,0 +1,42 @@
+{
+  "id": "sigma-5f6a601c-2ecb-498b-9c33-660362323afa",
+  "kind": "DetectionRule",
+  "name": "Root Certificate Installed From Susp Locations",
+  "spec": {
+    "id": "",
+    "title": "Root Certificate Installed From Susp Locations",
+    "description": "Adversaries may install a root certificate on a compromised system to avoid warnings when connecting to adversary controlled web servers.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"\\AppData\\Local\\Temp\\\") or (command_line contains~ \":\\Windows\\TEMP\\\") or (command_line contains~ \"\\Desktop\\\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Perflogs\\\") or (command_line contains~ \":\\Users\\Public\\\")) and ((command_line contains~ \"Import-Certificate\") and (command_line contains~ \" -FilePath \") and (command_line contains~ \"Cert:\\LocalMachine\\Root\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1553.004"
+    ],
+    "tags": [
+      "sigma",
+      "attack.defense-impairment"
+    ],
+    "falsePositives": [
+      "Unlikely"
+    ],
+    "references": [
+      "https://www.microsoft.com/security/blog/2022/09/07/profiling-dev-0270-phosphorus-ransomware-operations/",
+      "https://learn.microsoft.com/en-us/powershell/module/pki/import-certificate?view=windowsserver2022-ps"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5f6a601c-2ecb-498b-9c33-660362323afa",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_import_cert_susp_locations.yml"
+    },
+    "version": 0
+  }
+}

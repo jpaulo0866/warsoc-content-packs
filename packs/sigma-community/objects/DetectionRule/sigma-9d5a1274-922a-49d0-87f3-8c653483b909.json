@@ -1,0 +1,46 @@
+{
+  "id": "sigma-9d5a1274-922a-49d0-87f3-8c653483b909",
+  "kind": "DetectionRule",
+  "name": "Uncommon System Information Discovery Via Wmic.EXE",
+  "spec": {
+    "id": "",
+    "title": "Uncommon System Information Discovery Via Wmic.EXE",
+    "description": "Detects the use of the WMI command-line (WMIC) utility to identify and display various system information,\nincluding OS, CPU, GPU, and disk drive names; memory capacity; display resolution; and baseboard, BIOS,\nand GPU driver products/versions.\nSome of these commands were used by Aurora Stealer in late 2022/early 2023.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"LOGICALDISK get Name,Size,FreeSpace\") or (command_line contains~ \"os get Caption,OSArchitecture,Version\")) and (executable_path endswith~ \"\\WMIC.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1082"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/a2ccd19c37d0278b4ffa8583add3cf52060a5418/atomics/T1082/T1082.md#atomic-test-25---system-information-discovery-with-wmic",
+      "https://nwgat.ninja/getting-system-information-with-wmic-on-windows/",
+      "https://blog.sekoia.io/aurora-a-rising-stealer-flying-under-the-radar",
+      "https://blog.cyble.com/2023/01/18/aurora-a-stealer-using-shapeshifting-tactics/",
+      "https://app.any.run/tasks/a6aa0057-82ec-451f-8f99-55650ca537da/",
+      "https://www.virustotal.com/gui/file/d6f6bc10ae0e634ed4301d584f61418cee18e5d58ad9af72f8aa552dc4aaeca3/behavior"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "9d5a1274-922a-49d0-87f3-8c653483b909",
+      "author": "TropChaud",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wmic_recon_system_info_uncommon.yml"
+    },
+    "version": 0
+  }
+}

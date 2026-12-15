@@ -1,0 +1,44 @@
+{
+  "id": "sigma-7794fa3c-edea-4cff-bec7-267dd4770fd7",
+  "kind": "DetectionRule",
+  "name": "Clipboard Access Via OSAScript",
+  "spec": {
+    "id": "",
+    "title": "Clipboard Access Via OSAScript",
+    "description": "Detects access to clipboard content via osascript, which may be used for data collection but also occurs in legitimate clipboard utilities and automation scripts",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" -e \") and (command_line contains~ \"clipboard\")) and (executable_path endswith~ \"/osascript\")) and (not (((command_line contains~ \"osascript\") and (command_line contains~ \" -e \") and (command_line contains~ \"set imageData to the clipboard\") and (command_line contains~ \"set fileRef\")) and (parent_process_name endswith~ \"opencode\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1115",
+      "T1059.002"
+    ],
+    "tags": [
+      "sigma",
+      "attack.collection",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Legitimate clipboard utilities and automation scripts that read or write clipboard content",
+      "Developer tools and IDEs that use osascript for clipboard integration"
+    ],
+    "references": [
+      "https://www.sentinelone.com/blog/how-offensive-actors-use-applescript-for-attacking-macos/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "7794fa3c-edea-4cff-bec7-267dd4770fd7",
+      "author": "Sohan G (D4rkCiph3r)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/macos/process_creation/proc_creation_macos_clipboard_access_via_osascript.yml"
+    },
+    "version": 0
+  }
+}

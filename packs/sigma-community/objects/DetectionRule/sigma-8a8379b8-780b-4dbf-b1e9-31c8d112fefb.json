@@ -1,0 +1,43 @@
+{
+  "id": "sigma-8a8379b8-780b-4dbf-b1e9-31c8d112fefb",
+  "kind": "DetectionRule",
+  "name": "Schtasks From Suspicious Folders",
+  "spec": {
+    "id": "",
+    "title": "Schtasks From Suspicious Folders",
+    "description": "Detects scheduled task creations that have suspicious action command and folder combinations",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"C:\\ProgramData\\\") or (command_line contains~ \"%ProgramData%\")) and ((command_line contains~ \"powershell\") or (command_line contains~ \"pwsh\") or (command_line contains~ \"cmd /c \") or (command_line contains~ \"cmd /k \") or (command_line contains~ \"cmd /r \") or (command_line contains~ \"cmd.exe /c \") or (command_line contains~ \"cmd.exe /k \") or (command_line contains~ \"cmd.exe /r \")) and (command_line contains~ \" /create \") and (executable_path endswith~ \"\\schtasks.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence",
+      "attack.execution"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/lazarus-dream-job-chemical"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "8a8379b8-780b-4dbf-b1e9-31c8d112fefb",
+      "author": "Florian Roth (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_schtasks_folder_combos.yml"
+    },
+    "version": 0
+  }
+}

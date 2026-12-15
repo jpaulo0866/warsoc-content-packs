@@ -1,0 +1,42 @@
+{
+  "id": "sigma-1114e048-b69c-4f41-bc20-657245ae6e3f",
+  "kind": "DetectionRule",
+  "name": "User Discovery And Export Via Get-ADUser Cmdlet",
+  "spec": {
+    "id": "",
+    "title": "User Discovery And Export Via Get-ADUser Cmdlet",
+    "description": "Detects usage of the Get-ADUser cmdlet to collect user information and output it to a file",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((command_line contains~ \" \u003e \") or (command_line contains~ \" | Select \") or (command_line contains~ \"Out-File\") or (command_line contains~ \"Set-Content\") or (command_line contains~ \"Add-Content\")) and ((command_line contains~ \"Get-ADUser \") and (command_line contains~ \" -Filter *\"))) and ((executable_path endswith~ \"\\powershell.exe\") or (executable_path endswith~ \"\\pwsh.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1033"
+    ],
+    "tags": [
+      "sigma",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Legitimate admin scripts may use the same technique, it's better to exclude specific computers or users who execute these commands or scripts often"
+    ],
+    "references": [
+      "http://blog.talosintelligence.com/2022/09/lazarus-three-rats.html",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/18/defenders-beware-a-case-for-post-ransomware-investigations/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "1114e048-b69c-4f41-bc20-657245ae6e3f",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_powershell_user_discovery_get_aduser.yml"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sigma-221b251a-357a-49a9-920a-271802777cc0",
+  "kind": "DetectionRule",
+  "name": "Potential Process Reconnaissance via Wmic.EXE",
+  "spec": {
+    "id": "",
+    "title": "Potential Process Reconnaissance via Wmic.EXE",
+    "description": "Detects the execution of \"wmic\" with the \"process\" flag, which might indicate an attempt to perform reconnaissance on running processes.\nAdversaries may use wmic to query for running processes and their details as part of their reconnaissance efforts.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"process\") and (executable_path endswith~ \"\\WMIC.exe\")) and (not (((command_line contains~ \"call\") and (command_line contains~ \"create\")) or ((command_line contains~ \"call\") and (command_line contains~ \"terminate\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1047",
+      "T1057"
+    ],
+    "tags": [
+      "sigma",
+      "attack.execution",
+      "attack.discovery"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/f339e7da7d05f6057fdfcdd3742bfcf365fee2a9/atomics/T1047/T1047.md",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "221b251a-357a-49a9-920a-271802777cc0",
+      "author": "frack113",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_wmic_recon_process.yml"
+    },
+    "version": 0
+  }
+}

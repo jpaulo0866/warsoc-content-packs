@@ -1,0 +1,43 @@
+{
+  "id": "sigma-efec536f-72e8-4656-8960-5e85d091345b",
+  "kind": "DetectionRule",
+  "name": "Set Suspicious Files as System Files Using Attrib.EXE",
+  "spec": {
+    "id": "",
+    "title": "Set Suspicious Files as System Files Using Attrib.EXE",
+    "description": "Detects the usage of attrib with the \"+s\" option to set scripts or executables located in suspicious locations as system files to hide them from users and make them unable to be deleted with simple rights. The rule limits the search to specific extensions and directories to avoid FPs",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \" +s\") and ((command_line contains~ \".bat\") or (command_line contains~ \".dll\") or (command_line contains~ \".exe\") or (command_line contains~ \".hta\") or (command_line contains~ \".ps1\") or (command_line contains~ \".vbe\") or (command_line contains~ \".vbs\")) and (executable_path endswith~ \"\\attrib.exe\") and ((command_line contains~ \" %\") or (command_line contains~ \"\\Users\\Public\\\") or (command_line contains~ \"\\AppData\\Local\\\") or (command_line contains~ \"\\ProgramData\\\") or (command_line contains~ \"\\Downloads\\\") or (command_line contains~ \"\\Windows\\Temp\\\"))) and (not ((command_line contains~ \"\\Windows\\TEMP\\\") and (command_line contains~ \".exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1564.001"
+    ],
+    "tags": [
+      "sigma",
+      "attack.stealth"
+    ],
+    "falsePositives": [
+      "Unknown"
+    ],
+    "references": [
+      "https://app.any.run/tasks/c28cabc8-a19f-40f3-a78b-cae506a5c0d4",
+      "https://app.any.run/tasks/cfc8870b-ccd7-4210-88cf-a8087476a6d0",
+      "https://unit42.paloaltonetworks.com/unit42-sure-ill-take-new-combojack-malware-alters-clipboards-steal-cryptocurrency/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "efec536f-72e8-4656-8960-5e85d091345b",
+      "author": "Nasreddine Bencherchali (Nextron Systems)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_attrib_system_susp_paths.yml"
+    },
+    "version": 0
+  }
+}

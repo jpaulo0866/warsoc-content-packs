@@ -1,0 +1,45 @@
+{
+  "id": "sigma-a2ea3ae7-d3d0-40a0-a55c-25a45c87cac1",
+  "kind": "DetectionRule",
+  "name": "Suspicious Driver Install by pnputil.exe",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Driver Install by pnputil.exe",
+    "description": "Detects when a possible suspicious driver is being installed via pnputil.exe lolbin",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"-i\") or (command_line contains~ \"/install\") or (command_line contains~ \"-a\") or (command_line contains~ \"/add-driver\") or (command_line contains~ \".inf\")) and (executable_path endswith~ \"\\pnputil.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1547"
+    ],
+    "tags": [
+      "sigma",
+      "attack.privilege-escalation",
+      "attack.persistence"
+    ],
+    "falsePositives": [
+      "Pnputil.exe being used may be performed by a system administrator.",
+      "Verify whether the user identity, user agent, and/or hostname should be making changes in your environment.",
+      "Pnputil.exe being executed from unfamiliar users should be investigated. If known behavior is causing false positives, it can be exempted from the rule."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax",
+      "https://strontic.github.io/xcyclopedia/library/pnputil.exe-60EDC5E6BDBAEE441F2E3AEACD0340D2.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "a2ea3ae7-d3d0-40a0-a55c-25a45c87cac1",
+      "author": "Hai Vaknin @LuxNoBulIshit, Avihay eldad  @aloneliassaf, Austin Songer @austinsonger",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_lolbin_susp_driver_installed_by_pnputil.yml"
+    },
+    "version": 0
+  }
+}

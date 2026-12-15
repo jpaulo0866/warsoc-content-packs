@@ -1,0 +1,47 @@
+{
+  "id": "sigma-5bac7a56-da88-4c27-922e-c81e113b20cb",
+  "kind": "DetectionRule",
+  "name": "Github Self-Hosted Runner Execution",
+  "spec": {
+    "id": "",
+    "title": "Github Self-Hosted Runner Execution",
+    "description": "Detects GitHub self-hosted runners executing workflows on local infrastructure that could be abused for persistence and code execution.\nShai-Hulud is an npm supply chain worm targeting CI/CD environments.\nIt installs runners on compromised systems to maintain access after credential theft, leveraging their access to secrets and internal networks.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"spawnclient\") and (executable_path endswith~ \"\\Runner.Worker.exe\")) or (((command_line contains~ \"run\") or (command_line contains~ \"configure\")) and (executable_path endswith~ \"\\Runner.Listener.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "mitre": [
+      "T1102.002",
+      "T1071"
+    ],
+    "tags": [
+      "sigma",
+      "attack.command-and-control"
+    ],
+    "falsePositives": [
+      "Legitimate GitHub self-hosted runner installations on designated CI/CD infrastructure",
+      "Authorized runner deployments by DevOps/Platform teams following change management",
+      "Scheduled runner updates or reconfigurations on existing build agents",
+      "Self-hosted runners that follow expected/known naming patterns",
+      "Installation via expected/known configuration management tools (reflected mostly as parent process name)"
+    ],
+    "references": [
+      "https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/",
+      "https://securitylabs.datadoghq.com/articles/shai-hulud-2.0-npm-worm/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "sigma",
+      "upstreamId": "5bac7a56-da88-4c27-922e-c81e113b20cb",
+      "author": "Daniel Koifman (KoifSec)",
+      "license": "DRL-1.1",
+      "url": "https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_github_self_hosted_runner.yml"
+    },
+    "version": 0
+  }
+}
