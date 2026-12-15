@@ -1,0 +1,46 @@
+{
+  "id": "escu-1631ac2d-f2a9-42fa-8a59-d6e210d472f5",
+  "kind": "DetectionRule",
+  "name": "Windows Findstr GPP Discovery",
+  "spec": {
+    "id": "",
+    "title": "Windows Findstr GPP Discovery",
+    "description": "The following analytic detects the use of the findstr command to search for unsecured credentials in Group Policy Preferences (GPP). It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving findstr.exe with references to SYSVOL and cpassword. This activity is significant because it indicates an attempt to locate and potentially decrypt embedded credentials in GPP, which could lead to unauthorized access. If confirmed malicious, this could allow an attacker to escalate privileges or gain access to sensitive systems and data within the domain.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"findstr.exe\") and (command_line contains~ \"sysvol\") and (command_line contains~ \"cpassword\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1552.006"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may leverage findstr to find passwords in GPO to validate exposure. Filter as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1552/006/",
+      "https://pentestlab.blog/2017/03/20/group-policy-preferences/",
+      "https://adsecurity.org/?p=2288",
+      "https://www.hackingarticles.in/credential-dumping-group-policy-preferences-gpp/",
+      "https://support.microsoft.com/en-us/topic/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014-60734e15-af79-26ca-ea53-8cd617073c30"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "1631ac2d-f2a9-42fa-8a59-d6e210d472f5",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_findstr_gpp_discovery.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

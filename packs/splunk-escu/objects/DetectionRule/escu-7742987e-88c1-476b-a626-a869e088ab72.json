@@ -1,0 +1,46 @@
+{
+  "id": "escu-7742987e-88c1-476b-a626-a869e088ab72",
+  "kind": "DetectionRule",
+  "name": "Windows User Discovery Via Net",
+  "spec": {
+    "id": "",
+    "title": "Windows User Discovery Via Net",
+    "description": "The following analytic detects the execution of `net.exe` or `net1.exe` with command-line arguments `user` or `users` to query local and domain accounts.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as it indicates potential reconnaissance efforts by adversaries to enumerate local and domain users, which is a common step in situational awareness and Active Directory discovery.\nIf confirmed malicious, this behavior could lead to further attacks, including privilege escalation and lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and (((command_line contains~ \"user \") or (command_line contains~ \"users \")) or ((command_line endswith~ \"user\") or (command_line endswith~ \"users\"))) and (not ((command_line contains~ \"/add\") or (command_line contains~ \"/active\") or (command_line contains~ \"/delete\") or (command_line contains~ \"/times\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1087.001",
+      "T1087.002"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1087/001/",
+      "https://attack.mitre.org/techniques/T1087/002/",
+      "https://ss64.com/nt/net-user.html",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/net-user?source=recommendations#parameters"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7742987e-88c1-476b-a626-a869e088ab72",
+      "author": "Mauricio Velazco, Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_user_discovery_via_net.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

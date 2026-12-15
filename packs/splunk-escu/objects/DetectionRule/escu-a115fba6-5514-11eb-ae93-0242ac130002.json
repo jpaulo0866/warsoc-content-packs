@@ -1,0 +1,43 @@
+{
+  "id": "escu-a115fba6-5514-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "Suspicious MSBuild Spawn",
+  "spec": {
+    "id": "",
+    "title": "Suspicious MSBuild Spawn",
+    "description": "The following analytic identifies instances where wmiprvse.exe spawns msbuild.exe, which is unusual and indicative of potential misuse of a COM object. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process relationships and command-line executions. This activity is significant because msbuild.exe is typically spawned by devenv.exe during legitimate Visual Studio use, not by wmiprvse.exe. If confirmed malicious, this behavior could indicate an attacker executing arbitrary code or scripts, potentially leading to system compromise or further malicious activities.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"wmiprvse.exe\") and (process_name ==~ \"msbuild.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1127.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may exhibit this behavior, triggering a false positive."
+    ],
+    "references": [
+      "https://lolbas-project.github.io/lolbas/Binaries/Msbuild/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1127.001/T1127.001.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a115fba6-5514-11eb-ae93-0242ac130002",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_msbuild_spawn.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "escu-404620de-46d8-48b6-90cc-8a8d7b0876a3",
+  "kind": "DetectionRule",
+  "name": "Shim Database Installation With Suspicious Parameters",
+  "spec": {
+    "id": "",
+    "title": "Shim Database Installation With Suspicious Parameters",
+    "description": "The following analytic detects the execution of sdbinst.exe with parameters indicative of silently creating a shim database. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, parent processes, and command-line arguments. This activity is significant because shim databases can be used to intercept and manipulate API calls, potentially allowing attackers to bypass security controls or achieve persistence. If confirmed malicious, this could enable unauthorized code execution, privilege escalation, or persistent access to the compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sdbinst.exe\") and (not ((command_line in~ (\"\"\"C:\\Windows\\System32\\sdbinst.exe\"\"\", \"C:\\Windows\\System32\\sdbinst.exe\")) or ((command_line endswith~ \"-mm\") or (command_line endswith~ \"-?\") or (command_line endswith~ \"-m -bg\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1546.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1546.011/T1546.011.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "404620de-46d8-48b6-90cc-8a8d7b0876a3",
+      "author": "David Dorsey, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/shim_database_installation_with_suspicious_parameters.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

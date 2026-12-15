@@ -1,0 +1,43 @@
+{
+  "id": "escu-337a46be-600f-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "Certutil exe certificate extraction",
+  "spec": {
+    "id": "",
+    "title": "Certutil exe certificate extraction",
+    "description": "The following analytic identifies the use of certutil.exe with arguments indicating the manipulation or extraction of certificates.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments.\nThis activity is significant because extracting certificates can allow attackers to sign new authentication tokens, particularly in federated environments like Windows ADFS.\nIf confirmed malicious, this could enable attackers to forge authentication tokens, potentially leading to unauthorized access and privilege escalation within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"certutil.exe\") and (command_line contains~ \"-exportPFX\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1649"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Unless there are specific use cases, manipulating or exporting certificates using certutil is uncommon. Extraction of certificate has been observed during attacks such as Golden SAML and other campaigns targeting Federated services."
+    ],
+    "references": [
+      "https://blog.sygnia.co/detection-and-hunting-of-golden-saml-attack",
+      "https://strontic.github.io/xcyclopedia/library/certutil.exe-09A8A29BAA3A451713FD3D07943B4A43.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "337a46be-600f-11eb-ae93-0242ac130002",
+      "author": "Rod Soto, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/certutil_exe_certificate_extraction.yml",
+      "upstreamVersion": "17"
+    },
+    "version": 0
+  }
+}

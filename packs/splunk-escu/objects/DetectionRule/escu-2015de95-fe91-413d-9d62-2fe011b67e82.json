@@ -1,0 +1,42 @@
+{
+  "id": "escu-2015de95-fe91-413d-9d62-2fe011b67e82",
+  "kind": "DetectionRule",
+  "name": "Windows Archive Collected Data via Rar",
+  "spec": {
+    "id": "",
+    "title": "Windows Archive Collected Data via Rar",
+    "description": "The following analytic identifies the execution of RAR utilities to archive files on a system. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, GUIDs, and command-line arguments. This activity is significant as threat actors, including red-teamers and malware like DarkGate, use RAR archiving to compress and exfiltrate collected data from compromised hosts. If confirmed malicious, this behavior could lead to the unauthorized transfer of sensitive information to command and control servers, posing a severe risk to data confidentiality and integrity.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"Rar.exe\") and (command_line contains~ \"a\") and (command_line contains~ \" -ep1\") and (command_line contains~ \" -r\") and (command_line contains~ \" -y\") and (command_line contains~ \" -v5m\") and (command_line contains~ \" -m1\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1560.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "user and network administrator can execute this command."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.darkgate"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2015de95-fe91-413d-9d62-2fe011b67e82",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_archive_collected_data_via_rar.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

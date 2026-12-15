@@ -1,0 +1,47 @@
+{
+  "id": "escu-508b2649-3a1e-4a4c-ba9d-3cc05e1a1b70",
+  "kind": "DetectionRule",
+  "name": "Windows SharePoint ToolPane Endpoint Exploitation Attempt",
+  "spec": {
+    "id": "",
+    "title": "Windows SharePoint ToolPane Endpoint Exploitation Attempt",
+    "description": "The following analytic detects potential exploitation attempts against Microsoft SharePoint Server vulnerability CVE-2025-53770, also known as \"ToolShell\". This detection monitors for POST requests to the ToolPane.aspx endpoint with specific DisplayMode parameter, which is a key indicator of the exploit. This vulnerability allows unauthenticated remote code execution on affected SharePoint servers, enabling attackers to fully access SharePoint content, file systems, internal configurations, and execute code over the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri contains~ \"/_layouts/15/ToolPane.aspx\") and (uri contains~ \"DisplayMode=Edit\") and (http_method ==~ \"POST\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1505.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives are expected as legitimate use of the ToolPane.aspx endpoint with DisplayMode=Edit parameter in POST requests is uncommon. However, some SharePoint administration activities might trigger this detection. Verify against known administrator IPs and activity patterns."
+    ],
+    "references": [
+      "https://research.eye.security/sharepoint-under-siege/",
+      "https://cybersecuritynews.com/sharepoint-0-day-rce-vulnerability-exploited/",
+      "https://msrc.microsoft.com/blog/2025/07/customer-guidance-for-sharepoint-vulnerability-cve-2025-53770/",
+      "https://www.cisa.gov/news-events/alerts/2025/07/20/microsoft-releases-guidance-exploitation-sharepoint-vulnerability-cve-2025-53770",
+      "https://splunkbase.splunk.com/app/3185"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "508b2649-3a1e-4a4c-ba9d-3cc05e1a1b70",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/windows_sharepoint_toolpane_endpoint_exploitation_attempt.yml",
+      "upstreamVersion": "5"
+    },
+    "version": 0
+  }
+}

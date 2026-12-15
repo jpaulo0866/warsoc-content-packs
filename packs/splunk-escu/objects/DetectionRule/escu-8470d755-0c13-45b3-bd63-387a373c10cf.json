@@ -1,0 +1,39 @@
+{
+  "id": "escu-8470d755-0c13-45b3-bd63-387a373c10cf",
+  "kind": "DetectionRule",
+  "name": "Reg exe Manipulating Windows Services Registry Keys",
+  "spec": {
+    "id": "",
+    "title": "Reg exe Manipulating Windows Services Registry Keys",
+    "description": "The following analytic detects the use of reg.exe to modify registry keys associated with Windows services and their configurations. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, parent processes, and command-line executions. This activity is significant because unauthorized changes to service registry keys can indicate an attempt to establish persistence or escalate privileges. If confirmed malicious, this could allow an attacker to control service behavior, potentially leading to unauthorized code execution or system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"reg.exe\") and (command_line contains~ \"reg\") and (command_line contains~ \"add\") and (command_line contains~ \"Services\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "It is unusual for a service to be created or modified by directly manipulating the registry. However, there may be legitimate instances of this behavior. It is important to validate and investigate, as appropriate."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8470d755-0c13-45b3-bd63-387a373c10cf",
+      "author": "Rico Valdez, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/reg_exe_manipulating_windows_services_registry_keys.yml",
+      "upstreamVersion": "18"
+    },
+    "version": 0
+  }
+}

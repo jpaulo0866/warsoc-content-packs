@@ -1,0 +1,43 @@
+{
+  "id": "escu-b6d2a2b8-ad52-4a12-8956-dbf10012d1b8",
+  "kind": "DetectionRule",
+  "name": "Linux Apparmor Bypass Via Aaexec",
+  "spec": {
+    "id": "",
+    "title": "Linux Apparmor Bypass Via Aaexec",
+    "description": "The following analytic detects aa-exec being used to launch a binary under the trinity, chrome, or flatpak AppArmor profiles where the executed target is not the legitimate application those profiles are intended to confine. This behavior is consistent with abuse of userns,-carrying AppArmor profiles to bypass Ubuntu's unprivileged user namespace restrictions as seen in the CVE-2026-46331 privilege escalation exploit. The analytic flags execution when the target command following -- is invoked via a relative path, resolves outside standard trusted  install directories for these applications, or shares the same binary name as the calling parent process. Adversaries and red teams may abuse this technique to escalate privileges by tricking aa-exec into granting a namespace-creation capability to an arbitrary binary rather than the trusted application the profile was written for.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name endswith~ \"aa-exec\") and (command_line contains~ \" -p \") and (command_line contains~ \"--\") and ((command_line contains~ \"trinity\") or (command_line contains~ \"chrome\") or (command_line contains~ \"flatpak\")) and (not ((command_line startswith~ \"/user\") or (command_line startswith~ \"/opt\") or (command_line startswith~ \"/snap\") or (command_line startswith~ \"/var/lib/flatpak\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Chrome, Flatpak, and the trinity profile are never legitimately re-executed with extraneious arguments from a non-browser binary path"
+    ],
+    "references": [
+      "https://github.com/sgkdev/packet_edit_meme",
+      "https://tuxcare.com/blog/pedit-cow-cve/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b6d2a2b8-ad52-4a12-8956-dbf10012d1b8",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_apparmor_bypass_via_aaexec.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

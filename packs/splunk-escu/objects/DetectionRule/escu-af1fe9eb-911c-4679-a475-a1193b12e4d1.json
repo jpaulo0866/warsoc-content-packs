@@ -1,0 +1,39 @@
+{
+  "id": "escu-af1fe9eb-911c-4679-a475-a1193b12e4d1",
+  "kind": "DetectionRule",
+  "name": "Windows OneDrive Share Mounted via Net",
+  "spec": {
+    "id": "",
+    "title": "Windows OneDrive Share Mounted via Net",
+    "description": "The following analytic detects the use of net.exe or net1.exe to mount a OneDrive share as a network drive.\nThis behavior may indicate an attempt to stage, access, or exfiltrate data through a cloud-hosted WebDAV path rather than a traditional file share.\nIf confirmed malicious, an attacker could use the mounted share to move data outside the environment over trusted cloud infrastructure.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and (command_line contains~ \"use\") and (command_line contains~ \"https://d.docs.live.net\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1567.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate users may mount OneDrive shares for synchronized access or backup purposes. Monitor for unauthorized or unusual mounting activity to reduce false alerts."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "af1fe9eb-911c-4679-a475-a1193b12e4d1",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_onedrive_share_mounted_via_net.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

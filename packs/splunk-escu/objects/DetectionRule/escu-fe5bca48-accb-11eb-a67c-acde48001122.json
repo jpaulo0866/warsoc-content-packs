@@ -1,0 +1,43 @@
+{
+  "id": "escu-fe5bca48-accb-11eb-a67c-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Excessive Usage Of Taskkill",
+  "spec": {
+    "id": "",
+    "title": "Excessive Usage Of Taskkill",
+    "description": "The following analytic identifies excessive usage of `taskkill.exe`, a command-line utility used to terminate processes. The detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on instances where `taskkill.exe` is executed ten or more times within a one-minute span. This behavior is significant as adversaries often use `taskkill.exe` to disable security tools or other critical processes to evade detection. If confirmed malicious, this activity could allow attackers to bypass security defenses, maintain persistence, and further compromise the system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where process_name ==~ \"taskkill.exe\" | summarize events = count() by parent_process_name, process_name, endpoint_id, user_name over 1m | where events \u003e= 10",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/",
+      "https://www.joesandbox.com/analysis/702680/0/html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "fe5bca48-accb-11eb-a67c-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/excessive_usage_of_taskkill.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

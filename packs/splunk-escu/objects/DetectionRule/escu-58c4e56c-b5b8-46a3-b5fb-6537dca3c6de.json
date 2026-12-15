@@ -1,0 +1,47 @@
+{
+  "id": "escu-58c4e56c-b5b8-46a3-b5fb-6537dca3c6de",
+  "kind": "DetectionRule",
+  "name": "Windows File Download Via PowerShell",
+  "spec": {
+    "id": "",
+    "title": "Windows File Download Via PowerShell",
+    "description": "The following analytic detects the use of PowerShell's download methods such as\n\"DownloadString\" and \"DownloadData\" from the WebClient class or Invoke-WebRequest\nand it's aliases \"IWR\" or \"Curl\".\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on\nprocess execution logs that include command-line details.\nThis activity can be significant such methods and functions are commonly used in malicious\nPowerShell scripts to fetch and execute remote code.\nIf confirmed malicious, this behavior could allow an attacker to download and run\narbitrary code, potentially leading to unauthorized access, data exfiltration,\nor further compromise of the affected system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and (((command_line contains~ \"iwr \") or (command_line contains~ \"Invoke-WebRequest\") or (command_line contains~ \"wget \") or (command_line contains~ \".DownloadData\") or (command_line contains~ \".DownloadFile\") or (command_line contains~ \".DownloadString\")) or (command_line ==~ \"curl\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.001",
+      "T1105"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives may be present and filtering will need to occur\nby parent process or command line argument. It may be required to modify this query\nto an EDR product for more granular coverage."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.net.webclient?view=net-9.0#methods",
+      "https://blog.malwarebytes.com/malwarebytes-news/2021/02/lazyscripter-from-empire-to-double-rat/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1059.001/T1059.001.md",
+      "https://thedfirreport.com/2023/05/22/icedid-macro-ends-in-nokoyawa-ransomware/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1105/T1105.yaml#L816"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "58c4e56c-b5b8-46a3-b5fb-6537dca3c6de",
+      "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_file_download_via_powershell.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

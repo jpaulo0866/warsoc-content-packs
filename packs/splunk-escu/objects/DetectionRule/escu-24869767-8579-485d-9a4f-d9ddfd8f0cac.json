@@ -1,0 +1,42 @@
+{
+  "id": "escu-24869767-8579-485d-9a4f-d9ddfd8f0cac",
+  "kind": "DetectionRule",
+  "name": "Process Execution via WMI",
+  "spec": {
+    "id": "",
+    "title": "Process Execution via WMI",
+    "description": "The following analytic detects the execution of a process by `WmiPrvSE.exe`, indicating potential use of WMI (Windows Management Instrumentation) for process creation. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and parent process relationships. This activity is significant as WMI can be used for lateral movement, remote code execution, or persistence by attackers. If confirmed malicious, this could allow an attacker to execute arbitrary commands or scripts, potentially leading to further compromise of the affected system or network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"WmiPrvSE.exe\") and (not (command_line contains~ \"\\dismhost.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1047"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, administrators may use wmi to execute commands for legitimate purposes."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1047/T1047.yaml#L85"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "24869767-8579-485d-9a4f-d9ddfd8f0cac",
+      "author": "Rico Valdez, Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/process_execution_via_wmi.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

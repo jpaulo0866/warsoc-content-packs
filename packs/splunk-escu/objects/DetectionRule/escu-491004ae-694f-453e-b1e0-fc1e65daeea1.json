@@ -1,0 +1,45 @@
+{
+  "id": "escu-491004ae-694f-453e-b1e0-fc1e65daeea1",
+  "kind": "DetectionRule",
+  "name": "MacOS Account Created",
+  "spec": {
+    "id": "",
+    "title": "MacOS Account Created",
+    "description": "The following analytic detects the creation of a new local user account on a MacOS system. It leverages osquery logs to identify this activity.\nMonitoring the creation of local accounts is crucial for a SOC as it can indicate unauthorized access or lateral movement within the network.\nIf confirmed malicious, this activity could allow an attacker to establish persistence, escalate privileges, or gain unauthorized access to sensitive systems and data.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"sysadminctl\") and (command_line contains~ \"-addUser\")) or ((command_line contains~ \"createhomedir\") and (command_line contains~ \"-u\")) or ((command_line contains~ \"dseditgroup\") and ((command_line contains~ \"edit\") or (command_line contains~ \"-a\"))) or ((command_line contains~ \"dscl\") and (command_line contains~ \"-create\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1136"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Creating new accounts after initial endpoint management should be rare in most environments. Investigate and tune as needed."
+    ],
+    "references": [
+      "https://osquery.readthedocs.io/en/stable/deployment/process-auditing/",
+      "https://ss64.com/mac/sysadminctl.html",
+      "https://ss64.com/mac/dseditgroup.html",
+      "https://ss64.com/mac/dscl.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "491004ae-694f-453e-b1e0-fc1e65daeea1",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/macos_account_created.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

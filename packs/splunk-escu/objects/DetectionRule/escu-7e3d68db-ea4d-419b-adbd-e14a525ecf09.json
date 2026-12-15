@@ -1,0 +1,44 @@
+{
+  "id": "escu-7e3d68db-ea4d-419b-adbd-e14a525ecf09",
+  "kind": "DetectionRule",
+  "name": "Windows Service Execution RemCom",
+  "spec": {
+    "id": "",
+    "title": "Windows Service Execution RemCom",
+    "description": "The following analytic identifies the execution of RemCom.exe, an open-source alternative to PsExec, used for lateral movement and remote command execution. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, original file names, and command-line arguments. This activity is significant as it indicates potential lateral movement within the network. If confirmed malicious, this could allow an attacker to execute commands remotely, potentially leading to further compromise and control over additional systems within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"remcom.exe\") and (command_line contains~ \"\\\") and ((command_line contains~ \"/user:\") or (command_line contains~ \"/pwd:\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1569.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present based on Administrative use. Filter as needed."
+    ],
+    "references": [
+      "https://www.crowdstrike.com/blog/bears-midst-intrusion-democratic-national-committee/",
+      "https://github.com/kavika13/RemCom",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1569.002/T1569.002.yaml#L158"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7e3d68db-ea4d-419b-adbd-e14a525ecf09",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_service_execution_remcom.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

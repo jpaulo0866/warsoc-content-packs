@@ -1,0 +1,48 @@
+{
+  "id": "escu-8c00a385-9b86-4ac0-8932-c9ec3713b159",
+  "kind": "DetectionRule",
+  "name": "Suspicious Rundll32 dllregisterserver",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Rundll32 dllregisterserver",
+    "description": "The following analytic detects the execution of rundll32.exe with the DllRegisterServer command to load a DLL. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process details. This activity is significant as it may indicate an attempt to register a malicious DLL, which can be a method for code execution or persistence. If confirmed malicious, an attacker could gain unauthorized code execution, escalate privileges, or maintain persistence within the environment, posing a severe security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and (command_line contains~ \"dllregisterserver\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "This is likely to produce false positives and will require some filtering. Tune the query by adding command line paths to known good DLLs, or filtering based on parent process names."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/011/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.011/T1218.011.md",
+      "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+      "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/seedworm-apt-iran-middle-east",
+      "https://github.com/pan-unit42/tweets/blob/master/2020-12-10-IOCs-from-Ursnif-infection-with-Delf-variant.txt",
+      "https://www.crowdstrike.com/blog/duck-hunting-with-falcon-complete-qakbot-zip-based-campaign/",
+      "https://docs.microsoft.com/en-us/windows/win32/api/olectl/nf-olectl-dllregisterserver?redirectedfrom=MSDN"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8c00a385-9b86-4ac0-8932-c9ec3713b159",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_rundll32_dllregisterserver.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

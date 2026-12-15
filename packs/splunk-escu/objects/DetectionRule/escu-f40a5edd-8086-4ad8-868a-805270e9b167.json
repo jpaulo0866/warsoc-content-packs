@@ -1,0 +1,42 @@
+{
+  "id": "escu-f40a5edd-8086-4ad8-868a-805270e9b167",
+  "kind": "DetectionRule",
+  "name": "Windows Privilege Escalation Attempt Via MSI Rollback",
+  "spec": {
+    "id": "",
+    "title": "Windows Privilege Escalation Attempt Via MSI Rollback",
+    "description": "Detects an attacker abusing the Windows Installer rollback mechanism to escalate privileges from a standard user to SYSTEM without triggering a UAC prompt, using a technique known as FolderContentsDeleteToFolderDelete.\nWindows Installer (msiexec.exe) creates rollback scripts during software installation to undo changes if an installation fails.\nThese rollback scripts are generated and executed by the Windows Installer service, which runs as SYSTEM.\nThe FolderContentsDeleteToFolderDelete technique abuses this trusted mechanism by crafting a malicious rollback script that instructs the SYSTEM-level Installer service to delete attacker-chosen files or directories — effectively giving a low-privileged attacker the ability to make SYSTEM-level filesystem modifications without any privilege prompt.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"/target \"\"C:\\Config.msi\"\" \") and (command_line contains~ \"/initial\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Some legitimate system cleanup or maintenance scripts may use similar FolderContentsDeleteToFolderDelete commands. Review and whitelist approved tools to reduce false alerts."
+    ],
+    "references": [
+      "https://github.com/mbog14/CVE-2024-44193"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f40a5edd-8086-4ad8-868a-805270e9b167",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_privilege_escalation_attempt_via_msi_rollback.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "escu-d0f6a5e5-dbfd-46e1-8bd5-2e2905947c33",
+  "kind": "DetectionRule",
+  "name": "Windows New Deny Permission Set On Service SD Via Sc.EXE",
+  "spec": {
+    "id": "",
+    "title": "Windows New Deny Permission Set On Service SD Via Sc.EXE",
+    "description": "The following analytic detects changes in a service security descriptor where a new deny ace has been added.\nIt leverages data from Endpoint Detection and Response (EDR) agents, specifically searching for any process execution involving the \"sc.exe\" binary with the \"sdset\" flag targeting any service and adding a dedicated deny ace to specific groups.\nIf confirmed malicious, this could allow an attacker to escalate their privileges, blind defenses and more.\nInvestigate appropariate services and groups to determine if the behavior is malicious.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sc.exe\") and (command_line contains~ \"sdset \") and (command_line contains~ \"(D;\") and ((command_line contains~ \";IU\") or (command_line contains~ \";S-1-5-4\") or (command_line contains~ \";SU\") or (command_line contains~ \";S-1-5-6\") or (command_line contains~ \";BA\") or (command_line contains~ \";S-1-5-32-544\") or (command_line contains~ \";SY\") or (command_line contains~ \";S-1-5-18\") or (command_line contains~ \";WD\") or (command_line contains~ \";S-1-1-0\") or (command_line contains~ \";AU\") or (command_line contains~ \";S-1-5-11\") or (command_line contains~ \";LS\") or (command_line contains~ \";S-1-5-19\")) and (not ((command_line contains~ \"macmnsvc\") or (command_line contains~ \"masvc\") or (command_line contains~ \"McAfeeFramework\") or (command_line contains~ \"mfefire\") or (command_line contains~ \"mfemms\") or (command_line contains~ \"mfevtp\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1564"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "- McAfee related services changes are a known false positive. The sc.exe utility is used to deny groups such as Authenticated Users, Built-in Administrators and System access to certain permissions."
+    ],
+    "references": [
+      "https://www.sans.org/blog/red-team-tactics-hiding-windows-services/",
+      "https://news.sophos.com/wp-content/uploads/2020/06/glupteba_final-1.pdf",
+      "https://attack.mitre.org/techniques/T1564/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d0f6a5e5-dbfd-46e1-8bd5-2e2905947c33",
+      "author": "Nasreddine Bencherchali, Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_new_deny_permission_set_on_service_sd_via_sc_exe.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

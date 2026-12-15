@@ -1,0 +1,46 @@
+{
+  "id": "escu-2181f261-93e6-4166-a5a9-47deac58feff",
+  "kind": "DetectionRule",
+  "name": "Windows Information Discovery Fsutil",
+  "spec": {
+    "id": "",
+    "title": "Windows Information Discovery Fsutil",
+    "description": "The following analytic identifies the execution of the Windows built-in tool FSUTIL with the \"FSINFO\" or \"Volume\" parameters, in order to discover file system and disk information.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process execution logs that include command-line details.\nMonitoring this activity is significant because FSUTIL can be abused by adversaries to gather detailed information about the file system, aiding in further exploitation.\nIf confirmed malicious, this activity could enable attackers to map the file system, identify valuable data, and plan subsequent actions such as privilege escalation or persistence.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"fsutil.exe\") and ((command_line contains~ \"fsinfo\") or ((command_line contains~ \"volume\") and ((command_line contains~ \"diskfree\") or (command_line contains~ \"list\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1082"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-volume",
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/",
+      "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2181f261-93e6-4166-a5a9-47deac58feff",
+      "author": "Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_information_discovery_fsutil.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

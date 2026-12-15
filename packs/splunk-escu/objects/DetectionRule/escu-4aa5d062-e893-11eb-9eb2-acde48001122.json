@@ -1,0 +1,42 @@
+{
+  "id": "escu-4aa5d062-e893-11eb-9eb2-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Mshta spawning Rundll32 OR Regsvr32 Process",
+  "spec": {
+    "id": "",
+    "title": "Mshta spawning Rundll32 OR Regsvr32 Process",
+    "description": "The following analytic detects a suspicious mshta.exe process spawning rundll32 or regsvr32 child processes. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process GUID, process name, and parent process fields. This activity is significant as it is a known technique used by malware like Trickbot to load malicious DLLs and execute payloads. If confirmed malicious, this behavior could allow attackers to execute arbitrary code, escalate privileges, or download additional malware, posing a severe threat to the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"mshta.exe\") and ((process_name ==~ \"rundll32.exe\") or (process_name ==~ \"regsvr32.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "limited. this anomaly behavior is not commonly seen in clean host."
+    ],
+    "references": [
+      "https://twitter.com/cyb3rops/status/1416050325870587910?s=21"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4aa5d062-e893-11eb-9eb2-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/mshta_spawning_rundll32_or_regsvr32_process.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

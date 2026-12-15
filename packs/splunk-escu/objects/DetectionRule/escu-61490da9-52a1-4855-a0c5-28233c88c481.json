@@ -1,0 +1,42 @@
+{
+  "id": "escu-61490da9-52a1-4855-a0c5-28233c88c481",
+  "kind": "DetectionRule",
+  "name": "Windows Masquerading Explorer As Child Process",
+  "spec": {
+    "id": "",
+    "title": "Windows Masquerading Explorer As Child Process",
+    "description": "The following analytic identifies instances where explorer.exe is spawned by unusual parent processes such as cmd.exe, powershell.exe, or regsvr32.exe.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and parent process relationships.\nThis activity is significant because explorer.exe is typically initiated by userinit.exe, and deviations from this norm can indicate code injection or process masquerading attempts by malware like Qakbot.\nIf confirmed malicious, this behavior could allow attackers to execute arbitrary code, evade detection, and maintain persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"regsvr32.exe\")) and (process_name ==~ \"explorer.exe\") and (command_line endswith~ \"\\explorer.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.qakbot"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "61490da9-52a1-4855-a0c5-28233c88c481",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_masquerading_explorer_as_child_process.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "escu-c76b796c-27e1-4520-91c4-4a58695c749e",
+  "kind": "DetectionRule",
+  "name": "Windows Files and Dirs Access Rights Modification Via Icacls",
+  "spec": {
+    "id": "",
+    "title": "Windows Files and Dirs Access Rights Modification Via Icacls",
+    "description": "The following analytic identifies the modification of security permissions\non files or directories using tools like icacls.exe, cacls.exe, or xcacls.exe. It\nleverages data from Endpoint Detection and Response (EDR) agents, focusing on specific\ncommand-line executions. This activity is significant as it is commonly used by\nAdvanced Persistent Threats (APTs) and coinminer scripts to evade detection and\nmaintain control over compromised systems. If confirmed malicious, this behavior\ncould allow attackers to hinder investigation, impede remediation efforts, and maintain\npersistent access to the compromised environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"icacls.exe\", \"cacls.exe\", \"xcacls.exe\")) and ((command_line contains~ \":R\") or (command_line contains~ \":W\") or (command_line contains~ \":F\") or (command_line contains~ \":C\") or (command_line contains~ \":N\") or (command_line contains~ \"/P\") or (command_line contains~ \"/E\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1222.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time. Filter as needed."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.amadey",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1222.001/T1222.001.yaml#L31"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c76b796c-27e1-4520-91c4-4a58695c749e",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_files_and_dirs_access_rights_modification_via_icacls.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

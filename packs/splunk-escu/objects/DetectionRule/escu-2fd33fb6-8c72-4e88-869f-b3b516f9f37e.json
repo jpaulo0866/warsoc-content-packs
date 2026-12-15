@@ -1,0 +1,45 @@
+{
+  "id": "escu-2fd33fb6-8c72-4e88-869f-b3b516f9f37e",
+  "kind": "DetectionRule",
+  "name": "Windows TeamCity Plugin Installed",
+  "spec": {
+    "id": "",
+    "title": "Windows TeamCity Plugin Installed",
+    "description": "Detects the creation of a plugin zip file under the TeamCity data structure.\nThis indicates a new plugin has been installed and can potentially indicate attempts to gain code execution on the TeamCity server if the plugin installation was unexpected.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_path contains~ \":\\ProgramData\\JetBrains\\TeamCity\\plugins\\\") and (file_name endswith~ \".zip\") and (action ==~ \"created\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1505.003",
+      "T1059",
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate plugin installations by authorized administrators can trigger this detection. Verify with change management records before investigating further."
+    ],
+    "references": [
+      "https://thehackernews.com/2024/03/critical-jetbrains-teamcity-on-premises.html",
+      "https://www.rapid7.com/blog/post/2024/03/04/etr-cve-2024-27198-and-cve-2024-27199-jetbrains-teamcity-multiple-authentication-bypass-vulnerabilities-fixed/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2fd33fb6-8c72-4e88-869f-b3b516f9f37e",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_teamcity_plugin_installed.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "escu-3742ebfe-64c2-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "Dump LSASS via procdump",
+  "spec": {
+    "id": "",
+    "title": "Dump LSASS via procdump",
+    "description": "The following analytic detects the use of procdump.exe to dump the LSASS\nprocess, specifically looking for the -mm and -ma command-line arguments. It leverages\ndata from Endpoint Detection and Response (EDR) agents, focusing on process names,\ncommand-line executions, and parent processes. This activity is significant because\ndumping LSASS can expose sensitive credentials, posing a severe security risk. If\nconfirmed malicious, an attacker could obtain credentials, escalate privileges,\nand move laterally within the network, leading to potential data breaches and further\ncompromise of the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"procdump.exe\", \"procdump64.exe\", \"procdump64a.exe\")) and ((command_line contains~ \"-ma\") or (command_line contains~ \"-mm\") or (command_line contains~ \"-mp\") or (command_line contains~ \"/ma\") or (command_line contains~ \"/mm\") or (command_line contains~ \"/mp\")) and ((command_line contains~ \" keyiso\") or (command_line contains~ \" ls\") or (command_line contains~ \" samss\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1003/001/",
+      "https://docs.microsoft.com/en-us/sysinternals/downloads/procdump",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.001/T1003.001.md#atomic-test-2---dump-lsassexe-memory-using-procdump",
+      "https://thedfirreport.com/2022/08/08/bumblebee-roasts-its-way-to-domain-admin/",
+      "https://x.com/wietze/status/1958302556033065292?s=12",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1003.001/T1003.001.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "3742ebfe-64c2-11eb-ae93-0242ac130002",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/dump_lsass_via_procdump.yml",
+      "upstreamVersion": "21"
+    },
+    "version": 0
+  }
+}

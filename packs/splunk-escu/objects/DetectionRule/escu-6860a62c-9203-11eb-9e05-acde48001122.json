@@ -1,0 +1,42 @@
+{
+  "id": "escu-6860a62c-9203-11eb-9e05-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Disabling Firewall with Netsh",
+  "spec": {
+    "id": "",
+    "title": "Disabling Firewall with Netsh",
+    "description": "The following analytic identifies the disabling of the firewall using the netsh application. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions that include keywords like \"firewall,\" \"off,\" or \"disable.\" This activity is significant because disabling the firewall can expose the system to external threats, allowing malware to communicate with its command and control (C2) server. If confirmed malicious, this action could lead to unauthorized data exfiltration, further malware downloads, and broader network compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"netsh.exe\") and (command_line contains~ \"firewall\") and ((command_line contains~ \"off\") or (command_line contains~ \"disable\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "admin may disable firewall during testing or fixing network problem."
+    ],
+    "references": [
+      "https://tccontre.blogspot.com/2020/01/remcos-rat-evading-windows-defender-av.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "6860a62c-9203-11eb-9e05-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/disabling_firewall_with_netsh.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

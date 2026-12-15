@@ -1,0 +1,42 @@
+{
+  "id": "escu-67d2a52e-a7e2-4a5d-ae44-a21212048bc2",
+  "kind": "DetectionRule",
+  "name": "Windows Process Commandline Discovery",
+  "spec": {
+    "id": "",
+    "title": "Windows Process Commandline Discovery",
+    "description": "The following analytic detects the use of Windows Management Instrumentation Command-line (WMIC) to retrieve information about running processes, specifically targeting the command lines used to launch those processes. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on logs containing process details and command-line executions. This activity is significant as it may indicate suspicious behavior, such as a user or process gathering detailed process information, which is uncommon for non-technical users. If confirmed malicious, this could allow an attacker to gain insights into running processes, aiding in further exploitation or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and (command_line contains~ \" process \") and (command_line contains~ \" get \") and (command_line contains~ \"CommandLine\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1057"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting. Filter as needed."
+    ],
+    "references": [
+      "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-347a"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "67d2a52e-a7e2-4a5d-ae44-a21212048bc2",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_process_commandline_discovery.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

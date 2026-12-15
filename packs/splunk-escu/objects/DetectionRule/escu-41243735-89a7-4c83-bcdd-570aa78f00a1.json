@@ -1,0 +1,43 @@
+{
+  "id": "escu-41243735-89a7-4c83-bcdd-570aa78f00a1",
+  "kind": "DetectionRule",
+  "name": "Domain Controller Discovery with Nltest",
+  "spec": {
+    "id": "",
+    "title": "Domain Controller Discovery with Nltest",
+    "description": "The following analytic detects the execution of `nltest.exe` with command-line arguments `/dclist:` or `/dsgetdc:` to discover domain controllers. It leverages Endpoint Detection and Response (EDR) data, focusing on process names and command-line arguments. This activity is significant because both Red Teams and adversaries use `nltest.exe` for situational awareness and Active Directory discovery. If confirmed malicious, this behavior could allow attackers to map out domain controllers, facilitating further attacks such as privilege escalation or lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"nltest.exe\") and ((command_line contains~ \"/dclist:\") or (command_line contains~ \"/dsgetdc:\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1018/",
+      "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731935(v=ws.11)"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "41243735-89a7-4c83-bcdd-570aa78f00a1",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/domain_controller_discovery_with_nltest.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

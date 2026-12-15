@@ -1,0 +1,45 @@
+{
+  "id": "escu-ccf4b61b-1b26-4f2e-a089-f2009c569c57",
+  "kind": "DetectionRule",
+  "name": "Windows Binary Proxy Execution Mavinject DLL Injection",
+  "spec": {
+    "id": "",
+    "title": "Windows Binary Proxy Execution Mavinject DLL Injection",
+    "description": "The following analytic detects the use of mavinject.exe for DLL injection into running processes, identified by specific command-line parameters such as /INJECTRUNNING and /HMODULE. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant because it indicates potential arbitrary code execution, a common tactic for malware deployment and persistence. If confirmed malicious, this could allow attackers to execute unauthorized code, escalate privileges, and maintain persistence within the environment, posing a severe security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mavinject.exe\") and ((command_line contains~ \"injectrunning\") or (command_line contains~ \"hmodule=0x\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.013"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present, filter on DLL name or parent process."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/013/",
+      "https://posts.specterops.io/mavinject-exe-functionality-deconstructed-c29ab2cf5c0e",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218/T1218.md#atomic-test-1---mavinject---inject-dll-into-running-process",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218/T1218.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ccf4b61b-1b26-4f2e-a089-f2009c569c57",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_binary_proxy_execution_mavinject_dll_injection.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

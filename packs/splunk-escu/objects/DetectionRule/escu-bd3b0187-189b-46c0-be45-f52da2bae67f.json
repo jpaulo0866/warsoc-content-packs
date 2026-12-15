@@ -1,0 +1,51 @@
+{
+  "id": "escu-bd3b0187-189b-46c0-be45-f52da2bae67f",
+  "kind": "DetectionRule",
+  "name": "Windows AdFind Exe",
+  "spec": {
+    "id": "",
+    "title": "Windows AdFind Exe",
+    "description": "The following analytic identifies the execution of `adfind.exe` standalone or with specific command-line arguments related to Active Directory queries. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, command-line arguments, and parent Processes. This activity is significant because `adfind.exe` is a powerful tool often used by threat actors like Wizard Spider and FIN6 to gather sensitive AD information. If confirmed malicious, this activity could allow attackers to map the AD environment, facilitating further attacks such as privilege escalation or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"AdFind.exe\") or (((command_line contains~ \" -f \") or (command_line contains~ \" /f\")) and (command_line contains~ \"objectcategory=\")) or (((command_line contains~ \" -sc \") or (command_line contains~ \" /sc \")) and ((command_line contains~ \" -gcb \") or (command_line contains~ \" /gcb \"))) or (((command_line contains~ \" -sc \") or (command_line contains~ \" /sc \")) and ((command_line contains~ \" trustdmp\") or (command_line contains~ \" dclist\") or (command_line contains~ \" dcdmp\") or (command_line contains~ \" adobjcnt\") or (command_line contains~ \" adamobjcnt\") or (command_line contains~ \" sdump\") or (command_line contains~ \" exchaddresses\") or (command_line contains~ \" getacl\") or (command_line contains~ \" domainlist\") or (command_line contains~ \" export_user\") or (command_line contains~ \" export_group\") or (command_line contains~ \" admincountdmp\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "ADfind is a command-line tool for AD administration and management that is seen to be leveraged by various adversaries. Filter out legitimate administrator usage using the filter macro."
+    ],
+    "references": [
+      "https://www.volexity.com/blog/2020/12/14/dark-halo-leverages-solarwinds-compromise-to-breach-organizations/",
+      "https://www.mandiant.com/resources/a-nasty-trick-from-credential-theft-malware-to-business-disruption",
+      "https://www.joeware.net/freetools/tools/adfind/index.htm",
+      "https://thedfirreport.com/2023/05/22/icedid-macro-ends-in-nokoyawa-ransomware/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L71",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L96",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L121",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L146",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L378",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1087.002/T1087.002.yaml#L399"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bd3b0187-189b-46c0-be45-f52da2bae67f",
+      "author": "Jose Hernandez, Bhavin Patel, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_adfind_exe.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

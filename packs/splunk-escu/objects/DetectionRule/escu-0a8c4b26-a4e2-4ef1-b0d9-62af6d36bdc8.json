@@ -1,0 +1,44 @@
+{
+  "id": "escu-0a8c4b26-a4e2-4ef1-b0d9-62af6d36bdc8",
+  "kind": "DetectionRule",
+  "name": "Windows WMIC Shadowcopy Delete",
+  "spec": {
+    "id": "",
+    "title": "Windows WMIC Shadowcopy Delete",
+    "description": "This analytic detects the use of WMIC to delete volume shadow copies, which is a common technique used by ransomware actors to prevent system recovery. Ransomware like Cactus often delete shadow copies before encrypting files to ensure victims cannot recover their data without paying the ransom. This behavior is particularly concerning as it indicates potential ransomware activity or malicious actors attempting to prevent system recovery.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and (command_line contains~ \"shadowcopy\") and (command_line contains~ \"delete\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate system maintenance or backup operations may occasionally delete shadow copies. However, this activity should be rare and typically performed through approved administrative tools rather than direct WMIC commands. Tune and modify the search to fit your environment, enable as TTP."
+    ],
+    "references": [
+      "https://any.run/malware-trends/cactus",
+      "https://attack.mitre.org/techniques/T1490/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1490/T1490.yaml#L29"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0a8c4b26-a4e2-4ef1-b0d9-62af6d36bdc8",
+      "author": "Michael Haag, AJ King, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_wmic_shadowcopy_delete.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

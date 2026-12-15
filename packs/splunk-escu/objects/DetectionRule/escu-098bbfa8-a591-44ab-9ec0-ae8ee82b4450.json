@@ -1,0 +1,44 @@
+{
+  "id": "escu-098bbfa8-a591-44ab-9ec0-ae8ee82b4450",
+  "kind": "DetectionRule",
+  "name": "Linux Suspicious Redis Activity",
+  "spec": {
+    "id": "",
+    "title": "Linux Suspicious Redis Activity",
+    "description": "The following analytic detects Redis processes spawning a system shell command. This can indicate exploitation activity of a redis server to gain code execution.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"redis-sentinel\", \"redis-server\")) and (process_name in~ (\"awk\", \"bash\", \"curl\", \"dash\", \"gawk\", \"id\", \"ifconfig\", \"lua\", \"nc\", \"ncat\", \"netcat\", \"openssl\", \"perl\", \"php\", \"python\", \"python2\", \"python3\", \"ruby\", \"sh\", \"socat\", \"wget\", \"whoami\", \"zsh\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1505",
+      "T1210"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate administrative scripts or automated maintenance tasks may trigger this detection when managing Redis configurations or performing system operations. Filter based on known administrative activity and approved management tools."
+    ],
+    "references": [
+      "https://thesecmaster.com/how-to-fix-cve-2022-0543-a-critical-lua-sandbox-escape-vulnerability-in-redis/",
+      "https://www.bleepingcomputer.com/news/security/new-p2pinfect-worm-malware-targets-linux-and-windows-redis-servers/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "098bbfa8-a591-44ab-9ec0-ae8ee82b4450",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_suspicious_redis_activity.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "escu-ac490de2-ee39-421c-b61b-1c4005dde427",
+  "kind": "DetectionRule",
+  "name": "Windows SharePoint Spinstall0 GET Request",
+  "spec": {
+    "id": "",
+    "title": "Windows SharePoint Spinstall0 GET Request",
+    "description": "The following analytic detects potential post-exploitation activity related to the Microsoft SharePoint CVE-2025-53770 vulnerability. After successful exploitation via the ToolPane.aspx endpoint, attackers typically deploy a webshell named \"spinstall0.aspx\" in the SharePoint layouts directory. This detection identifies GET requests to this webshell, which indicates active use of the backdoor for command execution, data exfiltration, or credential/key extraction. Attackers commonly use these webshells to extract encryption keys, authentication tokens, and other sensitive information from the compromised SharePoint server.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri contains~ \"/_layouts/15/spinstall0.aspx\") and (http_method ==~ \"GET\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1505.003",
+      "T1552"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives are expected as spinstall0.aspx is not a legitimate SharePoint component. However, security teams investigating the incident might also access this file for analysis purposes. Verify the source IP addresses against known security team IPs and the timing of the requests in relation to the initial exploitation attempt."
+    ],
+    "references": [
+      "https://research.eye.security/sharepoint-under-siege/",
+      "https://www.cisa.gov/news-events/alerts/2025/07/20/microsoft-releases-guidance-exploitation-sharepoint-vulnerability-cve-2025-53770",
+      "https://msrc.microsoft.com/blog/2025/07/customer-guidance-for-sharepoint-vulnerability-cve-2025-53770/",
+      "https://splunkbase.splunk.com/app/3185"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ac490de2-ee39-421c-b61b-1c4005dde427",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/windows_sharepoint_spinstall0_get_request.yml",
+      "upstreamVersion": "5"
+    },
+    "version": 0
+  }
+}

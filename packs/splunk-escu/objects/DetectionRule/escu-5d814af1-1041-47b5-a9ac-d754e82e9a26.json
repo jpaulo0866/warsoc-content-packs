@@ -1,0 +1,44 @@
+{
+  "id": "escu-5d814af1-1041-47b5-a9ac-d754e82e9a26",
+  "kind": "DetectionRule",
+  "name": "Process Creating LNK file in Suspicious Location",
+  "spec": {
+    "id": "",
+    "title": "Process Creating LNK file in Suspicious Location",
+    "description": "The following analytic detects a process creating a `.lnk` file in suspicious locations such as `C:\\User*` or `*\\Local\\Temp\\*`.\nIt leverages filesystem and process activity data from the Endpoint data model to identify this behavior.\nThis activity can be significant because creating `.lnk` files in these directories is a common indicator of spear phishing tools to establish persistence or execute malicious payloads.\nIf confirmed malicious, this could allow an attacker to maintain persistence, execute arbitrary code, or further compromise the system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"created\") and (file_name endswith~ \".lnk\") and ((file_path contains~ \":\\AppData\\Local\\Temp\\\") or (file_path contains~ \":\\Temp\\\") or (file_path contains~ \":\\Users\\\") or (file_path contains~ \":\\Windows\\Temp\\\")) and (not ((file_path contains~ \"\\AppData\\Local\\Microsoft\\Windows\\WinX\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Excel\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Internet Explorer\\Quick Launch\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Office\\Recent\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\\") or (file_path contains~ \"\\AppData\\Roaming\\Microsoft\\Word\\\") or (file_path contains~ \"\\Links\\\") or (file_path contains~ \"\\OneDrive \")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1566.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives are expected to occur, since `.lnk` files can be created legitimately\nby users or applications. To reduce false positives. To reduce noise, think of joining this to the process that created the LNK file and see if it's a known good process."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1566/001/",
+      "https://www.trendmicro.com/en_us/research/17/e/rising-trend-attackers-using-lnk-files-download-malware.html",
+      "https://twitter.com/pr0xylife/status/1590394227758104576"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "5d814af1-1041-47b5-a9ac-d754e82e9a26",
+      "author": "Jose Hernandez, Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/process_creating_lnk_file_in_suspicious_location.yml",
+      "upstreamVersion": "18"
+    },
+    "version": 0
+  }
+}

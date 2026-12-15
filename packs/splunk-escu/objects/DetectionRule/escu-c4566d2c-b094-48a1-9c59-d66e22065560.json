@@ -1,0 +1,42 @@
+{
+  "id": "escu-c4566d2c-b094-48a1-9c59-d66e22065560",
+  "kind": "DetectionRule",
+  "name": "Windows Indicator Removal Via Rmdir",
+  "spec": {
+    "id": "",
+    "title": "Windows Indicator Removal Via Rmdir",
+    "description": "The following analytic detects the execution of the 'rmdir' command with '/s' and '/q' options to delete files and directory trees. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process metadata. This activity is significant as it may indicate malware attempting to remove traces or components during cleanup operations. If confirmed malicious, this behavior could allow attackers to eliminate forensic evidence, hinder incident response efforts, and maintain persistence by removing indicators of compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"rmdir\") and (command_line contains~ \" /s \") and (command_line contains~ \" /q \") and (not ((parent_process_name ==~ \"explorer.exe\") or (parent_process_name contains~ \"HPDock\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1070"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "user and network administrator can execute this command."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.darkgate"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c4566d2c-b094-48a1-9c59-d66e22065560",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_indicator_removal_via_rmdir.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "escu-d0e6ec70-6e40-41a2-8b93-8d9ff077a746",
+  "kind": "DetectionRule",
+  "name": "Windows BitLocker Suspicious Command Usage",
+  "spec": {
+    "id": "",
+    "title": "Windows BitLocker Suspicious Command Usage",
+    "description": "This analytic is developed to detect the usage of BitLocker commands used to disable or impact boot settings. The malware ShrinkLocker uses various commands change how BitLocker handles encryption, potentially bypassing TPM requirements, enabling BitLocker without TPM, and enforcing specific startup key and PIN configurations. Such modifications can weaken system security, making it easier for unauthorized access and data breaches. Detecting these changes is crucial for maintaining robust encryption and data protection.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"manage-bde.exe\") and ((command_line contains~ \" -protectors -disable \") or (command_line contains~ \" -protectors -delete \") or (command_line contains~ \" -forcerecovery \") or (command_line contains~ \" -lock \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1486",
+      "T1490"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may enable or disable this feature that may cause some false positive."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1486/",
+      "https://www.nccgroup.com/us/research-blog/nameless-and-shameless-ransomware-encryption-via-bitlocker/",
+      "https://www.bitdefender.com/en-us/blog/businessinsights/shrinklocker-decryptor-from-friend-to-foe-and-back-again",
+      "https://www.bleepingcomputer.com/news/security/new-shrinklocker-ransomware-uses-bitlocker-to-encrypt-your-files/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d0e6ec70-6e40-41a2-8b93-8d9ff077a746",
+      "author": "Steven Dick",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_bitlocker_suspicious_command_usage.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

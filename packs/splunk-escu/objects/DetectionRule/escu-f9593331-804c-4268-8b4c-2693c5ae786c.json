@@ -1,0 +1,44 @@
+{
+  "id": "escu-f9593331-804c-4268-8b4c-2693c5ae786c",
+  "kind": "DetectionRule",
+  "name": "Windows Rundll32 Execution With Log.DLL",
+  "spec": {
+    "id": "",
+    "title": "Windows Rundll32 Execution With Log.DLL",
+    "description": "Identifies the execution of rundll32 with a command line argument of \"log.dll\", as used in the Lotus Blossom Chrysalis backdoor campaign.\nAttackers placed a malicious \"log.dll\" in \"%AppData%\\Bluetooth\" and invoked it via rundll32.exe \"log.dll,LogInit\" to decrypt and execute ShellCode.\nThe legitimate Bitdefender Submission Wizard (BDSubmit.exe, bdsw.exe) also uses log.dll and is vulnerable to DLL sideloading.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and (command_line contains~ \" log.dll\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1574"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate use of rundll32 to load log.dll from trusted locations may trigger this.\nAllowlist known paths or parent processes as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1574/002/",
+      "https://www.rapid7.com/blog/post/tr-chrysalis-backdoor-dive-into-lotus-blossoms-toolkit/",
+      "https://attack.mitre.org/groups/G0065/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f9593331-804c-4268-8b4c-2693c5ae786c",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_rundll32_execution_with_log_dll.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

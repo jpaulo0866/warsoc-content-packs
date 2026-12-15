@@ -1,0 +1,44 @@
+{
+  "id": "escu-95cf4608-4302-11ec-8194-3e22fbd008af",
+  "kind": "DetectionRule",
+  "name": "Scheduled Task Initiation on Remote Endpoint",
+  "spec": {
+    "id": "",
+    "title": "Scheduled Task Initiation on Remote Endpoint",
+    "description": "The following analytic detects the use of 'schtasks.exe' to start a Scheduled Task on a remote endpoint. This detection leverages Endpoint Detection and Response (EDR) data, focusing on process details such as process name, parent process, and command-line executions. This activity is significant as adversaries often abuse Task Scheduler for lateral movement and remote code execution. If confirmed malicious, this behavior could allow attackers to execute arbitrary code remotely, potentially leading to further compromise of the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"schtasks.exe\") and ((command_line contains~ \" /S \") and (command_line contains~ \"/run\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may start scheduled tasks on remote systems, but this activity is usually limited to a small set of hosts or users."
+    ],
+    "references": [
+      "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks",
+      "https://attack.mitre.org/techniques/T1053/005/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1053.005/T1053.005.yaml#L43"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "95cf4608-4302-11ec-8194-3e22fbd008af",
+      "author": "Mauricio Velazco, Splunk, Badoodish, Github Community",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/scheduled_task_initiation_on_remote_endpoint.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "escu-fe143ad6-ef29-4571-be14-0cd08a32ff34",
+  "kind": "DetectionRule",
+  "name": "Linux Usermod Root UID Set",
+  "spec": {
+    "id": "",
+    "title": "Linux Usermod Root UID Set",
+    "description": "The following analytic detects the use of usermod to set a user's UID to 0. This functionally sets the user as a root user with full permissions. This approach can be used to bypass regular privilege escalation mechanisms, giving the attacker full control over the system while appearing as a regular user in most monitoring tools.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"usermod\") and (((command_line contains~ \" -u 0 \") or (command_line endswith~ \" -u 0\")) or (command_line contains~ \"--uid 0\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1098",
+      "T1078",
+      "T1548.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Setting a user's UID to 0 is extremely rare in legitimate administration — there is almost no valid operational reason to create a second root-equivalent account this way. False positives are expected to be very low. Verify any alert against change management records before dismissing."
+    ],
+    "references": [
+      "https://github.com/Aegrah/PANIX"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "fe143ad6-ef29-4571-be14-0cd08a32ff34",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_usermod_root_uid_set.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "escu-236e7c8e-c9d9-11eb-a824-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Disable Logs Using WevtUtil",
+  "spec": {
+    "id": "",
+    "title": "Disable Logs Using WevtUtil",
+    "description": "The following analytic detects the execution of \"wevtutil.exe\" with parameters to disable event logs. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. This activity is significant because disabling event logs is a common tactic used by ransomware to evade detection and hinder forensic investigations. If confirmed malicious, this action could allow attackers to operate undetected, making it difficult to trace their activities and respond effectively to the incident.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wevtutil.exe\") and ((command_line contains~ \"sl\") or (command_line contains~ \"set-log\")) and ((command_line contains~ \"/e:false\") or (command_line contains~ \"/enabled:false\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "network operator may disable audit event logs for debugging purposes."
+    ],
+    "references": [
+      "https://www.bleepingcomputer.com/news/security/new-ransom-x-ransomware-used-in-texas-txdot-cyberattack/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1685.001/T1685.001.yaml#L105"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "236e7c8e-c9d9-11eb-a824-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/disable_logs_using_wevtutil.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

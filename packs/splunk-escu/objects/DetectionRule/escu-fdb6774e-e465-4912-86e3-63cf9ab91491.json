@@ -1,0 +1,47 @@
+{
+  "id": "escu-fdb6774e-e465-4912-86e3-63cf9ab91491",
+  "kind": "DetectionRule",
+  "name": "Windows TinyCC Shellcode Execution",
+  "spec": {
+    "id": "",
+    "title": "Windows TinyCC Shellcode Execution",
+    "description": "Detects abuse of Tiny-C-Compiler (TinyCC) for shellcode execution, where tcc.exe is renamed to masquerade as svchost.exe and used to compile and execute C source files containing shellcode.\nThis technique was observed in the Lotus Blossom Chrysalis backdoor campaign, where attackers renamed \"tcc.exe\" to \"svchost.exe\", and executed a file named \"conf.c\" containing Metasploit block_api shellcode with the flags -nostdlib -run.\nTinyCC is a legitimate C compiler, but its ability to compile and execute code on-the-fly makes it attractive to attackers seeking to evade detection.\nThe combination of a renamed compiler binary executing from non-standard locations with suspicious flags is a strong indicator of malicious activity.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"svchost.exe\", \"tcc.exe\")) and (command_line contains~ \" -nostdlib\") and (command_line contains~ \" -run\") and ((command_line endswith~ \".c\") or (command_line contains~ \"conf.c\")) and (not ((executable_path contains~ \":\\Windows\\System32\\\") or (executable_path contains~ \":\\Windows\\SysWOW64\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.003",
+      "T1027",
+      "T1036"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate TinyCC usage by developers may trigger this detection if executed from non-standard locations. However, the combination of:\n1. Renamed binary (svchost.exe with tcc.exe OriginalFileName)\n2. Execution from user-writable directories (AppData, Temp, ProgramData)\n3. Suspicious flags (-nostdlib -run) with .c file execution\n\nis highly suspicious and warrants investigation. Legitimate TinyCC usage typically occurs from Program Files or developer directories with standard compilation workflows.\n\nAllowlist known development environments if needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1059/003/",
+      "https://attack.mitre.org/techniques/T1027/",
+      "https://www.rapid7.com/blog/post/tr-chrysalis-backdoor-dive-into-lotus-blossoms-toolkit/",
+      "https://github.com/phoenixthrush/Tiny-C-Compiler"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "fdb6774e-e465-4912-86e3-63cf9ab91491",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_tinycc_shellcode_execution.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

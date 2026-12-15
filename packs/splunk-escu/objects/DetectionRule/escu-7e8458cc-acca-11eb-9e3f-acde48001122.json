@@ -1,0 +1,42 @@
+{
+  "id": "escu-7e8458cc-acca-11eb-9e3f-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Modify ACL permission To Files Or Folder",
+  "spec": {
+    "id": "",
+    "title": "Modify ACL permission To Files Or Folder",
+    "description": "The following analytic detects the modification of ACL permissions to files or folders, making them accessible to everyone or to system account. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on processes like \"cacls.exe,\" \"icacls.exe,\" and \"xcacls.exe\" with specific command-line arguments. This activity is significant as it may indicate an adversary attempting to evade ACLs or access protected files. If confirmed malicious, this could allow unauthorized access to sensitive data, potentially leading to data breaches or further system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"icacls.exe\", \"cacls.exe\", \"xcacls.exe\")) and ((command_line contains~ \"/grant\") or (command_line contains~ \"/g:\") or (command_line contains~ \"/g \")) and ((command_line contains~ \" SYSTEM:\") or (command_line contains~ \" S-1-1-0:\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1222"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "administrators may use this command. Filter as needed."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7e8458cc-acca-11eb-9e3f-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/modify_acl_permission_to_files_or_folder.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

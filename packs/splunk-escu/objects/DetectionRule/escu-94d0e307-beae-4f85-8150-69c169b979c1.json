@@ -1,0 +1,43 @@
+{
+  "id": "escu-94d0e307-beae-4f85-8150-69c169b979c1",
+  "kind": "DetectionRule",
+  "name": "Linux UDEV Rule Created",
+  "spec": {
+    "id": "",
+    "title": "Linux UDEV Rule Created",
+    "description": "The following analytic detects the creation of files within udev rules directories, including /etc/udev/rules.d and /usr/lib/udev/rules.d. Adversaries abuse udev rules to achieve persistent code execution by embedding RUN+= directives that trigger arbitrary commands whenever a matching device event occurs, such as a USB device being connected or a network interface coming online. Because udev rules execute in the context of the udev daemon with elevated privileges, this technique can provide both persistence and privilege escalation. It is used by post-exploitation frameworks such as PANIX and is effective on headless servers where device events still fire despite no interactive user session.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_path startswith~ \"/etc/udev/rules.d/\") or (file_path startswith~ \"/usr/lib/udev/rules.d/\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1547",
+      "T1037"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate system administrators or software installers may create udev rules as part of normal hardware configuration or device management tasks. Filter based on known administrative activity and trusted software installations."
+    ],
+    "references": [
+      "https://github.com/Aegrah/PANIX"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "94d0e307-beae-4f85-8150-69c169b979c1",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_udev_rule_created.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

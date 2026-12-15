@@ -1,0 +1,46 @@
+{
+  "id": "escu-eaf688b3-bb8f-454d-b105-920a862cd8cb",
+  "kind": "DetectionRule",
+  "name": "Windows Default Group Policy Object Modified with GPME",
+  "spec": {
+    "id": "",
+    "title": "Windows Default Group Policy Object Modified with GPME",
+    "description": "The following analytic detects modifications to default Group Policy Objects (GPOs) using the Group Policy Management Editor (GPME). It leverages the Endpoint data model to identify processes where `mmc.exe` executes `gpme.msc` with specific GUIDs related to default GPOs. This activity is significant because default GPOs, such as the `Default Domain Controllers Policy` and `Default Domain Policy`, are critical for enforcing security policies across the domain. If malicious, such modifications could allow an attacker to gain further access, establish persistence, or deploy malware across numerous hosts, severely compromising the network's security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mmc.exe\") and (command_line contains~ \"gpme.msc\") and ((command_line contains~ \"31B2F340-016D-11D2-945F-00C04FB984F9\") or (command_line contains~ \"6AC1786C-016F-11D2-945F-00C04fB984F9\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1484.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "The default Group Policy Objects within an AD network may be legitimately updated for administrative operations, filter as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1484/",
+      "https://attack.mitre.org/techniques/T1484/001",
+      "https://www.trustedsec.com/blog/weaponizing-group-policy-objects-access/",
+      "https://adsecurity.org/?p=2716",
+      "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn265969(v=ws.11)"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "eaf688b3-bb8f-454d-b105-920a862cd8cb",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_default_group_policy_object_modified_with_gpme.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

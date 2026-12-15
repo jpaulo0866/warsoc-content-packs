@@ -1,0 +1,45 @@
+{
+  "id": "escu-32e0baea-b3f1-11eb-a2ce-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Detect RClone Command-Line Usage",
+  "spec": {
+    "id": "",
+    "title": "Detect RClone Command-Line Usage",
+    "description": "The following analytic detects the usage of `rclone.exe` with specific command-line arguments indicative of file transfer activities. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process details. This activity is significant as `rclone.exe` is often used by adversaries for data exfiltration, especially during ransomware attacks. If confirmed malicious, this behavior could lead to unauthorized data transfer, resulting in data breaches and potential loss of sensitive information. Immediate isolation of the affected endpoint and further investigation are recommended.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rclone.exe\") and ((command_line contains~ \"copy\") or (command_line contains~ \"mega\") or (command_line contains~ \"pcloud\") or (command_line contains~ \"ftp\") or (command_line contains~ \"--config\") or (command_line contains~ \"--progress\") or (command_line contains~ \"--no-check-certificate\") or (command_line contains~ \"--ignore-existing\") or (command_line contains~ \"--auto-confirm\") or (command_line contains~ \"--transfers\") or (command_line contains~ \"--multi-thread-streams\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1020"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited as this is restricted to the Rclone process name. Filter or tune the analytic as needed."
+    ],
+    "references": [
+      "https://redcanary.com/blog/rclone-mega-extortion/",
+      "https://www.mandiant.com/resources/shining-a-light-on-darkside-ransomware-operations",
+      "https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/",
+      "https://thedfirreport.com/2021/11/29/continuing-the-bazar-ransomware-story/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "32e0baea-b3f1-11eb-a2ce-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/detect_rclone_command_line_usage.yml",
+      "upstreamVersion": "20"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "escu-7dd3ced1-dc48-4998-9bc2-57e6ae5efaa7",
+  "kind": "DetectionRule",
+  "name": "Powershell Defender Threat Actions Set to Allow",
+  "spec": {
+    "id": "",
+    "title": "Powershell Defender Threat Actions Set to Allow",
+    "description": "The following analytic detects the setting of the Windows Defender Threat Actions to allow. It leverages data from the Endpoint.Processes data model, specifically monitoring the execution of the `Set-MpPreference` cmdlet with the `-HighThreatDefaultAction`, `-ModerateThreatDefaultAction`, `-LowThreatDefaultAction`, and `-SevereThreatDefaultAction` parameters set to `6`. This activity is significant because it is commonly used by malware such as RATs, bots, or Trojans to evade detection by allowing threats to pass through the Windows Defender antivirus engine. If confirmed malicious, this action could allow an attacker to execute malicious code without being detected by Windows Defender, leading to potential data exfiltration, further system compromise, or persistent access within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and (command_line contains~ \"Set-MpPreference\") and (((command_line contains~ \"-HighThreatDefaultAction\") or (command_line contains~ \"-ModerateThreatDefaultAction\") or (command_line contains~ \"-LowThreatDefaultAction\") or (command_line contains~ \"-SevereThreatDefaultAction\")) and (command_line contains~ \" 6\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives. However, tune based on scripts that may perform this action."
+    ],
+    "references": [
+      "https://www.broadcom.com/support/security-center/protection-bulletin/uac-0252-activity-delivering-shadowsniff-and-salatstealer-malware",
+      "https://bazaar.abuse.ch/browse/tag/SalatStealer/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7dd3ced1-dc48-4998-9bc2-57e6ae5efaa7",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/powershell_defender_threat_actions_set_to_allow.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "escu-ce058d6c-79f2-11ec-b476-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Ping Sleep Batch Command",
+  "spec": {
+    "id": "",
+    "title": "Ping Sleep Batch Command",
+    "description": "The following analytic identifies the use of ping commands as a delay or sleep mechanism within batch-style command execution.\nIt leverages process creation telemetry from Endpoint Detection and Response (EDR) agents and examines process and parent process command-line fields for ping commands that specify a count and are chained with additional commands using command separators or redirection operators.\nWhile execution of the command may generate individual process creation events, such as a separate ping.exe process, this analytic specifically focuses on the original command string passed to a command interpreter, such as cmd.exe /c, that combines the ping-based delay with subsequent command execution.\nAdversaries may use ping as an alternative to explicit sleep or timeout commands to introduce execution delays, potentially evading automated analysis, sandboxing, or behavior-based detection.\nBecause ping is commonly used for legitimate network troubleshooting, findings should be reviewed in the context of the complete command line, parent process, user, and commands executed before or after the delay.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"ping.exe\") and ((command_line contains~ \"-n\") or (command_line contains~ \"/n\")) and ((command_line contains~ \"\u0026 \") or (command_line contains~ \"\u0026amp;\") or (command_line contains~ \"\u0026C:\") or (command_line contains~ \"\u0026gt;\") or (command_line contains~ \"\u003e\") or (command_line contains~ \"||\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1497.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators, network operators, scripts, and software installers may legitimately use ping commands as a simple delay mechanism between commands or operations.\nReview the full command line, parent process, user context, and surrounding activity to determine whether the execution is expected.\nUpdate the filter macro to exclude known legitimate command patterns or processes in your environment."
+    ],
+    "references": [
+      "https://www.microsoft.com/security/blog/2022/01/15/destructive-malware-targeting-ukrainian-organizations/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ce058d6c-79f2-11ec-b476-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/ping_sleep_batch_command.yml",
+      "upstreamVersion": "19"
+    },
+    "version": 0
+  }
+}

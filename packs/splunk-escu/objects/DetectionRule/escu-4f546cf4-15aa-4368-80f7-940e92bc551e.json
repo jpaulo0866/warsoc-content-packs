@@ -1,0 +1,42 @@
+{
+  "id": "escu-4f546cf4-15aa-4368-80f7-940e92bc551e",
+  "kind": "DetectionRule",
+  "name": "Windows Chromium Browser with Custom User Data Directory",
+  "spec": {
+    "id": "",
+    "title": "Windows Chromium Browser with Custom User Data Directory",
+    "description": "The following analytic detects instances where the Chromium-based browser (e.g., Google Chrome, Microsoft Edge) is launched with the --user-data-dir command-line argument. While this flag is legitimate and used for multi-profile support or automation, it is frequently leveraged by malware and adversaries to run Chrome in an isolated environment for stealth operations, credential harvesting, phishing delivery, or evasion of user session artifacts.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"Chrome.exe\", \"Brave.exe\", \"Opera.exe\", \"Vivaldi.exe\", \"msedge.exe\")) and (command_line contains~ \"--user-data-dir\") and ((command_line contains~ \"--disable-gpu\") or (command_line contains~ \"--disable-3d-apis\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1497"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators may enable or disable this feature that may cause some false positive."
+    ],
+    "references": [
+      "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4f546cf4-15aa-4368-80f7-940e92bc551e",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_chromium_browser_with_custom_user_data_directory.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

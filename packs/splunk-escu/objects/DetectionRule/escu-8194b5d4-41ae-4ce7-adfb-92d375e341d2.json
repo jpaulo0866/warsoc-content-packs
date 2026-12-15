@@ -1,0 +1,44 @@
+{
+  "id": "escu-8194b5d4-41ae-4ce7-adfb-92d375e341d2",
+  "kind": "DetectionRule",
+  "name": "Windows Suspicious Child Process of Consent.EXE",
+  "spec": {
+    "id": "",
+    "title": "Windows Suspicious Child Process of Consent.EXE",
+    "description": "The following analytic detects unexpected child processes spawned by consent.exe, the Windows UAC consent dialog binary.\nConsent.exe is responsible solely for rendering the UAC elevation prompt and should not spawn child processes under normal operating conditions; child process creation from this parent is a known indicator of UAC bypass and privilege escalation techniques.\nThe detection identifies any executable launched as a child of consent.exe, excluding the expected WerFault.exe error reporting process, which may legitimately appear in crash scenarios.\nThis behavior is associated with UAC bypass exploits and has been observed in multiple post-exploitation frameworks as a means of obtaining elevated privileges without triggering a visible UAC prompt.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"consent.exe\") and (process_name endswith~ \".exe\") and (not (process_name ==~ \"WerFault.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1068",
+      "T1548.002",
+      "T1059"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate software installations or system updates may occasionally trigger child processes under consent.exe but these should be rare.\nVerify any flagged activity against known administrative actions or recent software changes."
+    ],
+    "references": [
+      "https://securelist.com/cve-2024-30051/112618/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8194b5d4-41ae-4ce7-adfb-92d375e341d2",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_suspicious_child_process_of_consent_exe.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

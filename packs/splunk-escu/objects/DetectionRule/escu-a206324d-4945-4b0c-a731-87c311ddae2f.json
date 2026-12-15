@@ -1,0 +1,42 @@
+{
+  "id": "escu-a206324d-4945-4b0c-a731-87c311ddae2f",
+  "kind": "DetectionRule",
+  "name": "Windows EDRSilencer Execution",
+  "spec": {
+    "id": "",
+    "title": "Windows EDRSilencer Execution",
+    "description": "Detects the usage of EDRSilencer.\nInspired by the closed-source FireBlock tool from MdSec NightHawk, this custom tool was developed to block outbound traffic of running Endpoint Detection and Response (EDR) processes using Windows Filtering Platform (WFP) APIs.\nIts features include searching for running EDR processes and applying WFP filters to block outbound traffic, adding filters for specific processes, and removing filters either individually or globally.\nThe tool includes a custom implementation to avoid file handle access issues with EDR processes by bypassing the CreateFileW API.\nIt supports a wide range of EDRs, including Microsoft Defender, Carbon Black, SentinelOne, and more, though further testing on various EDRs is recommended.\nThe tool has been tested on Windows 10 and Windows Server 2016, and its usage involves simple commands for blocking or unblocking traffic.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"EDRSilencer.exe\") or (((command_line endswith~ \" blockedr\") or (command_line contains~ \" blockedr \")) and (not (command_line contains~ \"blockedreport\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Some legitimate administrative tools or security workflows may use similar techniques to block or filter EDR traffic for maintenance or troubleshooting. Verify the context and authorized use before flagging."
+    ],
+    "references": [
+      "https://github.com/netero1010/EDRSilencer"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a206324d-4945-4b0c-a731-87c311ddae2f",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_edrsilencer_execution.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "escu-22d3b118-04df-11ec-8fa3-acde48001122",
+  "kind": "DetectionRule",
+  "name": "GetWmiObject DS User with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "GetWmiObject DS User with PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with command-line arguments used to query domain users via the `Get-WmiObject` cmdlet and `-class ds_user` parameter.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions.\nThis activity is significant as it indicates potential reconnaissance efforts by adversaries to enumerate domain users, which is a common step in Active Directory Discovery.\nIf confirmed malicious, this could lead to further attacks, including privilege escalation and lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) or (process_name ==~ \"cmd.exe\")) and (command_line contains~ \"get-wmiobject\") and (command_line contains~ \"ds_user\") and (command_line contains~ \"root\\directory\\ldap\") and (command_line contains~ \"-namespace\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1087.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://jpcertcc.github.io/ToolAnalysisResultSheet/details/dsquery.htm"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "22d3b118-04df-11ec-8fa3-acde48001122",
+      "author": "Teoderick Contreras, Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/getwmiobject_ds_user_with_powershell.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "escu-1acafff9-1347-4b40-abae-f35aa4ba85c1",
+  "kind": "DetectionRule",
+  "name": "Windows Odbcconf Load Response File",
+  "spec": {
+    "id": "",
+    "title": "Windows Odbcconf Load Response File",
+    "description": "The following analytic detects the execution of odbcconf.exe with a response file, which may contain commands to load a DLL (REGSVR) or other instructions. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. This activity is significant as it may indicate an attempt to execute arbitrary code or load malicious DLLs, potentially leading to unauthorized actions. If confirmed malicious, this could allow an attacker to gain code execution, escalate privileges, or establish persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"odbcconf.exe\") and ((command_line contains~ \"-f \") or (command_line contains~ \"/f \")) and (command_line contains~ \".rsp\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.008"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present and filtering may need to occur based on legitimate application usage. Filter as needed."
+    ],
+    "references": [
+      "https://strontic.github.io/xcyclopedia/library/odbcconf.exe-07FBA12552331355C103999806627314.html",
+      "https://twitter.com/redcanary/status/1541838407894171650?s=20\u0026t=kp3WBPtfnyA3xW7D7wx0uw",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.008/T1218.008.yaml#L29"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "1acafff9-1347-4b40-abae-f35aa4ba85c1",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_odbcconf_load_response_file.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

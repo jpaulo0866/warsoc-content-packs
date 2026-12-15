@@ -1,0 +1,53 @@
+{
+  "id": "escu-bb3c1bac-6bdf-4aa0-8dc9-068b8b712a76",
+  "kind": "DetectionRule",
+  "name": "Impacket Lateral Movement smbexec CommandLine Parameters",
+  "spec": {
+    "id": "",
+    "title": "Impacket Lateral Movement smbexec CommandLine Parameters",
+    "description": "The following analytic identifies suspicious command-line parameters associated with the use of Impacket's smbexec.py for lateral movement. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific command-line patterns indicative of Impacket tool usage. This activity is significant as both Red Teams and adversaries use Impacket for remote code execution and lateral movement. If confirmed malicious, this activity could allow attackers to execute commands on remote endpoints, potentially leading to unauthorized access, data exfiltration, or further compromise of the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"cmd.exe\") and (command_line matches \"(?i)cmd\\.exe\\s+\\/Q\\s+\\/c\") and (command_line matches \"(?i)echo\\s+cd\") and (command_line matches \"(?i)\\__output\") and (command_line matches \"(?i)C:\\\\Windows\\\\[a-zA-Z]{1,8}\\.bat\") and (command_line matches \"\\\\127\\.0\\.0\\.1\\.*\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1021.002",
+      "T1021.003",
+      "T1047",
+      "T1543.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although uncommon, Administrators may leverage Impackets tools to start a process on remote systems for system administration or automation use cases."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1021/002/",
+      "https://attack.mitre.org/techniques/T1021/003/",
+      "https://attack.mitre.org/techniques/T1047/",
+      "https://attack.mitre.org/techniques/T1053/",
+      "https://attack.mitre.org/techniques/T1053/005/",
+      "https://github.com/SecureAuthCorp/impacket",
+      "https://vk9-sec.com/impacket-remote-code-execution-rce-on-windows-from-linux/",
+      "https://www.microsoft.com/security/blog/2022/01/15/destructive-malware-targeting-ukrainian-organizations/",
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bb3c1bac-6bdf-4aa0-8dc9-068b8b712a76",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/impacket_lateral_movement_smbexec_commandline_parameters.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

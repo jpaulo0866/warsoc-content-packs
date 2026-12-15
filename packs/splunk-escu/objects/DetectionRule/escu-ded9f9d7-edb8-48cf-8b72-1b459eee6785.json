@@ -1,0 +1,45 @@
+{
+  "id": "escu-ded9f9d7-edb8-48cf-8b72-1b459eee6785",
+  "kind": "DetectionRule",
+  "name": "Cisco Smart Install Port Discovery and Status",
+  "spec": {
+    "id": "",
+    "title": "Cisco Smart Install Port Discovery and Status",
+    "description": "This analytic detects network traffic to TCP port 4786, which is used by the Cisco Smart Install protocol. Smart Install is a plug-and-play configuration and image-management feature that helps customers to deploy Cisco switches. This protocol has been exploited via CVE-2018-0171, a vulnerability that allows unauthenticated remote attackers to execute arbitrary code or cause denial of service conditions. Recently, Cisco Talos reported that a Russian state-sponsored threat actor called \"Static Tundra\" has been actively exploiting this vulnerability to compromise unpatched and end-of-life network devices. Monitoring for traffic to this port can help identify potential exploitation attempts or unauthorized Smart Install activity.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_firewall_events | where (dst_port == 4786) and (protocol ==~ \"tcp\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate use of Cisco Smart Install may generate traffic to port 4786 within environments that actively use this feature for switch deployment and management. Network administrators might use Smart Install for legitimate device configuration purposes, especially during network deployment or maintenance windows. To reduce false positives, baseline normal Smart Install usage patterns in your environment and consider implementing time-based filtering to alert only on unexpected usage outside of scheduled maintenance periods. Additionally, consider whitelisting known management stations that legitimately use Smart Install."
+    ],
+    "references": [
+      "https://blog.talosintelligence.com/static-tundra/",
+      "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-20180328-smi2",
+      "https://github.com/AlrikRr/Cisco-Smart-Exploit",
+      "https://www.exploit-db.com/exploits/44451"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ded9f9d7-edb8-48cf-8b72-1b459eee6785",
+      "author": "Bhavin Patel, Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/network/cisco_smart_install_port_discovery_and_status.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

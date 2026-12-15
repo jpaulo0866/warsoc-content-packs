@@ -1,0 +1,46 @@
+{
+  "id": "escu-937c59be-0975-4097-ae45-f07c894f9ff4",
+  "kind": "DetectionRule",
+  "name": "Windows TeamCity Payload Execution from Temp Directory",
+  "spec": {
+    "id": "",
+    "title": "Windows TeamCity Payload Execution from Temp Directory",
+    "description": "Detects the bundled TeamCity java executing a payload out of the temp directory.\nThis activity can be associated with a malicious plugin installed by metasploit for remote code execution.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"-classpath \") and (command_line contains~ \":\\Windows\\TEMP\\~spawn\") and (command_line contains~ \".tmp.dir \") and (command_line contains~ \".Payload\") and (command_line contains~ \"TeamCity\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1505.003",
+      "T1059"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate TeamCity operations or updates may occasionally run java processes from the temp directory. Review and filter based on verified TeamCity activity."
+    ],
+    "references": [
+      "https://thehackernews.com/2024/03/critical-jetbrains-teamcity-on-premises.html",
+      "https://github.com/sfewer-r7/metasploit-framework/blob/CVE-2024-27198/modules/exploits/multi/http/jetbrains_teamcity_rce_cve_2024_27198.rb",
+      "https://www.rapid7.com/blog/post/2024/03/04/etr-cve-2024-27198-and-cve-2024-27199-jetbrains-teamcity-multiple-authentication-bypass-vulnerabilities-fixed/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "937c59be-0975-4097-ae45-f07c894f9ff4",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_teamcity_payload_execution_from_temp_directory.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

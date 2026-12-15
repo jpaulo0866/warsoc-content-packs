@@ -1,0 +1,42 @@
+{
+  "id": "escu-90fd571b-78d4-409e-a2de-0f0a80c75a84",
+  "kind": "DetectionRule",
+  "name": "Windows Network Connection From Program In Suspect Location",
+  "spec": {
+    "id": "",
+    "title": "Windows Network Connection From Program In Suspect Location",
+    "description": "The following analytic detects network connections from processes running out of suspicious Windows directories such as Recycle Bin, Public, PerfLogs, systemprofile, Fonts, IME, and Addins paths.\nThis activity is significant because malware often executes from writable or unusual directories while communicating with external infrastructure.\nIf confirmed malicious, the process may represent command-and-control, staging, or data exfiltration activity from a compromised endpoint.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_firewall_events | where (application contains~ \"\\$Recycle.Bin\\\") or (application contains~ \"\\Config\\SystemProfile\\\") or (application contains~ \"\\PerfLogs\\\") or (application contains~ \"\\Users\\All Users\\\") or (application contains~ \"\\Users\\Default\\\") or (application contains~ \"\\Users\\Public\\\") or (application contains~ \"\\Windows\\addins\\\") or (application contains~ \"\\Windows\\Fonts\\\") or (application contains~ \"\\Windows\\IME\\\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1011"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Some legitimate system or security tools may run from these folders and create network connections. Review and allow trusted processes to reduce false positives."
+    ],
+    "references": [
+      "https://github.com/Neo23x0/sigma/blob/master/rules/windows/sysmon/sysmon_susp_prog_location_network_connection.yml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "90fd571b-78d4-409e-a2de-0f0a80c75a84",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_network_connection_from_program_in_suspect_location.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

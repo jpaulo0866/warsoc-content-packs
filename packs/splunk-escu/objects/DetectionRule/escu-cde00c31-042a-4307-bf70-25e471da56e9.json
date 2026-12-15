@@ -1,0 +1,44 @@
+{
+  "id": "escu-cde00c31-042a-4307-bf70-25e471da56e9",
+  "kind": "DetectionRule",
+  "name": "Windows New Service Security Descriptor Set Via Sc.EXE",
+  "spec": {
+    "id": "",
+    "title": "Windows New Service Security Descriptor Set Via Sc.EXE",
+    "description": "The following analytic detects changes in a service security descriptor.\nIt leverages data from Endpoint Detection and Response (EDR) agents, specifically searching for any process execution involving the \"sc.exe\" binary with the \"sdset\" flag targeting any service.\nThis behavior can be legitimate, such as when a user or administrator is configuring a service's security settings.\nInvestigate appropariate services to determine if the behavior is malicious.\nIf confirmed malicious, this could allow an attacker to escalate their privileges, blind defenses and more.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sc.exe\") and (command_line contains~ \"sdset \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1564"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "- False positives are expected from legitimate system administrator scripts or installation utilities. Filter known parent image and commandline combinations."
+    ],
+    "references": [
+      "https://www.sans.org/blog/red-team-tactics-hiding-windows-services/",
+      "https://news.sophos.com/wp-content/uploads/2020/06/glupteba_final-1.pdf",
+      "https://attack.mitre.org/techniques/T1564/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "cde00c31-042a-4307-bf70-25e471da56e9",
+      "author": "Nasreddine Bencherchali, Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_new_service_security_descriptor_set_via_sc_exe.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

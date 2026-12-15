@@ -1,0 +1,45 @@
+{
+  "id": "escu-7f6b8a95-3fb7-429a-8c53-e5d4f8d92a10",
+  "kind": "DetectionRule",
+  "name": "Windows MSC EvilTwin Directory Path Manipulation",
+  "spec": {
+    "id": "",
+    "title": "Windows MSC EvilTwin Directory Path Manipulation",
+    "description": "The following analytic detects potential MSC EvilTwin loader exploitation, which manipulates directory paths with spaces to bypass security controls. The technique, described as CVE-2025-26633, involves crafting malicious MSC files that leverage MUIPath parameter manipulation. This detection focuses on suspicious MSC file execution patterns with unconventional command-line parameters, particularly those containing unusual spaces in Windows System32 paths or suspicious additional parameters after the MSC file. If confirmed malicious, this behavior could allow an attacker to execute arbitrary code with elevated privileges through DLL side-loading or path traversal techniques.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mmc.exe\") and (command_line matches \"(?i).*mmc\\.exe.*((Windows\\s+\\\\System32)|(Windows\\s+System32)|(\\\\Windows\\s+\\\\System32)|(Program\\s+Files\\s+\\\\)|(Program\\s+Files\\s+\\(\\w+\\)\\s+\\\\)|(Progra~1\\s+\\\\))\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218",
+      "T1036.005",
+      "T1203"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Some legitimate system maintenance tools might use MSC files with unusual parameters. Filter for specific known maintenance activities in your environment."
+    ],
+    "references": [
+      "https://securityintelligence.com/posts/new-threat-actor-water-gamayun-targets-telecom-finance/",
+      "https://www.ncsc.gov.uk/report/weekly-threat-report-12th-april-2024"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7f6b8a95-3fb7-429a-8c53-e5d4f8d92a10",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_msc_eviltwin_directory_path_manipulation.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

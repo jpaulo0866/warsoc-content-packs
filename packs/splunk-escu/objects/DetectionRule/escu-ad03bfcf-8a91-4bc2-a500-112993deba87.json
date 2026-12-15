@@ -1,0 +1,44 @@
+{
+  "id": "escu-ad03bfcf-8a91-4bc2-a500-112993deba87",
+  "kind": "DetectionRule",
+  "name": "System User Discovery With Query",
+  "spec": {
+    "id": "",
+    "title": "System User Discovery With Query",
+    "description": "The following analytic detects the execution of `query.exe` with command-line arguments aimed at discovering logged-in users. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as adversaries may use `query.exe` to gain situational awareness and perform Active Directory discovery on compromised endpoints. If confirmed malicious, this behavior could allow attackers to identify active users, aiding in further lateral movement and privilege escalation within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"query.exe\") and (command_line contains~ \"user\") and ((not (command_line contains~ \"/server\")) or ((command_line contains~ \"/server:localhost\") or (command_line contains~ \"/server:127.0.0.1\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1033"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1033/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1033/T1033.yaml#L5",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1033/T1033.yaml#L30"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ad03bfcf-8a91-4bc2-a500-112993deba87",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/system_user_discovery_with_query.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

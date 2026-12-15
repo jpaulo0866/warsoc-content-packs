@@ -1,0 +1,45 @@
+{
+  "id": "escu-2c9346f3-bbeb-48ce-8411-fc13d09d83a5",
+  "kind": "DetectionRule",
+  "name": "MacOS Gatekeeper Bypass",
+  "spec": {
+    "id": "",
+    "title": "MacOS Gatekeeper Bypass",
+    "description": "Detects known MacOS security bypass techniques that may be used to enable malicious code execution.\nSpecifically monitors for attempts to remove the com.apple.quarantine attribute using xattr, or to disable Gatekeeper protections via spctl --master-disable, both of which can allow untrusted or malicious applications to execute without standard system safeguards.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((command_line contains~ \"xattr\") and (command_line contains~ \"com.apple.quarantine\")) or ((command_line contains~ \"spctl\") and (command_line contains~ \"master-disable\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1553.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or power users may need to disable Gatekeeper to install unsigned tools."
+    ],
+    "references": [
+      "https://osquery.readthedocs.io/en/stable/deployment/process-auditing/",
+      "https://ss64.com/mac/xattr.html",
+      "https://ss64.com/mac/spctl.html",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1553.001/T1553.001.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2c9346f3-bbeb-48ce-8411-fc13d09d83a5",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/macos_gatekeeper_bypass.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

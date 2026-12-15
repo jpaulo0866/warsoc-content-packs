@@ -1,0 +1,44 @@
+{
+  "id": "escu-630ea8b2-2800-4f5d-9cbc-d65c567349b0",
+  "kind": "DetectionRule",
+  "name": "Confluence CVE-2023-22515 Trigger Vulnerability",
+  "spec": {
+    "id": "",
+    "title": "Confluence CVE-2023-22515 Trigger Vulnerability",
+    "description": "The following analytic identifies potential exploitation attempts of the Confluence CVE-2023-22515 vulnerability. It detects successful accesses (HTTP status 200) to specific vulnerable endpoints by analyzing web logs within the Splunk 'Web' Data Model. This activity is significant for a SOC as it indicates possible privilege escalation attempts in Confluence. If confirmed malicious, attackers could gain unauthorized access or create accounts with escalated privileges, leading to potential data breaches or further exploitation within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where ((uri contains~ \"/server-info.action?bootstrapStatusProvider.applicationConfig.setupComplete=false\") or (uri contains~ \"/server-info.action?bootstrapStatusProvider.applicationConfig.setupComplete=0\u0026\")) and (http_method ==~ \"GET\") and (response_code == 200)",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present with legitimate applications. Attempt to filter by dest IP or use Asset groups to restrict to Confluence servers."
+    ],
+    "references": [
+      "https://github.com/Chocapikk/CVE-2023-22515/blob/main/exploit.py",
+      "https://x.com/Shadowserver/status/1712378833536741430?s=20",
+      "https://github.com/j3seer/CVE-2023-22515-POC"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "630ea8b2-2800-4f5d-9cbc-d65c567349b0",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/confluence_cve_2023_22515_trigger_vulnerability.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

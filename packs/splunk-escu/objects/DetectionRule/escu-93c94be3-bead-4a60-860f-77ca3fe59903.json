@@ -1,0 +1,44 @@
+{
+  "id": "escu-93c94be3-bead-4a60-860f-77ca3fe59903",
+  "kind": "DetectionRule",
+  "name": "GetDomainGroup with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "GetDomainGroup with PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with command-line arguments that query for domain groups using `Get-DomainGroup`. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions mapped to the `Processes` node of the `Endpoint` data model. Monitoring this activity is crucial as `Get-DomainGroup` is part of PowerView, a tool often used by adversaries for domain enumeration and situational awareness. If confirmed malicious, this activity could allow attackers to gain insights into domain group structures, aiding in further exploitation and privilege escalation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"powershell.exe\") and (command_line contains~ \"Get-DomainGroup\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1069.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1069/002/",
+      "https://powersploit.readthedocs.io/en/latest/Recon/Get-DomainGroup/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1069.002/T1069.002.yaml#L200"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "93c94be3-bead-4a60-860f-77ca3fe59903",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/getdomaingroup_with_powershell.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

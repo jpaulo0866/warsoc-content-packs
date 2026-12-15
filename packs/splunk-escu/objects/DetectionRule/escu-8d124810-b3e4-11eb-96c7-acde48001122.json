@@ -1,0 +1,46 @@
+{
+  "id": "escu-8d124810-b3e4-11eb-96c7-acde48001122",
+  "kind": "DetectionRule",
+  "name": "SLUI RunAs Elevated",
+  "spec": {
+    "id": "",
+    "title": "SLUI RunAs Elevated",
+    "description": "The following analytic detects the execution of the Microsoft Software Licensing User Interface Tool (`slui.exe`) with elevated privileges using the `-verb runas` function. This activity is identified through logs from Endpoint Detection and Response (EDR) agents, focusing on specific registry keys and command-line parameters. This behavior is significant as it indicates a potential privilege escalation attempt, which could allow an attacker to gain elevated access and execute malicious actions with higher privileges. If confirmed malicious, this could lead to unauthorized system changes, data exfiltration, or further compromise of the affected endpoint.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"slui.exe\") and ((command_line contains~ \"-verb\") and (command_line contains~ \"runas\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1548.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives should be present as this is not commonly used by legitimate applications."
+    ],
+    "references": [
+      "https://www.exploit-db.com/exploits/46998",
+      "https://mattharr0ey.medium.com/privilege-escalation-uac-bypass-in-changepk-c40b92818d1b",
+      "https://gist.github.com/r00t-3xp10it/0c92cd554d3156fd74f6c25660ccc466",
+      "https://www.rapid7.com/db/modules/exploit/windows/local/bypassuac_sluihijack/",
+      "https://www.mandiant.com/resources/shining-a-light-on-darkside-ransomware-operations"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8d124810-b3e4-11eb-96c7-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/slui_runas_elevated.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "escu-a6628e6d-be28-4278-b17d-6b5a32968eea",
+  "kind": "DetectionRule",
+  "name": "LOLBAS Network Connection On Uncommon Port",
+  "spec": {
+    "id": "",
+    "title": "LOLBAS Network Connection On Uncommon Port",
+    "description": "The following analytic identifies Living Off the Land Binaries and Scripts (LOLBAS) that can legitimately initiate public network connections but are communicating over uncommon destination ports.\nIt leverages the Network Traffic data model and applies per-binary common-port exclusions to reduce false positives while preserving suspicious non-standard communication.\nThis behavior may indicate payload download, command-and-control, proxy execution, or attempts to blend malicious traffic into trusted Windows binaries.\nJoin this detection with the Process Execution events to provide context and avoid false positives.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_firewall_events | where ((application endswith~ \"\\bitsadmin.exe\") or (application endswith~ \"\\certutil.exe\") or (application endswith~ \"\\cmstp.exe\") or (application endswith~ \"\\cscript.exe\") or (application endswith~ \"\\ftp.exe\") or (application endswith~ \"\\hh.exe\") or (application endswith~ \"\\ie4uinit.exe\") or (application endswith~ \"\\ieexec.exe\") or (application endswith~ \"\\msbuild.exe\") or (application endswith~ \"\\msdt.exe\") or (application endswith~ \"\\mshta.exe\") or (application endswith~ \"\\msiexec.exe\") or (application endswith~ \"\\presentationhost.exe\") or (application endswith~ \"\\settingsynchost.exe\") or (application endswith~ \"\\syncappvpublishingserver.exe\") or (application endswith~ \"\\workfolders.exe\") or (application endswith~ \"\\wscript.exe\") or (application endswith~ \"\\wuauclt.exe\")) and (not (dst_ip in~ (\"10.0.0.0/8\", \"172.16.0.0/12\", \"192.168.0.0/16\", \"100.64.0.0/10\", \"127.0.0.0/8\", \"169.254.0.0/16\", \"192.0.0.0/24\", \"192.0.0.0/29\", \"192.0.0.8/32\", \"192.0.0.9/32\", \"192.0.0.10/32\", \"192.0.0.170/32\", \"192.0.0.171/32\", \"192.0.2.0/24\", \"192.31.196.0/24\", \"192.52.193.0/24\", \"192.88.99.0/24\", \"224.0.0.0/4\", \"192.175.48.0/24\", \"198.18.0.0/15\", \"198.51.100.0/24\", \"203.0.113.0/24\", \"240.0.0.0/4\"))) and (not ((((application endswith~ \"\\cscript.exe\") or (application endswith~ \"\\wscript.exe\")) and (dst_port in (80, 443, 3128))) or ((application endswith~ \"\\ftp.exe\") and (dst_port in (20, 21, 989, 990))) or (((application endswith~ \"\\bitsadmin.exe\") or (application endswith~ \"\\certutil.exe\") or (application endswith~ \"\\cmstp.exe\") or (application endswith~ \"\\hh.exe\") or (application endswith~ \"\\ieexec.exe\") or (application endswith~ \"\\msbuild.exe\") or (application endswith~ \"\\msdt.exe\") or (application endswith~ \"\\mshta.exe\") or (application endswith~ \"\\msiexec.exe\") or (application endswith~ \"\\presentationhost.exe\") or (application endswith~ \"\\settingsynchost.exe\") or (application endswith~ \"\\syncappvpublishingserver.exe\") or (application endswith~ \"\\workfolders.exe\") or (application endswith~ \"\\wuauclt.exe\")) and (dst_port in (80, 443))) or (((application endswith~ \"\\certutil.exe\") or (application endswith~ \"\\ie4uinit.exe\")) and (dst_port == 389))))",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1105",
+      "T1567",
+      "T1218"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate software installation, support tooling, scripting, synchronization, or update workflows may still use uncommon ports in some environments.\nTune approved destinations, ports, and process paths with the analytic filter macro."
+    ],
+    "references": [
+      "https://lolbas-project.github.io/#",
+      "https://www.sans.org/presentations/lolbin-detection-methods-seven-common-attacks-revealed/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a6628e6d-be28-4278-b17d-6b5a32968eea",
+      "author": "Steven Dick, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/lolbas_network_connection_on_uncommon_port.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

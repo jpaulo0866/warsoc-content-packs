@@ -1,0 +1,43 @@
+{
+  "id": "escu-ce245717-779b-483b-bc52-fc7a94729973",
+  "kind": "DetectionRule",
+  "name": "Windows Chromium Process with Disabled Extensions",
+  "spec": {
+    "id": "",
+    "title": "Windows Chromium Process with Disabled Extensions",
+    "description": "The following analytic detects instances of Chromium-based browser processes on Windows launched with extensions explicitly disabled via command-line arguments. Disabling extensions can be used by automation frameworks, testing tools, or headless browser activity, but may also indicate defense evasion or abuse of browser functionality by malicious scripts or malware. This behavior reduces browser visibility and bypasses user-installed security extensions, making it relevant for detecting non-interactive execution, suspicious automation, or living-off-the-land techniques. Analysts should validate execution context, parent process, and command-line parameters to determine legitimacy.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"Chrome.exe\", \"Brave.exe\", \"Opera.exe\", \"Vivaldi.exe\", \"msedge.exe\")) and (command_line contains~ \"--disable-extensions\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1497"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators may enable or disable this feature for framework testing that may cause some false positive."
+    ],
+    "references": [
+      "https://www.trendmicro.com/en_us/research/26/a/analysis-of-the-evelyn-stealer-campaign.html",
+      "https://peter.sh/experiments/chromium-command-line-switches/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ce245717-779b-483b-bc52-fc7a94729973",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_chromium_process_with_disabled_extensions.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

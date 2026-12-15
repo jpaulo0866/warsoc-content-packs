@@ -1,0 +1,44 @@
+{
+  "id": "escu-56a3ac65-e747-41f7-b014-dff7423c1dda",
+  "kind": "DetectionRule",
+  "name": "ConnectWise ScreenConnect Path Traversal",
+  "spec": {
+    "id": "",
+    "title": "ConnectWise ScreenConnect Path Traversal",
+    "description": "The following analytic detects attempts to exploit the ConnectWise ScreenConnect CVE-2024-1708 vulnerability, which allows path traversal attacks by manipulating file_path and file_name parameters in the URL. It leverages the Endpoint datamodel Filesystem node to identify suspicious file system events, specifically targeting paths and filenames associated with ScreenConnect. This activity is significant as it can lead to unauthorized access to sensitive files and directories, potentially resulting in data exfiltration or arbitrary code execution. If confirmed malicious, attackers could gain unauthorized access and control over the host system, posing a severe security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_path contains~ \"\\ScreenConnect\\App_Extensions\\\") and ((file_name endswith~ \".aspx\") or (file_name endswith~ \".ashx\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives are not expected, as the detection is based on the presence of file system events that indicate path traversal attempts. The analytic may be modified to look for any file writes to this path as it is not common for files to write here."
+    ],
+    "references": [
+      "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass",
+      "https://www.huntress.com/blog/detection-guidance-for-connectwise-cwe-288-2",
+      "https://www.connectwise.com/company/trust/security-bulletins/connectwise-screenconnect-23.9.8"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "56a3ac65-e747-41f7-b014-dff7423c1dda",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/connectwise_screenconnect_path_traversal.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

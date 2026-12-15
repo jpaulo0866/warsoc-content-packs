@@ -1,0 +1,47 @@
+{
+  "id": "escu-28b80028-851d-4b8d-88a5-375ba115418a",
+  "kind": "DetectionRule",
+  "name": "Windows Remote Management Execute Shell",
+  "spec": {
+    "id": "",
+    "title": "Windows Remote Management Execute Shell",
+    "description": "This analytic detects selected processes spawned directly by Windows Remote Management Host processes winrshost.exe and wsmprovhost.exe.\nThe selected children include shells, scripting hosts, and administrative, discovery, and file-transfer utilities. This target-side process relationship can indicate remote execution, but it can also result from authorized WinRM administration.\nInvestigate the account, target host, available command line, and surrounding remote-logon activity to determine context.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"winrshost.exe\", \"wsmprovhost.exe\")) and (process_name in~ (\"bash.exe\", \"cmd.exe\", \"powershell.exe\", \"powershell_ise.exe\", \"pwsh.exe\", \"sh.exe\", \"WindowsTerminal.exe\", \"wt.exe\")) and (not ((process_name ==~ \"powershell.exe\") and (command_line endswith~ \"-Version 5.1 -s -NoLogo -NoProfile\"))) and (not ((process_name ==~ \"cmd.exe\") and (((command_line contains~ \"powershell -NoLogo -NonInteractive -NoProfile\") and ((command_line contains~ \"Get-CimInstance MSFT_NetAdapter -Namespace \") or (command_line contains~ \"Get-Command exsetup \") or (command_line contains~ \"Get-Disk | ForEach-Object\") or (command_line contains~ \"HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\") or (command_line contains~ \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\\") or (command_line contains~ \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\\") or (command_line contains~ \"New-Object Management.Automation.Host.Size\"))) or (command_line contains~ \" /c net start Veeam\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1021.006",
+      "T1059"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Authorized administrators and management software may launch these processes through WinRM. Shell and discovery activity may be routine; evaluate expected accounts, hosts, and workflows before tuning."
+    ],
+    "references": [
+      "https://strontic.github.io/xcyclopedia/library/winrshost.exe-6790044CEB4BA5BE6AA8161460D990FD.html",
+      "https://strontic.github.io/xcyclopedia/library/wsmprovhost.exe-620CBF4C26A1E8871F1767C5F00F96E1.html",
+      "https://github.com/SigmaHQ/sigma/blob/9b7fb0c0f3af2e53ed483e29e0d0f88ccf1c08ca/rules/windows/process_access/win_susp_shell_spawn_from_winrm.yml",
+      "https://www.zerodayinitiative.com/blog/2021/5/17/cve-2021-31166-a-wormable-code-execution-bug-in-httpsys",
+      "https://github.com/0vercl0k/CVE-2021-31166/blob/main/cve-2021-31166.py"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "28b80028-851d-4b8d-88a5-375ba115418a",
+      "author": "Drew Church, Michael Haag, Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_remote_management_execute_shell.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

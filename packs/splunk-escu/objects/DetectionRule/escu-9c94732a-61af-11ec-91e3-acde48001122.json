@@ -1,0 +1,43 @@
+{
+  "id": "escu-9c94732a-61af-11ec-91e3-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Possible Append Command To Profile Config File",
+  "spec": {
+    "id": "",
+    "title": "Linux Possible Append Command To Profile Config File",
+    "description": "The following analytic detects suspicious command-lines that modify user profile files to automatically execute scripts or executables upon system reboot.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving profile files like ~/.bashrc and /etc/profile.\nThis activity is significant as it indicates potential persistence mechanisms used by adversaries to maintain access to compromised hosts.\nIf confirmed malicious, this could allow attackers to execute arbitrary code upon reboot, leading to persistent control over the system and potential further exploitation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"echo\") and (((command_line contains~ \"/home/\") or (command_line contains~ \"~/\") or (command_line contains~ \"/etc/\")) and ((command_line contains~ \"/.bash_login\") or (command_line contains~ \"/.bash_logout\") or (command_line contains~ \"/.bash_profile\") or (command_line contains~ \"/.bashrc\") or (command_line contains~ \"/.profile\") or (command_line contains~ \"/profile\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1546.004"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can use this commandline for automation purposes. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://unix.stackexchange.com/questions/129143/what-is-the-purpose-of-bashrc-and-how-does-it-work",
+      "https://attack.mitre.org/techniques/T1546/004/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9c94732a-61af-11ec-91e3-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_possible_append_command_to_profile_config_file.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

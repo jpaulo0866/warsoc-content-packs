@@ -1,0 +1,45 @@
+{
+  "id": "escu-115bebac-0976-4f7d-a3ec-d1fb45a39a11",
+  "kind": "DetectionRule",
+  "name": "Confluence Data Center and Server Privilege Escalation",
+  "spec": {
+    "id": "",
+    "title": "Confluence Data Center and Server Privilege Escalation",
+    "description": "The following analytic identifies potential exploitation attempts on a known vulnerability in Atlassian Confluence, specifically targeting the /setup/*.action* URL pattern. It leverages web logs within the Splunk 'Web' Data Model, filtering for successful accesses (HTTP status 200) to these endpoints. This activity is significant as it suggests attackers might be exploiting a privilege escalation flaw in Confluence. If confirmed malicious, it could result in unauthorized access or account creation with escalated privileges, leading to potential data breaches or further exploitation within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where ((uri contains~ \"/setup/setupadministrator.action\") or (uri contains~ \"/setup/finishsetup.action\") or (uri contains~ \"/json/setup-restore-local.action\") or (uri contains~ \"/json/setup-restore-progress.action\") or (uri contains~ \"/json/setup-restore.action\") or (uri contains~ \"/bootstrap/selectsetupstep.action\")) and (response_code == 200)",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present with legitimate applications. Attempt to filter by dest IP or use Asset groups to restrict to confluence servers."
+    ],
+    "references": [
+      "https://confluence.atlassian.com/security/cve-2023-22515-privilege-escalation-vulnerability-in-confluence-data-center-and-server-1295682276.html",
+      "https://confluence.atlassian.com/security/cve-2023-22518-improper-authorization-vulnerability-in-confluence-data-center-and-server-1311473907.html",
+      "https://www.rapid7.com/blog/post/2023/10/04/etr-cve-2023-22515-zero-day-privilege-escalation-in-confluence-server-and-data-center/",
+      "https://attackerkb.com/topics/Q5f0ItSzw5/cve-2023-22515/rapid7-analysis"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "115bebac-0976-4f7d-a3ec-d1fb45a39a11",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/confluence_data_center_and_server_privilege_escalation.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

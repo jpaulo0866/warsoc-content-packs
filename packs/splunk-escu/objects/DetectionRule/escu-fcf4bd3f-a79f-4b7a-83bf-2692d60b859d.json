@@ -1,0 +1,43 @@
+{
+  "id": "escu-fcf4bd3f-a79f-4b7a-83bf-2692d60b859d",
+  "kind": "DetectionRule",
+  "name": "Microsoft SharePoint Server Elevation of Privilege",
+  "spec": {
+    "id": "",
+    "title": "Microsoft SharePoint Server Elevation of Privilege",
+    "description": "The following analytic detects potential exploitation attempts against Microsoft SharePoint Server vulnerability CVE-2023-29357.\nIt leverages the Web datamodel to monitor for specific API calls and HTTP methods indicative of privilege escalation attempts.\nThis activity is significant as it may indicate an attacker is trying to gain unauthorized privileged access to the SharePoint environment.\nIf confirmed malicious, the impact could include unauthorized access to sensitive data, potential data theft, and further compromise of the SharePoint server, leading to a broader security breach.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where ((uri contains~ \"/_api/web/siteusers\") or (uri contains~ \"/_api/web/currentuser\")) and (response_code == 200) and (http_method ==~ \"GET\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives may occur if there are legitimate activities that mimic the exploitation pattern. It's recommended to review the context of the alerts and adjust the analytic parameters to better fit the specific environment."
+    ],
+    "references": [
+      "https://socradar.io/microsoft-sharepoint-server-elevation-of-privilege-vulnerability-exploit-cve-2023-29357/",
+      "https://github.com/LuemmelSec/CVE-2023-29357/blob/main/CVE-2023-29357/Program.cs"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "fcf4bd3f-a79f-4b7a-83bf-2692d60b859d",
+      "author": "Michael Haag, Gowthamaraj Rajendran, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/microsoft_sharepoint_server_elevation_of_privilege.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

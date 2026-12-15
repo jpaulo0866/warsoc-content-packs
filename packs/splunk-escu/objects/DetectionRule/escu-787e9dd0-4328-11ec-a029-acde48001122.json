@@ -1,0 +1,46 @@
+{
+  "id": "escu-787e9dd0-4328-11ec-a029-acde48001122",
+  "kind": "DetectionRule",
+  "name": "WMIC XSL Execution via URL",
+  "spec": {
+    "id": "",
+    "title": "WMIC XSL Execution via URL",
+    "description": "The following analytic detects `wmic.exe` loading a remote XSL script\nvia a URL. This detection leverages Endpoint Detection and Response (EDR) data,\nfocusing on command-line executions that include HTTP/HTTPS URLs and the /FORMAT\nswitch. This activity is significant as it indicates a potential application control\nbypass, allowing adversaries to execute JScript or VBScript within an XSL file.\nIf confirmed malicious, this technique can enable attackers to execute arbitrary\ncode, escalate privileges, or maintain persistence using a trusted Windows tool,\nposing a severe threat to the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"http://\") or (command_line contains~ \"https://\")) and (command_line contains~ \"/format:\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1220"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives are limited as legitimate applications typically do not download files or xsl using WMIC. Filter as needed."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1220/T1220.md",
+      "https://web.archive.org/web/20190814201250/https://subt0x11.blogspot.com/2018/04/wmicexe-whitelisting-bypass-hacking.html",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1220/T1220.md#atomic-test-4---wmic-bypass-using-remote-xsl-file",
+      "https://securitydatasets.com/notebooks/atomic/windows/defense_evasion/SDWIN-201017061100.html",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1220/T1220.yaml#L126"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "787e9dd0-4328-11ec-a029-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/wmic_xsl_execution_via_url.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

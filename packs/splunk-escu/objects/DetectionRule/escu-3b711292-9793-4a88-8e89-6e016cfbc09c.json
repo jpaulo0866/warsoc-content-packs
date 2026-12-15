@@ -1,0 +1,42 @@
+{
+  "id": "escu-3b711292-9793-4a88-8e89-6e016cfbc09c",
+  "kind": "DetectionRule",
+  "name": "Windows WinRAR Launched Outside Default Installation Directory",
+  "spec": {
+    "id": "",
+    "title": "Windows WinRAR Launched Outside Default Installation Directory",
+    "description": "This Analytics detects the execution of WinRAR or RAR outside the default installation directory.\nThis behavior can be significant as it could indicate attempts to archive collected sensitive data from the endpoint for exfiltration.\nWe recommend reviewing the process path and the parent process path to determine if the execution is legitimate and if possible validate the data being archived.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"Winrar.exe\", \"rar.exe\")) and (not ((executable_path contains~ \":\\Program Files (x86)\\WinRAR\\\") or (executable_path contains~ \":\\Program Files\\WinRAR\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1047"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives are expected from machines where the default installation path was changed. Apply additional filters accordingly."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/py.blankgrabber"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "3b711292-9793-4a88-8e89-6e016cfbc09c",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_winrar_launched_outside_default_installation_directory.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

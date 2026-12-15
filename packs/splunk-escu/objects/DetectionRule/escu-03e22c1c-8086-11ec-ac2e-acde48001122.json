@@ -1,0 +1,45 @@
+{
+  "id": "escu-03e22c1c-8086-11ec-ac2e-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux pkexec Privilege Escalation",
+  "spec": {
+    "id": "",
+    "title": "Linux pkexec Privilege Escalation",
+    "description": "The following analytic detects the execution of `pkexec` without any command-line arguments. This behavior leverages data from Endpoint Detection and Response (EDR) agents, focusing on process telemetry. The significance lies in the fact that this pattern is associated with the exploitation of CVE-2021-4034 (PwnKit), a critical vulnerability in Polkit's pkexec component. If confirmed malicious, this activity could allow an attacker to gain full root privileges on the affected Linux system, leading to complete system compromise and potential unauthorized access to sensitive information.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"pkexec\") and (command_line matches \"(^.{1}$)\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present, filter as needed."
+    ],
+    "references": [
+      "https://www.reddit.com/r/crowdstrike/comments/sdfeig/20220126_cool_query_friday_hunting_pwnkit_local/",
+      "https://linux.die.net/man/1/pkexec",
+      "https://www.bleepingcomputer.com/news/security/linux-system-service-bug-gives-root-on-all-major-distros-exploit-released/",
+      "https://access.redhat.com/security/security-updates/#/?q=polkit\u0026p=1\u0026sort=portal_publication_date%20desc\u0026rows=10\u0026portal_advisory_type=Security%20Advisory\u0026documentKind=PortalProduct"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "03e22c1c-8086-11ec-ac2e-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_pkexec_privilege_escalation.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

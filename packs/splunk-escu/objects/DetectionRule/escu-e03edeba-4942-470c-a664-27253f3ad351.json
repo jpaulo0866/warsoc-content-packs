@@ -1,0 +1,45 @@
+{
+  "id": "escu-e03edeba-4942-470c-a664-27253f3ad351",
+  "kind": "DetectionRule",
+  "name": "Ivanti EPMM Remote Unauthenticated API Access CVE-2023-35082",
+  "spec": {
+    "id": "",
+    "title": "Ivanti EPMM Remote Unauthenticated API Access CVE-2023-35082",
+    "description": "The following analytic detects potential unauthorized access attempts exploiting CVE-2023-35082 within Ivanti's software products.\nIt identifies access to the specific URI path /mifs/asfV3/api/v2/ with an HTTP 200 response code in web access logs, indicating successful unauthorized access.\nThis activity is significant for a SOC as it highlights potential security breaches that could lead to unauthorized data access or system modifications.\nIf confirmed malicious, an attacker could gain unbridled access to sensitive organizational data or modify systems maliciously, posing severe security risks.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri contains~ \"/mifs/asfV3/api/v2/\") and (response_code == 200)",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Similar to CVE-2023-35078, the path for exploitation indicates that status=200 is required for successful exploitation of the vulnerability.\nFalse positives may be present if status=200 is removed from the search.\nIf it is removed,then the search also alert on status=301 and status=404 which indicates unsuccessful exploitation attempts.\nAnalysts may find it useful to hunt for these status codes as well, but it is likely to produce a significant number of alerts as this is a widespread vulnerability."
+    ],
+    "references": [
+      "https://forums.ivanti.com/s/article/CVE-2023-35082-Remote-Unauthenticated-API-Access-Vulnerability-in-MobileIron-Core-11-2-and-older?language=en_US",
+      "https://github.com/vchan-in/CVE-2023-35078-Exploit-POC/blob/main/cve_2023_35078_poc.py",
+      "https://www.rapid7.com/blog/post/2023/08/02/cve-2023-35082-mobileiron-core-unauthenticated-api-access-vulnerability/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e03edeba-4942-470c-a664-27253f3ad351",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/ivanti_epmm_remote_unauthenticated_api_access_cve_2023_35082.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

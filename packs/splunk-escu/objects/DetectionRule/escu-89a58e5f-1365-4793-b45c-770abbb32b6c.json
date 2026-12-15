@@ -1,0 +1,45 @@
+{
+  "id": "escu-89a58e5f-1365-4793-b45c-770abbb32b6c",
+  "kind": "DetectionRule",
+  "name": "JetBrains TeamCity RCE Attempt",
+  "spec": {
+    "id": "",
+    "title": "JetBrains TeamCity RCE Attempt",
+    "description": "The following analytic detects attempts to exploit the CVE-2023-42793 vulnerability in JetBrains TeamCity On-Premises.\nIt identifies suspicious POST requests to /app/rest/users/id:1/tokens/RPC2, leveraging the Web datamodel to monitor specific URL patterns and HTTP methods.\nThis activity is significant as it may indicate an unauthenticated attacker attempting to gain administrative access via Remote Code Execution (RCE).\nIf confirmed malicious, this could allow the attacker to execute arbitrary code, potentially compromising the entire TeamCity environment and leading to further unauthorized access and data breaches.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri contains~ \"/app/rest/users/id:1/tokens/RPC2\") and (response_code == 200) and (http_method ==~ \"POST\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Requests to this specific endpoint via this method should not be common. Investigate further to determine if the request is legitimate, and apply appropriate filters to reduce false positives."
+    ],
+    "references": [
+      "https://blog.jetbrains.com/teamcity/2023/09/critical-security-issue-affecting-teamcity-on-premises-update-to-2023-05-4-now/",
+      "https://www.sonarsource.com/blog/teamcity-vulnerability/",
+      "https://github.com/rapid7/metasploit-framework/pull/18408",
+      "https://attackerkb.com/topics/1XEEEkGHzt/cve-2023-42793/rapid7-analysis"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "89a58e5f-1365-4793-b45c-770abbb32b6c",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/jetbrains_teamcity_rce_attempt.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

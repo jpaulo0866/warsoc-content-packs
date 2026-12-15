@@ -1,0 +1,51 @@
+{
+  "id": "escu-42b4b438-beed-11eb-ba1d-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Detect SharpHound File Modifications",
+  "spec": {
+    "id": "",
+    "title": "Detect SharpHound File Modifications",
+    "description": "The following analytic detects the creation of files typically associated with SharpHound, a reconnaissance tool used for gathering domain and trust data. It leverages file modification events from the Endpoint.Filesystem data model, focusing on default file naming patterns like `*_BloodHound.zip` and various JSON files. This activity is significant as it indicates potential domain enumeration, which is a precursor to more targeted attacks. If confirmed malicious, an attacker could gain detailed insights into the domain structure, facilitating lateral movement and privilege escalation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_name endswith~ \"bloodhound.zip\") or (file_name endswith~ \"_computers.json\") or (file_name endswith~ \"_gpos.json\") or (file_name endswith~ \"_domains.json\") or (file_name endswith~ \"_users.json\") or (file_name endswith~ \"_groups.json\") or (file_name endswith~ \"_ous.json\") or (file_name endswith~ \"_containers.json\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1069.001",
+      "T1069.002",
+      "T1087.001",
+      "T1087.002",
+      "T1482"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited as the analytic is specific to a filename with extension .zip. Filter as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/software/S0521/",
+      "https://thedfirreport.com/?s=bloodhound",
+      "https://github.com/BloodHoundAD/BloodHound/tree/master/Collectors",
+      "https://github.com/BloodHoundAD/SharpHound3",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1059.001/T1059.001.md#atomic-test-2---run-bloodhound-from-local-disk",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1059.001/T1059.001.yaml#L36"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "42b4b438-beed-11eb-ba1d-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/detect_sharphound_file_modifications.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

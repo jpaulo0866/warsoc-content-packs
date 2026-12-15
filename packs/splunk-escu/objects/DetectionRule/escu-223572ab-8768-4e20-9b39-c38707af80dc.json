@@ -1,0 +1,43 @@
+{
+  "id": "escu-223572ab-8768-4e20-9b39-c38707af80dc",
+  "kind": "DetectionRule",
+  "name": "Windows Account Access Removal via Logoff Exec",
+  "spec": {
+    "id": "",
+    "title": "Windows Account Access Removal via Logoff Exec",
+    "description": "The following analytic detects the process of logging off a user through the use of the quser and logoff commands. By monitoring for these commands, the analytic identifies actions where a user session is forcibly terminated, which could be part of an administrative task or a potentially unauthorized access attempt. This detection helps identify potential misuse or malicious activity where a user’s access is revoked without proper authorization, providing insight into potential security incidents involving account management or session manipulation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"logoff.exe\") and (parent_process_name in~ (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.001",
+      "T1531"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command."
+    ],
+    "references": [
+      "https://devblogs.microsoft.com/scripting/automating-quser-through-powershell/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "223572ab-8768-4e20-9b39-c38707af80dc",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_account_access_removal_via_logoff_exec.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "escu-4d33a488-5b5f-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "Suspicious mshta spawn",
+  "spec": {
+    "id": "",
+    "title": "Suspicious mshta spawn",
+    "description": "The following analytic detects the spawning of mshta.exe by wmiprvse.exe or svchost.exe. This behavior is identified using Endpoint Detection and Response (EDR) data, focusing on process creation events where the parent process is either wmiprvse.exe or svchost.exe. This activity is significant as it may indicate the use of a DCOM object to execute malicious scripts via mshta.exe, a common tactic in sophisticated attacks. If confirmed malicious, this could allow an attacker to execute arbitrary code, potentially leading to system compromise and further malicious activities.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((parent_process_name ==~ \"svchost.exe\") or (parent_process_name ==~ \"wmiprvse.exe\")) and (process_name ==~ \"mshta.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may exhibit this behavior, triggering a false positive."
+    ],
+    "references": [
+      "https://codewhitesec.blogspot.com/2018/07/lethalhta.html",
+      "https://github.com/redcanaryco/AtomicTestHarnesses",
+      "https://redcanary.com/blog/introducing-atomictestharnesses/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4d33a488-5b5f-11eb-ae93-0242ac130002",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_mshta_spawn.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

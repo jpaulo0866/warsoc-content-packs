@@ -1,0 +1,44 @@
+{
+  "id": "escu-6ee1d152-56c7-40e8-8db0-edb0074a6bb2",
+  "kind": "DetectionRule",
+  "name": "Windows EFI Volume Mount Attempt Via Mountvol",
+  "spec": {
+    "id": "",
+    "title": "Windows EFI Volume Mount Attempt Via Mountvol",
+    "description": "Detects attempts to mount the EFI volume.\nThe EFI system partition (ESP) is a special partition on a data storage device (usually a hard disk drive or solid-state drive) that computers adhering to the UEFI (Unified Extensible Firmware Interface) specification use to store data necessary for the system to boot, such as bootloaders, device drivers, and system utilities.\nThis is used with attacks such as PKFail to modify the system on boot.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mountvol.exe\") and ((command_line contains~ \"-S\") or (command_line contains~ \" /S\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1204.002",
+      "T1542",
+      "T1688"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Mounting the EFI volume can be part of normal system updates or legitimate maintenance tasks. Monitor for unusual timing or context to reduce false alerts."
+    ],
+    "references": [
+      "https://www.binarly.io/blog/pkfail-untrusted-platform-keys-undermine-secure-boot-on-uefi-ecosystem"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "6ee1d152-56c7-40e8-8db0-edb0074a6bb2",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_efi_volume_mount_attempt_via_mountvol.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

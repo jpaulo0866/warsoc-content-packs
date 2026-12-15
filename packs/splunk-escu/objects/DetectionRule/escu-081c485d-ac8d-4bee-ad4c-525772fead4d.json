@@ -1,0 +1,48 @@
+{
+  "id": "escu-081c485d-ac8d-4bee-ad4c-525772fead4d",
+  "kind": "DetectionRule",
+  "name": "Windows Office Product Spawned Control",
+  "spec": {
+    "id": "",
+    "title": "Windows Office Product Spawned Control",
+    "description": "The following analytic identifies instances where `control.exe` is spawned by a Microsoft Office product. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and parent process relationships. This activity is significant because it can indicate exploitation attempts related to CVE-2021-40444, where `control.exe` is used to execute malicious .cpl or .inf files. If confirmed malicious, this behavior could allow an attacker to execute arbitrary code, potentially leading to system compromise, data exfiltration, or further lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"EQNEDT32.exe\", \"excel.exe\", \"Graph.exe\", \"msaccess.exe\", \"mspub.exe\", \"onenote.exe\", \"onenoteim.exe\", \"onenotem.exe\", \"outlook.exe\", \"powerpnt.exe\", \"visio.exe\", \"winproj.exe\", \"winword.exe\")) and (process_name ==~ \"control.exe\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1566.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives should be present."
+    ],
+    "references": [
+      "https://strontic.github.io/xcyclopedia/library/control.exe-1F13E714A0FEA8887707DFF49287996F.html",
+      "https://app.any.run/tasks/36c14029-9df8-439c-bba0-45f2643b0c70/",
+      "https://attack.mitre.org/techniques/T1218/011/",
+      "https://www.echotrail.io/insights/search/control.exe/",
+      "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-40444",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.002/T1218.002.yaml",
+      "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/trojanized-onenote-document-leads-to-formbook-malware/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "081c485d-ac8d-4bee-ad4c-525772fead4d",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_office_product_spawned_control.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

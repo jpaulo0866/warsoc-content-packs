@@ -1,0 +1,43 @@
+{
+  "id": "escu-16107e0e-71fc-11ec-b862-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Possible Access To Credential Files",
+  "spec": {
+    "id": "",
+    "title": "Linux Possible Access To Credential Files",
+    "description": "The following analytic detects attempts to access or dump the contents of /etc/passwd and /etc/shadow files on Linux systems. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on processes like 'cat', 'nano', 'vim', and 'vi' accessing these files. This activity is significant as it may indicate credential dumping, a technique used by adversaries to gain persistence or escalate privileges. If confirmed malicious, attackers could obtain hashed passwords for offline cracking, leading to unauthorized access and potential system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"cat\") or ((process_name startswith~ \"nano\") or (process_name startswith~ \"vim\") or (process_name startswith~ \"vi\"))) and ((command_line contains~ \"/etc/shadow\") or (command_line contains~ \"/etc/passwd\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1003.008"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://askubuntu.com/questions/445361/what-is-difference-between-etc-shadow-and-etc-passwd",
+      "https://attack.mitre.org/techniques/T1003/008/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "16107e0e-71fc-11ec-b862-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_possible_access_to_credential_files.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

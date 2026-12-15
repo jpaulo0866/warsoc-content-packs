@@ -1,0 +1,44 @@
+{
+  "id": "escu-41a0e58e-884c-11ec-9976-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Windows Schtasks Create Run As System",
+  "spec": {
+    "id": "",
+    "title": "Windows Schtasks Create Run As System",
+    "description": "The following analytic detects the creation of a new scheduled task using Schtasks.exe to run as the SYSTEM user. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process details. This activity is significant as it often indicates an attempt to gain elevated privileges or maintain persistence within the environment. If confirmed malicious, an attacker could execute code with SYSTEM-level privileges, potentially leading to data theft, ransomware deployment, or further system compromise. Immediate investigation and mitigation are crucial to prevent further damage.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"schtasks.exe\") and (command_line contains~ \"/create \") and (command_line contains~ \"/ru \") and (command_line contains~ \"system\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives will be limited to legitimate applications creating a task to run as SYSTEM. Filter as needed based on parent process, or modify the query to have world writeable paths to restrict it."
+    ],
+    "references": [
+      "https://pentestlab.blog/2019/11/04/persistence-scheduled-tasks/",
+      "https://www.ired.team/offensive-security/persistence/t1053-schtask",
+      "https://thedfirreport.com/2022/02/07/qbot-likes-to-move-it-move-it/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "41a0e58e-884c-11ec-9976-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_schtasks_create_run_as_system.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

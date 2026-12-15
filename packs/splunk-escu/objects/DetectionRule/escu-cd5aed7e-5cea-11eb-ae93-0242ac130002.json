@@ -1,0 +1,47 @@
+{
+  "id": "escu-cd5aed7e-5cea-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "WBAdmin Delete System Backups",
+  "spec": {
+    "id": "",
+    "title": "WBAdmin Delete System Backups",
+    "description": "The following analytic detects the execution of wbadmin.exe with flags that delete backup files, specifically targeting catalog or system state backups. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. This activity is significant because it is commonly used by ransomware to prevent recovery by deleting system backups. If confirmed malicious, this action could severely hinder recovery efforts, leading to prolonged downtime and potential data loss.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wbadmin.exe\") and (command_line contains~ \"delete\") and ((command_line contains~ \"catalog\") or (command_line contains~ \"backup\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may modify the boot configuration."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.md",
+      "https://thedfirreport.com/2020/10/08/ryuks-return/",
+      "https://attack.mitre.org/techniques/T1490/",
+      "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin",
+      "https://www.welivesecurity.com/2019/04/30/buhtrap-backdoor-ransomware-advertising-platform/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1490/T1490.yaml#L108"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "cd5aed7e-5cea-11eb-ae93-0242ac130002",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/wbadmin_delete_system_backups.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

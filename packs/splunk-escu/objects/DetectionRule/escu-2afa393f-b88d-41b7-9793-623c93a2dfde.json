@@ -1,0 +1,44 @@
+{
+  "id": "escu-2afa393f-b88d-41b7-9793-623c93a2dfde",
+  "kind": "DetectionRule",
+  "name": "Windows Cmdline Tool Execution From Non-Shell Process",
+  "spec": {
+    "id": "",
+    "title": "Windows Cmdline Tool Execution From Non-Shell Process",
+    "description": "The following analytic identifies instances where `ipconfig.exe`, `systeminfo.exe`, `net1.exe`, or similar tools are executed by a non-standard shell parent process, excluding CMD, PowerShell, Explorer, or `net.exe`.\nThis detection leverages Endpoint Detection and Response (EDR) telemetry to monitor process creation events. Such behavior is significant as it may indicate adversaries using injected processes to perform system discovery, a tactic observed in FIN7's JSSLoader.\nIf confirmed malicious, this activity could allow attackers to gather critical host information, aiding in further exploitation or lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (not (parent_process_name in~ (\"-\", \"cmd.exe\", \"explorer.exe\", \"net.exe\", \"powershell_ise.exe\", \"powershell.exe\", \"pwsh.exe\", \"unknown\"))) and (process_name in~ (\"arp.exe\", \"hostname.exe\", \"ipconfig.exe\", \"net.exe\", \"net1.exe\", \"netstat.exe\", \"nslookup.exe\", \"route.exe\", \"systeminfo.exe\", \"whoami.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.007"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "A network operator or systems administrator may utilize an automated host discovery application that may generate false positives. Filter as needed."
+    ],
+    "references": [
+      "https://www.mandiant.com/resources/fin7-pursuing-an-enigmatic-and-evasive-global-criminal-operation",
+      "https://attack.mitre.org/groups/G0046/",
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2afa393f-b88d-41b7-9793-623c93a2dfde",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_cmdline_tool_execution_from_non_shell_process.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

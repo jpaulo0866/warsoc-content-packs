@@ -1,0 +1,44 @@
+{
+  "id": "escu-743a322c-9a68-4a0f-9c17-85d9cce2a27c",
+  "kind": "DetectionRule",
+  "name": "Create or delete windows shares using net exe",
+  "spec": {
+    "id": "",
+    "title": "Create or delete windows shares using net exe",
+    "description": "The following analytic detects the creation or deletion of Windows shares using the net.exe command. It leverages Endpoint Detection and Response (EDR) data to identify processes involving net.exe with actions related to share management. This activity is significant because it may indicate an attacker attempting to manipulate network shares for malicious purposes, such as data exfiltration, malware distribution, or establishing persistence. If confirmed malicious, this activity could lead to unauthorized access to sensitive information, service disruption, or malware introduction. Immediate investigation is required to determine the intent and mitigate potential threats.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and ((command_line like~ \"*share* /delete*\") or (command_line like~ \"*share* /REMARK:*\") or (command_line like~ \"*share* /CACHE:*\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators often leverage net.exe to create or delete network shares. You should verify that the activity was intentional and is legitimate."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1070/005/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1070.005/T1070.005.yaml#L5",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1070.005/T1070.005.yaml#L21"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "743a322c-9a68-4a0f-9c17-85d9cce2a27c",
+      "author": "Bhavin Patel, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/create_or_delete_windows_shares_using_net_exe.yml",
+      "upstreamVersion": "19"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "escu-ecddae4e-3d4b-41e2-b3df-e46a88b38521",
+  "kind": "DetectionRule",
+  "name": "Windows Suspicious Process File Path",
+  "spec": {
+    "id": "",
+    "title": "Windows Suspicious Process File Path",
+    "description": "The following analytic identifies processes running from file paths not typically associated with legitimate software. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific process paths within the Endpoint data model. This activity is significant because adversaries often use unconventional file paths to execute malicious code without requiring administrative privileges. If confirmed malicious, this behavior could indicate an attempt to bypass security controls, leading to unauthorized software execution, potential system compromise, and further malicious activities within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((executable_path contains~ \"\\windows\\fonts\\\") or (executable_path contains~ \"\\users\\public\\\") or (executable_path contains~ \"\\windows\\debug\\\") or (executable_path contains~ \"\\Users\\Administrator\\Music\\\") or (executable_path contains~ \"Recycle.bin\") or (executable_path contains~ \"\\Windows\\Media\\\") or (executable_path contains~ \"\\PerfLogs\\\") or (executable_path contains~ \":\\Windows\\Prefetch\\\") or (executable_path contains~ \":\\Windows\\Cursors\\\") or (executable_path contains~ \":\\Windows\\INF\\\")) or (executable_path startswith~ \"\\Windows\\repair\\\")) and (not (executable_path contains~ \"\\temp\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1543",
+      "T1036.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may allow execution of specific binaries in non-standard paths. Filter as needed."
+    ],
+    "references": [
+      "https://www.trendmicro.com/vinfo/hk/threat-encyclopedia/malware/trojan.ps1.powtran.a/",
+      "https://www.microsoft.com/security/blog/2022/01/15/destructive-malware-targeting-ukrainian-organizations/",
+      "https://twitter.com/pr0xylife/status/1590394227758104576",
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.asyncrat",
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ecddae4e-3d4b-41e2-b3df-e46a88b38521",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_suspicious_process_file_path.yml",
+      "upstreamVersion": "30"
+    },
+    "version": 0
+  }
+}

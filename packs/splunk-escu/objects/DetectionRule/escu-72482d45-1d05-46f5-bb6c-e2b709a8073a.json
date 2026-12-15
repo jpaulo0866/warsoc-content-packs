@@ -1,0 +1,47 @@
+{
+  "id": "escu-72482d45-1d05-46f5-bb6c-e2b709a8073a",
+  "kind": "DetectionRule",
+  "name": "Socat Network Listener Binding an Executable",
+  "spec": {
+    "id": "",
+    "title": "Socat Network Listener Binding an Executable",
+    "description": "The following analytic detects the execution of the socat utility with command-line arguments that configure a TCP or OpenSSL listener and bind an executable to incoming connections.\nSocat is a legitimate network utility, but this behavior may be used to expose executables, establish bind shells, facilitate remote command execution, or support lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name startswith~ \"socat\") and (command_line contains~ \"exec:\") and (command_line contains~ \"-listen:\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059",
+      "T1572"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Developers, network engineers, and system administrators may use socat to expose benign executables for protocol testing, debugging, data transformation, or troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/tactics/TA0002/",
+      "https://attack.mitre.org/techniques/T1059",
+      "https://blog.talosintelligence.com/bad-apples-weaponizing-native-macos-primitives-for-movement-and-execution/",
+      "https://gtfobins.github.io/gtfobins/socat/",
+      "https://hackers-arise.com/socat-the-advanced-hackers-network-tool/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "72482d45-1d05-46f5-bb6c-e2b709a8073a",
+      "author": "Maria Jose Erquiaga, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/socat_network_listener_binding_an_executable.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

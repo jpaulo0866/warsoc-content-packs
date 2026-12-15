@@ -1,0 +1,42 @@
+{
+  "id": "escu-5672819c-be09-11eb-bbfb-acde48001122",
+  "kind": "DetectionRule",
+  "name": "SecretDumps Offline NTDS Dumping Tool",
+  "spec": {
+    "id": "",
+    "title": "SecretDumps Offline NTDS Dumping Tool",
+    "description": "The following analytic detects the potential use of the secretsdump.py tool to dump NTLM hashes from a copy of ntds.dit and the SAM, SYSTEM, and SECURITY registry hives. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific command-line patterns and process names associated with secretsdump.py. This activity is significant because it indicates an attempt to extract sensitive credential information offline, which is a common post-exploitation technique. If confirmed malicious, this could allow an attacker to obtain NTLM hashes, facilitating further lateral movement and potential privilege escalation within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name like~ \"python*.exe\") and (command_line contains~ \".py\") and (command_line contains~ \"-ntds\") and ((command_line contains~ \"-system\") or (command_line contains~ \"-sam\") or (command_line contains~ \"-security\") or (command_line contains~ \"-bootkey\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://github.com/SecureAuthCorp/impacket/blob/master/examples/secretsdump.py"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "5672819c-be09-11eb-bbfb-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/secretdumps_offline_ntds_dumping_tool.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

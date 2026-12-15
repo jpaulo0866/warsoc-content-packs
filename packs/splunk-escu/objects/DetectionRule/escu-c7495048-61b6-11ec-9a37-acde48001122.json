@@ -1,0 +1,45 @@
+{
+  "id": "escu-c7495048-61b6-11ec-9a37-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Service File Created In Systemd Directory",
+  "spec": {
+    "id": "",
+    "title": "Linux Service File Created In Systemd Directory",
+    "description": "The following analytic detects the creation of suspicious service files within the systemd directories on Linux platforms. It leverages logs containing file name, file path, and process GUID data from endpoints. This activity is significant for a SOC as it may indicate an adversary attempting to establish persistence on a compromised host. If confirmed malicious, this could lead to system compromise or data exfiltration, allowing attackers to maintain control over the system and execute further malicious activities.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_name endswith~ \".service\") and ((file_path contains~ \"/etc/systemd/system\") or (file_path contains~ \"/lib/systemd/system\") or (file_path contains~ \"/usr/lib/systemd/system\") or (file_path contains~ \"/run/systemd/system\") or (file_path contains~ \"~/.config/systemd/\") or (file_path contains~ \"~/.local/share/systemd/\") or (file_path contains~ \"/etc/systemd/user\") or (file_path contains~ \"/lib/systemd/user\") or (file_path contains~ \"/usr/lib/systemd/user\") or (file_path contains~ \"/run/systemd/user\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1053.006"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives may arise when administrators or network operators create files in systemd directories for legitimate automation tasks. Therefore, it's important to adjust filter macros to account for valid activities. To implement this search successfully, it's crucial to ingest appropriate logs, preferably using the Linux Sysmon Add-on from Splunkbase for those using Sysmon."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1053/006/",
+      "https://www.intezer.com/blog/research/kaiji-new-chinese-linux-malware-turning-to-golang/",
+      "https://redcanary.com/blog/attck-t1501-understanding-systemd-service-persistence/",
+      "https://github.com/microsoft/MSTIC-Sysmon/blob/main/linux/configs/attack-based/persistence/T1053.003_Cron_Activity.xml"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c7495048-61b6-11ec-9a37-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_service_file_created_in_systemd_directory.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

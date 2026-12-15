@@ -1,0 +1,45 @@
+{
+  "id": "escu-d2cef287-c2b7-4496-a609-7a548c1e27f9",
+  "kind": "DetectionRule",
+  "name": "Windows Audit Policy Disabled via Legacy Auditpol",
+  "spec": {
+    "id": "",
+    "title": "Windows Audit Policy Disabled via Legacy Auditpol",
+    "description": "The following analytic identifies the execution of the legacy `auditpol.exe` included with the Windows 2000 Resource Kit Tools, with the \"/disable\" command-line argument or one of the allowed category flags and the \"none\" option, in order to disable a specific logging category from the audit policy. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity can be significant as it indicates potential defense evasion by adversaries or Red Teams, aiming to limit data that can be leveraged for detections and audits. If confirmed malicious, this behavior could allow attackers to bypass defenses, and plan further attacks, potentially leading to full machine compromise or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"auditpol.exe\") and (command_line endswith~ \"/disable\")) or ((command_line contains~ \"/system:none\") or (command_line contains~ \"/logon:none\") or (command_line contains~ \"/object:none\") or (command_line contains~ \"/privilege:none\") or (command_line contains~ \"/process:none\") or (command_line contains~ \"/policy:none\") or (command_line contains~ \"/sam:none\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives should be rare, investigate the activity, and apply additional filters when necessary."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+      "https://www.cybereason.com/blog/research/prometei-botnet-exploiting-microsoft-exchange-vulnerabilities",
+      "https://attack.mitre.org/techniques/T1562/002/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-set"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d2cef287-c2b7-4496-a609-7a548c1e27f9",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_audit_policy_disabled_via_legacy_auditpol.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

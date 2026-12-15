@@ -1,0 +1,42 @@
+{
+  "id": "escu-e4602172-db86-4315-86df-da66fb40bcde",
+  "kind": "DetectionRule",
+  "name": "Windows Unusual SysWOW64 Process Run System32 Executable",
+  "spec": {
+    "id": "",
+    "title": "Windows Unusual SysWOW64 Process Run System32 Executable",
+    "description": "The following analytic detects an unusual process execution pattern where a process running from C:\\Windows\\SysWOW64\\ attempts to execute a binary from C:\\Windows\\System32\\. In a typical Windows environment, 32-bit processes under SysWOW64 should primarily interact with 32-bit binaries within the same directory. However, an execution flow where a 32-bit process spawns a 64-bit binary from System32 can indicate potential process injection, privilege escalation, evasion techniques, or unauthorized execution hijacking.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (executable_path contains~ \"\\Windows\\SysWOW64\\\") and (command_line contains~ \"windows\\system32\\\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1036.009"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "some legitimate system processes, software updaters, or compatibility tools may trigger this behavior, occurrences involving unknown, unsigned, or unusual parent processes should be investigated for potential malware activity, persistence mechanisms, or execution flow hijacking."
+    ],
+    "references": [
+      "https://www.trendmicro.com/en_nl/research/24/k/earth-estries.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e4602172-db86-4315-86df-da66fb40bcde",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_unusual_syswow64_process_run_system32_executable.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

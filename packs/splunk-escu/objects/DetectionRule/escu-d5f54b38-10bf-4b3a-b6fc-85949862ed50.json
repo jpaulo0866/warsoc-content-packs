@@ -1,0 +1,43 @@
+{
+  "id": "escu-d5f54b38-10bf-4b3a-b6fc-85949862ed50",
+  "kind": "DetectionRule",
+  "name": "Windows Time Based Evasion via Choice Exec",
+  "spec": {
+    "id": "",
+    "title": "Windows Time Based Evasion via Choice Exec",
+    "description": "The following analytic detects the use of choice.exe in batch files as a delay tactic, a technique observed in SnakeKeylogger malware. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as it indicates potential time-based evasion techniques used by malware to avoid detection. If confirmed malicious, this behavior could allow attackers to execute code stealthily, delete malicious files, and persist on compromised hosts, making it crucial for SOC analysts to investigate promptly.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"choice.exe\") and (command_line contains~ \"/T\") and (command_line contains~ \"/N\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1497.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "administrator may use choice.exe to allow user to choose from and indexes of choices from a batch script."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/choice",
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.404keylogger"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d5f54b38-10bf-4b3a-b6fc-85949862ed50",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_time_based_evasion_via_choice_exec.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

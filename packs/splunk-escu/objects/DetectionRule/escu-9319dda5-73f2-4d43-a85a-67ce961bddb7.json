@@ -1,0 +1,47 @@
+{
+  "id": "escu-9319dda5-73f2-4d43-a85a-67ce961bddb7",
+  "kind": "DetectionRule",
+  "name": "Suspicious Rundll32 StartW",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Rundll32 StartW",
+    "description": "The following analytic identifies the execution of rundll32.exe with the DLL function names \"Start\" and \"StartW,\" commonly associated with Cobalt Strike payloads. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process metadata. This activity is significant as it often indicates the presence of malicious payloads, such as Cobalt Strike, which can lead to unauthorized code execution. If confirmed malicious, this activity could allow attackers to inject shellcode, escalate privileges, and maintain persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and ((command_line endswith~ \"startw\") or (command_line contains~ \"startw \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may use Start as a function and call it via the command line. Filter as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/011/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.011/T1218.011.md",
+      "https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/index.htm#cshid=1036",
+      "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+      "https://bohops.com/2018/02/26/leveraging-inf-sct-fetch-execute-techniques-for-bypass-evasion-persistence/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.011/T1218.011.yaml#L195"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9319dda5-73f2-4d43-a85a-67ce961bddb7",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_rundll32_startw.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

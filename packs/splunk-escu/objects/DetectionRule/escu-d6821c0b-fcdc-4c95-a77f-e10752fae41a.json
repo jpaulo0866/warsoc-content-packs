@@ -1,0 +1,42 @@
+{
+  "id": "escu-d6821c0b-fcdc-4c95-a77f-e10752fae41a",
+  "kind": "DetectionRule",
+  "name": "Adobe ColdFusion Access Control Bypass",
+  "spec": {
+    "id": "",
+    "title": "Adobe ColdFusion Access Control Bypass",
+    "description": "The following analytic detects potential exploitation attempts against Adobe ColdFusion vulnerabilities CVE-2023-29298 and CVE-2023-26360.\nIt monitors requests to specific ColdFusion Administrator endpoints, especially those with an unexpected additional forward slash, using the Web datamodel.\nThis activity is significant for a SOC as it indicates attempts to bypass access controls, which can lead to unauthorized access to ColdFusion administration endpoints.\nIf confirmed malicious, this could result in data theft, brute force attacks, or further exploitation of other vulnerabilities, posing a serious security risk to the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where ((uri contains~ \"//CFIDE/adminapi\") or (uri contains~ \"//CFIDE/administrator\") or (uri contains~ \"//CFIDE/componentutils\") or (uri contains~ \"//CFIDE/main\") or (uri contains~ \"//CFIDE/restplay\") or (uri contains~ \"//CFIDE/servermanager\") or (uri contains~ \"//CFIDE/wizards\") or (uri contains~ \"//restplay\")) and (response_code == 200)",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "This analytic is limited to HTTP Status 200.\nFalse positives may occur if the URI path is IP-restricted or externally blocked.\nIt is recommended to review the context of the alerts and adjust the analytic parameters to better fit the specific environment."
+    ],
+    "references": [
+      "https://www.rapid7.com/blog/post/2023/07/11/cve-2023-29298-adobe-coldfusion-access-control-bypass/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d6821c0b-fcdc-4c95-a77f-e10752fae41a",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/adobe_coldfusion_access_control_bypass.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

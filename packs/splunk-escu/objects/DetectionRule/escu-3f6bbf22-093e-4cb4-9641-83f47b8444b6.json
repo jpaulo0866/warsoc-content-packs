@@ -1,0 +1,44 @@
+{
+  "id": "escu-3f6bbf22-093e-4cb4-9641-83f47b8444b6",
+  "kind": "DetectionRule",
+  "name": "Elevated Group Discovery With Wmic",
+  "spec": {
+    "id": "",
+    "title": "Elevated Group Discovery With Wmic",
+    "description": "The following analytic detects the execution of `wmic.exe` with command-line arguments querying specific elevated domain groups. It leverages Endpoint Detection and Response (EDR) telemetry to identify processes that access the LDAP namespace and search for groups like \"Domain Admins\" or \"Enterprise Admins.\" This activity is significant as it indicates potential reconnaissance efforts by adversaries to identify high-privilege accounts within Active Directory. If confirmed malicious, this behavior could lead to privilege escalation, allowing attackers to gain elevated access and control over critical network resources.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and (command_line contains~ \"/NAMESPACE:\\\\root\\directory\\ldap\") and ((command_line contains~ \"Domain Admins\") or (command_line contains~ \"Enterprise Admins\") or (command_line contains~ \"Schema Admins\") or (command_line contains~ \"Account Operators\") or (command_line contains~ \"Server Operators\") or (command_line contains~ \"Protected Users\") or (command_line contains~ \"Dns Admins\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1069.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1069/002/",
+      "https://docs.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-b--privileged-accounts-and-groups-in-active-directory",
+      "https://adsecurity.org/?p=3658"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "3f6bbf22-093e-4cb4-9641-83f47b8444b6",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/elevated_group_discovery_with_wmic.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

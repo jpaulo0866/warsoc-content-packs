@@ -1,0 +1,44 @@
+{
+  "id": "escu-63081a3e-8546-4f2c-bd48-c7f96bb8ae14",
+  "kind": "DetectionRule",
+  "name": "Windows Scheduled Task XML Built Via Console Echo",
+  "spec": {
+    "id": "",
+    "title": "Windows Scheduled Task XML Built Via Console Echo",
+    "description": "The following analytic detects cmd.exe being used to write a Windows Scheduled Task XML definition to disk through the echo command.\nThis analytic focuses on command lines that combine echo with the Task Scheduler XML namespace. This is a significant activity because legitimate\nsoftware rarely assembles a task definition on the fly from the console. Browser hijackers and adware droppers do this to create a scheduled task,\nthrough schtasks.exe and the generated XML file, that periodically relaunches a copy of themselves, and then delete the XML file to hinder forensic analysis.\nIf confirmed malicious, this could allow an attacker to establish persistence, repeatedly execute a payload and maintain control over the victim's browser.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"cmd.exe\") and (command_line contains~ \"echo \") and (command_line contains~ \"Task version=\") and (command_line contains~ \"xmlns=\"\"http://schemas.microsoft.com/windows/\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives are not expected as building a scheduled task XML definition through echo on the command line is rare in legitimate\nsoftware. Some custom installers or administrative scripts that generate task definitions this way may trigger this detection. Filter\nas needed based on the parent process."
+    ],
+    "references": [
+      "https://www.joesandbox.com/analysis/1965188/0/html",
+      "https://www.gdatasoftware.com/blog/2025/11/38298-learning-about-browser-hijacking",
+      "https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-schema"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "63081a3e-8546-4f2c-bd48-c7f96bb8ae14",
+      "author": "Onur Mustafa Erdogan, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_scheduled_task_xml_built_via_console_echo.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

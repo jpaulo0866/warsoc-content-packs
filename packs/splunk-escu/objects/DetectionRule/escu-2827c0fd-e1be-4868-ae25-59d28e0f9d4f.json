@@ -1,0 +1,43 @@
+{
+  "id": "escu-2827c0fd-e1be-4868-ae25-59d28e0f9d4f",
+  "kind": "DetectionRule",
+  "name": "Suspicious wevtutil Usage",
+  "spec": {
+    "id": "",
+    "title": "Suspicious wevtutil Usage",
+    "description": "The following analytic detects the usage of wevtutil.exe with parameters for clearing event logs such as Application, Security, Setup, Trace, or System.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments.\nThis activity is significant because clearing event logs can be an attempt to cover tracks after malicious actions, hindering forensic investigations.\nIf confirmed malicious, this behavior could allow an attacker to erase evidence of their activities, making it difficult to trace their actions and understand the full scope of the compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wevtutil.exe\") and ((command_line contains~ \" cl \") or (command_line contains~ \"clear-log\")) and ((command_line contains~ \"/Trace\") or (command_line contains~ \"AMSI/Debug\") or (command_line contains~ \"Application\") or (command_line contains~ \"CiscoSecureEndpoint\") or (command_line contains~ \"Microsoft-Windows-BitLocker\") or (command_line contains~ \"Microsoft-Windows-Bits\") or (command_line contains~ \"Microsoft-Windows-CAPI2\") or (command_line contains~ \"Microsoft-Windows-Kernel-File\") or (command_line contains~ \"Microsoft-Windows-Kernel-Process\") or (command_line contains~ \"Microsoft-Windows-LDAP\") or (command_line contains~ \"Microsoft-Windows-PowerShell\") or (command_line contains~ \"Microsoft-Windows-Sysmon\") or (command_line contains~ \"Microsoft-Windows-TerminalServices-LocalSessionManager\") or (command_line contains~ \"Microsoft-Windows-TerminalServices-RemoteConnectionManager\") or (command_line contains~ \"Microsoft-Windows-WMI-Activity\") or (command_line contains~ \"OpenSSH/\") or (command_line contains~ \"PowerShellCore/\") or (command_line contains~ \"Security\") or (command_line contains~ \"Setup\") or (command_line contains~ \"System\") or (command_line contains~ \"Windows Firewall With Advanced Security\") or (command_line contains~ \"Windows PowerShell\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "The wevtutil.exe application is a legitimate Windows event log utility. Administrators may use it to manage Windows event logs."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.001/T1070.001.md",
+      "https://github.com/redcanaryco/atomic-red-team/blob/61080b19460f2c6431c31689d58063c5f6c1f8fb/atomics/T1070.001/T1070.001.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2827c0fd-e1be-4868-ae25-59d28e0f9d4f",
+      "author": "David Dorsey, Michael Haag, Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_wevtutil_usage.yml",
+      "upstreamVersion": "22"
+    },
+    "version": 0
+  }
+}

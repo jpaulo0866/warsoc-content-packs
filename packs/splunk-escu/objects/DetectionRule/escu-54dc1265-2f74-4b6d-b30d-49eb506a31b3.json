@@ -1,0 +1,39 @@
+{
+  "id": "escu-54dc1265-2f74-4b6d-b30d-49eb506a31b3",
+  "kind": "DetectionRule",
+  "name": "Protocol or Port Mismatch",
+  "spec": {
+    "id": "",
+    "title": "Protocol or Port Mismatch",
+    "description": "The following analytic identifies network traffic where the higher layer protocol does not match the expected port, such as non-HTTP traffic on TCP port 80. It leverages data from network traffic inspection technologies like Bro or Palo Alto Networks firewalls. This activity is significant because it may indicate attempts to bypass firewall restrictions or conceal malicious communications. If confirmed malicious, this behavior could allow attackers to evade detection, maintain persistence, or exfiltrate data through commonly allowed ports, posing a significant threat to network security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_firewall_events | where ((application ==~ \"dns\") and (not (dst_port == 53))) or ((application in~ (\"web-browsing\", \"http\")) and (not (dst_port in (80, 8000, 8080)))) or ((application ==~ \"ssl\") and (not (dst_port in (443, 465, 993, 8443)))) or ((application ==~ \"smtp\") and (not (dst_port in (25, 587, 2525))))",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1048.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Some false positive could occur with some applications that change their default communication port for an added layer of obscurity."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "54dc1265-2f74-4b6d-b30d-49eb506a31b3",
+      "author": "Rico Valdez, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/network/protocol_or_port_mismatch.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

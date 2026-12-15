@@ -1,0 +1,42 @@
+{
+  "id": "escu-ba6e7f4d-a85e-4a14-8e7d-41f4b82e3c9a",
+  "kind": "DetectionRule",
+  "name": "Windows Cisco Secure Endpoint Uninstall Immunet Service Via Sfc",
+  "spec": {
+    "id": "",
+    "title": "Windows Cisco Secure Endpoint Uninstall Immunet Service Via Sfc",
+    "description": "The following analytic detects the use of the sfc.exe utility with the \"-u\" parameter, which is part of the Cisco Secure Endpoint installation. The \"-u\" flag allows the uninstallation of Cisco Secure Endpoint components. This detection leverages endpoint telemetry to monitor command-line executions that include the \"-u\" parameter. The use of this flag is significant as it could indicate an attempt to disable or remove endpoint protection, potentially leaving the system vulnerable to further exploitation. If identified as malicious, this action may be part of a broader effort to disable security mechanisms and avoid detection.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sfc.exe\") and (command_line contains~ \" -u\") and (not (command_line contains~ \" -unblock \")) and (not (((executable_path contains~ \":\\Windows\\System32\\\") or (executable_path contains~ \":\\Windows\\SysWOW64\\\")) or (executable_path startswith~ \":\\Windows\\WinSxS\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "It is possible that this action is executed during troubleshooting activity. Activity needs to be confirmed on a case by case basis."
+    ],
+    "references": [
+      "https://www.cisco.com/c/en/us/support/docs/security/amp-endpoints/213690-amp-for-endpoint-command-line-switches.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ba6e7f4d-a85e-4a14-8e7d-41f4b82e3c9a",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_cisco_secure_endpoint_uninstall_immunet_service_via_sfc.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

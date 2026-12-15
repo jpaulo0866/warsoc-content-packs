@@ -1,0 +1,51 @@
+{
+  "id": "escu-a0bdd2f6-c2ff-11eb-b918-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Detect SharpHound Command-Line Arguments",
+  "spec": {
+    "id": "",
+    "title": "Detect SharpHound Command-Line Arguments",
+    "description": "The following analytic detects the execution of SharpHound command-line arguments, specifically `-collectionMethod` and `invoke-bloodhound`. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as SharpHound is commonly used for Active Directory enumeration, which can be a precursor to lateral movement or privilege escalation. If confirmed malicious, this activity could allow an attacker to map out the network, identify high-value targets, and plan further attacks, potentially compromising sensitive information and critical systems.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"-collectionMethod\") or (command_line contains~ \"invoke-bloodhound\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1069.001",
+      "T1069.002",
+      "T1087.001",
+      "T1087.002",
+      "T1482"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited as the arguments used are specific to SharpHound. Filter as needed or add more command-line arguments as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/software/S0521/",
+      "https://thedfirreport.com/?s=bloodhound",
+      "https://github.com/BloodHoundAD/BloodHound/tree/master/Collectors",
+      "https://github.com/BloodHoundAD/SharpHound3",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1059.001/T1059.001.md#atomic-test-2---run-bloodhound-from-local-disk",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1059.001/T1059.001.yaml#L36"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a0bdd2f6-c2ff-11eb-b918-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/detect_sharphound_command_line_arguments.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

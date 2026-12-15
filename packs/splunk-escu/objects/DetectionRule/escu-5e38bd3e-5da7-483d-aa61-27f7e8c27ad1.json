@@ -1,0 +1,45 @@
+{
+  "id": "escu-5e38bd3e-5da7-483d-aa61-27f7e8c27ad1",
+  "kind": "DetectionRule",
+  "name": "Windows WMI Reconnaissance Class Query",
+  "spec": {
+    "id": "",
+    "title": "Windows WMI Reconnaissance Class Query",
+    "description": "The following analytic detects the use of WMIC (Windows Management Instrumentation Command-line) for reconnaissance and system information discovery on Windows endpoints.\nIt identifies command-line queries targeting common Win32 WMI classes such as Win32_OperatingSystem, Win32_Processor, csproduct, Win32_DiskDrive, and Win32_PhysicalMemory, which are frequently leveraged to enumerate hardware, operating system details, and system configuration. Adversaries often use these queries during post-exploitation to fingerprint hosts, assess virtualization, and tailor follow-on activity. While WMIC usage can be legitimate for administrative and inventory tasks, suspicious or unexpected execution—particularly by non-administrative users or uncommon parent processes—may indicate malicious reconnaissance aligned with system discovery techniques.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"csproduct\") or (command_line contains~ \"Win32_BaseBoard\") or (command_line contains~ \"Win32_Bios\") or (command_line contains~ \"Win32_DiskDrive\") or (command_line contains~ \"Win32_DisplayConfiguration\") or (command_line contains~ \"Win32_OperatingSystem\") or (command_line contains~ \"Win32_PhysicalMemory\") or (command_line contains~ \"Win32_PnPEntity\") or (command_line contains~ \"Win32_Processor\") or (command_line contains~ \"Win32_ShadowCopy\") or (command_line contains~ \"win32_ShortcutFile\") or (command_line contains~ \"win32_VideoController\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1047"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators may execute this command for testing or auditing."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/py.blankgrabber",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1047/T1047.yaml#L5",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1047/T1047.yaml#L24",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1047/T1047.yaml#L43"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "5e38bd3e-5da7-483d-aa61-27f7e8c27ad1",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_wmi_reconnaissance_class_query.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

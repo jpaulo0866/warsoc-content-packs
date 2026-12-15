@@ -1,0 +1,44 @@
+{
+  "id": "escu-879c4330-b3e0-11eb-b1b1-acde48001122",
+  "kind": "DetectionRule",
+  "name": "SLUI Spawning a Process",
+  "spec": {
+    "id": "",
+    "title": "SLUI Spawning a Process",
+    "description": "The following analytic detects the Microsoft Software Licensing User Interface Tool (`slui.exe`) spawning a child process. This behavior is identified using Endpoint Detection and Response (EDR) telemetry, focusing on process creation events where `slui.exe` is the parent process. This activity is significant because `slui.exe` should not typically spawn child processes, and doing so may indicate a UAC bypass attempt, leading to elevated privileges. If confirmed malicious, an attacker could leverage this to execute code with elevated privileges, potentially compromising the system's security and gaining unauthorized access.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"slui.exe\") and (not (process_name ==~ \"slui.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1548.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Certain applications may spawn from `slui.exe` that are legitimate. Filtering will be needed to ensure proper monitoring."
+    ],
+    "references": [
+      "https://www.exploit-db.com/exploits/46998",
+      "https://www.rapid7.com/db/modules/exploit/windows/local/bypassuac_sluihijack/",
+      "https://www.mandiant.com/resources/shining-a-light-on-darkside-ransomware-operations"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "879c4330-b3e0-11eb-b1b1-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/slui_spawning_a_process.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

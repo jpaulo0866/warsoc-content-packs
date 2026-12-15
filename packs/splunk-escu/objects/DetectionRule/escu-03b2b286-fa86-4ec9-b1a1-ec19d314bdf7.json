@@ -1,0 +1,43 @@
+{
+  "id": "escu-03b2b286-fa86-4ec9-b1a1-ec19d314bdf7",
+  "kind": "DetectionRule",
+  "name": "Linux Docker Shell Execution",
+  "spec": {
+    "id": "",
+    "title": "Linux Docker Shell Execution",
+    "description": "This detection identifies shell execution activity associated with Docker containers on Linux systems.\nSpecifically, it monitors for interactive or non-interactive shell processes (e.g., `/bin/bash`, `/bin/sh`, `/bin/zsh`) launched via Docker commands such as `docker exec`,  or through container entrypoint overrides.\nShell execution inside a container may indicate administrative troubleshooting activity.\nHowever, it can also represent post-exploitation behavior, where an attacker gains access to a container and spawns a shell to execute arbitrary commands, establish persistence, or pivot to the host.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name startswith~ \"docker\") and (command_line contains~ \" exec \") and (((command_line contains~ \" /bin/bash \") or (command_line contains~ \" /bin/dash \") or (command_line contains~ \" /bin/sh \") or (command_line contains~ \" /bin/zsh \") or (command_line contains~ \" bash \") or (command_line contains~ \" dash \") or (command_line contains~ \" sh \") or (command_line contains~ \" zsh \")) or ((command_line endswith~ \" bash\") or (command_line endswith~ \" dash\") or (command_line endswith~ \" sh\") or (command_line endswith~ \" zsh\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.013"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives are present based on automated tooling or system administrative usage. Filter as needed."
+    ],
+    "references": [
+      "https://docs.docker.com/reference/cli/docker/container/exec/",
+      "https://gtfobins.github.io/gtfobins/docker/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "03b2b286-fa86-4ec9-b1a1-ec19d314bdf7",
+      "author": "Gowthamaraj Rajendran, Splunk, Emil Elsetrønning",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_docker_shell_execution.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "escu-14e008e5-6723-4298-b0d4-e95b24e10c18",
+  "kind": "DetectionRule",
+  "name": "Windows Audit Policy Disabled via Auditpol",
+  "spec": {
+    "id": "",
+    "title": "Windows Audit Policy Disabled via Auditpol",
+    "description": "The following analytic identifies the execution of `auditpol.exe` with the \"/set\" command-line argument in order to disable a specific category or sub-category from the audit policy. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity can be significant as it indicates potential defense evasion by adversaries or Red Teams, aiming to limit data that can be leveraged for detections and audits. If confirmed malicious, this behavior could allow attackers to bypass defenses, and plan further attacks, potentially leading to full machine compromise or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"auditpol.exe\") and (command_line contains~ \"/set\") and ((command_line contains~ \"/success:\") or (command_line contains~ \"/failure:\")) and (command_line contains~ \"disable\") and (not ((command_line contains~ \"/?\") or (command_line contains~ \"/exclude\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives should be rare, investigate the activity, and apply additional filters when necessary."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+      "https://www.cybereason.com/blog/research/prometei-botnet-exploiting-microsoft-exchange-vulnerabilities",
+      "https://attack.mitre.org/techniques/T1562/002/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-set"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "14e008e5-6723-4298-b0d4-e95b24e10c18",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_audit_policy_disabled_via_auditpol.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

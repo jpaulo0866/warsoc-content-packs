@@ -1,0 +1,43 @@
+{
+  "id": "escu-636f1a0b-562a-4629-80f6-5ad46d2ebdee",
+  "kind": "DetectionRule",
+  "name": "Windows FFmpeg DirectShow Video Capture",
+  "spec": {
+    "id": "",
+    "title": "Windows FFmpeg DirectShow Video Capture",
+    "description": "This analytic detects active video capture performed by FFmpeg (ffmpeg.exe) via the Windows DirectShow (dshow) interface, a technique observed in SalatStealer and related UAC-0252 campaigns. After enumerating available devices, threat actors invoke FFmpeg with a specific video capture command that references a named webcam device (video=), requests MJPEG encoding (mjpeg), and uses the dshow input filter — all from a temporary directory to reduce forensic footprint. This sequence moves beyond reconnaissance into active collection, aligning with MITRE ATT\u0026CK T1125 (Video Capture), where adversaries silently record from the victim's webcam to gather intelligence or capture sensitive on-screen activity. The presence of ffmpeg.exe in a temp path combined with these DirectShow video arguments is highly anomalous outside of dedicated multimedia or screen-recording software, making it a strong signal of covert surveillance activity.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"ffmpeg.exe\") and (executable_path contains~ \"\\temp\\\") and (command_line contains~ \"video=\") and (command_line contains~ \" mjpeg \") and (command_line contains~ \" dshow \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1125"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or administrative scripts may use this application. Filter as needed."
+    ],
+    "references": [
+      "https://www.broadcom.com/support/security-center/protection-bulletin/uac-0252-activity-delivering-shadowsniff-and-salatstealer-malware",
+      "https://bazaar.abuse.ch/browse/tag/SalatStealer/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "636f1a0b-562a-4629-80f6-5ad46d2ebdee",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_ffmpeg_directshow_video_capture.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

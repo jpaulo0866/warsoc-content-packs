@@ -1,0 +1,43 @@
+{
+  "id": "escu-9683271d-92e4-43b5-a907-1983bfb9f7fd",
+  "kind": "DetectionRule",
+  "name": "Windows MsiExec HideWindow Rundll32 Execution",
+  "spec": {
+    "id": "",
+    "title": "Windows MsiExec HideWindow Rundll32 Execution",
+    "description": "The following analytic detects the execution of the msiexec.exe process with the /HideWindow and rundll32 command-line parameters. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process creation events and command-line arguments. This activity is significant because it is a known tactic used by malware like QakBot to mask malicious operations under legitimate system processes. If confirmed malicious, this behavior could allow an attacker to download additional payloads, execute malicious code, or establish communication with remote servers, thereby evading detection and maintaining persistence.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"msiexec.exe\") and (command_line contains~ \" /HideWindow \") and (command_line contains~ \" rundll32\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.007"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Other possible 3rd party msi software installers use this technique as part of its installation process."
+    ],
+    "references": [
+      "https://twitter.com/Max_Mal_/status/1736392741758611607",
+      "https://twitter.com/1ZRR4H/status/1735944522075386332"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9683271d-92e4-43b5-a907-1983bfb9f7fd",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_msiexec_hidewindow_rundll32_execution.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

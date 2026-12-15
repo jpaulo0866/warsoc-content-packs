@@ -1,0 +1,43 @@
+{
+  "id": "escu-839ab790-a60a-4f81-bfb3-02567063f615",
+  "kind": "DetectionRule",
+  "name": "Linux Deletion of SSL Certificate",
+  "spec": {
+    "id": "",
+    "title": "Linux Deletion of SSL Certificate",
+    "description": "The following analytic detects the deletion of SSL certificates on a Linux machine. It leverages filesystem event logs to identify when files with extensions .pem or .crt are deleted from the /etc/ssl/certs/ directory. This activity is significant because attackers may delete or modify SSL certificates to disable security features or evade defenses on a compromised system. If confirmed malicious, this behavior could indicate an attempt to disrupt secure communications, evade detection, or execute a destructive payload, potentially leading to significant security breaches and data loss.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"deleted\") and (file_path startswith~ \"/etc/ssl/certs/\") and ((file_path endswith~ \".pem\") or (file_path endswith~ \".crt\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1070.004",
+      "T1485"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://www.sentinelone.com/labs/acidrain-a-modem-wiper-rains-down-on-europe/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "839ab790-a60a-4f81-bfb3-02567063f615",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_deletion_of_ssl_certificate.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

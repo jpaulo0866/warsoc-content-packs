@@ -1,0 +1,46 @@
+{
+  "id": "escu-5aaff29d-0cce-405b-9ee8-5d06b49d045e",
+  "kind": "DetectionRule",
+  "name": "Windows Sensitive Registry Hive Dump Via CommandLine",
+  "spec": {
+    "id": "",
+    "title": "Windows Sensitive Registry Hive Dump Via CommandLine",
+    "description": "The following analytic detects the use of `reg.exe` to export Windows Registry hives, which may contain sensitive credentials. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving `save` or `export` actions targeting the `sam`, `system`, or `security` hives. This activity is significant as it indicates potential offline credential access attacks, often executed from untrusted processes or scripts. If confirmed malicious, attackers could gain access to credential data, enabling further compromise and lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"reg.exe\") and ((command_line contains~ \"save\") or (command_line contains~ \"export\"))) or ((process_name ==~ \"regedit.exe\") and ((command_line contains~ \"/E \") or (command_line contains~ \"-E \")))) and ((command_line contains~ \"HKEY_LOCAL_MACHINE\\SAM\") or (command_line contains~ \"HKEY_LOCAL_MACHINE\\Security\") or (command_line contains~ \"HKEY_LOCAL_MACHINE\\System\") or (command_line contains~ \"HKLM\\SAM\") or (command_line contains~ \"HKLM\\Security\") or (command_line contains~ \"HKLM\\System\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1003.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "It is possible some agent based products will generate false positives. Filter as needed."
+    ],
+    "references": [
+      "https://www.mandiant.com/resources/shining-a-light-on-darkside-ransomware-operations",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.002/T1003.002.md",
+      "https://media.defense.gov/2023/May/24/2003229517/-1/-1/0/CSA_Living_off_the_Land.PDF",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1003.002/T1003.002.yaml#L5",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1003.002/T1003.002.yaml#L176"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "5aaff29d-0cce-405b-9ee8-5d06b49d045e",
+      "author": "Michael Haag, Patrick Bareiss, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_sensitive_registry_hive_dump_via_commandline.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

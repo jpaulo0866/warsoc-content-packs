@@ -1,0 +1,42 @@
+{
+  "id": "escu-e52f7865-be78-46bf-b7ed-150fbe447613",
+  "kind": "DetectionRule",
+  "name": "Windows Password Policy Discovery with Net",
+  "spec": {
+    "id": "",
+    "title": "Windows Password Policy Discovery with Net",
+    "description": "The following analytic identifies the execution of `net.exe` with command line arguments aimed at obtaining the computer or domain password policy. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as it indicates potential reconnaissance efforts by adversaries to gather information about Active Directory password policies. If confirmed malicious, this behavior could allow attackers to understand password complexity requirements, aiding in brute-force or password-guessing attacks, ultimately compromising user accounts and gaining unauthorized access to the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and (command_line contains~ \"accounts\") and (not ((command_line contains~ \"/FORCELOGOFF\") or (command_line contains~ \"/MINPWLEN\") or (command_line contains~ \"/MAXPWAGE\") or (command_line contains~ \"/MINPWAGE\") or (command_line contains~ \"/UNIQUEPW\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1201"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://github.com/S1ckB0y1337/Active-Directory-Exploitation-Cheat-Sheet"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e52f7865-be78-46bf-b7ed-150fbe447613",
+      "author": "Teoderick Contreras, Mauricio Velazco, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_password_policy_discovery_with_net.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

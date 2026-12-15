@@ -1,0 +1,44 @@
+{
+  "id": "escu-0a69fdaa-a2b8-11eb-b16d-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Excessive Usage of NSLOOKUP App",
+  "spec": {
+    "id": "",
+    "title": "Excessive Usage of NSLOOKUP App",
+    "description": "This analytic uses endpoint process creation events to detect 10 or more launches of nslookup.exe in a single one-minute bucket on the same endpoint, under the same user account, and with the same parent process name and command line.\nIt matches nslookup.exe by process name or original file name.\nRepeated launches may indicate an attempt to exfiltrate data through DNS queries.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where process_name ==~ \"nslookup.exe\" | summarize events = count() by parent_process_name, endpoint_id, user_name over 1m | where events \u003e= 10",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1048"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Network or DNS monitoring tools that perform bulk nslookup checks against multiple domains in quick succession (e.g., CDN health checks, load balancer DNS validation scripts) may exceed the detection threshold as part of normal, scheduled operation. Hosts with limited historical baseline data may also cross the dynamic threshold more easily due to low computed average and standard deviation values. Tune the detection or add exceptions for known monitoring tool parent processes as needed."
+    ],
+    "references": [
+      "https://www.mandiant.com/resources/fin7-spear-phishing-campaign-targets-personnel-involved-sec-filings",
+      "https://www.varonis.com/blog/dns-tunneling",
+      "https://www.microsoft.com/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0a69fdaa-a2b8-11eb-b16d-acde48001122",
+      "author": "Teoderick Contreras, Stanislav Miskovic, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/excessive_usage_of_nslookup_app.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

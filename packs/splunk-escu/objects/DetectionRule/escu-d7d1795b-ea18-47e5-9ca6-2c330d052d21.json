@@ -1,0 +1,45 @@
+{
+  "id": "escu-d7d1795b-ea18-47e5-9ca6-2c330d052d21",
+  "kind": "DetectionRule",
+  "name": "Windows Audit Policy Restored via Auditpol",
+  "spec": {
+    "id": "",
+    "title": "Windows Audit Policy Restored via Auditpol",
+    "description": "The following analytic identifies the execution of `auditpol.exe` with the \"/restore\" command-line argument used to restore the audit policy from a file. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity can be significant as it indicates potential defense evasion by adversaries or Red Teams, aiming to limit data that can be leveraged for detections and audits. Attackers can provide an audit policy file that disables certain or all audit policy configuration. If confirmed malicious, this behavior could allow attackers to bypass defenses, and plan further attacks, potentially leading to full machine compromise or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"auditpol.exe\") and (command_line contains~ \"/restore\") and (command_line contains~ \"/file\") and (not (command_line contains~ \"/?\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives could arise from administrative activity such as audit policy setup. Apply additional filters to known scripts and parent processes performing this action where necessary."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+      "https://www.cybereason.com/blog/research/prometei-botnet-exploiting-microsoft-exchange-vulnerabilities",
+      "https://attack.mitre.org/techniques/T1562/002/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-restore"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d7d1795b-ea18-47e5-9ca6-2c330d052d21",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_audit_policy_restored_via_auditpol.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

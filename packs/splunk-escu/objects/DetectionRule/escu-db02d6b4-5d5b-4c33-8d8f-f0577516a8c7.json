@@ -1,0 +1,44 @@
+{
+  "id": "escu-db02d6b4-5d5b-4c33-8d8f-f0577516a8c7",
+  "kind": "DetectionRule",
+  "name": "Windows Credentials from Password Stores Query",
+  "spec": {
+    "id": "",
+    "title": "Windows Credentials from Password Stores Query",
+    "description": "The following analytic detects the execution of the Windows OS tool cmdkey.exe, which is often abused by post-exploitation tools like winpeas, commonly used in ransomware attacks to list stored usernames, passwords, or credentials. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process execution logs. This activity is significant as it indicates potential credential harvesting, which can lead to privilege escalation and persistence. If confirmed malicious, attackers could gain unauthorized access to sensitive information and maintain control over compromised systems for further exploitation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"cmdkey.exe\") and (command_line contains~ \"/list\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1555"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "network administrator can use this tool for auditing process."
+    ],
+    "references": [
+      "https://ss64.com/nt/cmdkey.html",
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "db02d6b4-5d5b-4c33-8d8f-f0577516a8c7",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_credentials_from_password_stores_query.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

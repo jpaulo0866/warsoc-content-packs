@@ -1,0 +1,44 @@
+{
+  "id": "escu-b9fb8d97-dbc9-4a09-804c-ff0e3862bb2d",
+  "kind": "DetectionRule",
+  "name": "Windows Rundll32 Apply User Settings Changes",
+  "spec": {
+    "id": "",
+    "title": "Windows Rundll32 Apply User Settings Changes",
+    "description": "The following analytic detects the execution of rundll32 with a call to the user32 DLL, specifically the UpdatePerUserSystemParameters function.\nThis function is responsible for updating system parameters, such as desktop backgrounds, display settings, and visual themes.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions.\nThis activity can be significant as it is an uncommon way to apply settings. It was also observed as part of Rhysida Ransomware activity.\nIf confirmed malicious, this could allow an attacker to disguise activities or make unauthorized system changes, potentially leading to persistent unauthorized access.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and (command_line contains~ \"user32.dll\") and (command_line contains~ \"UpdatePerUserSystemParameters\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-319a",
+      "https://www.cisa.gov/sites/default/files/publications/aa22-264a-iranian-cyber-actors-conduct-cyber-operations-against-the-government-of-albania.pdf",
+      "https://cdn.pathfactory.com/assets/10555/contents/400686/13f4424c-05b4-46db-bb9c-6bf9b5436ec4.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b9fb8d97-dbc9-4a09-804c-ff0e3862bb2d",
+      "author": "Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_rundll32_apply_user_settings_changes.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

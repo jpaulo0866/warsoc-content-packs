@@ -1,0 +1,43 @@
+{
+  "id": "escu-4e3e3b8c-6d3a-4b47-9f5a-9e3e0a0a6f2f",
+  "kind": "DetectionRule",
+  "name": "Windows Cabinet File Extraction Via Expand",
+  "spec": {
+    "id": "",
+    "title": "Windows Cabinet File Extraction Via Expand",
+    "description": "Detects usage of expand.exe to extract Microsoft Cabinet (CAB) archives, with\nemphasis on extractions into `C:\\\\ProgramData` or similar staging locations. In\nrecent APT37 activity, a CAB payload (e.g., wonder.cab) was expanded into\nProgramData prior to persistence and execution. This behavior is a strong signal\nfor ingress tool transfer and staging of payloads.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"expand.exe\") and ((command_line contains~ \"-F:\") or (command_line contains~ \"/F:\")) and (command_line contains~ \"\\ProgramData\\\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1105"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate software deployment or administrators may use expand.exe for local\nfile extraction. Filter by approved deployment tools, signed parent processes,\nand sanctioned paths."
+    ],
+    "references": [
+      "https://www.zscaler.com/blogs/security-research/apt37-targets-windows-rust-backdoor-and-python-loader",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1140/T1140.yaml#L304"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4e3e3b8c-6d3a-4b47-9f5a-9e3e0a0a6f2f",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_cabinet_file_extraction_via_expand.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

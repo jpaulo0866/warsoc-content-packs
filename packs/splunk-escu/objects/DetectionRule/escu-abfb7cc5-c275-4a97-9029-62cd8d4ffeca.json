@@ -1,0 +1,45 @@
+{
+  "id": "escu-abfb7cc5-c275-4a97-9029-62cd8d4ffeca",
+  "kind": "DetectionRule",
+  "name": "Windows System Network Connections Discovery Netsh",
+  "spec": {
+    "id": "",
+    "title": "Windows System Network Connections Discovery Netsh",
+    "description": "The following analytic detects the execution of the Windows built-in tool netsh.exe to display the state, configuration, and profile of the host firewall. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process metadata. Monitoring this activity is crucial as netsh.exe can be used by adversaries to bypass firewall rules or discover firewall settings. If confirmed malicious, this activity could allow attackers to manipulate firewall configurations, potentially leading to unauthorized network access or data exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"netsh.exe\") and (command_line contains~ \" show \") and ((command_line contains~ \"state\") or (command_line contains~ \"config\") or (command_line contains~ \"wlan\") or (command_line contains~ \"profile\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1049"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Network administrators, power users, and third party tools can and will use this utility for various purposes. Apply the necessary filters by user, parent process, and command line."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1049/",
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1016/T1016.yaml#L21"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "abfb7cc5-c275-4a97-9029-62cd8d4ffeca",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_system_network_connections_discovery_netsh.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

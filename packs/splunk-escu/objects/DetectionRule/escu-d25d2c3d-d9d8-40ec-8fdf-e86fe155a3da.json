@@ -1,0 +1,44 @@
+{
+  "id": "escu-d25d2c3d-d9d8-40ec-8fdf-e86fe155a3da",
+  "kind": "DetectionRule",
+  "name": "Remote Process Instantiation via WMI",
+  "spec": {
+    "id": "",
+    "title": "Remote Process Instantiation via WMI",
+    "description": "The following analytic detects the execution of wmic.exe with parameters to spawn a process on a remote system. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process telemetry mapped to the `Processes` node of the `Endpoint` data model. This activity is significant as WMI can be abused for lateral movement and remote code execution, often used by adversaries and Red Teams. If confirmed malicious, this could allow attackers to execute arbitrary code on remote systems, facilitating further compromise and lateral spread within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"/node:\") and (command_line contains~ \"process\") and (command_line contains~ \"call\") and (command_line contains~ \"create\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1047"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "The wmic.exe utility is a benign Windows application. It may be used legitimately by Administrators with these parameters for remote system administration, but it's relatively uncommon."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1047/",
+      "https://docs.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1047/T1047.yaml#L103"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d25d2c3d-d9d8-40ec-8fdf-e86fe155a3da",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/remote_process_instantiation_via_wmi.yml",
+      "upstreamVersion": "20"
+    },
+    "version": 0
+  }
+}

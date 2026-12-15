@@ -1,0 +1,45 @@
+{
+  "id": "escu-e51fbdb0-0be0-474f-92ea-d289f71a695e",
+  "kind": "DetectionRule",
+  "name": "Windows Network Share Interaction Via Net",
+  "spec": {
+    "id": "",
+    "title": "Windows Network Share Interaction Via Net",
+    "description": "The following analytic identifies network share discovery and collection activities performed on Windows systems using the Net command. Attackers often use network share discovery to identify accessible shared resources within a network, which can be a precursor to privilege escalation or data exfiltration. By monitoring Windows Event Logs for the usage of the Net command to list and interact with network shares, this detection helps identify potential reconnaissance and collection activities.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"net1.exe\") or (process_name ==~ \"net.exe\")) and ((command_line contains~ \"use \") or (command_line contains~ \"view\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1135",
+      "T1039"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command. Additional filters needs to be applied."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1135/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1135/T1135.yaml#L79",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1021.002/T1021.002.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e51fbdb0-0be0-474f-92ea-d289f71a695e",
+      "author": "Dean Luxton",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_network_share_interaction_via_net.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

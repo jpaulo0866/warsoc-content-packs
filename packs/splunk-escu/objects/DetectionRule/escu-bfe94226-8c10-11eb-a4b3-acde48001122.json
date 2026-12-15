@@ -1,0 +1,46 @@
+{
+  "id": "escu-bfe94226-8c10-11eb-a4b3-acde48001122",
+  "kind": "DetectionRule",
+  "name": "CertUtil With Decode Argument",
+  "spec": {
+    "id": "",
+    "title": "CertUtil With Decode Argument",
+    "description": "The following analytic detects the use of CertUtil.exe with the 'decode' argument, which may indicate an attempt to decode a previously encoded file, potentially containing malicious payloads. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving CertUtil.exe. This activity is significant because attackers often use CertUtil to decode malicious files downloaded from the internet, which are then executed to compromise the system. If confirmed malicious, this activity could lead to unauthorized code execution, further system compromise, and potential data exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"certutil.exe\") and (command_line contains~ \"decode\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1140"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Typically seen used to `encode` files, but it is possible to see legitimate use of `decode`. Filter based on parent-child relationship, file paths, endpoint or user."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1140/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1140/T1140.md",
+      "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/certutil",
+      "https://www.bleepingcomputer.com/news/security/certutilexe-could-allow-attackers-to-download-malware-while-bypassing-av/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1140/T1140.yaml#L25"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bfe94226-8c10-11eb-a4b3-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/certutil_with_decode_argument.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

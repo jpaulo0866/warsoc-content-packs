@@ -1,0 +1,44 @@
+{
+  "id": "escu-ee54241e-0815-4423-9729-e1f5dfc402de",
+  "kind": "DetectionRule",
+  "name": "Windows Excel Spawning Microsoft Project Application",
+  "spec": {
+    "id": "",
+    "title": "Windows Excel Spawning Microsoft Project Application",
+    "description": "The following analytic identifies the execution of uncommon Microsoft application executables as child processes of Microsoft Excel.\nUnder normal conditions, Excel primarily spawns internal Office-related processes, and the creation of executables such as WINPROJ.EXE, FOXPROW.exe, or SCHDPLUS.exe is uncommon in typical business workflows.\nAdversaries may abuse this behavior to blend malicious activity within trusted applications, execute unauthorized code, or bypass application control mechanisms.\nThis technique aligns with common tradecraft where Office applications are leveraged as initial access or execution vectors due to their prevalence in enterprise environments.\nDetecting this relationship helps defenders spot suspicious child processes that may indicate malware execution, persistence mechanisms, or attempts to establish command-and-control.\nSecurity teams should investigate the parent Excel process, the context of the ActivateMicrosoftApp() execution, and any subsequent network or file activity.\nWhile certain legitimate Office features could trigger this process in specific environments, its occurrence generally warrants further scrutiny to validate intent and rule out compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"EXCEL.EXE\") and (process_name in~ (\"WINPROJ.EXE\", \"FOXPROW.exe\", \"SCHDPLUS.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1021.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Microsoft Project has been discontinued since January 2010, so its presence is unlikely in modern environments.\nIf a related child process is observed, verify its legitimacy to rule out potential misuse."
+    ],
+    "references": [
+      "https://specterops.io/blog/2023/10/30/lateral-movement-abuse-the-power-of-dcom-excel-application/",
+      "https://blog.talosintelligence.com/pathwiper-targets-ukraine/",
+      "https://www.trellix.com/blogs/research/dcom-abuse-and-network-erasure-with-trellix-ndr/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ee54241e-0815-4423-9729-e1f5dfc402de",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_excel_spawning_microsoft_project_application.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

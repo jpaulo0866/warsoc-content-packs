@@ -1,0 +1,46 @@
+{
+  "id": "escu-8c3d1f2e-7b4a-45e3-9d8f-6a2e4c9b1234",
+  "kind": "DetectionRule",
+  "name": "Windows PowerShell Script From WindowsApps Directory",
+  "spec": {
+    "id": "",
+    "title": "Windows PowerShell Script From WindowsApps Directory",
+    "description": "The following analytic identifies the execution of PowerShell scripts from the WindowsApps directory, which is a common technique used in malicious MSIX package execution.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process command lines and parent process paths.\nThis activity is significant as adversaries have been observed using MSIX packages with embedded PowerShell scripts (particularly StartingScriptWrapper.ps1) to execute malicious code.\nIf confirmed malicious, this could allow attackers to execute arbitrary code, establish persistence, or deliver malware while evading traditional detection mechanisms.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) or (process_name ==~ \"cmd.exe\")) and ((command_line like~ \"*WindowsApps*-file *\") or (command_line like~ \"*WindowsApps*.ps1*\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001",
+      "T1204.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate applications installed via the Microsoft Store or MSIX packages may execute PowerShell scripts from the WindowsApps directory as part of their normal operation. Verify if the MSIX package is from a trusted source and signed by a trusted publisher before taking action. Look for additional suspicious activities like network connections to unknown domains or execution of known malicious payloads."
+    ],
+    "references": [
+      "https://redcanary.com/blog/threat-intelligence/msix-installers/",
+      "https://redcanary.com/threat-detection-report/techniques/installer-packages/",
+      "https://learn.microsoft.com/en-us/windows/msix/package/package-support-framework",
+      "https://attack.mitre.org/techniques/T1059/001/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8c3d1f2e-7b4a-45e3-9d8f-6a2e4c9b1234",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_powershell_script_from_windowsapps_directory.yml",
+      "upstreamVersion": "5"
+    },
+    "version": 0
+  }
+}

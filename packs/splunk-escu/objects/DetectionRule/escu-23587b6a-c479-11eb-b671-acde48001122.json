@@ -1,0 +1,44 @@
+{
+  "id": "escu-23587b6a-c479-11eb-b671-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Excessive distinct processes from Windows Temp",
+  "spec": {
+    "id": "",
+    "title": "Excessive distinct processes from Windows Temp",
+    "description": "The following analytic identifies an excessive number of distinct processes executing from the Windows\\Temp directory. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process paths and counts within a 20-minute window. This behavior is significant as it often indicates the presence of post-exploit frameworks like Koadic and Meterpreter, which use this technique to execute malicious actions. If confirmed malicious, this activity could allow attackers to execute arbitrary code, escalate privileges, and maintain persistence within the environment, posing a severe threat to system integrity and security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where executable_path contains~ \"\\Windows\\Temp\\\" | summarize distinct_command_line = dcount(command_line) by endpoint_id, user_name over 20m | where distinct_command_line \u003e 37",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "schedule": "15m",
+    "lookback": "20m",
+    "mitre": [
+      "T1059"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Many benign applications will create processes from executables in Windows\\Temp, although unlikely to exceed the given threshold.  Filter as needed."
+    ],
+    "references": [
+      "https://www.offensive-security.com/metasploit-unleashed/about-meterpreter/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "23587b6a-c479-11eb-b671-acde48001122",
+      "author": "Michael Hart, Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/excessive_distinct_processes_from_windows_temp.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

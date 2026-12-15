@@ -1,0 +1,45 @@
+{
+  "id": "escu-36e46ebe-065a-11ec-b4c7-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Get ADDefaultDomainPasswordPolicy with Powershell",
+  "spec": {
+    "id": "",
+    "title": "Get ADDefaultDomainPasswordPolicy with Powershell",
+    "description": "The following analytic detects the execution of `powershell.exe` running the `Get-ADDefaultDomainPasswordPolicy` cmdlet, which is used to retrieve the password policy in a Windows domain.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions.\nMonitoring this activity is crucial as it can indicate attempts by adversaries to gather information about domain policies for situational awareness and Active Directory discovery.\nIf confirmed malicious, this activity could lead to further reconnaissance and potential exploitation of domain security settings.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) or (process_name ==~ \"cmd.exe\")) and (command_line contains~ \"Get-ADDefaultDomainPasswordPolicy\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1201"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://github.com/S1ckB0y1337/Active-Directory-Exploitation-Cheat-Sheet",
+      "https://attack.mitre.org/techniques/T1201/",
+      "https://docs.microsoft.com/en-us/powershell/module/activedirectory/get-addefaultdomainpasswordpolicy?view=windowsserver2019-ps",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1201/T1201.yaml#L110"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "36e46ebe-065a-11ec-b4c7-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/get_addefaultdomainpasswordpolicy_with_powershell.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

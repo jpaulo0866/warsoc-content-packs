@@ -1,0 +1,43 @@
+{
+  "id": "escu-4fee57b8-d825-4bf3-9ea8-bf405cdb614c",
+  "kind": "DetectionRule",
+  "name": "Windows System Shutdown CommandLine",
+  "spec": {
+    "id": "",
+    "title": "Windows System Shutdown CommandLine",
+    "description": "The following analytic identifies the execution of the Windows shutdown command via the command line interface. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. This activity is significant because attackers may use the shutdown command to erase tracks, cause disruption, or ensure changes take effect after installing backdoors. If confirmed malicious, this activity could lead to system downtime, denial of service, or evasion of security tools, impacting the overall security posture of the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"shutdown.exe\") and (command_line contains~ \"shutdown\") and ((command_line contains~ \" /s\") or (command_line contains~ \" -s\")) and ((command_line contains~ \" /t\") or (command_line contains~ \" -t\") or (command_line contains~ \" /f\") or (command_line contains~ \" -f\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1529"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator may execute this commandline to trigger shutdown or restart the host machine."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1529/",
+      "https://www.mandiant.com/resources/analyzing-dark-crystal-rat-backdoor"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4fee57b8-d825-4bf3-9ea8-bf405cdb614c",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_system_shutdown_commandline.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

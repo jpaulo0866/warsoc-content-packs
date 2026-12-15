@@ -1,0 +1,44 @@
+{
+  "id": "escu-e9926391-ec0c-4bad-8a95-e450dbf6aae4",
+  "kind": "DetectionRule",
+  "name": "Windows Certutil Root Certificate Addition",
+  "spec": {
+    "id": "",
+    "title": "Windows Certutil Root Certificate Addition",
+    "description": "The following analytic detects the use of certutil.exe to add a certificate to the Root certificate store using the \"-addstore\" flag.\nIn this case, the certificate is loaded from a temporary file path (e.g., %TEMP%) or other uncommon locations (e.g. C:\\\\Users\\\\Public\\\\), which is highly suspicious and uncommon in legitimate administrative activity.\nThis behavior may indicate an adversary is installing a malicious root certificate to intercept HTTPS traffic, impersonate trusted entities, or bypass security controls.\nThe use of flags such as -f (force) and -Enterprise, combined with loading .tmp files from user-writable locations, is consistent with post-exploitation activity seen in credential theft and adversary-in-the-middle (AiTM) attacks.\nThis should be investigated immediately, especially if correlated with unauthorized privilege use or prior certificate modifications.\nYou should monitor when new certificates are added to the root store because this store is what your system uses to decide which websites, apps, and software can be trusted.\nIf an attacker manages to add their own certificate there, they can silently intercept encrypted traffic, impersonate trusted websites, or make malicious programs look safe.\nThis means they could steal sensitive data, bypass security tools, and keep access to your system even after other malware is removed.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"certutil.exe\") and (command_line contains~ \"-addstore\") and (command_line contains~ \"root\") and ((command_line contains~ \":\\PerfLogs\\\") or (command_line contains~ \":\\Windows\\Temp\\\") or (command_line contains~ \"\\AppData\\Local\\Temp\\\") or (command_line contains~ \"\\ProgramData\\\") or (command_line contains~ \"\\Users\\Public\\\") or (command_line contains~ \"%AppData%\") or (command_line contains~ \"%Public%\") or (command_line contains~ \"%Temp%\") or (command_line contains~ \"%tmp%\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1587.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or third party utilities may use leverage certutil in order to add a root certificate to the store. Filter as needed or restrict to critical assets on the perimeter."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2025/07/31/frozen-in-transit-secret-blizzards-aitm-campaign-against-diplomats/",
+      "https://www.deepinstinct.com/blog/iranian-threat-actor-continues-to-develop-mass-exploitation-tools",
+      "https://unit42.paloaltonetworks.com/retefe-banking-trojan-targets-sweden-switzerland-and-japan/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e9926391-ec0c-4bad-8a95-e450dbf6aae4",
+      "author": "Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_certutil_root_certificate_addition.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "escu-8d52cf03-ba25-4101-aa78-07994aed4f74",
+  "kind": "DetectionRule",
+  "name": "Email files written outside of the Outlook directory",
+  "spec": {
+    "id": "",
+    "title": "Email files written outside of the Outlook directory",
+    "description": "The following analytic detects email files (.pst or .ost) being created outside the standard Outlook directories.\nIt leverages the Endpoint.Filesystem data model to identify file creation events and filters for email files not located in \"C:\\Users\\*\\My Documents\\Outlook Files\\*\" or \"C:\\Users\\*\\AppData\\Local\\Microsoft\\Outlook*\".\nThis activity is significant as it may indicate data exfiltration or unauthorized access to email data.\nIf confirmed malicious, an attacker could potentially access sensitive email content, leading to data breaches or further exploitation within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action in~ (\"created\", \"modified\")) and ((file_name endswith~ \".pst\") or (file_name endswith~ \".ost\")) and (not ((file_path like~ \"C:\\Users\\*\\My Documents\\Outlook Files\\*\") or (file_path like~ \"C:\\Users\\*\\AppData\\Local\\Microsoft\\Outlook*\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1114.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators and users sometimes prefer backing up their email data by moving the email files into a different folder. These attempts will be detected by the search.\nYou should confirm that the activity is legitimate and modify the search to add exclusions, as necessary."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8d52cf03-ba25-4101-aa78-07994aed4f74",
+      "author": "Bhavin Patel, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/application/email_files_written_outside_of_the_outlook_directory.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

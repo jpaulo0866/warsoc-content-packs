@@ -1,0 +1,42 @@
+{
+  "id": "escu-8bb3f280-dd9b-11eb-84d5-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Msmpeng Application DLL Side Loading",
+  "spec": {
+    "id": "",
+    "title": "Msmpeng Application DLL Side Loading",
+    "description": "The following analytic detects the suspicious creation of msmpeng.exe or mpsvc.dll in non-default Windows Defender folders. It leverages the Endpoint.Filesystem datamodel to identify instances where these files are created outside their expected directories. This activity is significant because it is associated with the REvil ransomware, which uses DLL side-loading to execute malicious payloads. If confirmed malicious, this could lead to ransomware deployment, resulting in data encryption, system compromise, and potential data loss or extortion.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where ((file_name ==~ \"msmpeng.exe\") or (file_name ==~ \"mpsvc.dll\")) and (not ((file_path contains~ \"\\Program Files\\windows defender\\\") or ((file_path like~ \"*\\WinSxS\\*defender-service*\") or (file_path like~ \"*\\WinSxS\\Temp\\*defender-service*\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "quite minimal false positive expected."
+    ],
+    "references": [
+      "https://community.sophos.com/b/security-blog/posts/active-ransomware-attack-on-kaseya-customers"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "8bb3f280-dd9b-11eb-84d5-acde48001122",
+      "author": "Teoderick Contreras, Splunk, Sanjay Govind",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/msmpeng_application_dll_side_loading.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

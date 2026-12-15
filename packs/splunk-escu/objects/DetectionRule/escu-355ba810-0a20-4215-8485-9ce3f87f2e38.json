@@ -1,0 +1,42 @@
+{
+  "id": "escu-355ba810-0a20-4215-8485-9ce3f87f2e38",
+  "kind": "DetectionRule",
+  "name": "Windows Excessive Usage Of Net App",
+  "spec": {
+    "id": "",
+    "title": "Windows Excessive Usage Of Net App",
+    "description": "The following analytic detects excessive usage of `net.exe` within a one-minute interval. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, parent processes, and command-line executions. This behavior is significant as it may indicate an adversary attempting to create, delete, or disable multiple user accounts rapidly, a tactic observed in Monero mining incidents. If confirmed malicious, this activity could lead to unauthorized user account manipulation, potentially compromising system integrity and enabling further malicious actions.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where process_name ==~ \"net1.exe\" | summarize events = count() by process_name, parent_process_name, endpoint_id, user_name over 1m | where events \u003e= 10",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1531"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "355ba810-0a20-4215-8485-9ce3f87f2e38",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_excessive_usage_of_net_app.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

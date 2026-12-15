@@ -1,0 +1,43 @@
+{
+  "id": "escu-3a9a6806-16a8-4cda-8d73-b49d10a05b16",
+  "kind": "DetectionRule",
+  "name": "Windows Mimikatz Crypto Export File Extensions",
+  "spec": {
+    "id": "",
+    "title": "Windows Mimikatz Crypto Export File Extensions",
+    "description": "The following analytic detects the creation of files with extensions commonly associated with the Mimikatz Crypto module. It leverages the Endpoint.Filesystem data model to identify specific file names indicative of certificate export activities. This behavior is significant as it may indicate the use of Mimikatz to export cryptographic keys, which is a common tactic for credential theft. If confirmed malicious, this activity could allow an attacker to exfiltrate sensitive cryptographic material, potentially leading to unauthorized access and further compromise of the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (file_name endswith~ \".keyx.rsa.pvk\") or (file_name endswith~ \"sign.rsa.pvk\") or (file_name endswith~ \"sign.dsa.pvk\") or (file_name endswith~ \"dsa.ec.p8k\") or (file_name endswith~ \"dh.ec.p8k\") or (file_name endswith~ \".pfx\") or (file_name endswith~ \".der\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1649"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives may be present and may need to be reviewed before this can be turned into a TTP. In addition, remove .pfx (standalone) if it's too much volume."
+    ],
+    "references": [
+      "https://github.com/gentilkiwi/mimikatz/blob/master/mimikatz/modules/kuhl_m_crypto.c#L628-L645",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1552.004/T1552.004.yaml#L377"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "3a9a6806-16a8-4cda-8d73-b49d10a05b16",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_mimikatz_crypto_export_file_extensions.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

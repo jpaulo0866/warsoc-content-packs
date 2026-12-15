@@ -1,0 +1,43 @@
+{
+  "id": "escu-e9d05aa2-32f0-411b-930c-5b8ca5c4fcee",
+  "kind": "DetectionRule",
+  "name": "Windows MSIExec Spawn Discovery Command",
+  "spec": {
+    "id": "",
+    "title": "Windows MSIExec Spawn Discovery Command",
+    "description": "The following analytic detects MSIExec spawning multiple discovery commands.\nThis behavior is identified using data from Endpoint Detection and Response (EDR) agents, focusing on process creation events where MSIExec is the parent process.\nIf confirmed malicious, an attacker could use these discovery commands to gather system information, potentially leading to further exploitation or lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"msiexec.exe\") and ((process_name in~ (\"arp.exe\", \"dsget.exe\", \"hostname.exe\", \"ipconfig.exe\", \"nbtstat.exe\", \"netdom.exe\", \"nltest.exe\", \"ntdsutil.exe\", \"qprocess.exe\", \"qwinsta.exe\", \"systeminfo.exe\", \"wmic.exe\")) or ((process_name in~ (\"bash.exe\", \"cmd.exe\", \"powershell.exe\", \"powershell_ise.exe\", \"pwsh.exe\")) and (((command_line contains~ \"arp \") or (command_line contains~ \"dsget\") or (command_line contains~ \"hostname\") or (command_line contains~ \"ipconfig\") or (command_line contains~ \"nbtstat\") or (command_line contains~ \"netdom\") or (command_line contains~ \"nltest\") or (command_line contains~ \"ntdsutil\") or (command_line contains~ \"qprocess \") or (command_line contains~ \"qwinsta\") or (command_line contains~ \"systeminfo\") or (command_line contains~ \"wmic \")) or ((((command_line contains~ \"net \") or (command_line contains~ \"net.exe \") or (command_line contains~ \"net1\") or (command_line contains~ \"net1.exe\")) or (process_name in~ (\"net.exe\", \"net1.exe\"))) and (command_line contains~ \"view\")) or ((((command_line contains~ \"reg \") or (command_line contains~ \"reg.exe \") or (command_line contains~ \"sc \") or (command_line contains~ \"sc.exe \")) or (process_name in~ (\"reg.exe\", \"sc.exe\"))) and (command_line contains~ \"query\") and (not (command_line contains~ \" /SC \"))) or ((((command_line contains~ \"query \") or (command_line contains~ \"query.exe\")) or (process_name ==~ \"query.exe\")) and ((command_line endswith~ \" process\") or (command_line endswith~ \" session\") or (command_line endswith~ \" user\"))))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1218.007"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives might still be present, depending on the installer. Filter as needed."
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/06/06/will-the-real-msiexec-please-stand-up-exploit-leads-to-data-exfiltration/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.007/T1218.007.md"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e9d05aa2-32f0-411b-930c-5b8ca5c4fcee",
+      "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_msiexec_spawn_discovery_command.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

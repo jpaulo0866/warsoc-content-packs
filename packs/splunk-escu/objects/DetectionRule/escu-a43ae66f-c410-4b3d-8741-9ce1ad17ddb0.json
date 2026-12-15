@@ -1,0 +1,42 @@
+{
+  "id": "escu-a43ae66f-c410-4b3d-8741-9ce1ad17ddb0",
+  "kind": "DetectionRule",
+  "name": "Windows Disable or Modify Tools Via Taskkill",
+  "spec": {
+    "id": "",
+    "title": "Windows Disable or Modify Tools Via Taskkill",
+    "description": "The following analytic identifies the use of taskkill.exe to forcibly terminate processes. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions that include specific taskkill parameters. This activity is significant because it can indicate attempts to disable security tools or disrupt legitimate applications, a common tactic in malware operations. If confirmed malicious, this behavior could allow attackers to evade detection, disrupt system stability, and potentially gain further control over the compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"taskkill.exe\") and ((command_line contains~ \" /f\") or (command_line contains~ \" /t\")) and ((command_line contains~ \" /im\") or (command_line contains~ \" /pid\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Network administrator can use this application to kill process during audit or investigation."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.njrat"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a43ae66f-c410-4b3d-8741-9ce1ad17ddb0",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_disable_or_modify_tools_via_taskkill.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

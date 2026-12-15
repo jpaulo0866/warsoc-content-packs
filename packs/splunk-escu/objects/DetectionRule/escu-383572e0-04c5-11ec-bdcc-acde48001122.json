@@ -1,0 +1,42 @@
+{
+  "id": "escu-383572e0-04c5-11ec-bdcc-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Domain Account Discovery with Wmic",
+  "spec": {
+    "id": "",
+    "title": "Domain Account Discovery with Wmic",
+    "description": "The following analytic detects the execution of `wmic.exe` with command-line arguments used to query for domain users. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific command-line patterns indicative of domain account discovery. This activity is significant as it often precedes lateral movement or privilege escalation attempts by adversaries. If confirmed malicious, this behavior could allow attackers to map out user accounts within the domain, facilitating further attacks and potentially compromising sensitive information.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and (command_line contains~ \"/NAMESPACE:\\\\root\\directory\\ldap\") and (command_line contains~ \"ds_user\") and (command_line contains~ \"GET\") and (command_line contains~ \"ds_samaccountname\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1087.002"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1087/002/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "383572e0-04c5-11ec-bdcc-acde48001122",
+      "author": "Teoderick Contreras, Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/domain_account_discovery_with_wmic.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

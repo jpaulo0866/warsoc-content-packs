@@ -1,0 +1,42 @@
+{
+  "id": "escu-2f15e1a4-0fc2-49dd-919e-cbbe60699218",
+  "kind": "DetectionRule",
+  "name": "Windows Scheduled Task with Highest Privileges",
+  "spec": {
+    "id": "",
+    "title": "Windows Scheduled Task with Highest Privileges",
+    "description": "The following analytic detects the creation of a new scheduled task with the highest execution privileges via Schtasks.exe. It leverages Endpoint Detection and Response (EDR) logs to monitor for specific command-line parameters ('/rl' and 'highest') in schtasks.exe executions. This activity is significant as it is commonly used in AsyncRAT attacks for persistence and privilege escalation. If confirmed malicious, this could allow an attacker to maintain persistent access and execute tasks with elevated privileges, potentially leading to unauthorized system access and data breaches.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"schtasks.exe\") and (command_line contains~ \"/rl \") and (command_line contains~ \" highest \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may arise from legitimate applications that create tasks to run as SYSTEM. Therefore, it's recommended to adjust filters based on parent process or modify the query to include world writable paths for restriction."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.asyncrat"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2f15e1a4-0fc2-49dd-919e-cbbe60699218",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_scheduled_task_with_highest_privileges.yml",
+      "upstreamVersion": "17"
+    },
+    "version": 0
+  }
+}

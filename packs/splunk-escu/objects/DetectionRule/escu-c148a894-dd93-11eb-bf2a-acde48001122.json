@@ -1,0 +1,44 @@
+{
+  "id": "escu-c148a894-dd93-11eb-bf2a-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Powershell Disable Security Monitoring",
+  "spec": {
+    "id": "",
+    "title": "Powershell Disable Security Monitoring",
+    "description": "The following analytic identifies attempts to disable Windows Defender\nreal-time behavior monitoring via PowerShell commands. It detects the use of specific\n`Set-MpPreference` parameters that disable various security features. This activity\nis significant as it is commonly used by malware such as RATs, bots, or Trojans\nto evade detection by disabling antivirus protections. If confirmed malicious, this\naction could allow an attacker to operate undetected, leading to potential data\nexfiltration, further system compromise, or persistent access within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and (command_line contains~ \"Set-MpPreference\") and ((((command_line contains~ \"DisableArchiveScanning\") or (command_line contains~ \"DisableBehaviorMonitoring\") or (command_line contains~ \"DisableBlockAtFirstSeen\") or (command_line contains~ \"DisableCatchupFullScan\") or (command_line contains~ \"DisableCatchupQuickScan\") or (command_line contains~ \"DisableIOAVProtection\") or (command_line contains~ \"DisableRealtimeMonitoring\") or (command_line contains~ \"DisableRemovableDriveScanning\") or (command_line contains~ \"DisableRestorePoint\") or (command_line contains~ \"DisableScanningMappedNetworkDrivesForFullScan\") or (command_line contains~ \"DisableScanningNetworkFiles\") or (command_line contains~ \"DisableScriptScanning\") or (command_line contains~ \"drdsc\") or (command_line contains~ \"dsnf \") or (command_line contains~ \"drtm \") or (command_line contains~ \"dioavp \") or (command_line contains~ \"dscrptsc \") or (command_line contains~ \"dbaf \") or (command_line contains~ \"darchsc \") or (command_line contains~ \"dcfsc \") or (command_line contains~ \"dbm \")) and ((command_line contains~ \" $true\") or (command_line contains~ \" 1\"))) or ((command_line contains~ \"PUAProtection\") and (command_line contains~ \"disable\")) or ((command_line contains~ \"CloudBlockLevel\") and ((command_line contains~ \" $false\") or (command_line contains~ \" 0\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Limited false positives. However, tune based on scripts that may perform this action."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1562.001/T1562.001.md#atomic-test-15---tamper-with-windows-defender-atp-powershell",
+      "https://docs.microsoft.com/en-us/powershell/module/defender/set-mppreference?view=windowsserver2022-ps",
+      "https://github.com/redcanaryco/atomic-red-team/blob/61080b19460f2c6431c31689d58063c5f6c1f8fb/atomics/T1562.001/T1562.001.yaml#L328"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c148a894-dd93-11eb-bf2a-acde48001122",
+      "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/powershell_disable_security_monitoring.yml",
+      "upstreamVersion": "18"
+    },
+    "version": 0
+  }
+}

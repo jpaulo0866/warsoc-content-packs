@@ -1,0 +1,39 @@
+{
+  "id": "escu-503d17cb-9eab-4cf8-a20e-01d5c6987ae3",
+  "kind": "DetectionRule",
+  "name": "Batch File Write to System32",
+  "spec": {
+    "id": "",
+    "title": "Batch File Write to System32",
+    "description": "The following analytic detects the creation of a batch file (.bat) within the Windows system directory tree, specifically in the System32 or SysWOW64 folders. It leverages data from the Endpoint datamodel, focusing on process and filesystem events to identify this behavior.\nThis activity is significant because writing batch files to system directories can be indicative of malicious intent, such as persistence mechanisms or system manipulation.\nIf confirmed malicious, this could allow an attacker to execute arbitrary commands with elevated privileges, potentially compromising the entire system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action in~ (\"created\", \"modified\")) and ((file_path contains~ \":\\Windows\\System32\\\") or (file_path contains~ \":\\Windows\\SysWOW64\\\")) and ((file_name endswith~ \".bat\") or (file_name endswith~ \".cmd\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1204.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Some batch files are written to the system32 directory tree for legitimate purposes, such as system maintenance or configuration. Investigate the batch file to determine if it is legitimate and modify the search to add exclusions, as necessary."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "503d17cb-9eab-4cf8-a20e-01d5c6987ae3",
+      "author": "Steven Dick, Michael Haag, Rico Valdez, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/batch_file_write_to_system32.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

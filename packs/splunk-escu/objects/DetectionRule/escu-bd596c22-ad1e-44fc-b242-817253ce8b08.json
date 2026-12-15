@@ -1,0 +1,48 @@
+{
+  "id": "escu-bd596c22-ad1e-44fc-b242-817253ce8b08",
+  "kind": "DetectionRule",
+  "name": "Linux Proxy Socks Curl",
+  "spec": {
+    "id": "",
+    "title": "Linux Proxy Socks Curl",
+    "description": "The following analytic detects the use of the `curl` command with proxy-related arguments such as `-x`, `socks`, `--preproxy`, and `--proxy`.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and process details.\nThis activity is significant as it may indicate an adversary attempting to use a proxy to evade network monitoring and obscure their actions.\nIf confirmed malicious, this behavior could allow attackers to bypass security controls, making it difficult to track their activities and potentially leading to unauthorized data access or exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"curl\") and ((command_line contains~ \"--preproxy \") or (command_line contains~ \"--proxy\") or (command_line contains~ \"-x \") or (command_line contains~ \"socks4://\") or (command_line contains~ \"socks4a://\") or (command_line contains~ \"socks5://\") or (command_line contains~ \"socks5h://\"))) and ((command_line matches \"-x\\s\") or (command_line matches \"(?i)(socks\\d\\w?:\\/\\/|--(pre)?proxy)\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1090",
+      "T1095"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present based on proxy usage internally. Filter as needed."
+    ],
+    "references": [
+      "https://www.offensive-security.com/metasploit-unleashed/proxytunnels/",
+      "https://curl.se/docs/manpage.html",
+      "https://en.wikipedia.org/wiki/SOCKS",
+      "https://oxylabs.io/blog/curl-with-proxy",
+      "https://reqbin.com/req/c-ddxflki5/curl-proxy-server#:~:text=To%20use%20a%20proxy%20with,be%20URL%20decoded%20by%20Curl.",
+      "https://gtfobins.github.io/gtfobins/curl/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bd596c22-ad1e-44fc-b242-817253ce8b08",
+      "author": "Michael Haag, Splunk, 0xC0FFEEEE, Github Community",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_proxy_socks_curl.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

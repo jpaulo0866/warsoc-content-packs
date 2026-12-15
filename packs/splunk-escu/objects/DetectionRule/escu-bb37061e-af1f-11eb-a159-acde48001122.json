@@ -1,0 +1,42 @@
+{
+  "id": "escu-bb37061e-af1f-11eb-a159-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Schtasks Run Task On Demand",
+  "spec": {
+    "id": "",
+    "title": "Schtasks Run Task On Demand",
+    "description": "The following analytic detects the execution of a Windows Scheduled Task on demand via the shell or command line. It leverages process-related data, including process name, parent process, and command-line executions, sourced from endpoint logs. The detection focuses on 'schtasks.exe' with an associated 'run' command. This activity is significant as adversaries often use it to force the execution of their created Scheduled Tasks for persistent access or lateral movement within a compromised machine. If confirmed malicious, this could allow attackers to maintain persistence or move laterally within the network, potentially leading to further compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"schtasks.exe\") and (command_line contains~ \"/run\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1053"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Bear in mind, administrators debugging Scheduled Task entries may trigger this analytic, necessitating fine-tuning and filtering to distinguish between legitimate and potentially malicious use of 'schtasks.exe'."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bb37061e-af1f-11eb-a159-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/schtasks_run_task_on_demand.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

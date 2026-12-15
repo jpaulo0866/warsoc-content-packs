@@ -1,0 +1,43 @@
+{
+  "id": "escu-e0940505-0b73-4719-84e6-cb94c44a5245",
+  "kind": "DetectionRule",
+  "name": "Linux Indicator Removal Clear Cache",
+  "spec": {
+    "id": "",
+    "title": "Linux Indicator Removal Clear Cache",
+    "description": "The following analytic detects processes that clear or free page cache on a Linux system. It leverages Endpoint Detection and Response (EDR) data, focusing on specific command-line executions involving the kernel system request `drop_caches`. This activity is significant as it may indicate an attempt to delete forensic evidence or the presence of wiper malware like Awfulshred. If confirmed malicious, this behavior could allow an attacker to cover their tracks, making it difficult to investigate other malicious activities or system compromises.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"dash\", \"sudo\", \"bash\")) and ((command_line contains~ \" echo 3 \u0026gt; \") or (command_line contains~ \" echo 2 \u0026gt; \") or (command_line contains~ \" echo 1 \u0026gt; \")) and (command_line endswith~ \"/proc/sys/vm/drop_caches\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/overview-of-the-cyber-weapons-used-in-the-ukraine-russia-war/",
+      "https://cert.gov.ua/article/3718487"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e0940505-0b73-4719-84e6-cb94c44a5245",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_indicator_removal_clear_cache.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

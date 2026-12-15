@@ -1,0 +1,43 @@
+{
+  "id": "escu-250fd1b5-e62a-4515-baff-3010b52b4c12",
+  "kind": "DetectionRule",
+  "name": "Linux Suspicious Staging of Alternate System Files",
+  "spec": {
+    "id": "",
+    "title": "Linux Suspicious Staging of Alternate System Files",
+    "description": "The following analytic detects the creation of sensitive system files such as nsswitch.conf, passwd, shadow, sudoers, and NSS shared libraries outside of their canonical /etc or /var/lib/docker paths.\nThis technique is associated with CVE-2025-32463 (chwoot), where an attacker stages a fake root directory containing spoofed system configuration files and NSS libraries to manipulate how privileged processes such as sudo resolve name services, enabling local privilege escalation by hijacking library loading without modifying the real /etc directory.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (((file_path endswith~ \"/etc/group\") or (file_path endswith~ \"/etc/nsswitch.conf\") or (file_path endswith~ \"/etc/pam.conf\") or (file_path endswith~ \"/etc/passwd\") or (file_path endswith~ \"/etc/shadow\") or (file_path endswith~ \"/etc/sudo.conf\") or (file_path endswith~ \"/etc/sudoers\")) or (file_path contains~ \"/libnss_\")) and (not ((file_path startswith~ \"/etc/\") or (file_path startswith~ \"/var/lib/docker/\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1036"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Developers or system administrators may stage alternate system files for legitimate testing or containerized environments. Filter based on known development or testing systems."
+    ],
+    "references": [
+      "https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-linux-sudo-flaw-exploited-in-attacks/",
+      "https://github.com/pr0v3rbs/CVE-2025-32463_chwoot"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "250fd1b5-e62a-4515-baff-3010b52b4c12",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_suspicious_staging_of_alternate_system_files.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

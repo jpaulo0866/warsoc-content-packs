@@ -1,0 +1,46 @@
+{
+  "id": "escu-d5af132c-7c17-439c-9d31-13d55340f36c",
+  "kind": "DetectionRule",
+  "name": "Scheduled Task Deleted Or Created via CMD",
+  "spec": {
+    "id": "",
+    "title": "Scheduled Task Deleted Or Created via CMD",
+    "description": "The following analytic detects the creation or deletion of scheduled tasks via schtasks.exe when invoked with create or delete flags, specifically focusing on those executions where the process includes additional parameters such as /tr, /sc, or /ru. The detection uses Endpoint Detection and Response (EDR) telemetry mapped to the Endpoint data model, and filters out events originating from trusted system paths like C:\\Windows\\System32 or C:\\Program Files. It further narrows results to cases where schtasks.exe is launched by potentially suspicious parent processes such as cmd.exe, wscript.exe, or cscript.exe, and excludes service accounts. This behavior may indicate adversary efforts to gain persistence or evade detection by manipulating scheduled tasks using scripts or command shells. If confirmed malicious, such activity could lead to unauthorized code execution or the removal of monitoring mechanisms on endpoints.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"cmd.exe\") and (process_name ==~ \"schtasks.exe\") and ((command_line contains~ \"/create\") or (command_line contains~ \"-create\") or (command_line contains~ \"/delete\") or (command_line contains~ \"-delete\")) and (not ((command_line contains~ \" \"\"C:\\Program Files (x86)\\\") or (command_line contains~ \" \"\"C:\\Program Files\\\") or (command_line contains~ \" \"\"C:\\Windows\\System32\\\") or (command_line contains~ \" \"\"C:\\Windows\\SysWOW64\\\") or (command_line contains~ \" C:\\Program Files (x86)\\\") or (command_line contains~ \" C:\\Program Files\\\") or (command_line contains~ \" C:\\Windows\\System32\\\") or (command_line contains~ \" C:\\Windows\\SysWOW64\\\"))) and (not (user_name endswith~ \"$\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1053.005"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "While it is possible for legitimate scripts or administrators to trigger this behavior, filtering can be applied based on the parent process and application to reduce false positives.\nAnalysts should reference the provided references to understand the context and threat landscape associated with this activity."
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/02/21/qbot-and-zerologon-lead-to-full-domain-compromise/",
+      "https://www.joesandbox.com/analysis/691823/0/html",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-delete",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1053.005/T1053.005.yaml#L21"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d5af132c-7c17-439c-9d31-13d55340f36c",
+      "author": "Bhavin Patel, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/scheduled_task_deleted_or_created_via_cmd.yml",
+      "upstreamVersion": "29"
+    },
+    "version": 0
+  }
+}

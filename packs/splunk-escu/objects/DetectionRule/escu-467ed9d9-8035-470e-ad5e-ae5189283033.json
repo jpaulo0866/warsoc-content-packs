@@ -1,0 +1,42 @@
+{
+  "id": "escu-467ed9d9-8035-470e-ad5e-ae5189283033",
+  "kind": "DetectionRule",
+  "name": "Windows Impair Defense Add Xml Applocker Rules",
+  "spec": {
+    "id": "",
+    "title": "Windows Impair Defense Add Xml Applocker Rules",
+    "description": "The following analytic detects the use of a PowerShell commandlet to import an AppLocker XML policy. This behavior is identified by monitoring processes that execute the \"Import-Module Applocker\" and \"Set-AppLockerPolicy\" commands with the \"-XMLPolicy\" parameter. This activity is significant because it can indicate an attempt to disable or bypass security controls, as seen in the Azorult malware. If confirmed malicious, this could allow an attacker to disable antivirus products, leading to further compromise and persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and (command_line contains~ \"Import-Module Applocker\") and (command_line contains~ \"Set-AppLockerPolicy \") and (command_line contains~ \" -XMLPolicy \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators may execute this command that may cause some false positive."
+    ],
+    "references": [
+      "https://app.any.run/tasks/a6f2ffe2-e6e2-4396-ae2e-04ea0143f2d8/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "467ed9d9-8035-470e-ad5e-ae5189283033",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_impair_defense_add_xml_applocker_rules.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

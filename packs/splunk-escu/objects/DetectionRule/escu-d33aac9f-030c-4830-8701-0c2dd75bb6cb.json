@@ -1,0 +1,43 @@
+{
+  "id": "escu-d33aac9f-030c-4830-8701-0c2dd75bb6cb",
+  "kind": "DetectionRule",
+  "name": "Windows Sqlservr Spawning Shell",
+  "spec": {
+    "id": "",
+    "title": "Windows Sqlservr Spawning Shell",
+    "description": "This analytic detects instances where the sqlservr.exe process spawns a command shell (cmd.exe) or PowerShell process. This behavior is often indicative of command execution initiated from within the SQL Server process, potentially due to exploitation of SQL injection vulnerabilities or the use of extended stored procedures like xp_cmdshell.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"sqlservr.exe\") and ((process_name ==~ \"cmd.exe\") or ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1505.001"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Legitimate administrative activities or monitoring tools might occasionally spawn command shells from sqlservr.exe. Review the process command-line arguments and consider filtering out known legitimate processes or users."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1505/001/",
+      "https://github.com/MHaggis/notes/tree/master/utilities/SQLSSTT"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d33aac9f-030c-4830-8701-0c2dd75bb6cb",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_sqlservr_spawning_shell.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

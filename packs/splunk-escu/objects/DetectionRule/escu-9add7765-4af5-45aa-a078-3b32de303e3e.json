@@ -1,0 +1,43 @@
+{
+  "id": "escu-9add7765-4af5-45aa-a078-3b32de303e3e",
+  "kind": "DetectionRule",
+  "name": "Windows Set Custom DNS ServerLevelPlugin Via Dnscmd",
+  "spec": {
+    "id": "",
+    "title": "Windows Set Custom DNS ServerLevelPlugin Via Dnscmd",
+    "description": "The following analytic detects command-line usage of dnscmd.exe to configure the Microsoft DNS ServerLevelPluginDll setting.\nThis setting allows the DNS service to load an arbitrary DLL, which can be abused by attackers with DNS administrative privileges to execute code in the context of the DNS service.\nIf confirmed malicious, this activity could enable persistence, privilege escalation, or domain controller compromise through malicious DLL loading.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"dnscmd.exe\") and (command_line contains~ \"/config \") and (command_line contains~ \"/serverlevelplugindll \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1574"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate administrative activities may involve dnscmd.exe usage or registry changes for DLL management in DNS servers. Filter alerts to exclude authorized administrative actions."
+    ],
+    "references": [
+      "https://medium.com/@esnesenon/feature-not-bug-dnsadmin-to-dc-compromise-in-one-line-a0f779b8dc83",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dnscmd"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9add7765-4af5-45aa-a078-3b32de303e3e",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_set_custom_dns_serverlevelplugin_via_dnscmd.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

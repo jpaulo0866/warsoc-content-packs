@@ -1,0 +1,43 @@
+{
+  "id": "escu-d4f42098-4680-11ec-ad07-3e22fbd008af",
+  "kind": "DetectionRule",
+  "name": "Remote Process Instantiation via DCOM and PowerShell",
+  "spec": {
+    "id": "",
+    "title": "Remote Process Instantiation via DCOM and PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with arguments used to start a process on a remote endpoint by abusing the DCOM protocol, specifically targeting ShellExecute and ExecuteShellCommand. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, parent processes, and command-line executions. This activity is significant as it indicates potential lateral movement and remote code execution attempts by adversaries. If confirmed malicious, this could allow attackers to execute arbitrary code remotely, escalate privileges, and move laterally within the network, posing a severe security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and ((command_line contains~ \"Document.ActiveView.ExecuteShellCommand\") or (command_line contains~ \"Document.Application.ShellExecute\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1021.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may leverage DCOM to start a process on remote systems, but this activity is usually limited to a small set of hosts or users."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1021/003/",
+      "https://www.cybereason.com/blog/dcom-lateral-movement-techniques"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d4f42098-4680-11ec-ad07-3e22fbd008af",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/remote_process_instantiation_via_dcom_and_powershell.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

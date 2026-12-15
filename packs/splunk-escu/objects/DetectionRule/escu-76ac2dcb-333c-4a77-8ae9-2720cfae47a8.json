@@ -1,0 +1,45 @@
+{
+  "id": "escu-76ac2dcb-333c-4a77-8ae9-2720cfae47a8",
+  "kind": "DetectionRule",
+  "name": "Citrix ADC Exploitation CVE-2023-3519",
+  "spec": {
+    "id": "",
+    "title": "Citrix ADC Exploitation CVE-2023-3519",
+    "description": "The following analytic identifies potential exploitation attempts against Citrix ADC related to CVE-2023-3519. It detects POST requests to specific web endpoints associated with this vulnerability by leveraging the Web datamodel.\nThis activity is significant as CVE-2023-3519 involves a SAML processing overflow issue that can lead to memory corruption, posing a high risk.\nIf confirmed malicious, attackers could exploit this to execute arbitrary code, escalate privileges, or disrupt services, making it crucial for SOC analysts to monitor and investigate these alerts promptly.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (http_method ==~ \"POST\") and (((uri endswith~ \"/cgi/logout\") or (uri endswith~ \"/cgi/samlauth\") or (uri endswith~ \"/saml/activelogin\") or (uri endswith~ \"/saml/login\")) or ((uri contains~ \"/cgi/samlart?samlart=\") or (uri contains~ \"/gwtest/formssso?event=start\u0026target=\") or (uri contains~ \"/netscaler/ns_gui/vpn/\")))",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "False positives may be present based on organization use of SAML utilities. Filter, or restrict the analytic to Citrix devices only."
+    ],
+    "references": [
+      "https://blog.assetnote.io/2023/07/21/citrix-CVE-2023-3519-analysis/",
+      "https://support.citrix.com/article/CTX561482/citrix-adc-and-citrix-gateway-security-bulletin-for-cve20233519-cve20233466-cve20233467",
+      "https://securityintelligence.com/x-force/x-force-uncovers-global-netscaler-gateway-credential-harvesting-campaign/",
+      "https://support.citrix.com/article/CTX579459/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve20234966-and-cve20234967"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "76ac2dcb-333c-4a77-8ae9-2720cfae47a8",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/citrix_adc_exploitation_cve_2023_3519.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

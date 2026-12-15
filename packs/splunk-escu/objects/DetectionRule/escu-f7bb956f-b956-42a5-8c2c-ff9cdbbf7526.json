@@ -1,0 +1,42 @@
+{
+  "id": "escu-f7bb956f-b956-42a5-8c2c-ff9cdbbf7526",
+  "kind": "DetectionRule",
+  "name": "Windows SpeechRuntime Suspicious Child Process",
+  "spec": {
+    "id": "",
+    "title": "Windows SpeechRuntime Suspicious Child Process",
+    "description": "SpeechRuntime is vulnerable to an attack that allows a user to run code on another user's session remotely and stealthily by exploiting a Windows COM class. When this class is invoked, it launches SpeechRuntime.exe in the context of the currently logged-on user. Because this COM class is susceptible to COM Hijacking, the attacker can alter the registry remotely to point to a malicious DLL. By dropping that DLL on the target system (e.g., via SMB) and triggering the COM object, the attacker causes the malicious DLL to load into SpeechRuntime.exe and executing under the user's context. This detection identifies suspicious child processes of SpeechRuntime.exe that could indicate abuse of this vulnerability.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name contains~ \"SpeechRuntime.exe\") and ((command_line contains~ \"cmd.exe\") or (command_line contains~ \"powershell.exe\") or (command_line contains~ \"rundll32.exe\") or (command_line contains~ \"bitsadmin.exe\") or (command_line contains~ \"wmic.exe\") or (command_line contains~ \"cscript.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1021.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "This process should normally never be spawning these child processes."
+    ],
+    "references": [
+      "https://github.com/rtecCyberSec/SpeechRuntimeMove"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f7bb956f-b956-42a5-8c2c-ff9cdbbf7526",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_speechruntime_suspicious_child_process.yml",
+      "upstreamVersion": "5"
+    },
+    "version": 0
+  }
+}

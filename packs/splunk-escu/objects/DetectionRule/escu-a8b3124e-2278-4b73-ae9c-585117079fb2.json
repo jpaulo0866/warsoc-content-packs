@@ -1,0 +1,44 @@
+{
+  "id": "escu-a8b3124e-2278-4b73-ae9c-585117079fb2",
+  "kind": "DetectionRule",
+  "name": "Windows Credentials in Registry Reg Query",
+  "spec": {
+    "id": "",
+    "title": "Windows Credentials in Registry Reg Query",
+    "description": "The following analytic identifies processes querying the registry for potential passwords or credentials. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions that access specific registry paths known to store sensitive information. This activity is significant as it may indicate credential theft attempts, often used by adversaries or post-exploitation tools like winPEAS. If confirmed malicious, this behavior could lead to privilege escalation, persistence, or lateral movement within the network, posing a severe security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"reg.exe\") and (command_line contains~ \" query \") and ((command_line contains~ \"\\Software\\ORL\\WinVNC3\\Password\") or (command_line contains~ \"\\SOFTWARE\\RealVNC\\WinVNC4 /v password\") or (command_line contains~ \"\\CurrentControlSet\\Services\\SNMP\") or (command_line contains~ \"\\Software\\TightVNC\\Server\") or (command_line contains~ \"\\Software\\SimonTatham\\PuTTY\\Sessions\") or (command_line contains~ \"\\Software\\OpenSSH\\Agent\\Keys\") or (command_line contains~ \"password\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1552.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1552/002/",
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a8b3124e-2278-4b73-ae9c-585117079fb2",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_credentials_in_registry_reg_query.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

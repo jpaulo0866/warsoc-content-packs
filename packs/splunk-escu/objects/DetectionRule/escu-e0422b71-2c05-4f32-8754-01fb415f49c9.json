@@ -1,0 +1,45 @@
+{
+  "id": "escu-e0422b71-2c05-4f32-8754-01fb415f49c9",
+  "kind": "DetectionRule",
+  "name": "Executables Or Script Creation In Temp Path",
+  "spec": {
+    "id": "",
+    "title": "Executables Or Script Creation In Temp Path",
+    "description": "The following analytic identifies the creation of executables or scripts in temporary file paths on Windows systems. It leverages the Endpoint.Filesystem data set to detect files with specific extensions (e.g., .exe, .dll, .ps1) created in temporary directories (e.g., \\windows\\Temp\\, \\AppData\\Local\\Temp\\).\nThis activity can be significant as adversaries often use these paths to evade detection and maintain persistence.\nIf confirmed malicious, this behavior could allow attackers to execute unauthorized code, escalate privileges, or persist within the environment, posing a significant security threat.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"created\") and ((file_name endswith~ \".bat\") or (file_name endswith~ \".cmd\") or (file_name endswith~ \".com\") or (file_name endswith~ \".dll\") or (file_name endswith~ \".exe\") or (file_name endswith~ \".js\") or (file_name endswith~ \".msc\") or (file_name endswith~ \".pif\") or (file_name endswith~ \".ps1\") or (file_name endswith~ \".sys\") or (file_name endswith~ \".vbe\") or (file_name endswith~ \".vbs\")) and ((file_path contains~ \":\\Temp\\\") or (file_path contains~ \":\\Windows\\Temp\\\") or (file_path contains~ \"\\AppData\\Local\\Temp\\\")) and (not (file_path contains~ \"\\__PSScriptPolicyTest_\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1036"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Executable creation and certain script extensions in temporary paths can very common in certain environments and legitimate use cases. It is important to review and filter these events based on your organization''s normal activity and policies."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/",
+      "https://www.microsoft.com/security/blog/2022/01/15/destructive-malware-targeting-ukrainian-organizations/",
+      "https://twitter.com/pr0xylife/status/1590394227758104576",
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e0422b71-2c05-4f32-8754-01fb415f49c9",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/executables_or_script_creation_in_temp_path.yml",
+      "upstreamVersion": "29"
+    },
+    "version": 0
+  }
+}

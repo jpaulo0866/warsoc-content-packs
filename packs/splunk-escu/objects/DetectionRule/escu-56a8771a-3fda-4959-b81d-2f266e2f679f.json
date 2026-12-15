@@ -1,0 +1,46 @@
+{
+  "id": "escu-56a8771a-3fda-4959-b81d-2f266e2f679f",
+  "kind": "DetectionRule",
+  "name": "WordPress Bricks Builder plugin RCE",
+  "spec": {
+    "id": "",
+    "title": "WordPress Bricks Builder plugin RCE",
+    "description": "The following analytic identifies potential exploitation of the WordPress Bricks Builder plugin RCE vulnerability. It detects HTTP POST requests to the URL path \"/wp-json/bricks/v1/render_element\" with a status code of 200, leveraging the Web datamodel. This activity is significant as it indicates an attempt to exploit CVE-2024-25600, a known vulnerability that allows remote code execution. If confirmed malicious, an attacker could execute arbitrary commands on the target server, leading to potential full system compromise and unauthorized access to sensitive data.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri endswith~ \"/wp-json/bricks/v1/render_element\") and (response_code == 200) and (http_method ==~ \"POST\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be possible, however we restricted it to HTTP Status 200 and POST requests, based on the POC. Upon investigation review the POST body for the actual payload - or command - being executed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1190",
+      "https://github.com/Tornad0007/CVE-2024-25600-Bricks-Builder-plugin-for-WordPress/blob/main/exploit.py",
+      "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-25600",
+      "https://op-c.net/blog/cve-2024-25600-wordpresss-bricks-builder-rce-flaw-under-active-exploitation/",
+      "https://thehackernews.com/2024/02/wordpress-bricks-theme-under-active.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "56a8771a-3fda-4959-b81d-2f266e2f679f",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/wordpress_bricks_builder_plugin_rce.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

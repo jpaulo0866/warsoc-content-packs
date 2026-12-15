@@ -1,0 +1,46 @@
+{
+  "id": "escu-6f42b8be-8e96-11ec-ad5a-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Windows Rasautou DLL Execution",
+  "spec": {
+    "id": "",
+    "title": "Windows Rasautou DLL Execution",
+    "description": "The following analytic detects the execution of an arbitrary DLL by the Windows Remote Auto Dialer (rasautou.exe). This behavior is identified by analyzing process creation events where rasautou.exe is executed with specific command-line arguments. This activity is significant because it leverages a Living Off The Land Binary (LOLBin) to execute potentially malicious code, bypassing traditional security controls. If confirmed malicious, this technique could allow an attacker to execute arbitrary code, potentially leading to system compromise, privilege escalation, or persistent access within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rasautou.exe\") and (command_line contains~ \" -d \") and (command_line contains~ \" -p \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1055.001",
+      "T1218"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives will be limited to applications that require Rasautou.exe to load a DLL from disk. Filter as needed."
+    ],
+    "references": [
+      "https://github.com/mandiant/DueDLLigence",
+      "https://github.com/MHaggis/notes/blob/master/utilities/Invoke-SPLDLLigence.ps1",
+      "https://gist.github.com/NickTyrer/c6043e4b302d5424f701f15baf136513",
+      "https://www.mandiant.com/resources/staying-hidden-on-the-endpoint-evading-detection-with-shellcode"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "6f42b8be-8e96-11ec-ad5a-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_rasautou_dll_execution.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

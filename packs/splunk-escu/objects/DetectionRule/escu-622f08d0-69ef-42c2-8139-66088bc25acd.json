@@ -1,0 +1,42 @@
+{
+  "id": "escu-622f08d0-69ef-42c2-8139-66088bc25acd",
+  "kind": "DetectionRule",
+  "name": "Windows CAB File on Disk",
+  "spec": {
+    "id": "",
+    "title": "Windows CAB File on Disk",
+    "description": "The following analytic detects .cab files being written to disk.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on events where the file name is '*.cab' and the action is 'write'.\nThis activity can be significant as .cab files can be used to deliver malicious payloads, including embedded .url files that execute harmful code.\nIf confirmed malicious, this behavior could lead to unauthorized code execution and potential system compromise.\nAnalysts should review the file path and associated artifacts for further investigation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action in~ (\"created\", \"modified\")) and (file_name endswith~ \".cab\") and (not (((file_path contains~ \"\\AppData\\Local\\Microsoft\\\") or (file_path contains~ \"\\Windows Kits\\10\\ADK\\Installers\\\")) or ((file_path startswith~ \"C:\\Program Files (x86)\\\") or (file_path startswith~ \"C:\\Program Files\\\") or (file_path startswith~ \"C:\\ProgramData\\Microsoft\\\") or (file_path startswith~ \"C:\\ProgramData\\Package Cache\\\") or (file_path startswith~ \"C:\\Windows\\appcompat\\\") or (file_path startswith~ \"C:\\Windows\\Logs\\CBS\\\") or (file_path startswith~ \"C:\\Windows\\servicing\\\") or (file_path startswith~ \"C:\\Windows\\SoftwareDistribution\\\") or (file_path startswith~ \"C:\\Windows\\System32\\\") or (file_path startswith~ \"C:\\Windows\\SystemApps\\\") or (file_path startswith~ \"C:\\Windows\\SysWOW64\\\") or (file_path startswith~ \"C:\\Windows\\WinSxS\\\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1566.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Some false positives are expected from user controlled folders."
+    ],
+    "references": [
+      "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2023-10-25-IOCs-from-DarkGate-activity.txt"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "622f08d0-69ef-42c2-8139-66088bc25acd",
+      "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_cab_file_on_disk.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

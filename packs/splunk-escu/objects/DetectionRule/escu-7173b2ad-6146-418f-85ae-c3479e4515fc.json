@@ -1,0 +1,44 @@
+{
+  "id": "escu-7173b2ad-6146-418f-85ae-c3479e4515fc",
+  "kind": "DetectionRule",
+  "name": "Linux Clipboard Data Copy",
+  "spec": {
+    "id": "",
+    "title": "Linux Clipboard Data Copy",
+    "description": "The following analytic detects the use of the Linux 'xclip' command to copy data from the clipboard. It leverages Endpoint Detection and Response (EDR) telemetry, focusing on process names and command-line arguments related to clipboard operations. This activity is significant because adversaries can exploit clipboard data to capture sensitive information such as passwords or IP addresses. If confirmed malicious, this technique could lead to unauthorized data exfiltration, compromising sensitive information and potentially aiding further attacks within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"xclip\") and ((command_line contains~ \"-o \") or (command_line contains~ \"-sel \") or (command_line contains~ \"-selection \") or (command_line contains~ \"clip \") or (command_line contains~ \"clipboard\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1115"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives may be present on Linux desktop as it may commonly be used by administrators or end users. Filter as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1115/",
+      "https://linux.die.net/man/1/xclip",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1115/T1115.yaml#L73"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7173b2ad-6146-418f-85ae-c3479e4515fc",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_clipboard_data_copy.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

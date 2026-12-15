@@ -1,0 +1,43 @@
+{
+  "id": "escu-97fd4330-bd47-4742-abaf-c877d404822a",
+  "kind": "DetectionRule",
+  "name": "Linux Possible Bootloader Modification",
+  "spec": {
+    "id": "",
+    "title": "Linux Possible Bootloader Modification",
+    "description": "The following analytic detects processes modifying data in the EFI volume on Linux.\nThese files are responsible for initializing the Boot Manager during system startup.\nModification or replacement of these files is highly unusual in normal operations and may indicate an attempt to install a bootkit, persist malicious code at the firmware level, or otherwise tamper with the system boot process.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"/EFI/BOOT\") and (not (process_name in~ (\"ls\", \"grep\", \"egrep\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1542.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate system administrators or package managers such as grub or shim may modify EFI volume files during OS upgrades or bootloader updates. Filter based on known update processes or trusted administrative activity."
+    ],
+    "references": [
+      "https://www.welivesecurity.com/en/eset-research/under-cloak-uefi-secure-boot-introducing-cve-2024-7344/",
+      "https://www.bleepingcomputer.com/news/security/new-hybridpetya-ransomware-can-bypass-uefi-secure-boot/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "97fd4330-bd47-4742-abaf-c877d404822a",
+      "author": "Raven Tait, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_possible_bootloader_modification.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

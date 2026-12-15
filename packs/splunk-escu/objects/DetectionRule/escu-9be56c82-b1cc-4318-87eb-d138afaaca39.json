@@ -1,0 +1,42 @@
+{
+  "id": "escu-9be56c82-b1cc-4318-87eb-d138afaaca39",
+  "kind": "DetectionRule",
+  "name": "Malicious PowerShell Process - Execution Policy Bypass",
+  "spec": {
+    "id": "",
+    "title": "Malicious PowerShell Process - Execution Policy Bypass",
+    "description": "The following analytic detects PowerShell processes initiated with parameters that bypass the local execution policy for scripts. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions containing specific flags like \"-ex\" or \"bypass.\" This activity is significant because bypassing execution policies is a common tactic used by attackers to run malicious scripts undetected. If confirmed malicious, this could allow an attacker to execute arbitrary code, potentially leading to further system compromise, data exfiltration, or persistent access within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and ((command_line contains~ \" -ex\") and (command_line contains~ \" bypass \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "There may be legitimate reasons to bypass the PowerShell execution policy. The PowerShell script being run with this parameter should be validated to ensure that it is legitimate."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9be56c82-b1cc-4318-87eb-d138afaaca39",
+      "author": "Rico Valdez, Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/malicious_powershell_process___execution_policy_bypass.yml",
+      "upstreamVersion": "22"
+    },
+    "version": 0
+  }
+}

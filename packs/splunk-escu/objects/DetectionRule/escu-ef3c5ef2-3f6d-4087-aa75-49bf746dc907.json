@@ -1,0 +1,43 @@
+{
+  "id": "escu-ef3c5ef2-3f6d-4087-aa75-49bf746dc907",
+  "kind": "DetectionRule",
+  "name": "Windows WMI Process And Service List",
+  "spec": {
+    "id": "",
+    "title": "Windows WMI Process And Service List",
+    "description": "The following analytic identifies suspicious WMI command lines querying for running processes or services. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific process and command-line events. This activity is significant as adversaries often use WMI to gather system information and identify services on compromised machines. If confirmed malicious, this behavior could allow attackers to map out the system, identify critical services, and plan further attacks, potentially leading to privilege escalation or persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"process\") or (command_line contains~ \"service\")) and (command_line contains~ \"list\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1047"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "network administrator or IT may execute this command for auditing processes and services."
+    ],
+    "references": [
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ef3c5ef2-3f6d-4087-aa75-49bf746dc907",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_wmi_process_and_service_list.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

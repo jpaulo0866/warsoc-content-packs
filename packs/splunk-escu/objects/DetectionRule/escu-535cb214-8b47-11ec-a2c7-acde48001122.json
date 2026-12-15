@@ -1,0 +1,45 @@
+{
+  "id": "escu-535cb214-8b47-11ec-a2c7-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux System Network Discovery",
+  "spec": {
+    "id": "",
+    "title": "Linux System Network Discovery",
+    "description": "The following analytic identifies potential enumeration of local network configuration on Linux systems.\nIt detects this activity by monitoring processes such as \"arp,\" \"ifconfig,\" \"ip,\" \"netstat,\" \"firewall-cmd,\" \"ufw,\" \"iptables,\" \"ss,\" and \"route\" within a 30-minute window.\nThis behavior is significant as it often indicates reconnaissance efforts by adversaries to gather network information for subsequent attacks.\nIf confirmed malicious, this activity could enable attackers to map the network, identify vulnerabilities, and plan further exploitation or lateral movement within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where process_name in~ (\"arp\", \"firewall-cmd\", \"ifconfig\", \"ip\", \"iptables\", \"netstat\", \"route\", \"ss\", \"ufw\") | summarize distinct_process_name = dcount(process_name) by endpoint_id, user_name over 30m | where distinct_process_name \u003e= 4",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "schedule": "15m",
+    "lookback": "30m",
+    "mitre": [
+      "T1016"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1016/T1016.md",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1016/T1016.yaml#L33"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "535cb214-8b47-11ec-a2c7-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_system_network_discovery.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

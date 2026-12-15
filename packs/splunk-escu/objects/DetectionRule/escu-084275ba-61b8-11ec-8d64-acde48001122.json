@@ -1,0 +1,42 @@
+{
+  "id": "escu-084275ba-61b8-11ec-8d64-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Service Restarted",
+  "spec": {
+    "id": "",
+    "title": "Linux Service Restarted",
+    "description": "The following analytic detects the restarting or re-enabling of services on Linux systems using the `systemctl` or `service` commands. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and command-line execution logs. This activity is significant as adversaries may use it to maintain persistence or execute unauthorized actions. If confirmed malicious, this behavior could lead to repeated execution of malicious payloads, unauthorized access, or data destruction. Security analysts should investigate these events to mitigate risks and prevent further compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name in~ (\"systemctl\", \"service\")) or ((command_line contains~ \"systemctl \") or (command_line contains~ \"service \"))) and ((command_line contains~ \"restart\") or (command_line contains~ \"reload\") or (command_line contains~ \"reenable\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1053.006"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can use this commandline for automation purposes. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1543/003/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "084275ba-61b8-11ec-8d64-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_service_restarted.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

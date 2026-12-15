@@ -1,0 +1,52 @@
+{
+  "id": "escu-d565ae18-7db6-460c-a2eb-a7109f18bc5e",
+  "kind": "DetectionRule",
+  "name": "MacOS Osascript Displaying Suspicious User Prompt",
+  "spec": {
+    "id": "",
+    "title": "MacOS Osascript Displaying Suspicious User Prompt",
+    "description": "The following analytic detects the execution of the macOS osascript utility with AppleScript commands that display a dialog or alert containing potentially deceptive, credential-related, or security-themed content.\nAdversaries may abuse osascript to present fake system messages or credential prompts and trick users into disclosing sensitive information.\nThis detection is based on command-line content and should be reviewed with the parent process, executing user, script content, and surrounding endpoint activity.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"osascript\") and ((command_line contains~ \"display alert\") or (command_line contains~ \"display dialog\")) and ((command_line contains~ \"access System\") or (command_line contains~ \"authentication\") or (command_line contains~ \"credentials\") or (command_line contains~ \"critical update\") or (command_line contains~ \"needs your attention\") or (command_line contains~ \"password\") or (command_line contains~ \"security update\") or (command_line contains~ \"system error\") or (command_line contains~ \"verify\") or (command_line contains~ \"with hidden answer\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.002",
+      "T1056.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate administrative, MDM, software deployment, support, or automation scripts may use osascript to display dialogs or alerts. Review the parent process, executing user, script content, signer, and known administrative tooling before suppressing the activity."
+    ],
+    "references": [
+      "https://attack.mitre.org/tactics/TA0002/",
+      "https://attack.mitre.org/tactics/TA0006/",
+      "https://attack.mitre.org/techniques/T1056/002/",
+      "https://attack.mitre.org/techniques/T1059/002/",
+      "https://www.loobins.io/binaries/osascript/",
+      "https://www.sentinelone.com/blog/macos-cuckoo-stealer-ensuring-detection-and-defense-as-new-samples-rapidly-emerge/#cq=i1",
+      "https://www.infostealers.com/article/an-infostealers-brewin-cuckoo-atomicstealer-get-creative/",
+      "https://embracethered.com/blog/posts/2021/spoofing-credential-dialogs/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1056.002/T1056.002.yaml#L31",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1056.002/T1056.002.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d565ae18-7db6-460c-a2eb-a7109f18bc5e",
+      "author": "Radka Viskova, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/macos_osascript_displaying_suspicious_user_prompt.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

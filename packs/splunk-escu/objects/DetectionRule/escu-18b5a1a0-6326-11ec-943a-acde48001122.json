@@ -1,0 +1,45 @@
+{
+  "id": "escu-18b5a1a0-6326-11ec-943a-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Insert Kernel Module Using Insmod Utility",
+  "spec": {
+    "id": "",
+    "title": "Linux Insert Kernel Module Using Insmod Utility",
+    "description": "The following analytic detects the insertion of a Linux kernel module using the insmod utility. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process execution logs that include process names and command-line details. This activity is significant as it may indicate the installation of a rootkit or malicious kernel module, potentially allowing an attacker to gain elevated privileges and bypass security detections. If confirmed malicious, this could lead to unauthorized code execution, persistent access, and severe compromise of the affected system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"kmod\", \"sudo\")) and (command_line contains~ \"insmod\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1547.006"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://docs.fedoraproject.org/en-US/fedora/rawhide/system-administrators-guide/kernel-module-driver-configuration/Working_with_Kernel_Modules/",
+      "https://security.stackexchange.com/questions/175953/how-to-load-a-malicious-lkm-at-startup",
+      "https://0x00sec.org/t/kernel-rootkits-getting-your-hands-dirty/1485",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1547.006/T1547.006.yaml#L5"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "18b5a1a0-6326-11ec-943a-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_insert_kernel_module_using_insmod_utility.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

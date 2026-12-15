@@ -1,0 +1,44 @@
+{
+  "id": "escu-29798d45-c9c7-4240-a5ef-d7648c016024",
+  "kind": "DetectionRule",
+  "name": "Windows Potential Cloudflared Network Connection",
+  "spec": {
+    "id": "",
+    "title": "Windows Potential Cloudflared Network Connection",
+    "description": "This hunting analytic detects network connection events possibly associated with the Cloudflared tool, a tool used to create tunnels via Cloudflare.\nCloudflared is functionally very similar to ngrok, an ingress-as-a-service tool.\nIt reaches out to the Cloudflare Edge Servers, creating an outbound connection over HTTPS(HTTP2/QUIC), where the tunnel's controller makes services or private networks accessible.\nPromote this analytic to an anomaly generating risk or intermediate findings if you do not allow cloudflared to be used in your environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_firewall_events | where dst_port == 7844",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1572"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Some legitimate use cases include authorized tunneling for remote access or service exposure in enterprise environments. Review the network traffic to determine if the connection is authorized.\nFilter alerts for approved Cloudflared deployments to reduce false positives."
+    ],
+    "references": [
+      "https://www-bleepingcomputer-com.cdn.ampproject.org/c/s/www.bleepingcomputer.com/news/security/hackers-increasingly-abuse-cloudflare-tunnels-for-stealthy-connections/amp/",
+      "https://github.com/cloudflare/cloudflared",
+      "https://www.guidepointsecurity.com/blog/tunnel-vision-cloudflared-abused-in-the-wild/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "29798d45-c9c7-4240-a5ef-d7648c016024",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_potential_cloudflared_network_connection.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

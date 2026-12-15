@@ -1,0 +1,44 @@
+{
+  "id": "escu-6b74d578-a02e-4e94-a0d1-39440d0bf254",
+  "kind": "DetectionRule",
+  "name": "Detect Regsvcs with No Command Line Arguments",
+  "spec": {
+    "id": "",
+    "title": "Detect Regsvcs with No Command Line Arguments",
+    "description": "The following analytic detects instances of regsvcs.exe running without command line arguments. This behavior typically indicates process injection, where another process manipulates regsvcs.exe. The detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, IDs, and command-line executions. This activity is significant as it may signal an attempt to evade detection and execute malicious code. If confirmed malicious, the attacker could achieve code execution, potentially leading to privilege escalation, persistence, or access to sensitive information.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"regsvcs.exe\") and ((command_line endswith~ \"regsvcs\") or (command_line endswith~ \"regsvcs.exe\") or (command_line endswith~ \"regsvcs.exe\"\"\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.009"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, limited instances of regsvcs.exe may cause a false positive. Filter based endpoint usage, command line arguments, or process lineage."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/009/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.009/T1218.009.md",
+      "https://lolbas-project.github.io/lolbas/Binaries/Regsvcs/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "6b74d578-a02e-4e94-a0d1-39440d0bf254",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/detect_regsvcs_with_no_command_line_arguments.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

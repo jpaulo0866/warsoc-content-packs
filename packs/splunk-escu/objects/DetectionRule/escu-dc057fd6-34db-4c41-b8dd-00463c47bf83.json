@@ -1,0 +1,44 @@
+{
+  "id": "escu-dc057fd6-34db-4c41-b8dd-00463c47bf83",
+  "kind": "DetectionRule",
+  "name": "Linux Suspicious XDG Autostart",
+  "spec": {
+    "id": "",
+    "title": "Linux Suspicious XDG Autostart",
+    "description": "The following analytic detects the creation of a .desktop file within XDG autostart directories, including the system-wide /etc/xdg/autostart and user-local ~/.config/autostart paths.\nAdversaries abuse XDG autostart entries to achieve persistence on Linux desktop environments — any .desktop file placed in these directories is automatically executed when a user logs into a graphical session.\nThis technique is used by post-exploitation frameworks such as PANIX to survive reboots without requiring root on user-local paths, or to achieve system-wide persistence when writing to /etc/xdg/autostart.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"created\") and ((file_path startswith~ \"/etc/xdg/autostart/\") or (file_path contains~ \"/.config/autostart/\")) and (file_path endswith~ \".desktop\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1547",
+      "T1037",
+      "T1059.004"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate software installations may create .desktop files in /etc/xdg/autostart as part of their normal setup process. Filter known software deployment tools and approved administrative activity as needed."
+    ],
+    "references": [
+      "https://github.com/Aegrah/PANIX"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "dc057fd6-34db-4c41-b8dd-00463c47bf83",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_suspicious_xdg_autostart.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

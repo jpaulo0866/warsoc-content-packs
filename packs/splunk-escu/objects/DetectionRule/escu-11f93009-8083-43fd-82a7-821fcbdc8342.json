@@ -1,0 +1,43 @@
+{
+  "id": "escu-11f93009-8083-43fd-82a7-821fcbdc8342",
+  "kind": "DetectionRule",
+  "name": "Windows Set Account Password Policy To Unlimited Via Net",
+  "spec": {
+    "id": "",
+    "title": "Windows Set Account Password Policy To Unlimited Via Net",
+    "description": "The following analytic detects the use of net.exe or net1.exe to configure the Windows maximum password age policy as unlimited.\nIt leverages process creation telemetry from Endpoint Detection and Response (EDR) agents and identifies executions of the `net accounts` command using the `/maxpwage:unlimited` option.\nWhen specified, Windows configures the maximum password age with an unlimited value, effectively preventing passwords governed by the affected password policy from expiring.\nThis behavior is significant because an adversary may modify password expiration settings to weaken credential security controls and maintain access to compromised accounts for an extended period.\nIf confirmed malicious, this activity may indicate an attempt to establish or maintain persistence by preventing expected password rotation from invalidating credentials under the affected password policy.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and (command_line contains~ \" accounts \") and (command_line contains~ \" /maxpwage:unlimited\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1489"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "This behavior is not commonly seen in production environment and not advisable, investigate the activity and determine if it is malicious. Apply additional filters to reduce false positives as needed."
+    ],
+    "references": [
+      "https://app.any.run/tasks/a6f2ffe2-e6e2-4396-ae2e-04ea0143f2d8/",
+      "https://docs.microsoft.com/en-us/troubleshoot/windows-server/networking/net-commands-on-operating-systems"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "11f93009-8083-43fd-82a7-821fcbdc8342",
+      "author": "Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_set_account_password_policy_to_unlimited_via_net.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

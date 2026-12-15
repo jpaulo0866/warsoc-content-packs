@@ -1,0 +1,42 @@
+{
+  "id": "escu-b188d11a-eba7-419d-b8b6-cc265b4f2c4f",
+  "kind": "DetectionRule",
+  "name": "Windows Delete or Modify System Firewall",
+  "spec": {
+    "id": "",
+    "title": "Windows Delete or Modify System Firewall",
+    "description": "The following analytic identifies 'netsh' processes that delete or modify firewall configurations. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions containing specific keywords. This activity is significant because it can indicate malware, such as NJRAT, attempting to alter firewall settings to evade detection or remove traces. If confirmed malicious, this behavior could allow an attacker to disable security measures, facilitating further compromise and persistence within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"netsh.exe\") and (command_line contains~ \" firewall \") and (command_line contains~ \" del\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1686"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrator may modify or delete firewall configuration."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.njrat"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b188d11a-eba7-419d-b8b6-cc265b4f2c4f",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_delete_or_modify_system_firewall.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

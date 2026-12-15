@@ -1,0 +1,44 @@
+{
+  "id": "escu-d17dae9e-2618-11ec-b9f5-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Winhlp32 Spawning a Process",
+  "spec": {
+    "id": "",
+    "title": "Winhlp32 Spawning a Process",
+    "description": "The following analytic detects winhlp32.exe spawning a child process that loads a file from appdata, programdata, or temp directories. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process creation events. This activity is significant because winhlp32.exe has known vulnerabilities and can be exploited to execute malicious code. If confirmed malicious, an attacker could use this technique to execute arbitrary scripts, escalate privileges, or maintain persistence within the environment. Analysts should review parallel processes, module loads, and file modifications for further suspicious behavior.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"winhlp32.exe\") and ((command_line contains~ \"\\appdata\\\") or (command_line contains~ \"\\programdata\\\") or (command_line contains~ \"\\temp\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1055"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited as winhlp32.exe is typically not used with the latest flavors of Windows OS. However, filter as needed."
+    ],
+    "references": [
+      "https://www.exploit-db.com/exploits/16541",
+      "https://tria.ge/210929-ap75vsddan",
+      "https://www.virustotal.com/gui/file/cb77b93150cb0f7fe65ce8a7e2a5781e727419451355a7736db84109fa215a89"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d17dae9e-2618-11ec-b9f5-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/winhlp32_spawning_a_process.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

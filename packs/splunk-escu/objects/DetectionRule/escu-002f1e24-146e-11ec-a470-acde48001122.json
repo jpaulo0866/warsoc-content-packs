@@ -1,0 +1,44 @@
+{
+  "id": "escu-002f1e24-146e-11ec-a470-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Jscript Execution Using Cscript App",
+  "spec": {
+    "id": "",
+    "title": "Jscript Execution Using Cscript App",
+    "description": "The following analytic detects the execution of JScript using the cscript.exe process.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and command-line telemetry.\nThis behavior is significant because JScript files are typically executed by wscript.exe, making cscript.exe execution unusual and potentially indicative of malicious activity, such as the FIN7 group's tactics.\nIf confirmed malicious, this activity could allow attackers to execute arbitrary scripts, leading to code execution, data exfiltration, or further system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"cscript.exe\") and (command_line contains~ \"//e:jscript\")) and (not (command_line contains~ \"/Job:AgentHIScript\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.007"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Symantec Host Integrity check uses Jscript through cscript.exe"
+    ],
+    "references": [
+      "https://www.mandiant.com/resources/fin7-pursuing-an-enigmatic-and-evasive-global-criminal-operation",
+      "https://attack.mitre.org/groups/G0046/",
+      "https://nasbench.medium.com/symantec-endpoint-protection-meets-com-using-symantec-sshelper-as-a-lolbin-40d515a121ce"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "002f1e24-146e-11ec-a470-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/jscript_execution_using_cscript_app.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

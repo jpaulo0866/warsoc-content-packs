@@ -1,0 +1,42 @@
+{
+  "id": "escu-5628e0b7-73dc-4f1b-b37a-6e68efc2225f",
+  "kind": "DetectionRule",
+  "name": "Windows Audit Policy Security Descriptor Tampering via Auditpol",
+  "spec": {
+    "id": "",
+    "title": "Windows Audit Policy Security Descriptor Tampering via Auditpol",
+    "description": "The following analytic identifies the execution of `auditpol.exe` with the \"/set\" flag, and \"/sd\" command-line arguments used to modify the security descriptor of the audit policy. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity can be significant as it indicates potential defense evasion by adversaries or Red Teams, aiming to limit data that can be leveraged for detections and audits. An attacker, can disable certain policy categories from logging and then change the security descriptor in order to restrict access to certain users or application from reverting their changes. If confirmed malicious, this behavior could allow attackers to bypass defenses, and plan further attacks, potentially leading to full machine compromise or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"auditpol.exe\") and (command_line contains~ \"/set\") and (command_line contains~ \"/sd:\") and (not (command_line contains~ \"/?\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives should be rare to non existent. Any activity detected by this analytic should be investigated and approved or denied."
+    ],
+    "references": [
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-set"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "5628e0b7-73dc-4f1b-b37a-6e68efc2225f",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_audit_policy_security_descriptor_tampering_via_auditpol.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "escu-d82eced3-b1dc-42ab-859e-a2fc98827359",
+  "kind": "DetectionRule",
+  "name": "Remote System Discovery with Wmic",
+  "spec": {
+    "id": "",
+    "title": "Remote System Discovery with Wmic",
+    "description": "The following analytic detects the execution of `wmic.exe` with specific command-line arguments used to discover remote systems within a domain. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as it indicates potential reconnaissance efforts by adversaries to map out network resources and Active Directory structures. If confirmed malicious, this behavior could allow attackers to gain situational awareness, identify critical systems, and plan further attacks, potentially leading to unauthorized access and data exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"/NAMESPACE:\\\\root\\directory\\ldap\") and (command_line contains~ \"ds_computer\") and (command_line contains~ \"GET ds_samaccountname\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1018/",
+      "https://docs.microsoft.com/en-us/windows/win32/wmisdk/wmic"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d82eced3-b1dc-42ab-859e-a2fc98827359",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/remote_system_discovery_with_wmic.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

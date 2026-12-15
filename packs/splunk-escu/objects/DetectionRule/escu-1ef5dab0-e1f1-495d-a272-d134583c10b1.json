@@ -1,0 +1,53 @@
+{
+  "id": "escu-1ef5dab0-e1f1-495d-a272-d134583c10b1",
+  "kind": "DetectionRule",
+  "name": "Windows Application Whitelisting Bypass Attempt via Rundll32",
+  "spec": {
+    "id": "",
+    "title": "Windows Application Whitelisting Bypass Attempt via Rundll32",
+    "description": "The following analytic detects the execution of rundll32.exe calling one of the following DLLs:\n\n- Advpack.dll\n- Ieadvpack.dll\n- Syssetup.dll\n- Setupapi.dll\n\nwith one of the following functions: \"LaunchINFSection\", \"InstallHinfSection\", \"SetupInfObjectInstallAction\".\nThis method is identified through Endpoint Detection and Response (EDR) telemetry,\nfocusing on command-line executions and process details.\nThis activity is significant as it indicates a potential application\ncontrol or whitelisting bypass, allowing script code execution from a file.\nIf confirmed malicious, an attacker could execute arbitrary code, potentially leading to privilege escalation,\npersistence, or further network compromise.\nInvestigate the script content, network connections, and any spawned child processes for further context.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and ((command_line contains~ \"syssetup\") or (command_line contains~ \"advpack\") or (command_line contains~ \"setupapi\")) and ((command_line contains~ \"LaunchINFSection\") or (command_line contains~ \"InstallHinfSection\") or (command_line contains~ \"SetupInfObjectInstallAction\")) and (not ((parent_process_name ==~ \"msiexec.exe\") and (command_line contains~ \" C:\\Program Files (x86)\\Netskope\\EPDLP Deployment\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may leverage one of the following DLLs syssetup.dll, dvpack.dll, ieadvpack.dll and can trigger a false positive. Apply additional filters as needed."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/011/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.011/T1218.011.md",
+      "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+      "https://bohops.com/2018/02/26/leveraging-inf-sct-fetch-execute-techniques-for-bypass-evasion-persistence/",
+      "https://lolbas-project.github.io/lolbas/Libraries/Advpack/",
+      "https://lolbas-project.github.io/lolbas/Libraries/Ieadvpack/",
+      "https://lolbas-project.github.io/lolbas/Libraries/Setupapi/",
+      "https://lolbas-project.github.io/lolbas/Libraries/Syssetup/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.011/T1218.011.yaml#L59",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.011/T1218.011.yaml#L85",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.011/T1218.011.yaml#L112",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.011/T1218.011.yaml#L138"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "1ef5dab0-e1f1-495d-a272-d134583c10b1",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_application_whitelisting_bypass_attempt_via_rundll32.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

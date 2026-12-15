@@ -1,0 +1,42 @@
+{
+  "id": "escu-a87736a6-95cd-4728-8689-3c64d5026b3e",
+  "kind": "DetectionRule",
+  "name": "Domain Group Discovery With Wmic",
+  "spec": {
+    "id": "",
+    "title": "Domain Group Discovery With Wmic",
+    "description": "The following analytic identifies the execution of `wmic.exe` with command-line arguments used to query for domain groups. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as it indicates potential reconnaissance efforts by adversaries to gain situational awareness and map out Active Directory structures. If confirmed malicious, this behavior could allow attackers to identify and target specific domain groups, potentially leading to privilege escalation or lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and ((command_line contains~ \"/NAMESPACE:\\\\root\\directory\\ldap\") and (command_line contains~ \"ds_group\") and (command_line contains~ \"GET ds_samaccountname\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1069.002"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1069/002/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a87736a6-95cd-4728-8689-3c64d5026b3e",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/domain_group_discovery_with_wmic.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

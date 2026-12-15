@@ -1,0 +1,45 @@
+{
+  "id": "escu-083708d4-d763-4ba2-87ac-105b526de81a",
+  "kind": "DetectionRule",
+  "name": "Windows Audit Policy Excluded Category via Auditpol",
+  "spec": {
+    "id": "",
+    "title": "Windows Audit Policy Excluded Category via Auditpol",
+    "description": "The following analytic identifies the execution of `auditpol.exe` with the \"/set\" and \"/exclude\" command-line arguments which indicates that the user's per-user policy will cause audit to be suppressed regardless of the system audit policy. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity can be significant as it indicates potential defense evasion by adversaries or Red Teams, aiming to exclude specific users events from log data. If confirmed malicious, this behavior could allow attackers to bypass defenses, and plan further attacks, potentially leading to full machine compromise or lateral movement.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"auditpol.exe\") and (command_line contains~ \"/set\") and (command_line contains~ \"/exclude\") and (not (command_line contains~ \"/?\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives should be rare, investigate the activity, and apply additional filters when necessary."
+    ],
+    "references": [
+      "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+      "https://www.cybereason.com/blog/research/prometei-botnet-exploiting-microsoft-exchange-vulnerabilities",
+      "https://attack.mitre.org/techniques/T1562/002/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-set"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "083708d4-d763-4ba2-87ac-105b526de81a",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_audit_policy_excluded_category_via_auditpol.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

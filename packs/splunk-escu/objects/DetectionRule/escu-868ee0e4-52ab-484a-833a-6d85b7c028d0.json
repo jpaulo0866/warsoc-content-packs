@@ -1,0 +1,44 @@
+{
+  "id": "escu-868ee0e4-52ab-484a-833a-6d85b7c028d0",
+  "kind": "DetectionRule",
+  "name": "GetDomainController with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "GetDomainController with PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with the `Get-DomainController` command, which is used to discover remote systems within a Windows domain. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. Monitoring this activity is crucial as it may indicate an attempt to enumerate domain controllers, a common tactic in Active Directory discovery. If confirmed malicious, this activity could allow attackers to gain situational awareness, potentially leading to further exploitation and lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"powershell.exe\") and (command_line contains~ \"Get-DomainController\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use PowerView for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1018/",
+      "https://powersploit.readthedocs.io/en/latest/Recon/Get-DomainController/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1018/T1018.yaml#L372"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "868ee0e4-52ab-484a-833a-6d85b7c028d0",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/getdomaincontroller_with_powershell.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "escu-9777e7e3-2499-4a16-a519-ebe33630c1e8",
+  "kind": "DetectionRule",
+  "name": "Windows Symlink Evaluation Change via Fsutil",
+  "spec": {
+    "id": "",
+    "title": "Windows Symlink Evaluation Change via Fsutil",
+    "description": "This analytic detects the execution of the Windows built-in tool Fsutil.exe with\nthe \"behavior\", \"set\" and \"SymlinkEvaluation\" parameters.\nAttackers can abuse this to alter symlink evaluation behavior on Windows, potentially enabling remote traversal over SMB shares or evading defenses.\nSuch changes should be uncommon or even rare in enterprise environments and should be investigated.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"fsutil.exe\") and (command_line contains~ \"behavior\") and (command_line contains~ \"set\") and (command_line contains~ \"SymlinkEvaluation\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1222.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Edge cases may exist in environments where this command is used for legitimate purposes.\nHowever, such usage is expected to be uncommon. It is recommended to investigate any occurrences of this command, and apply filters as necessary."
+    ],
+    "references": [
+      "https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior",
+      "https://www.group-ib.com/blog/blackcat/",
+      "https://www.intrinsec.com/alphv-ransomware-gang-analysis/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9777e7e3-2499-4a16-a519-ebe33630c1e8",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_symlink_evaluation_change_via_fsutil.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

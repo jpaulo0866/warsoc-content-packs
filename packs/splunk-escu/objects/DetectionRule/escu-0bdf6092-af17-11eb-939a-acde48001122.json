@@ -1,0 +1,42 @@
+{
+  "id": "escu-0bdf6092-af17-11eb-939a-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Excessive Usage Of Cacls App",
+  "spec": {
+    "id": "",
+    "title": "Excessive Usage Of Cacls App",
+    "description": "The following analytic identifies excessive usage of `cacls.exe`, `xcacls.exe`,\nor `icacls.exe` to change file or folder permissions.\nIt looks for 10 or more execution of the aforementioned processes in the span of 1 minute.\nIt leverages data from Endpoint Detection and Response (EDR) agents,\nfocusing on process names and command-line executions.\nThis activity is significant as it may indicate an adversary attempting\nto restrict access to malware components or artifacts on a compromised system.\nIf confirmed malicious, this behavior could prevent users from deleting or accessing\ncritical files, aiding in the persistence and concealment of malicious activities.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where process_name in~ (\"icacls.exe\", \"cacls.exe\", \"xcacls.exe\") | summarize events = count() by parent_process_name, endpoint_id, user_name over 1m | where events \u003e= 10",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1222"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or administrative scripts may use this application. Filter as needed."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0bdf6092-af17-11eb-939a-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/excessive_usage_of_cacls_app.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

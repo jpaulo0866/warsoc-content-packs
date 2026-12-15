@@ -1,0 +1,44 @@
+{
+  "id": "escu-31302468-93c9-4eca-9ae3-2d41f53a4e2b",
+  "kind": "DetectionRule",
+  "name": "Windows Security Support Provider Reg Query",
+  "spec": {
+    "id": "",
+    "title": "Windows Security Support Provider Reg Query",
+    "description": "The following analytic identifies command-line activity querying the registry for Security Support Providers (SSPs) related to Local Security Authority (LSA) protection and configuration. This detection leverages Endpoint Detection and Response (EDR) telemetry, focusing on processes accessing specific LSA registry paths. Monitoring this activity is crucial as adversaries and post-exploitation tools like winpeas may use it to gather information on LSA protections, potentially leading to credential theft. If confirmed malicious, attackers could exploit this to scrape password hashes or plaintext passwords from memory, significantly compromising system security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"reg.exe\") and (command_line contains~ \" query \") and (command_line contains~ \"\\SYSTEM\\CurrentControlSet\\Control\\LSA\") and ((command_line contains~ \"RunAsPPL\") or (command_line contains~ \"LsaCfgFlags\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1547.005"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://blog.netwrix.com/2022/01/11/understanding-lsa-protection/",
+      "https://github.com/carlospolop/PEASS-ng/tree/master/winPEAS",
+      "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "31302468-93c9-4eca-9ae3-2d41f53a4e2b",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_security_support_provider_reg_query.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

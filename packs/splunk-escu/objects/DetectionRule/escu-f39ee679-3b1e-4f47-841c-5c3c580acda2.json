@@ -1,0 +1,43 @@
+{
+  "id": "escu-f39ee679-3b1e-4f47-841c-5c3c580acda2",
+  "kind": "DetectionRule",
+  "name": "Windows DLL Search Order Hijacking with iscsicpl",
+  "spec": {
+    "id": "",
+    "title": "Windows DLL Search Order Hijacking with iscsicpl",
+    "description": "The following analytic detects DLL search order hijacking involving iscsicpl.exe. It identifies when iscsicpl.exe loads a malicious DLL from a new path, triggering the payload execution. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on child processes spawned by iscsicpl.exe. This activity is significant as it indicates a potential attempt to execute unauthorized code via DLL hijacking. If confirmed malicious, this could allow an attacker to execute arbitrary code, escalate privileges, or maintain persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"iscsicpl.exe\") and (process_name in~ (\"bash.exe\", \"cmd.exe\", \"powershell.exe\", \"powershell_ise.exe\", \"pwsh.exe\", \"sh.exe\", \"WindowsTerminal.exe\", \"wt.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present, filtering may be required. Remove the Windows Shells macro to determine if other utilities are using iscsicpl.exe."
+    ],
+    "references": [
+      "https://github.com/hackerhouse-opensource/iscsicpl_bypassUAC",
+      "https://github.com/422926799/csplugin/tree/master/bypassUAC"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f39ee679-3b1e-4f47-841c-5c3c580acda2",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_dll_search_order_hijacking_with_iscsicpl.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

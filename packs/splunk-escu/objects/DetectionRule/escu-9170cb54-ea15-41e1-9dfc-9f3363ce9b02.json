@@ -1,0 +1,42 @@
+{
+  "id": "escu-9170cb54-ea15-41e1-9dfc-9f3363ce9b02",
+  "kind": "DetectionRule",
+  "name": "Windows Remote Services Allow Rdp In Firewall",
+  "spec": {
+    "id": "",
+    "title": "Windows Remote Services Allow Rdp In Firewall",
+    "description": "The following analytic detects modifications to the Windows firewall to enable Remote Desktop Protocol (RDP) on a targeted machine. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving \"netsh.exe\" to allow TCP port 3389. This activity is significant as it may indicate an adversary attempting to gain remote access to a compromised host, a common tactic for lateral movement. If confirmed malicious, this could allow attackers to remotely control the system, leading to potential data exfiltration or further network compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"netsh.exe\") and (command_line contains~ \"firewall\") and (command_line contains~ \"add\") and (command_line contains~ \"protocol=TCP\") and (command_line contains~ \"localport=3389\") and (command_line contains~ \"action=allow\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1021.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "administrators may enable or disable this feature that may cause some false positive."
+    ],
+    "references": [
+      "https://app.any.run/tasks/a6f2ffe2-e6e2-4396-ae2e-04ea0143f2d8/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9170cb54-ea15-41e1-9dfc-9f3363ce9b02",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_remote_services_allow_rdp_in_firewall.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

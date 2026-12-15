@@ -1,0 +1,42 @@
+{
+  "id": "escu-7742aa92-c9d9-11eb-bbfc-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Prevent Automatic Repair Mode using Bcdedit",
+  "spec": {
+    "id": "",
+    "title": "Prevent Automatic Repair Mode using Bcdedit",
+    "description": "The following analytic detects the execution of \"bcdedit.exe\" with parameters to set the boot status policy to ignore all failures. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line arguments. This activity is significant because it can indicate an attempt by ransomware to prevent a compromised machine from booting into automatic repair mode, thereby hindering recovery efforts. If confirmed malicious, this action could allow attackers to maintain control over the infected system, complicating remediation and potentially leading to further damage.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"bcdedit.exe\") and (command_line contains~ \"bootstatuspolicy\") and (command_line contains~ \"ignoreallfailures\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1490"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may modify the boot configuration ignore failure during testing and debugging."
+    ],
+    "references": [
+      "https://jsac.jpcert.or.jp/archive/2020/pdf/JSAC2020_1_tamada-yamazaki-nakatsuru_en.pdf"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7742aa92-c9d9-11eb-bbfc-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/prevent_automatic_repair_mode_using_bcdedit.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

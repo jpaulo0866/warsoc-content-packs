@@ -1,0 +1,44 @@
+{
+  "id": "escu-b84e8f39-4e7b-4d4f-9e7c-fcd29a227845",
+  "kind": "DetectionRule",
+  "name": "WS FTP Remote Code Execution",
+  "spec": {
+    "id": "",
+    "title": "WS FTP Remote Code Execution",
+    "description": "The following analytic detects potential Remote Code Execution (RCE) attempts exploiting CVE-2023-40044 in WS_FTP software.\nIt identifies HTTP POST requests to the \"/AHT/AhtApiService.asmx/AuthUser\" URL with a status code of 200.\nThis detection leverages the Web datamodel to monitor specific URL patterns and HTTP status codes. This activity is significant as it may indicate an exploitation attempt, potentially allowing an attacker to execute arbitrary code on the server.\nIf confirmed malicious, this could lead to unauthorized access, data exfiltration, or further compromise of the affected system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri endswith~ \"/AHT/AhtApiService.asmx/AuthUser\") and (response_code == 200) and (http_method ==~ \"POST\")",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "If WS_FTP Server is not in use, this analytic will not return results. Monitor and tune for your environment.\nNote the MetaSploit module is focused on only hitting /AHT/ and not the full /AHT/AhtApiService.asmx/AuthUser URL."
+    ],
+    "references": [
+      "https://github.com/projectdiscovery/nuclei-templates/pull/8296/files",
+      "https://www.assetnote.io/resources/research/rce-in-progress-ws-ftp-ad-hoc-via-iis-http-modules-cve-2023-40044",
+      "https://github.com/rapid7/metasploit-framework/pull/18414"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b84e8f39-4e7b-4d4f-9e7c-fcd29a227845",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/ws_ftp_remote_code_execution.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

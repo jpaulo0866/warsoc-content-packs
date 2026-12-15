@@ -1,0 +1,45 @@
+{
+  "id": "escu-e451bd16-e4c5-4109-8eb1-c4c6ecf048b4",
+  "kind": "DetectionRule",
+  "name": "Suspicious Rundll32 no Command Line Arguments",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Rundll32 no Command Line Arguments",
+    "description": "The following analytic detects the execution of rundll32.exe without any command line arguments.\nThis behavior is identified using Endpoint Detection and Response (EDR) telemetry, focusing on process execution logs.\nIt is significant because rundll32.exe typically requires command line arguments to function properly, and its absence is often associated with malicious activities, such as those performed by Cobalt Strike.\nIf confirmed malicious, this activity could indicate an attempt to execute arbitrary code, potentially leading to credential dumping, unauthorized file writes, or other malicious actions.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and ((command_line endswith~ \"rundll32\") or (command_line endswith~ \"rundll32.exe\") or (command_line endswith~ \"rundll32.exe\"\"\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may use a moved copy of rundll32, triggering a false positive."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1218/011/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.011/T1218.011.md",
+      "https://lolbas-project.github.io/lolbas/Binaries/Rundll32/",
+      "https://bohops.com/2018/02/26/leveraging-inf-sct-fetch-execute-techniques-for-bypass-evasion-persistence/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e451bd16-e4c5-4109-8eb1-c4c6ecf048b4",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_rundll32_no_command_line_arguments.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

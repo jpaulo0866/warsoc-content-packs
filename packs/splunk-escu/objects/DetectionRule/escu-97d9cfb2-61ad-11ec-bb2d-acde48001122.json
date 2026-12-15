@@ -1,0 +1,42 @@
+{
+  "id": "escu-97d9cfb2-61ad-11ec-bb2d-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux File Creation In Init Boot Directory",
+  "spec": {
+    "id": "",
+    "title": "Linux File Creation In Init Boot Directory",
+    "description": "The following analytic detects the creation of files in Linux init boot directories, which are used for automatic execution upon system startup.\nIt leverages file system logs to identify new files in directories such as /etc/init.d/ and /etc/rc.d/. This activity is significant as it is a common persistence technique used by adversaries, malware authors, and red teamers.\nIf confirmed malicious, this could allow an attacker to maintain persistence on the compromised host, potentially leading to further exploitation and unauthorized control over the system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"created\") and ((file_path contains~ \"/etc/init.d/\") or (file_path contains~ \"/etc/rc.d/\") or (file_path contains~ \"/etc/rc.local\") or (file_path contains~ \"/sbin/init.d/\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1037.004"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can create file in this folders for automation purposes. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://www.intezer.com/blog/research/kaiji-new-chinese-linux-malware-turning-to-golang/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "97d9cfb2-61ad-11ec-bb2d-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_file_creation_in_init_boot_directory.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

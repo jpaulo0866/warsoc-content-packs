@@ -1,0 +1,44 @@
+{
+  "id": "escu-f5ab595e-28e5-4327-8077-5008ba97c850",
+  "kind": "DetectionRule",
+  "name": "Linux SSH Authorized Keys Modification",
+  "spec": {
+    "id": "",
+    "title": "Linux SSH Authorized Keys Modification",
+    "description": "The following analytic detects the modification of SSH Authorized Keys on Linux systems. It leverages process execution data from Endpoint Detection and Response (EDR) agents, specifically monitoring commands like \"bash\" and \"cat\" interacting with \"authorized_keys\" files. This activity is significant as adversaries often modify SSH Authorized Keys to establish persistent access to compromised endpoints. If confirmed malicious, this behavior could allow attackers to maintain unauthorized access, bypassing traditional authentication mechanisms and potentially leading to further exploitation or data exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"bash\", \"cat\")) and (command_line contains~ \"/authorized_keys\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1098.004"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Filtering will be required as system administrators will add and remove. One way to filter query is to add \"echo\"."
+    ],
+    "references": [
+      "https://redcanary.com/blog/lateral-movement-with-secure-shell/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1098.004/T1098.004.md",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1098.004/T1098.004.yaml#L7"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f5ab595e-28e5-4327-8077-5008ba97c850",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_ssh_authorized_keys_modification.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

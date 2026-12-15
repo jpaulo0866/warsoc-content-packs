@@ -1,0 +1,43 @@
+{
+  "id": "escu-ced50492-8849-11ec-9f68-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Windows Remote Assistance Spawning Process",
+  "spec": {
+    "id": "",
+    "title": "Windows Remote Assistance Spawning Process",
+    "description": "The following analytic detects Microsoft Remote Assistance (msra.exe) spawning PowerShell.exe or cmd.exe as a child process. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process creation events where msra.exe is the parent process. This activity is significant because msra.exe typically does not spawn command-line interfaces, indicating potential process injection or misuse. If confirmed malicious, an attacker could use this technique to execute arbitrary commands, escalate privileges, or maintain persistence on the compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"msra.exe\") and (process_name in~ (\"bash.exe\", \"cmd.exe\", \"powershell.exe\", \"powershell_ise.exe\", \"pwsh.exe\", \"sh.exe\", \"WindowsTerminal.exe\", \"wt.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1055"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited, filter as needed. Add additional shells as needed."
+    ],
+    "references": [
+      "https://thedfirreport.com/2022/02/07/qbot-likes-to-move-it-move-it/",
+      "https://app.any.run/tasks/ca1616de-89a1-4afc-a3e4-09d428df2420/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ced50492-8849-11ec-9f68-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_remote_assistance_spawning_process.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

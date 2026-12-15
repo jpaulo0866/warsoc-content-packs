@@ -1,0 +1,43 @@
+{
+  "id": "escu-35159940-228f-11ec-8a49-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Vbscript Execution Using Wscript App",
+  "spec": {
+    "id": "",
+    "title": "Vbscript Execution Using Wscript App",
+    "description": "The following analytic detects the execution of VBScript using the wscript.exe utility.\nIt leverages data from Endpoint Detection and Response (EDR) agents, focusing on process and command-line telemetry.\nIt excludes scripts launched from common trusted directories, including nested subdirectories under Program Files, Windows System32, and Windows SysWOW64.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"wscript.exe\") and (command_line contains~ \"//e:vbscript\")) or ((process_name ==~ \"wscript.exe\") and (command_line contains~ \".vbs\") and (not ((command_line like~ \"*:\\Program Files (x86)\\*.vbs*\") or (command_line like~ \"*:\\Program Files\\*.vbs*\") or (command_line like~ \"*:\\Windows\\System32\\*.vbs*\") or (command_line like~ \"*:\\Windows\\SysWOW64\\*.vbs*\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059.005"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positives are expected when running scripts from user controlled directories such as the desktop, documents, or AppData directories, as well as when running scripts inline from non system directories directly.\nApply additional path filtering to the detection to reduce false positives."
+    ],
+    "references": [
+      "https://www.joesandbox.com/analysis/369332/0/html",
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.asyncrat"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "35159940-228f-11ec-8a49-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/vbscript_execution_using_wscript_app.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

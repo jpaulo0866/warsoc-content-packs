@@ -1,0 +1,46 @@
+{
+  "id": "escu-d6b0d627-d0bf-46b1-936f-c48284767d21",
+  "kind": "DetectionRule",
+  "name": "Potential Telegram API Request Via CommandLine",
+  "spec": {
+    "id": "",
+    "title": "Potential Telegram API Request Via CommandLine",
+    "description": "The following analytic detects the presence of \"api.telegram.org\" in the CommandLine of a process. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process execution logs that include command-line details. This activity can be significant as the telegram API has been used as an exfiltration mechanism or even as a C2 channel. If confirmed malicious, this could allow an attacker or malware to exfiltrate data or receive additional C2 instruction, potentially leading to further compromise and persistence within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"api.telegram.org\") and (not ((command_line contains~ \"-osint -url\") or (command_line contains~ \" --single-argument\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1102.002",
+      "T1041"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "False positive may stem from application or users requesting the API directly via CommandLine for testing purposes. Investigate the matches and apply the necessary filters."
+    ],
+    "references": [
+      "https://www.virustotal.com/gui/file/0b3ef5e04329cefb5bb4bf30b3edcb32d1ec6bbcb29d22695a079bfb5b56e8ac/behavior",
+      "https://www.virustotal.com/gui/file/72c59eeb15b5ec1d95e72e4b06a030bc058822bc10e5cb807e78a4624d329666/behavior",
+      "https://www.virustotal.com/gui/file/72c59eeb15b5ec1d95e72e4b06a030bc058822bc10e5cb807e78a4624d329666/content",
+      "https://www.virustotal.com/gui/file/1c4541bf70b6e251ef024ec4dde8dce400539c2368461c0d90e15a81b11ace44/content"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d6b0d627-d0bf-46b1-936f-c48284767d21",
+      "author": "Nasreddine Bencherchali, Splunk, Zaki Zarkasih Al Mustafa",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/potential_telegram_api_request_via_commandline.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

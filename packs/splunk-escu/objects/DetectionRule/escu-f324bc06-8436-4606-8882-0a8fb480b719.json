@@ -1,0 +1,43 @@
+{
+  "id": "escu-f324bc06-8436-4606-8882-0a8fb480b719",
+  "kind": "DetectionRule",
+  "name": "Linux Shell Pseudo Device Reverse Shell",
+  "spec": {
+    "id": "",
+    "title": "Linux Shell Pseudo Device Reverse Shell",
+    "description": "The following analytic detects the use of shell's /dev/tcp or /dev/udp pseudo-device feature to establish outbound network connections.\nThis special file system interface allows opening a network socket and sending or receiving data using simple shell commands.\nAttackers commonly abuse this native shell capability to create reverse shells without requiring external tools such as netcat, by redirecting shell I/O over a TCP or UDP connection to an attacker-controlled host and port.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"bash\", \"dash\", \"sh\", \"zsh\")) and ((command_line contains~ \"/dev/tcp/\") or (command_line contains~ \"/dev/udp/\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1059",
+      "T1048.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate system administrators or developers may use /dev/tcp or /dev/udp for network diagnostics or testing purposes.\nFilter based on known authorized users and trusted source systems."
+    ],
+    "references": [
+      "https://swisskyrepo.github.io/InternalAllTheThings/cheatsheets/shell-reverse-cheatsheet/#bash-tcp"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f324bc06-8436-4606-8882-0a8fb480b719",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_shell_pseudo_device_reverse_shell.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

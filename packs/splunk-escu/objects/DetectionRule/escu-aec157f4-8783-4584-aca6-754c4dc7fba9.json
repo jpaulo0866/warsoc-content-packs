@@ -1,0 +1,42 @@
+{
+  "id": "escu-aec157f4-8783-4584-aca6-754c4dc7fba9",
+  "kind": "DetectionRule",
+  "name": "Windows List ENV Variables Via SET Command From Uncommon Parent",
+  "spec": {
+    "id": "",
+    "title": "Windows List ENV Variables Via SET Command From Uncommon Parent",
+    "description": "The following analytic identifies a suspicious process command line fetching environment variables using the cmd.exe \"set\" command, with a non-shell parent process. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions and parent process names. This activity could be significant as it is commonly associated with malware like Qakbot, which uses this technique to gather system information. If confirmed malicious, this behavior could indicate that the parent process has been compromised, potentially allowing attackers to execute arbitrary commands, escalate privileges, or persist within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"cmd.exe\") and ((command_line endswith~ \"/c set\") or (command_line endswith~ \"/c \"\"set\")) and (not ((parent_process_name in~ (\"cmd.exe\", \"explorer.exe\", \"pwsh.exe\")) or (parent_process_name startswith~ \"powershell\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1055"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "shell process that are not included in this search may cause False positive. Filter as needed."
+    ],
+    "references": [
+      "https://twitter.com/pr0xylife/status/1585612370441031680?s=46\u0026t=Dc3CJi4AnM-8rNoacLbScg"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "aec157f4-8783-4584-aca6-754c4dc7fba9",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_list_env_variables_via_set_command_from_uncommon_parent.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

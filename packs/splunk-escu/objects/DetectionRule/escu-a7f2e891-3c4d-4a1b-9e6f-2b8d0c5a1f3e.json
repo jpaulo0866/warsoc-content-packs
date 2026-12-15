@@ -1,0 +1,42 @@
+{
+  "id": "escu-a7f2e891-3c4d-4a1b-9e6f-2b8d0c5a1f3e",
+  "kind": "DetectionRule",
+  "name": "MacOS Log Removal",
+  "spec": {
+    "id": "",
+    "title": "MacOS Log Removal",
+    "description": "Detects the deletion or modification of logs on MacOS systems by identifying execution of the rm command with command-line arguments referencing system.log or audit-related paths.\nAdversaries may remove or alter log files to cover their tracks and hinder detection and forensic analysis. This behavior commonly occurs during post-exploitation cleanup.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"system.log\") and ((command_line contains~ \"rm \") or ((command_line contains~ \"audit\") and (command_line contains~ \" -s \")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate log rotation or administrative cleanup of system or audit logs."
+    ],
+    "references": [
+      "https://osquery.readthedocs.io/en/stable/deployment/process-auditing/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "a7f2e891-3c4d-4a1b-9e6f-2b8d0c5a1f3e",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/macos_log_removal.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

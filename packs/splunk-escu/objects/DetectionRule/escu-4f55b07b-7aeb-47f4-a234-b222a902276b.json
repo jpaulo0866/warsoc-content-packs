@@ -1,0 +1,44 @@
+{
+  "id": "escu-4f55b07b-7aeb-47f4-a234-b222a902276b",
+  "kind": "DetectionRule",
+  "name": "Windows SCCM Adsource DLL Was Planted In SMS Provider Directory",
+  "spec": {
+    "id": "",
+    "title": "Windows SCCM Adsource DLL Was Planted In SMS Provider Directory",
+    "description": "The following analytic detects the creation or modification of adsource.dll or other staging files with the name adsource_*.dll within the SCCM SMS Provider bin directory, consistent with exploitation of CVE-2026-47301.\nThis abuses a DLL side-loading vulnerability in the Microsoft Configuration Manager SMS Provider component.\nAn attacker can plant a malicious adsource.dll in the SCCMProvider bin\\X64 path, causing the SMS Provider service to load the attacker-controlled library in a privileged context.\nThe presence of renamed dlls alongside adsource.dll is a strong indicator of the classic DLL hijacking pattern where the legitimate library has been renamed so the malicious replacement can proxy calls to it.\nIf confirmed malicious, this activity represents a privilege escalation vector that can result in SYSTEM-level code execution on any host running the SCCM SMS Provider role.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action in~ (\"created\", \"modified\")) and ((file_name ==~ \"adsource.dll\") or (file_name like~ \"adsource_*.dll\")) and (file_path contains~ \"Microsoft Configuration Manager\\bin\\X64\\\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1574.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate SCCM upgrades or hotfix installations may create or replace adsource.dll in the bin\\X64 directory.\nValidate the file hash and digital signature of any detected adsource.dll against the expected version for the installed SCCM build before tuning."
+    ],
+    "references": [
+      "https://medium.com/@omribaso/from-domain-user-to-enterprise-control-microsoft-configuration-manager-rce-0-day-exploit-chain-393c63c680ca",
+      "https://nvd.nist.gov/vuln/detail/cve-2026-47301",
+      "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/81d92bba-d22b-4a8c-908a-554ab29148ab?source=recommendations"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4f55b07b-7aeb-47f4-a234-b222a902276b",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_sccm_adsource_dll_was_planted_in_sms_provider_directory.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

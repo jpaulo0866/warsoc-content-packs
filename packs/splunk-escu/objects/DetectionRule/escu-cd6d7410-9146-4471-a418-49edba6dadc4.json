@@ -1,0 +1,42 @@
+{
+  "id": "escu-cd6d7410-9146-4471-a418-49edba6dadc4",
+  "kind": "DetectionRule",
+  "name": "Windows Modify System Firewall with Notable Process Path",
+  "spec": {
+    "id": "",
+    "title": "Windows Modify System Firewall with Notable Process Path",
+    "description": "The following analytic detects suspicious modifications to system firewall rules, specifically allowing execution of applications from notable and potentially malicious file paths. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on command-line executions involving firewall rule changes. This activity is significant as it may indicate an adversary attempting to bypass firewall restrictions to execute malicious files. If confirmed malicious, this could allow attackers to execute unauthorized code, potentially leading to further system compromise, data exfiltration, or persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"firewall\") and (command_line contains~ \"allow\") and (command_line contains~ \"add\") and (command_line contains~ \"ENABLE\") and (((command_line contains~ \"\\windows\\fonts\\\") or (command_line contains~ \"\\windows\\temp\\\") or (command_line contains~ \"\\users\\public\\\") or (command_line contains~ \"\\windows\\debug\\\") or (command_line contains~ \"\\Users\\Administrator\\Music\\\") or (command_line contains~ \"\\Windows\\servicing\\\") or (command_line contains~ \"\\Users\\Default\\\") or (command_line contains~ \"Recycle.bin\") or (command_line contains~ \"\\Windows\\Media\\\") or (command_line contains~ \"\\temp\\\") or (command_line contains~ \"\\PerfLogs\\\")) or (command_line startswith~ \"\\Windows\\repair\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1686"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "A network operator or systems administrator may utilize an automated or manual execution of this firewall rule that may generate false positives. Filter as needed."
+    ],
+    "references": [
+      "https://www.splunk.com/en_us/blog/security/more-than-just-a-rat-unveiling-njrat-s-mbr-wiping-capabilities.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "cd6d7410-9146-4471-a418-49edba6dadc4",
+      "author": "Teoderick Contreras, Will Metcalf, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_modify_system_firewall_with_notable_process_path.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

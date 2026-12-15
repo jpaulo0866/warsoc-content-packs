@@ -1,0 +1,43 @@
+{
+  "id": "escu-e8fc95bc-a107-11eb-a978-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Wermgr Process Spawned CMD Or Powershell Process",
+  "spec": {
+    "id": "",
+    "title": "Wermgr Process Spawned CMD Or Powershell Process",
+    "description": "The following analytic detects the spawning of cmd or PowerShell processes by the wermgr.exe process. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process telemetry, including parent-child process relationships and command-line executions. This behavior is significant as it is commonly associated with code injection techniques used by malware like TrickBot to execute shellcode or malicious DLL modules. If confirmed malicious, this activity could allow attackers to execute arbitrary code, escalate privileges, or maintain persistence within the environment, posing a severe threat to system security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"wermgr.exe\") and ((process_name ==~ \"cmd.exe\") or ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://labs.vipre.com/trickbot-and-its-modules/",
+      "https://whitehat.eu/incident-response-case-study-featuring-ryuk-and-trickbot-part-2/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e8fc95bc-a107-11eb-a978-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/wermgr_process_spawned_cmd_or_powershell_process.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "escu-4f8cd681-7583-47a0-9f38-6337b7adf48a",
+  "kind": "DetectionRule",
+  "name": "Windows Guest Account Enabled Via Net.EXE",
+  "spec": {
+    "id": "",
+    "title": "Windows Guest Account Enabled Via Net.EXE",
+    "description": "By default, the Windows guest account is heavily restricted, with limited permissions and access to system resources.\nHowever, if the guest account is activated, it can potentially be used to perform malicious activities such as installing malware, deleting files, stealing data, or even taking control of the system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"net1.exe\") and (command_line contains~ \"user \") and (command_line contains~ \"guest \") and (command_line contains~ \"/active:yes\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1078.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "The Windows guest account may be activated by IT or support teams for temporary access or troubleshooting. Filter activations related to authorized maintenance activities to reduce false alerts."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1078.001/T1078.001.yaml#L51"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "4f8cd681-7583-47a0-9f38-6337b7adf48a",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_guest_account_enabled_via_net_exe.yml",
+      "upstreamVersion": "3"
+    },
+    "version": 0
+  }
+}

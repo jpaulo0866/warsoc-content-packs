@@ -1,0 +1,45 @@
+{
+  "id": "escu-77592bec-d5cc-11eb-9e60-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Excessive number of service control start as disabled",
+  "spec": {
+    "id": "",
+    "title": "Excessive number of service control start as disabled",
+    "description": "The following analytic detects an excessive number of `sc.exe` processes launched with the command line argument `start= disabled` within a short period. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names, command-line executions, and process GUIDs. This activity is significant as it may indicate an attempt to disable critical services, potentially impairing system defenses. If confirmed malicious, this behavior could allow an attacker to disrupt security mechanisms, hinder incident response, and maintain control over the compromised system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sc.exe\") and (command_line contains~ \"start= disabled\") | summarize distinct_command_line = dcount(command_line) by endpoint_id, user_name, process_name over 30m | where distinct_command_line \u003e= 8",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "schedule": "15m",
+    "lookback": "30m",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate programs and administrators will execute sc.exe with the start disabled flag.  It is possible, but unlikely from the telemetry of normal Windows operation we observed, that sc.exe will be called more than seven times in a short period of time."
+    ],
+    "references": [
+      "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/sc-create",
+      "https://attack.mitre.org/techniques/T1562/001/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "77592bec-d5cc-11eb-9e60-acde48001122",
+      "author": "Michael Hart, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/excessive_number_of_service_control_start_as_disabled.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "escu-69c12d59-d951-431e-ab77-ec426b8d65e6",
+  "kind": "DetectionRule",
+  "name": "Windows Security Account Manager Stopped",
+  "spec": {
+    "id": "",
+    "title": "Windows Security Account Manager Stopped",
+    "description": "The following analytic detects the stopping of the Windows Security Account Manager (SAM) service via command-line, typically using the \"net stop samss\" command. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant because stopping the SAM service can disrupt authentication mechanisms and is often associated with ransomware attacks like Ryuk. If confirmed malicious, this action could lead to unauthorized access, privilege escalation, and potential system-wide compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name like~ \"net*.exe\") and (command_line contains~ \"stop \"\"samss\"\"\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1489"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "SAM is a critical windows service, stopping it would cause major issues on an endpoint this makes false positive rare. AlthoughNo false positives have been identified."
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "69c12d59-d951-431e-ab77-ec426b8d65e6",
+      "author": "Rod Soto, Jose Hernandez, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_security_account_manager_stopped.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

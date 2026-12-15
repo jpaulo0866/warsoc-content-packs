@@ -1,0 +1,45 @@
+{
+  "id": "escu-b509bbd3-0331-4aaa-8e4a-d2affe100af6",
+  "kind": "DetectionRule",
+  "name": "Linux Deletion Of Services",
+  "spec": {
+    "id": "",
+    "title": "Linux Deletion Of Services",
+    "description": "The following analytic detects the deletion of services on a Linux machine. It leverages filesystem event logs to identify when service files within system directories (e.g., /etc/systemd/, /lib/systemd/, /run/systemd/) are deleted. This activity is significant because attackers may delete or modify services to disable security features or evade defenses. If confirmed malicious, this behavior could indicate an attempt to impair system functionality or execute a destructive payload, potentially leading to system instability or data loss. Immediate investigation is required to determine the responsible process and user.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"deleted\") and ((file_path startswith~ \"/etc/systemd/\") or ((file_path contains~ \"/lib/systemd/\") or (file_path contains~ \"/run/systemd/\"))) and (file_path endswith~ \".service\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1070.004",
+      "T1485"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://www.sentinelone.com/labs/acidrain-a-modem-wiper-rains-down-on-europe/",
+      "https://unix.stackexchange.com/questions/224992/where-do-i-put-my-systemd-unit-file",
+      "https://cert.gov.ua/article/3718487"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b509bbd3-0331-4aaa-8e4a-d2affe100af6",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_deletion_of_services.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

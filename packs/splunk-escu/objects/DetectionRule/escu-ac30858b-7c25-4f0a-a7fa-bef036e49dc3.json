@@ -1,0 +1,43 @@
+{
+  "id": "escu-ac30858b-7c25-4f0a-a7fa-bef036e49dc3",
+  "kind": "DetectionRule",
+  "name": "Windows Execution of Microsoft MSC File In Suspicious Path",
+  "spec": {
+    "id": "",
+    "title": "Windows Execution of Microsoft MSC File In Suspicious Path",
+    "description": "The following analytic detects when a Microsoft Management Console (MMC) process executes an .msc file in a suspicious path on a Windows system. While .msc files are legitimate components used for system administration, unexpected execution of these files by non-administrative processes or in unusual contexts can indicate malicious activity, such as living-off-the-land attacks, persistence mechanisms, or automated administrative abuse. This detection monitors process creation events, command-line arguments, and parent process relationships to help distinguish normal administrative usage from potential threats. Alerts should be investigated in the context of the process initiating the .msc file, the target system, and any subsequent network or system activity, as routine administrative tasks may also trigger this behavior.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mmc.exe\") and (command_line contains~ \".msc\") and ((command_line contains~ \"\\PerfLogs\\\") or (command_line contains~ \"\\programdata\\\") or (command_line contains~ \"Recycle.bin\") or (command_line contains~ \"\\Download\") or (command_line contains~ \"\\temp\\\") or (command_line contains~ \"\\Users\\Administrator\\Music\\\") or (command_line contains~ \"\\Users\\Default\\\") or (command_line contains~ \"\\Users\\Public\\\") or (command_line contains~ \"\\Users\\Administrator\\Music\\\") or (command_line contains~ \":\\Windows\\Prefetch\\\") or (command_line contains~ \":\\Windows\\Cursors\\\") or (command_line contains~ \":\\Windows\\INF\\\") or (command_line contains~ \":\\Windows\\debug\\\") or (command_line contains~ \":\\Windows\\fonts\\\") or (command_line contains~ \":\\Windows\\Media\\\") or (command_line contains~ \":\\Windows\\repair\\\") or (command_line contains~ \":\\Windows\\servicing\\\")) and (not ((command_line contains~ \"C:\\Windows\\System32\\eventvwr.msc\") or (command_line contains~ \"C:\\Windows\\System32\\certmgr.msc\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1218.014"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "A possible false positive (FP) for the execution of .msc files is legitimate administrative activity, since .msc files are standard Microsoft Management Console snap-ins used for system administration."
+    ],
+    "references": [
+      "https://www.securonix.com/blog/analyzing-fluxconsole-using-tax-themed-lures-threat-actors-exploit-windows-management-console-to-deliver-backdoor-payloads/",
+      "https://research.checkpoint.com/2019/microsoft-management-console-mmc-vulnerabilities/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ac30858b-7c25-4f0a-a7fa-bef036e49dc3",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_execution_of_microsoft_msc_file_in_suspicious_path.yml",
+      "upstreamVersion": "6"
+    },
+    "version": 0
+  }
+}

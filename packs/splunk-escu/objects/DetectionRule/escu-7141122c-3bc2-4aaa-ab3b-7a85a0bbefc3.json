@@ -1,0 +1,43 @@
+{
+  "id": "escu-7141122c-3bc2-4aaa-ab3b-7a85a0bbefc3",
+  "kind": "DetectionRule",
+  "name": "GetWmiObject Ds Computer with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "GetWmiObject Ds Computer with PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with command-line arguments that utilize the `Get-WmiObject` cmdlet to discover remote systems, specifically targeting the `DS_Computer` parameter.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions.\nThis activity is significant as it indicates potential reconnaissance efforts by adversaries to enumerate domain computers and gather situational awareness within Active Directory.\nIf confirmed malicious, this behavior could allow attackers to map the network, identify critical systems, and plan further attacks, potentially leading to unauthorized access and data exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) or (process_name ==~ \"cmd.exe\")) and (command_line contains~ \"Get-WmiObject\") and (command_line contains~ \"namespace \") and (command_line contains~ \"root\\directory\\ldap\") and (command_line contains~ \"class \") and (command_line contains~ \" ds_computer\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1018/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1018/T1018.yaml#L383"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "7141122c-3bc2-4aaa-ab3b-7a85a0bbefc3",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/getwmiobject_ds_computer_with_powershell.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

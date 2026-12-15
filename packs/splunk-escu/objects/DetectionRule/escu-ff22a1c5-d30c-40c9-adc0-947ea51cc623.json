@@ -1,0 +1,44 @@
+{
+  "id": "escu-ff22a1c5-d30c-40c9-adc0-947ea51cc623",
+  "kind": "DetectionRule",
+  "name": "Windows Chromium Session Restored With Crash Bubble Suppressed",
+  "spec": {
+    "id": "",
+    "title": "Windows Chromium Session Restored With Crash Bubble Suppressed",
+    "description": "The following analytic detects a Chromium-based browser being launched with both the --hide-crash-restore-bubble and --restore-last-session\ncommand-line flags by a process other than the browser itself. Focusing on browser command lines that silently restore the previous session\nwithout showing the \"Chrome didn't shut down correctly\" notification. This activity is significant because browser hijackers and adware droppers\nforcefully terminate the browser to tamper with its preference files, then relaunch it with these flags so that the victim does not notice the\ninterruption and lands on an attacker-controlled page. If confirmed malicious, this could indicate that the browser profile was modified to\nhijack the default search engine, new tab page or to side-load a malicious extension.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (not (parent_process_name in~ (\"chrome.exe\", \"msedge.exe\", \"brave.exe\"))) and (process_name in~ (\"chrome.exe\", \"msedge.exe\", \"brave.exe\")) and (command_line contains~ \"--hide-crash-restore-bubble\") and (command_line contains~ \"--restore-last-session\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1176.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Browser automation and enterprise management or support tools may launch the browser with these flags to restore sessions silently. Filter\nas needed based on the parent process."
+    ],
+    "references": [
+      "https://www.joesandbox.com/analysis/1965188/0/html",
+      "https://www.gdatasoftware.com/blog/2025/11/38298-learning-about-browser-hijacking",
+      "https://peter.sh/experiments/chromium-command-line-switches/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ff22a1c5-d30c-40c9-adc0-947ea51cc623",
+      "author": "Onur Mustafa Erdogan, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_chromium_session_restored_with_crash_bubble_suppressed.yml",
+      "upstreamVersion": "2"
+    },
+    "version": 0
+  }
+}

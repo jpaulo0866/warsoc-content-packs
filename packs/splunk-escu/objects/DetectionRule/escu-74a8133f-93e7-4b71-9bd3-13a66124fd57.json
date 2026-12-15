@@ -1,0 +1,43 @@
+{
+  "id": "escu-74a8133f-93e7-4b71-9bd3-13a66124fd57",
+  "kind": "DetectionRule",
+  "name": "Windows System LogOff Commandline",
+  "spec": {
+    "id": "",
+    "title": "Windows System LogOff Commandline",
+    "description": "The following analytic detects the execution of the Windows command line to log off a host machine. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on processes involving `shutdown.exe` with specific parameters. This activity is significant as it is often associated with Advanced Persistent Threats (APTs) and Remote Access Trojans (RATs) like dcrat, which use this technique to disrupt operations, aid in system destruction, or inhibit recovery. If confirmed malicious, this could lead to system downtime, data loss, or hindered incident response efforts.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"shutdown.exe\") and (command_line contains~ \"shutdown\") and ((command_line contains~ \" /l\") or (command_line contains~ \" -l\")) and ((command_line contains~ \" /t\") or (command_line contains~ \" -t\") or (command_line contains~ \" /f\") or (command_line contains~ \" -f\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1529"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator may execute this commandline to trigger shutdown, logoff or restart the host machine."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1529/",
+      "https://www.mandiant.com/resources/analyzing-dark-crystal-rat-backdoor"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "74a8133f-93e7-4b71-9bd3-13a66124fd57",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_system_logoff_commandline.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

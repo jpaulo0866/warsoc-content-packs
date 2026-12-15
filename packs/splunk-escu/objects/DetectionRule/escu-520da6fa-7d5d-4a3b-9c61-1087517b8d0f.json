@@ -1,0 +1,42 @@
+{
+  "id": "escu-520da6fa-7d5d-4a3b-9c61-1087517b8d0f",
+  "kind": "DetectionRule",
+  "name": "Windows Rundll32 Load DLL in Temp Dir",
+  "spec": {
+    "id": "",
+    "title": "Windows Rundll32 Load DLL in Temp Dir",
+    "description": "This detection identifies instances where rundll32.exe is used to load a DLL from a temporary directory, such as C:\\Users\\\u003cUser\u003e\\AppData\\Local\\Temp\\ or C:\\Windows\\Temp\\. While rundll32.exe is a legitimate Windows utility used to execute functions exported from DLLs, its use to load libraries from temporary locations is highly suspicious. These directories are commonly used by malware and red team tools to stage payloads or execute code in-memory without writing it to more persistent locations. This behavior often indicates defense evasion, initial access, or privilege escalation, especially when the DLL is unsigned, recently written, or executed shortly after download. In normal user workflows, DLLs are not typically loaded from Temp paths, making this a high-fidelity indicator of potentially malicious activity. Monitoring this pattern is essential for detecting threats that attempt to blend in with native system processes while bypassing traditional application controls.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"rundll32.exe\") and ((command_line contains~ \"temp\\\") or (command_line contains~ \"\\tmp\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1218.011"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://blog.sekoia.io/interlock-ransomware-evolving-under-the-radar/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "520da6fa-7d5d-4a3b-9c61-1087517b8d0f",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_rundll32_load_dll_in_temp_dir.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

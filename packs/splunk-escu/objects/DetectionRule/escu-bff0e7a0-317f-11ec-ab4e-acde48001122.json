@@ -1,0 +1,42 @@
+{
+  "id": "escu-bff0e7a0-317f-11ec-ab4e-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Wmic NonInteractive App Uninstallation",
+  "spec": {
+    "id": "",
+    "title": "Wmic NonInteractive App Uninstallation",
+    "description": "The following analytic identifies the use of the WMIC command-line tool attempting to uninstall applications non-interactively. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific command-line patterns associated with WMIC. This activity is significant because it is uncommon and may indicate an attempt to evade detection by uninstalling security software, as seen in IcedID malware campaigns. If confirmed malicious, this behavior could allow an attacker to disable security defenses, facilitating further compromise and persistence within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wmic.exe\") and (command_line contains~ \" product \") and (command_line contains~ \"where name\") and (command_line contains~ \"call uninstall\") and (command_line contains~ \"/nointeractive\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Third party application may use this approach to uninstall applications."
+    ],
+    "references": [
+      "https://thedfirreport.com/2021/10/18/icedid-to-xinglocker-ransomware-in-24-hours/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "bff0e7a0-317f-11ec-ab4e-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/wmic_noninteractive_app_uninstallation.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

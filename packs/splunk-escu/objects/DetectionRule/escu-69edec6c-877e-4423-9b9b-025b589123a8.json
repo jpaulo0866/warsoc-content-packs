@@ -1,0 +1,43 @@
+{
+  "id": "escu-69edec6c-877e-4423-9b9b-025b589123a8",
+  "kind": "DetectionRule",
+  "name": "Windows Suspicious Child Process of TieringEngineService.exe",
+  "spec": {
+    "id": "",
+    "title": "Windows Suspicious Child Process of TieringEngineService.exe",
+    "description": "Detects the RedSun privilege escalation exploit delivering a SYSTEM-level shell to the attacker's session.\nRedSun replaces the legitimate TieringEngineService.exe with a malicious binary, which launches a process as SYSTEM, usually some sort of shell or shell spawner (conhost.exe, cmd.exe, PowerShell, etc.) in the attacker's active session.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"TieringEngineService.exe\") and (((command_line contains~ \"bitsadmin.exe\") or (command_line contains~ \"cmd.exe\") or (command_line contains~ \"conhost.exe\") or (command_line contains~ \"cscript.exe\") or (command_line contains~ \"curl.exe\") or (command_line contains~ \"powershell.exe\") or (command_line contains~ \"pwsh.exe\") or (command_line contains~ \"rundll32.exe\") or (command_line contains~ \"wmic.exe\")) or (process_name in~ (\"bitsadmin.exe\", \"cmd.exe\", \"conhost.exe\", \"cscript.exe\", \"curl.exe\", \"powershell.exe\", \"pwsh.exe\", \"rundll32.exe\", \"wmic.exe\"))) and ((user_name contains~ \"AUTHORITY\") or (user_name contains~ \"System\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://github.com/Nightmare-Eclipse/RedSun",
+      "https://www.huntress.com/blog/nightmare-eclipse-intrusion"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "69edec6c-877e-4423-9b9b-025b589123a8",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_suspicious_child_process_of_tieringengineservice_exe.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

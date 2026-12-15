@@ -1,0 +1,42 @@
+{
+  "id": "escu-9d96022e-6250-11ec-9a19-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Linux Setuid Using Setcap Utility",
+  "spec": {
+    "id": "",
+    "title": "Linux Setuid Using Setcap Utility",
+    "description": "The following analytic detects the execution of the 'setcap' utility to enable the SUID bit on Linux systems. It leverages Endpoint Detection and Response (EDR) data, focusing on process names and command-line arguments that indicate the use of 'setcap' with specific capabilities. This activity is significant because setting the SUID bit allows a user to temporarily gain root access, posing a substantial security risk. If confirmed malicious, an attacker could escalate privileges, execute arbitrary commands with elevated permissions, and potentially compromise the entire system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"setcap\") or (command_line contains~ \"setcap \")) and ((command_line contains~ \" cap_setuid=ep \") or (command_line contains~ \" cap_setuid+ep \") or (command_line contains~ \" cap_net_bind_service+p \") or (command_line contains~ \" cap_net_raw+ep \") or (command_line contains~ \" cap_dac_read_search+ep \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1548.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrator or network operator can execute this command. Please update the filter macros to remove false positives."
+    ],
+    "references": [
+      "https://www.hackingarticles.in/linux-privilege-escalation-using-capabilities/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9d96022e-6250-11ec-9a19-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_setuid_using_setcap_utility.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

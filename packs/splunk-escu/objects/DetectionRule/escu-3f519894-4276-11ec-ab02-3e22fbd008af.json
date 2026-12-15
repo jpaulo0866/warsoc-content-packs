@@ -1,0 +1,43 @@
+{
+  "id": "escu-3f519894-4276-11ec-ab02-3e22fbd008af",
+  "kind": "DetectionRule",
+  "name": "Windows Service Initiation on Remote Endpoint",
+  "spec": {
+    "id": "",
+    "title": "Windows Service Initiation on Remote Endpoint",
+    "description": "The following analytic detects the execution of `sc.exe` with command-line arguments used to start a Windows Service on a remote endpoint. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant because adversaries may exploit the Service Control Manager for lateral movement and remote code execution. If confirmed malicious, this could allow attackers to execute arbitrary code on remote systems, potentially leading to further compromise and persistence within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sc.exe\") and ((command_line contains~ \"\\\\\") and (command_line contains~ \"start\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1543.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Administrators may start Windows Services on remote systems, but this activity is usually limited to a small set of hosts or users."
+    ],
+    "references": [
+      "https://docs.microsoft.com/en-us/windows/win32/services/controlling-a-service-using-sc",
+      "https://attack.mitre.org/techniques/T1543/003/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "3f519894-4276-11ec-ab02-3e22fbd008af",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_service_initiation_on_remote_endpoint.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

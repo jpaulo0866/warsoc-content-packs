@@ -1,0 +1,45 @@
+{
+  "id": "escu-9d867448-2aff-4d07-876c-89409a752ff8",
+  "kind": "DetectionRule",
+  "name": "Linux High Frequency Of File Deletion In Etc Folder",
+  "spec": {
+    "id": "",
+    "title": "Linux High Frequency Of File Deletion In Etc Folder",
+    "description": "The following analytic detects a high frequency of file deletions in the /etc/ folder on Linux systems. It leverages the Endpoint.Filesystem data model to identify instances where 200 or more files are deleted within an hour, grouped by process name and process ID. This behavior is significant as it may indicate the presence of wiper malware, such as AcidRain, which aims to delete critical system files. If confirmed malicious, this activity could lead to severe system instability, data loss, and potential disruption of services.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_file_events | where (action ==~ \"deleted\") and (file_path startswith~ \"/etc/\") | summarize distinct_file_path = dcount(file_path) by endpoint_id, action, vendor over 1h | where distinct_file_path \u003e= 200",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1070.004",
+      "T1485"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "linux package installer/uninstaller may cause this event. Please update you filter macro to remove false positives."
+    ],
+    "references": [
+      "https://www.sentinelone.com/labs/acidrain-a-modem-wiper-rains-down-on-europe/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9d867448-2aff-4d07-876c-89409a752ff8",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_high_frequency_of_file_deletion_in_etc_folder.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

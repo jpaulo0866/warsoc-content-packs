@@ -1,0 +1,42 @@
+{
+  "id": "escu-b1b1e316-accc-11eb-a9b4-acde48001122",
+  "kind": "DetectionRule",
+  "name": "ICACLS Grant Command",
+  "spec": {
+    "id": "",
+    "title": "ICACLS Grant Command",
+    "description": "The following analytic detects the use of the ICACLS command to grant\nadditional access permissions to files or directories. It leverages data from Endpoint\nDetection and Response (EDR) agents, focusing on specific process names and command-line\narguments. This activity is significant because it is commonly used by Advanced\nPersistent Threats (APTs) and coinminer scripts to evade detection and maintain\ncontrol over compromised systems. If confirmed malicious, this behavior could allow\nattackers to manipulate file permissions, potentially leading to unauthorized access,\ndata exfiltration, or further system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name in~ (\"icacls.exe\", \"cacls.exe\", \"xcacls.exe\")) and ((command_line contains~ \"/grant\") or (command_line contains~ \"/g:\") or (command_line contains~ \"/g \"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1222"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "No false positives have been identified at this time."
+    ],
+    "references": [
+      "https://thedfirreport.com/2020/04/20/sqlserver-or-the-miner-in-the-basement/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b1b1e316-accc-11eb-a9b4-acde48001122",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/icacls_grant_command.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "escu-d81d4d3d-76b5-4f21-ab51-b17d5164c106",
+  "kind": "DetectionRule",
+  "name": "Windows PowerShell FakeCAPTCHA Clipboard Execution",
+  "spec": {
+    "id": "",
+    "title": "Windows PowerShell FakeCAPTCHA Clipboard Execution",
+    "description": "This detection identifies potential FakeCAPTCHA/ClickFix clipboard hijacking campaigns by looking for PowerShell execution with hidden window parameters and distinctive strings related to fake CAPTCHA verification. These campaigns use social engineering to trick users into pasting malicious PowerShell commands from their clipboard, typically delivering information stealers or remote access trojans.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) and (command_line like~ \"*-w*h*\") and (((command_line contains~ \"robot\") or (command_line contains~ \"captcha\") or (command_line contains~ \"verify\") or (command_line contains~ \"security check\") or (command_line contains~ \"complete verification\")) or (((command_line contains~ \"iwr \") or (command_line contains~ \"Invoke-WebRequest\") or (command_line contains~ \"wget \") or (command_line contains~ \"curl \") or (command_line contains~ \"Net.WebClient\") or (command_line contains~ \"DownloadString\") or (command_line contains~ \"[Convert]::FromBase64String\")) and ((command_line contains~ \"iex\") or (command_line contains~ \"Invoke-Expression\")) and ((command_line contains~ \"click\") or (command_line contains~ \"verify\") or (command_line contains~ \"check\") or (command_line contains~ \"human\") or (command_line contains~ \"bot\") or (command_line contains~ \"token\") or (command_line contains~ \"challenge\"))) or ((command_line contains~ \"clipboard\") and (command_line contains~ \"iex\") and ((command_line contains~ \"FromBase64String\") or (command_line contains~ \"decode\"))))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1059.001",
+      "T1204.001",
+      "T1059.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Legitimate PowerShell commands that use hidden windows for automation tasks may trigger this detection. The search specifically looks for patterns typical of FakeCAPTCHA campaigns. You may need to add additional exclusions for legitimate administrative activities in your environment by modifying the filter macro."
+    ],
+    "references": [
+      "https://urlhaus.abuse.ch/",
+      "https://www.proofpoint.com/us/blog/threat-insight/security-brief-clickfix-social-engineering-technique-floods-threat-landscape",
+      "https://reliaquest.com/blog/using-captcha-for-compromise/",
+      "https://attack.mitre.org/techniques/T1204/001/",
+      "https://github.com/MHaggis/ClickGrab"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "d81d4d3d-76b5-4f21-ab51-b17d5164c106",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_powershell_fakecaptcha_clipboard_execution.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

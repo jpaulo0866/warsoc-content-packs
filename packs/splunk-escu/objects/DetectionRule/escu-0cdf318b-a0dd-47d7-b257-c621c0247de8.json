@@ -1,0 +1,43 @@
+{
+  "id": "escu-0cdf318b-a0dd-47d7-b257-c621c0247de8",
+  "kind": "DetectionRule",
+  "name": "User Discovery With Env Vars PowerShell",
+  "spec": {
+    "id": "",
+    "title": "User Discovery With Env Vars PowerShell",
+    "description": "The following analytic detects the execution of `powershell.exe` with command-line arguments that use PowerShell environment variables to identify the current logged user. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant as adversaries may use it for situational awareness and Active Directory discovery on compromised endpoints. If confirmed malicious, this behavior could allow attackers to gather critical user information, aiding in further exploitation and lateral movement within the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"powershell.exe\") and ((command_line contains~ \"$env:UserName\") or (command_line contains~ \"[System.Environment]::UserName\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1033"
+    ],
+    "tags": [
+      "spl",
+      "hunting"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1033/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1033/T1033.yaml#L55"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0cdf318b-a0dd-47d7-b257-c621c0247de8",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/user_discovery_with_env_vars_powershell.yml",
+      "upstreamVersion": "9"
+    },
+    "version": 0
+  }
+}

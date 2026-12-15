@@ -1,0 +1,43 @@
+{
+  "id": "escu-29b888db-d6e7-4286-bbf5-39d9f260444c",
+  "kind": "DetectionRule",
+  "name": "Linux Suspicious Privileged Container Execution",
+  "spec": {
+    "id": "",
+    "title": "Linux Suspicious Privileged Container Execution",
+    "description": "The following analytic detects the execution of a Docker container with the privileged flag set, or with the pid namespace set to the host.\nThis can indicate a container running with elevated permissions and access to the underlying system. Actors can hide containers such as this to enable persistent access.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"docker \") and (command_line contains~ \" run\") and ((command_line contains~ \"--privileged\") or (command_line contains~ \"--pid=host\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1610",
+      "T1059.004"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate system administrators may intentionally run privileged containers for maintenance, debugging, or specific infrastructure tasks. Filter based on known approved workflows and trusted administrative users."
+    ],
+    "references": [
+      "https://github.com/Aegrah/PANIX"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "29b888db-d6e7-4286-bbf5-39d9f260444c",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_suspicious_privileged_container_execution.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

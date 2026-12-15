@@ -1,0 +1,43 @@
+{
+  "id": "escu-b593cac5-dd20-4358-972a-d945fefdaf17",
+  "kind": "DetectionRule",
+  "name": "Citrix ADC and Gateway Unauthorized Data Disclosure",
+  "spec": {
+    "id": "",
+    "title": "Citrix ADC and Gateway Unauthorized Data Disclosure",
+    "description": "The following analytic detects attempts to exploit the Citrix Bleed vulnerability (CVE-2023-4966), which can lead to the leaking of session tokens. It identifies HTTP requests with a 200 status code targeting the /oauth/idp/.well-known/openid-configuration URL endpoint. By parsing web traffic and filtering based on user agent details, HTTP method, source and destination IPs, and sourcetype, it aims to identify potentially malicious requests. This activity is significant for a SOC because successful exploitation can allow attackers to impersonate legitimate users, bypass authentication, and access sensitive data. If confirmed malicious, it could lead to unauthorized data access, network propagation, and critical information exfiltration.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (uri contains~ \"/oauth/idp/.well-known/openid-configuration\") and (response_code == 200)",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present based on organization use of Citrix ADC and Gateway. Filter, or restrict the analytic to Citrix devices only."
+    ],
+    "references": [
+      "https://www.assetnote.io/resources/research/citrix-bleed-leaking-session-tokens-with-cve-2023-4966",
+      "https://github.com/assetnote/exploits/tree/main/citrix/CVE-2023-4966"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "b593cac5-dd20-4358-972a-d945fefdaf17",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/citrix_adc_and_gateway_unauthorized_data_disclosure.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

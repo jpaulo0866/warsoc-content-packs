@@ -1,0 +1,43 @@
+{
+  "id": "escu-df275a44-4527-443b-b884-7600e066e3eb",
+  "kind": "DetectionRule",
+  "name": "GetWmiObject Ds Group with PowerShell",
+  "spec": {
+    "id": "",
+    "title": "GetWmiObject Ds Group with PowerShell",
+    "description": "The following analytic identifies the execution of `powershell.exe` with command-line arguments used to query domain groups via the `Get-WmiObject` cmdlet and the `-class ds_group` parameter.\nThis detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions.\nThis activity is significant as it indicates potential reconnaissance efforts by adversaries to enumerate domain groups, which is a common step in Active Directory Discovery.\nIf confirmed malicious, this could allow attackers to gain insights into the domain structure, aiding in further attacks and privilege escalation.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (((process_name ==~ \"pwsh.exe\") or (process_name ==~ \"powershell.exe\") or (process_name ==~ \"powershell_ise.exe\")) or (process_name ==~ \"cmd.exe\")) and (command_line contains~ \"Get-WmiObject\") and (command_line contains~ \"namespace \") and (command_line contains~ \" root\\directory\\ldap\") and (command_line contains~ \" ds_group\") and (command_line contains~ \"class \")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1069.002"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators or power users may use this command for troubleshooting."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1069/002/",
+      "https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-wmiobject?view=powershell-5.1"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "df275a44-4527-443b-b884-7600e066e3eb",
+      "author": "Mauricio Velazco, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/getwmiobject_ds_group_with_powershell.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

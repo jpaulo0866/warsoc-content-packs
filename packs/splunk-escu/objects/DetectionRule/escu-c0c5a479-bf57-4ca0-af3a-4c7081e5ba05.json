@@ -1,0 +1,42 @@
+{
+  "id": "escu-c0c5a479-bf57-4ca0-af3a-4c7081e5ba05",
+  "kind": "DetectionRule",
+  "name": "Windows Credentials from Password Stores Creation",
+  "spec": {
+    "id": "",
+    "title": "Windows Credentials from Password Stores Creation",
+    "description": "The following analytic detects the execution of the Windows OS tool cmdkey.exe, which is used to create stored usernames, passwords, or credentials. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process execution logs and command-line arguments. This activity is significant because cmdkey.exe is often abused by post-exploitation tools and malware, such as Darkgate, to gain unauthorized access. If confirmed malicious, this behavior could allow attackers to escalate privileges and maintain persistence on the targeted host, facilitating further attacks and potential data breaches.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"cmdkey.exe\") and (command_line contains~ \"/generic\") and ((command_line contains~ \"/user\") or (command_line contains~ \"/password\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1555"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "network administrator can use this tool for auditing process."
+    ],
+    "references": [
+      "https://malpedia.caad.fkie.fraunhofer.de/details/win.darkgate"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c0c5a479-bf57-4ca0-af3a-4c7081e5ba05",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_credentials_from_password_stores_creation.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

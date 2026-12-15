@@ -1,0 +1,46 @@
+{
+  "id": "escu-2850c734-2d44-4431-8139-1a56f6f54c01",
+  "kind": "DetectionRule",
+  "name": "Web JSP Request via URL",
+  "spec": {
+    "id": "",
+    "title": "Web JSP Request via URL",
+    "description": "The following analytic identifies URL requests associated with CVE-2022-22965 (Spring4Shell) exploitation attempts, specifically targeting webshell access on a remote webserver. It detects HTTP GET requests with URLs containing \".jsp?cmd=\" or \"j\u0026cmd=\" patterns. This activity is significant as it indicates potential webshell deployment, which can lead to unauthorized remote command execution. If confirmed malicious, attackers could gain control over the webserver, execute arbitrary commands, and potentially escalate privileges, leading to severe data breaches and system compromise.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from network_security.ns_web_events | where (http_method ==~ \"GET\") and ((uri contains~ \".jsp?cmd=\") or (uri contains~ \"j\u0026cmd=\"))",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1133",
+      "T1190",
+      "T1505.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present with legitimate applications. Attempt to filter by dest IP or use Asset groups to restrict to servers."
+    ],
+    "references": [
+      "https://www.microsoft.com/security/blog/2022/04/04/springshell-rce-vulnerability-guidance-for-protecting-against-and-detecting-cve-2022-22965/",
+      "https://github.com/TheGejr/SpringShell",
+      "https://www.tenable.com/blog/spring4shell-faq-spring-framework-remote-code-execution-vulnerability"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "2850c734-2d44-4431-8139-1a56f6f54c01",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/web/web_jsp_request_via_url.yml",
+      "upstreamVersion": "11"
+    },
+    "version": 0
+  }
+}

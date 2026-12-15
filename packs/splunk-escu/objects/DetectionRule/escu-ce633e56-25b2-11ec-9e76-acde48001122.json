@@ -1,0 +1,43 @@
+{
+  "id": "escu-ce633e56-25b2-11ec-9e76-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Suspicious Copy on System32",
+  "spec": {
+    "id": "",
+    "title": "Suspicious Copy on System32",
+    "description": "The following analytic detects potentially suspicious file copy operations targeting the\nSystem32 or SysWow64 directories as source, often indicative of malicious activity.\nIt leverages data from Endpoint Detection and Response (EDR) agents,\nfocusing on activity initiated by command-line tools like cmd.exe or PowerShell.\nThis behavior is significant as it may indicate an attempt to evade defenses by copying\nan existing binary from the system directory and renaming it.\nIf confirmed malicious, this activity could allow an attacker to execute\ncode undetected and potentially leading to system compromise or further lateral movement\nwithin the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"sqlps.exe\", \"sqltoolsps.exe\")) and (process_name in~ (\"copy.exe\", \"xcopy.exe\")) and ((command_line contains~ \" \"\"C:\\Windows\\System32\\\") or (command_line contains~ \" \\'C:\\Windows\\System32\\\") or (command_line contains~ \" C:\\Windows\\System32\\\") or (command_line contains~ \" \"\"C:\\Windows\\SysWow64\\\") or (command_line contains~ \" \\'C:\\Windows\\SysWow64\\\") or (command_line contains~ \" C:\\Windows\\SysWow64\\\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1036.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Copying files from System directories can happen for multiple admin reasons, allbeit rare without approval. Apply additional filters where needed."
+    ],
+    "references": [
+      "https://www.hybrid-analysis.com/sample/8da5b75b6380a41eee3a399c43dfe0d99eeefaa1fd21027a07b1ecaa4cd96fdd?environmentId=120",
+      "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ce633e56-25b2-11ec-9e76-acde48001122",
+      "author": "Teoderick Contreras, Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_copy_on_system32.yml",
+      "upstreamVersion": "17"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "escu-f02b64b8-cbea-4f75-bf77-7a05111566b1",
+  "kind": "DetectionRule",
+  "name": "Windows Office Product Spawned Child Process For Download",
+  "spec": {
+    "id": "",
+    "title": "Windows Office Product Spawned Child Process For Download",
+    "description": "The following analytic identifies Office applications spawning child processes to download content via HTTP/HTTPS. It leverages data from Endpoint Detection and Response (EDR) agents, focusing on process creation events where Office applications like Word or Excel initiate network connections, excluding common browsers. This activity is significant as it often indicates the use of malicious documents to execute living-off-the-land binaries (LOLBins) for payload delivery. If confirmed malicious, this behavior could lead to unauthorized code execution, data exfiltration, or further malware deployment, posing a severe threat to the organization's security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"EQNEDT32.exe\", \"excel.exe\", \"Graph.exe\", \"msaccess.exe\", \"mspub.exe\", \"onenote.exe\", \"onenoteim.exe\", \"onenotem.exe\", \"outlook.exe\", \"powerpnt.exe\", \"visio.exe\", \"winproj.exe\", \"winword.exe\")) and ((command_line contains~ \"http:\") or (command_line contains~ \"https:\")) and (not (process_name in~ (\"firefox.exe\", \"chrome.exe\", \"iexplore.exe\", \"msedge.exe\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1566.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Default browser not in the filter list."
+    ],
+    "references": [
+      "https://app.any.run/tasks/92d7ef61-bfd7-4c92-bc15-322172b4ebec/",
+      "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/trojanized-onenote-document-leads-to-formbook-malware/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f02b64b8-cbea-4f75-bf77-7a05111566b1",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_office_product_spawned_child_process_for_download.yml",
+      "upstreamVersion": "10"
+    },
+    "version": 0
+  }
+}

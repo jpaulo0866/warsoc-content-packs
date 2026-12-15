@@ -1,0 +1,43 @@
+{
+  "id": "escu-ae13064b-72ea-41fb-9d29-716c27e01208",
+  "kind": "DetectionRule",
+  "name": "Linux Possible GSM Privilege Escalation",
+  "spec": {
+    "id": "",
+    "title": "Linux Possible GSM Privilege Escalation",
+    "description": "The following analytic detects the commands used in a race condition found in the GSM 0710 tty multiplexor in the Linux kernel.\nThis issue occurs when two threads execute the GSMIOC_SETCONF ioctl on the same tty file descriptor with the gsm line discipline enabled.\nThis could allow a local unprivileged user to escalate their privileges on the system.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (command_line contains~ \"rmmod \") and (command_line contains~ \"n_gsm\") and (command_line contains~ \"exec \") and ((command_line contains~ \"/bin/bash\") or (command_line contains~ \"/bin/dash\") or (command_line contains~ \"/bin/sh\") or (command_line contains~ \"/bin/zsh\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1068"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Legitimate system administrators or developers testing GSM multiplexor configurations may trigger this detection. Filter based on known authorized users or testing environments."
+    ],
+    "references": [
+      "https://access.redhat.com/security/cve/cve-2023-6546",
+      "https://github.com/Nassim-Asrir/ZDI-24-020/"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ae13064b-72ea-41fb-9d29-716c27e01208",
+      "author": "Raven Tait, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_possible_gsm_privilege_escalation.yml",
+      "upstreamVersion": "1"
+    },
+    "version": 0
+  }
+}

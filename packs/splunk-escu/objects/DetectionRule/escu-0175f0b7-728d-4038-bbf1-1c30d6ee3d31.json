@@ -1,0 +1,45 @@
+{
+  "id": "escu-0175f0b7-728d-4038-bbf1-1c30d6ee3d31",
+  "kind": "DetectionRule",
+  "name": "Windows WBAdmin File Recovery From Backup",
+  "spec": {
+    "id": "",
+    "title": "Windows WBAdmin File Recovery From Backup",
+    "description": "The following analytic identifies the execution of wbadmin.exe with arguments indicative of restoring files from an existing backup.\nWBAdmin is a legitimate Windows Backup utility used for creating, managing, and restoring backups. However, adversaries may abuse it to restore specific files (e.g., sensitive credentials, configuration files, or malware stagers) from prior backups to regain access or re-establish persistence after cleanup or encryption events.\nMonitoring this behavior is important because restoring individual files from a system backup outside of approved recovery workflows may indicate an attacker attempting to retrieve deleted or encrypted data, recover previously dropped payloads, or access prior system states as part of post-compromise activity.\nIf confirmed malicious, this action could enable attackers to regain operational footholds, extract sensitive data, or restore tampered components, undermining remediation and containment efforts.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"wbadmin.exe\") and (command_line contains~ \"start\") and (command_line contains~ \"recovery\") and (command_line contains~ \"itemtype:file\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1490",
+      "T1565.001"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Administrators may use WBAdmin to restore files during approved recovery or testing activities. Validate the users and context of the operation and apply additional filters as needed."
+    ],
+    "references": [
+      "https://lolbas-project.github.io/lolbas/Binaries/Wbadmin/",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-recovery",
+      "https://redmondmag.com/articles/2025/07/18/restoring-a-file-from-a-windows-image-backup.aspx"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0175f0b7-728d-4038-bbf1-1c30d6ee3d31",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_wbadmin_file_recovery_from_backup.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

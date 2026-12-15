@@ -1,0 +1,51 @@
+{
+  "id": "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+  "kind": "DetectionRule",
+  "name": "ServicePrincipalNames Discovery with SetSPN",
+  "spec": {
+    "id": "",
+    "title": "ServicePrincipalNames Discovery with SetSPN",
+    "description": "The following analytic detects the use of `setspn.exe` to query the domain for Service Principal Names (SPNs). This detection leverages Endpoint Detection and Response (EDR) data, focusing on specific command-line arguments associated with `setspn.exe`. Monitoring this activity is crucial as it often precedes Kerberoasting or Silver Ticket attacks, which can lead to credential theft. If confirmed malicious, an attacker could use the gathered SPNs to escalate privileges or persist within the environment, posing a significant security risk.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"setspn.exe\") and (((command_line contains~ \"-t\") and (command_line contains~ \"-f\")) or ((command_line contains~ \"-q\") and (command_line like~ \"**/**\")) or (command_line contains~ \"-q\") or (command_line contains~ \"-s\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1558.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be caused by Administrators resetting SPNs or querying for SPNs. Filter as needed."
+    ],
+    "references": [
+      "https://docs.microsoft.com/en-us/windows/win32/ad/service-principal-names",
+      "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/t1208-kerberoasting",
+      "https://strontic.github.io/xcyclopedia/library/setspn.exe-5C184D581524245DAD7A0A02B51FD2C2.html",
+      "https://attack.mitre.org/techniques/T1558/003/",
+      "https://social.technet.microsoft.com/wiki/contents/articles/717.service-principal-names-spn-setspn-syntax.aspx",
+      "https://web.archive.org/web/20220212163642/https://www.harmj0y.net/blog/powershell/kerberoasting-without-mimikatz/",
+      "https://blog.zsec.uk/paving-2-da-wholeset/",
+      "https://msitpros.com/?p=3113",
+      "https://adsecurity.org/?p=3466",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1558.003/T1558.003.yaml#L82"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/serviceprincipalnames_discovery_with_setspn.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

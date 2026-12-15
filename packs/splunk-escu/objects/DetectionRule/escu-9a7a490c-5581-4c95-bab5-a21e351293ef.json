@@ -1,0 +1,42 @@
+{
+  "id": "escu-9a7a490c-5581-4c95-bab5-a21e351293ef",
+  "kind": "DetectionRule",
+  "name": "Windows Cisco Secure Endpoint Unblock File Via Sfc",
+  "spec": {
+    "id": "",
+    "title": "Windows Cisco Secure Endpoint Unblock File Via Sfc",
+    "description": "The following analytic detects the use of the sfc.exe utility with the \"-unblock\" parameter, a feature within Cisco Secure Endpoint. The \"-unblock\" flag is used to remove system blocks imposed by the endpoint protection. This detection focuses on command-line activity that includes the \"-unblock\" parameter, as it may indicate an attempt to restore access to files or processes previously blocked by the security software. While this action could be legitimate in troubleshooting scenarios, malicious actors might use it to override protective measures, enabling execution of blocked malicious payloads or bypassing other security mechanisms.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sfc.exe\") and (command_line contains~ \" -unblock \") and (not (((executable_path contains~ \":\\Windows\\System32\\\") or (executable_path contains~ \":\\Windows\\SysWOW64\\\")) or (executable_path startswith~ \":\\Windows\\WinSxS\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "It is possible that this action is executed during troubleshooting activity. Activity needs to be confirmed on a case by case basis."
+    ],
+    "references": [
+      "https://www.cisco.com/c/en/us/support/docs/security/amp-endpoints/213690-amp-for-endpoint-command-line-switches.html"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "9a7a490c-5581-4c95-bab5-a21e351293ef",
+      "author": "Nasreddine Bencherchali, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_cisco_secure_endpoint_unblock_file_via_sfc.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "escu-60023bb6-5500-11eb-ae93-0242ac130002",
+  "kind": "DetectionRule",
+  "name": "Suspicious mshta child process",
+  "spec": {
+    "id": "",
+    "title": "Suspicious mshta child process",
+    "description": "The following analytic identifies child processes spawned from \"mshta.exe\". It leverages data from Endpoint Detection and Response (EDR) agents, focusing on specific child processes like \"powershell.exe\" and \"cmd.exe\". This activity is significant because \"mshta.exe\" is often exploited by attackers to execute malicious scripts or commands. If confirmed malicious, this behavior could allow an attacker to execute arbitrary code, escalate privileges, or maintain persistence within the environment. Monitoring this activity helps in early detection of potential threats leveraging \"mshta.exe\" for malicious purposes.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"mshta.exe\") and (process_name in~ (\"powershell.exe\", \"colorcpl.exe\", \"msbuild.exe\", \"microsoft.workflow.compiler.exe\", \"searchprotocolhost.exe\", \"scrcons.exe\", \"cscript.exe\", \"wscript.exe\", \"cmd.exe\", \"bitsadmin.exe\"))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1218.005"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "Although unlikely, some legitimate applications may exhibit this behavior, triggering a false positive."
+    ],
+    "references": [
+      "https://github.com/redcanaryco/AtomicTestHarnesses",
+      "https://redcanary.com/blog/introducing-atomictestharnesses/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.005/T1218.005.yaml#L20",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1218.005/T1218.005.yaml#L216"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "60023bb6-5500-11eb-ae93-0242ac130002",
+      "author": "Michael Haag, Teoderick Contreras Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/suspicious_mshta_child_process.yml",
+      "upstreamVersion": "16"
+    },
+    "version": 0
+  }
+}

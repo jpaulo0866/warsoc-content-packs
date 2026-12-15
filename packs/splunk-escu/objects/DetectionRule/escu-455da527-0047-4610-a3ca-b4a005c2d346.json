@@ -1,0 +1,42 @@
+{
+  "id": "escu-455da527-0047-4610-a3ca-b4a005c2d346",
+  "kind": "DetectionRule",
+  "name": "Windows Remote Host Computer Management Access",
+  "spec": {
+    "id": "",
+    "title": "Windows Remote Host Computer Management Access",
+    "description": "The following analytic detects the use of mmc.exe to launch Computer Management (compmgmt.msc) and connect to a remote machine. This technique allows administrators to access system management tools, including Event Viewer, Services, Shared Folders, and Local Users \u0026 Groups, without initiating a full remote desktop session. While commonly used for legitimate administrative purposes, adversaries may leverage this method for remote reconnaissance, privilege escalation, or persistence. Monitoring the execution of mmc.exe with the /computer:{hostname/ip} argument can help detect unauthorized system administration attempts or lateral movement within a network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"mmc.exe\") and (command_line contains~ \"compmgmt.msc \") and (command_line contains~ \"/computer:\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1021.006"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "administrator or power user can execute command shell or script to access Windows Remote Management."
+    ],
+    "references": [
+      "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "455da527-0047-4610-a3ca-b4a005c2d346",
+      "author": "Teoderick Contreras, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_remote_host_computer_management_access.yml",
+      "upstreamVersion": "7"
+    },
+    "version": 0
+  }
+}

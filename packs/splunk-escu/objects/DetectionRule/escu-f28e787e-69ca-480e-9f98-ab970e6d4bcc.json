@@ -1,0 +1,44 @@
+{
+  "id": "escu-f28e787e-69ca-480e-9f98-ab970e6d4bcc",
+  "kind": "DetectionRule",
+  "name": "Windows Office Product Spawned Rundll32 With No DLL",
+  "spec": {
+    "id": "",
+    "title": "Windows Office Product Spawned Rundll32 With No DLL",
+    "description": "The following analytic detects any Windows Office Product spawning `rundll32.exe` without a `.dll` file extension. This behavior is identified using Endpoint Detection and Response (EDR) telemetry, focusing on process and parent process relationships. This activity is significant as it is a known tactic of the IcedID malware family, which can lead to unauthorized code execution. If confirmed malicious, this could allow attackers to execute arbitrary code, potentially leading to data exfiltration, system compromise, or further malware deployment. Immediate investigation and containment are recommended.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name in~ (\"EQNEDT32.exe\", \"excel.exe\", \"Graph.exe\", \"msaccess.exe\", \"mspub.exe\", \"onenote.exe\", \"onenoteim.exe\", \"onenotem.exe\", \"outlook.exe\", \"powerpnt.exe\", \"visio.exe\", \"winproj.exe\", \"winword.exe\")) and (process_name ==~ \"rundll32.exe\") and ((command_line exists) and (not (command_line contains~ \".dll\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1566.001"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited, but if any are present, filter as needed."
+    ],
+    "references": [
+      "https://www.joesandbox.com/analysis/395471/0/html",
+      "https://app.any.run/tasks/cef4b8ba-023c-4b3b-b2ef-6486a44f6ed9/",
+      "https://any.run/malware-trends/icedid"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "f28e787e-69ca-480e-9f98-ab970e6d4bcc",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_office_product_spawned_rundll32_with_no_dll.yml",
+      "upstreamVersion": "8"
+    },
+    "version": 0
+  }
+}

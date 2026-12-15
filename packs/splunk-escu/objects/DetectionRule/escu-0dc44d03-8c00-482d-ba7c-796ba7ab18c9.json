@@ -1,0 +1,43 @@
+{
+  "id": "escu-0dc44d03-8c00-482d-ba7c-796ba7ab18c9",
+  "kind": "DetectionRule",
+  "name": "Windows Remote Create Service",
+  "spec": {
+    "id": "",
+    "title": "Windows Remote Create Service",
+    "description": "The following analytic identifies the creation of a new service on a remote endpoint using sc.exe. It leverages data from Endpoint Detection and Response (EDR) agents, specifically monitoring for EventCode 7045, which indicates a new service creation. This activity is significant as it may indicate lateral movement or remote code execution attempts by an attacker. If confirmed malicious, this could allow the attacker to establish persistence, escalate privileges, or execute arbitrary code on the remote system, potentially leading to further compromise of the network.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"sc.exe\") and (command_line contains~ \"create\") and (command_line contains~ \"\\\\\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "low",
+    "mitre": [
+      "T1543.003"
+    ],
+    "tags": [
+      "spl",
+      "anomaly"
+    ],
+    "falsePositives": [
+      "Note that false positives may occur, and filtering may be necessary, especially when it comes to remote service creation by administrators or software management utilities."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1543/003/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1543.003/T1543.003.yaml#L145"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "0dc44d03-8c00-482d-ba7c-796ba7ab18c9",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_remote_create_service.yml",
+      "upstreamVersion": "13"
+    },
+    "version": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "escu-e59b5a73-32bf-4467-a585-452c36ae10c1",
+  "kind": "DetectionRule",
+  "name": "Windows MOF Event Triggered Execution via WMI",
+  "spec": {
+    "id": "",
+    "title": "Windows MOF Event Triggered Execution via WMI",
+    "description": "The following analytic detects the execution of MOFComp.exe loading a MOF file, often triggered by cmd.exe or powershell.exe, or from unusual paths like User Profile directories. It leverages Endpoint Detection and Response (EDR) data, focusing on process names, parent processes, and command-line executions. This activity is significant as it may indicate an attacker using WMI for persistence or lateral movement. If confirmed malicious, it could allow the attacker to execute arbitrary code, maintain persistence, or escalate privileges within the environment.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where ((parent_process_name in~ (\"cmd.exe\", \"powershell.exe\")) and (process_name ==~ \"mofcomp.exe\")) or ((process_name ==~ \"mofcomp.exe\") and ((command_line contains~ \"\\AppData\\Local\\\") or (command_line contains~ \"\\Users\\Public\\\")))",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1546.003"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives may be present from automation based applications (SCCM), filtering may be required. In addition, break the query out based on volume of usage. Filter process names or file paths."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1546/003/",
+      "https://thedfirreport.com/2022/07/11/select-xmrig-from-sqlserver/",
+      "https://docs.microsoft.com/en-us/windows/win32/wmisdk/mofcomp",
+      "https://pentestlab.blog/2020/01/21/persistence-wmi-event-subscription/",
+      "https://www.sakshamdixit.com/wmi-events/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1546.003/T1546.003.yaml#L86"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "e59b5a73-32bf-4467-a585-452c36ae10c1",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_mof_event_triggered_execution_via_wmi.yml",
+      "upstreamVersion": "14"
+    },
+    "version": 0
+  }
+}

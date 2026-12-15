@@ -1,0 +1,44 @@
+{
+  "id": "escu-c448488c-b7ec-11eb-8253-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Services Escalate Exe",
+  "spec": {
+    "id": "",
+    "title": "Services Escalate Exe",
+    "description": "The following analytic identifies the execution of a randomly named binary via `services.exe`, indicative of privilege escalation using Cobalt Strike's `svc-exe`. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process lineage and command-line executions. This activity is significant as it often follows initial access, allowing adversaries to escalate privileges and establish persistence. If confirmed malicious, this behavior could enable attackers to execute arbitrary code, maintain long-term access, and potentially move laterally within the network, posing a severe threat to the organization's security.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (parent_process_name ==~ \"services.exe\") and (executable_path contains~ \"admin$\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1548"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited as `services.exe` should never spawn a process from `ADMIN$`. Filter as needed."
+    ],
+    "references": [
+      "https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/",
+      "https://attack.mitre.org/techniques/T1548/",
+      "https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/index.htm#cshid=1085"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c448488c-b7ec-11eb-8253-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/services_escalate_exe.yml",
+      "upstreamVersion": "12"
+    },
+    "version": 0
+  }
+}

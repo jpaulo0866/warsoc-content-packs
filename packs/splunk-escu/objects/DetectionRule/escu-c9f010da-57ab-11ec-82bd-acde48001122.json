@@ -1,0 +1,43 @@
+{
+  "id": "escu-c9f010da-57ab-11ec-82bd-acde48001122",
+  "kind": "DetectionRule",
+  "name": "Windows Raccine Scheduled Task Deletion",
+  "spec": {
+    "id": "",
+    "title": "Windows Raccine Scheduled Task Deletion",
+    "description": "The following analytic identifies the deletion of the Raccine Rules Updater scheduled task using the `schtasks.exe` command. This detection leverages data from Endpoint Detection and Response (EDR) agents, focusing on process names and command-line executions. This activity is significant because adversaries may delete this task to disable Raccine, a tool designed to prevent ransomware attacks. If confirmed malicious, this action could allow ransomware to execute without interference, leading to potential data encryption and loss.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name ==~ \"schtasks.exe\") and (command_line contains~ \"delete\") and (command_line contains~ \"Raccine\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1685"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives should be limited, however filter as needed."
+    ],
+    "references": [
+      "https://redcanary.com/blog/blackbyte-ransomware/",
+      "https://github.com/Neo23x0/Raccine"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "c9f010da-57ab-11ec-82bd-acde48001122",
+      "author": "Michael Haag, Splunk",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/windows_raccine_scheduled_task_deletion.yml",
+      "upstreamVersion": "15"
+    },
+    "version": 0
+  }
+}

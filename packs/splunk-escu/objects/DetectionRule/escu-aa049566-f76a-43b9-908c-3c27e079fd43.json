@@ -1,0 +1,44 @@
+{
+  "id": "escu-aa049566-f76a-43b9-908c-3c27e079fd43",
+  "kind": "DetectionRule",
+  "name": "Linux Docker Root Directory Mount",
+  "spec": {
+    "id": "",
+    "title": "Linux Docker Root Directory Mount",
+    "description": "This detection identifies Docker containers that mount the host's root directory into the container filesystem.\nMounting the entire host root directory into a container effectively grants the container visibility and potential write access to all files on the host system.\nIf the container is running as root or with elevated capabilities (e.g., --privileged), the risk is significantly increased.",
+    "kind": "threat",
+    "mode": "auto",
+    "query": "from warsoc_endpoint_security.edr_process_events | where (process_name startswith~ \"docker\") and ((command_line contains~ \" -v \") or (command_line contains~ \" --volume \")) and (command_line contains~ \" /:/\")",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "mitre": [
+      "T1611"
+    ],
+    "tags": [
+      "spl",
+      "ttp"
+    ],
+    "falsePositives": [
+      "False positives are present based on automated tooling or system administrative usage. Filter as needed."
+    ],
+    "references": [
+      "https://docs.docker.com/engine/storage/volumes/",
+      "https://gtfobins.github.io/gtfobins/docker/",
+      "https://github.com/redcanaryco/atomic-red-team/blob/388942adbd9641f4dfdcf079d7efe9a75ec0ac43/atomics/T1611/T1611.yaml#L59"
+    ],
+    "status": "disabled",
+    "origin": {
+      "kind": "imported",
+      "source": "spl",
+      "upstreamId": "aa049566-f76a-43b9-908c-3c27e079fd43",
+      "author": "Gowthamaraj Rajendran, Splunk, Emil Elsetrønning",
+      "license": "Apache-2.0",
+      "url": "https://github.com/splunk/security_content/blob/1072fd2adbe38e732ebe8d4d88e61f119685270f/detections/endpoint/linux_docker_root_directory_mount.yml",
+      "upstreamVersion": "4"
+    },
+    "version": 0
+  }
+}
