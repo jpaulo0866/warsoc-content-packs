@@ -75,7 +75,7 @@ An alert rule you built in Search, or a query you composed in the Query Composer
 
 ## Import rules from a public repository or a file
 
-Select **Import rules** on the Detection Engineering page to bring in rules you keep elsewhere. Add a source: a public Git repository on GitHub, GitLab or Bitbucket (with a branch or tag, and optionally a folder such as `rules/windows/process_creation/`), or a zip of rule files you upload. Choose its format: Sigma, Splunk ESCU, Google SecOps (YARA-L), MITRE CAR or Elastic.
+Select **Import rules** on the Detection Engineering page to bring in rules you keep elsewhere. Add a source: a public Git repository on GitHub, GitLab or Bitbucket (with a branch or tag, and optionally a folder such as `rules/windows/process_creation/`), or a zip or a single rule file you upload. Choose its format: Sigma, Splunk ESCU, Google SecOps (YARA-L), MITRE CAR or Elastic, or let WarSOC detect it.
 
 Select **Sync**. WarSOC downloads the rules and converts each one, then lists what it found:
 
@@ -85,6 +85,8 @@ Select **Sync**. WarSOC downloads the rules and converts each one, then lists wh
 - **Already shipped**: a WarSOC content pack already includes it.
 
 Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original.
+
+You may not need to import the well-known collections yourself: WarSOC ships converted rules from SigmaHQ, Splunk ESCU, Google SecOps and MITRE CAR in their own content packs, disabled until you enable them. See [Sigma Community Rules](27-Sigma%20Community%20Rules.md), [Splunk ESCU Rules](28-Splunk%20ESCU%20Rules.md), [Google SecOps Community Rules](29-Google%20SecOps%20Community%20Rules.md) and [MITRE CAR Analytics](30-MITRE%20CAR%20Analytics.md). Elastic's rules are never shipped (their licence doesn't allow it); import them yourself.
 
 ## Ask Waryn about a rule
 
