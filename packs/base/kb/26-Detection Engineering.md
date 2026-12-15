@@ -91,7 +91,7 @@ Select **Sync**. WarSOC downloads the rules and converts each one, then lists wh
 
 - **New**: ready to import. Select the ones you want and **Import as drafts**.
 - **Changed upstream**: you imported it before and the original changed. **Update** rewrites your copy; an enabled rule goes back to testing if what it finds changed.
-- **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it.
+- **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it. Above the list, **What would unlock the rules that couldn't be converted** ranks the reasons: log types no table holds yet (a Data Studio table and a field map would unlock those rules), fields a table has no column for, and rule features WarSOC can't convert yet, each with how many rules it blocks.
 - **Already shipped**: a WarSOC content pack already includes it.
 
 Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original.
