@@ -69,6 +69,10 @@ When you enable, change or disable a rule, WarSOC updates those pipelines about 
 
 Rules that count over a window raise their alert after the window ends and some later data arrives, about ten minutes after the window on Databricks.
 
+## Turn a Search alert or a Composer query into a rule
+
+An alert rule you built in Search, or a query you composed in the Query Composer, can become a detection rule. On **Alert Center → Alert Rules**, use the shield button on an alert; in the Query Composer, use **Promote to Detection Rule**. WarSOC opens a new rule with the query rewritten for its table, an entity and an ATT&CK technique it guessed, and a note on every choice it made. Nothing is saved until you review it and select **Save**; then backtest and enable it like any rule. Your alert rule keeps working as before.
+
 ## Ask Waryn about a rule
 
 On a rule's page, ask Waryn "explain this rule" or "why does this rule run on a schedule?": it reads the rule on screen, where it runs, its last backtest and its latest runs. Anywhere in the portal you can ask it to list rules ("which rules cover T1046?"). Waryn never changes, backtests or enables a rule; you do that on the page. The same two read tools are available to AI assistants connected over MCP.
