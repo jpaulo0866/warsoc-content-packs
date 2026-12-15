@@ -137,9 +137,11 @@ Each enable that changes the rule saves a numbered version. The **Versions** tab
 
 ## When an enabled rule runs
 
-An enabled rule first runs within a minute, then on its schedule. Each run looks back as far as the rule says, and after a pause it also covers the time it missed, so nothing slips through. Your administrator can set a minimum time between runs for every alert rule; detection rules follow it too.
+An enabled rule first runs within a minute, then on its schedule. Each run looks back as far as the rule says, and after a pause it also covers the time it missed, so nothing slips through. Your administrator can set a minimum time between runs for every alert rule; detection rules follow it too. When that minimum is longer than the rule's schedule, the editor says how often the rule really runs under **Run every**. Rules that run inside your pipelines find hits as events arrive; those hits reach the Detections Queue every few minutes, or less often if your administrator set a longer **Pipeline Hit Ingest Interval**.
 
 Every alert a threat rule raises appears in the **Detections Queue** under **Detection rules**, with its entity, ATT&CK technique and the evidence of each hit. Triage it like any other detection: set its status, take it, add notes, ask Waryn, or open a case. **Detection rule** on the alert opens the rule here. Repeated hits on the same entity within the rule's alert window add to one alert instead of raising new ones.
+
+Alerts you closed (resolved, false positive, suppressed or accepted risk) are deleted 90 days after you closed them, and resolved posture findings 90 days after they were resolved. Open alerts and findings are kept however old they are.
 
 The **Runs** tab lists the rule's latest runs: the time window each one read, how many hits it found, how many alerts it raised or updated, and any error. If three runs in a row fail, the rule is marked **Degraded** and whoever enabled it is notified; it keeps trying, and the next good run clears it. If a run finds more than 500 hits, it keeps the first 500, and whoever enabled the rule is told once that the rule is flooding, so it can be narrowed.
 

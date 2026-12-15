@@ -198,8 +198,10 @@ After changing a feature, verify the experience with an account that has the int
 - **Data Studio Maintenance Interval** is how often expired samples are removed and failed pipeline runs are reported.
 - **Search Catalog Refresh Cadence** is how often new warehouse tables become searchable.
 - **Streaming Layer Status Interval** is how often stream health, event counts and landed data are read from your collectors and landing buckets. It doesn't start your warehouse.
+- **Detection Rules: Pipeline Hit Ingest Interval** is how often the hits that near-real-time detection rules wrote in your pipelines are read and become alerts in the Detections Queue.
+- **Content Pack Update Check Interval** is how often WarSOC looks for newer versions of your content packs. It doesn't start your warehouse.
 
-Enter a duration such as `15m`, `1h` or `6h`, from one minute to 24 hours. Each job shows when it last ran. Changes apply within a minute, without a restart. Each run can start your Data Platform's warehouse, which then bills until it stops again, so longer intervals cost less; alerts, notifications and drift are found later in exchange.
+Enter a duration such as `15m`, `1h` or `6h`, from one minute to 24 hours. Each job shows when it last ran, and **Run now** starts it at once, for example after you fix a connection; the last run updates when it finishes. If a job stops running for twice its interval, platform administrators get a notification. Changes apply within a minute, without a restart. Each run can start your Data Platform's warehouse, which then bills until it stops again, so longer intervals cost less; alerts, notifications and drift are found later in exchange.
 
 ## Safe administration practices
 
