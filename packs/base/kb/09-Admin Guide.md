@@ -49,8 +49,9 @@ Platform administrators can let Entra ID, Okta or another SCIM 2.0 identity prov
 - **PlatformAdmin** provides platform administration.
 - **DataEngineer** designs, deploys and rolls back Data Studio pipelines. No other role can change pipelines, and no second approval is needed. Readers and administrators see pipelines and their health read-only.
 - **Security Approver** (`SECURITY_APPROVAL`) will sign off project security approvals. It grants no edit rights on projects or components, and administrators don't get it automatically. See [Projects and Components](24-Projects%20and%20Components.md).
+- **DevOps Manager** (`DEVOPS_MANAGER`) creates the Quality Gates pull requests are checked against, assigns them to projects, and manages CI tokens and connections. Organization and platform administrators can do the same. See [Quality Gates and CI](25-Quality%20Gates%20and%20CI.md).
 
-A user can have more than one role. The role choices shown in User Management are limited to those your account is allowed to assign: organization administrators assign **WarSOCRead**, **OrganizationAdmin**, **DataEngineer** and **Security Approver**; only platform administrators assign **PlatformAdmin**, and only they can change or delete a user who holds it.
+A user can have more than one role. The role choices shown in User Management are limited to those your account is allowed to assign: organization administrators assign **WarSOCRead**, **OrganizationAdmin**, **DataEngineer**, **Security Approver** and **DevOps Manager**; only platform administrators assign **PlatformAdmin**, and only they can change or delete a user who holds it.
 
 ## Waryn activity
 
@@ -156,12 +157,25 @@ Platform administrators can turn any feature, domain, SAP module or dashboard on
 - **Data sources** (DNS, WAF, load balancer, …) hide the dashboards, widgets and Search tables that read that data.
 - **Integration catalog** turns off the catalog on the Integrations page (the cloud-account table stays when *Cloud onboarding* is on). Uninstalling a domain or SAP module content pack removes its integrations from the catalog.
 - **Inventory** (`category.inventory`) turns off the whole Inventory menu. Within it, **Projects** (`feature.projects`) also covers the Inventory Map, **Components** (`feature.components`) needs Projects, and **Security approvals** (`feature.security-approvals`) needs Projects. **Architecture discovery** (`feature.architecture-discovery`, under Projects) turns off AI discovery on project documents; documents stay. Document uploads also need file storage: without `OBJECT_STORE_BUCKET` the Documents tab says file storage is not configured.
+- **DevSecOps** (`category.devsecops`) turns off the DevSecOps menu. Within it, **Quality Gates** (`feature.quality-gates`) needs Projects, and **CI integrations** (`feature.ci-integrations`) needs Quality Gates; turning CI integrations off makes pipelines' evaluation calls answer 404, so their quality gate step follows its on-error setting. See [Quality Gates and CI](25-Quality%20Gates%20and%20CI.md).
 - **Ticketing & ITSM** (`feature.ticketing`) controls ticketing connections and external ticket creation modals across Alerts, Cases, Notebooks, and SOAR playbooks.
 - Changes apply within seconds, without a restart. **Recent toggle changes** shows who changed which toggle, for which scope, from what to what.
 
 Administration pages themselves can never be turned off.
 
 After changing a feature, verify the experience with an account that has the intended role. A feature toggle and a role can both be required, so enabling a feature does not automatically grant every user access.
+
+## Background jobs
+
+**Admin Page → Settings → Background jobs** sets how often WarSOC works on its own, with nobody signed in:
+
+- **Alert Rules: Minimum Interval** is the shortest time between two checks of any alert rule. A rule set to check every 15 minutes waits for this interval when it is longer. Each rule shows its **Next check** on the Alert Rules page.
+- **Inventory Watch Interval** is how often new Critical and High detections, Threat Intel matches and open cases are matched to components, and their owners notified.
+- **Security Approvals Drift Check Interval** is how often approved projects are checked against their gates again.
+- **Data Studio Maintenance Interval** is how often expired samples are removed and failed pipeline runs are reported.
+- **Search Catalog Refresh Cadence** is how often new warehouse tables become searchable.
+
+Enter a duration such as `15m`, `1h` or `6h`, from one minute to 24 hours. Each job shows when it last ran. Changes apply within a minute, without a restart. Each run can start your Data Platform's warehouse, which then bills until it stops again, so longer intervals cost less; alerts, notifications and drift are found later in exchange.
 
 ## Safe administration practices
 

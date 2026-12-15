@@ -890,7 +890,7 @@
         "featureKey": "feature.data-studio"
       },
       {
-        "area": "Content Packs",
+        "area": "Administration",
         "text": "Deactivating a user through SCIM now ends their open sessions, and role-mapping changes reach signed-in users, on every deployment"
       },
       {
@@ -1114,6 +1114,35 @@
         "featureKey": "feature.security-approvals"
       },
       {
+        "area": "Administration",
+        "text": "Choose how often background jobs run (alert rules, the inventory watch, the approval drift check, Data Studio maintenance) on Admin Page → Settings, see when each last ran, and see each alert rule's next check",
+        "link": "/platform-admin"
+      },
+      {
+        "area": "DevSecOps",
+        "text": "Check every pull request in GitHub, GitLab or Azure DevOps against Quality Gates: a step in the pipeline comments the open Critical and High findings, overdue findings and missing logs of the components the repository builds, and can fail the build",
+        "link": "/ci-integrations",
+        "featureKey": "feature.ci-integrations"
+      },
+      {
+        "area": "DevSecOps",
+        "text": "DevOps Managers define Quality Gates (open findings per severity, findings open too long, logs arriving), pick a company default, assign gates to projects, preview a gate against a project, and can require a gate to fail the pipeline even when it only reports",
+        "link": "/quality-gates",
+        "featureKey": "feature.quality-gates"
+      },
+      {
+        "area": "DevSecOps",
+        "text": "See every pull request check under DevSecOps → Evaluations and on each project's Quality Gate tab, with the comment exactly as the pull request shows it",
+        "link": "/ci-integrations/evaluations",
+        "featureKey": "feature.ci-integrations"
+      },
+      {
+        "area": "DevSecOps",
+        "text": "Optionally let WarSOC post the comment and a warsoc/quality-gate status on pull requests itself through a GitHub, GitLab or Azure DevOps connection, so branch protection can require it",
+        "link": "/ci-integrations/connections",
+        "featureKey": "feature.ci-integrations"
+      },
+      {
         "area": "Content Packs",
         "text": "Admin Page → Content packs shows the latest published version of each default content pack next to the version your installation ships",
         "link": "/platform-admin"
@@ -1152,6 +1181,8 @@
       "Inventory (ADR-0186): new portal role SECURITY_APPROVAL (\"Security Approver\"), assignable in User Management. The Keycloak image creates the realm role at start from realm-roles.txt; this release changes backend/keycloak/, so deploying it signs every user out (ADR-0178). A realm imported before the role existed has no demo user acme-security-approver.",
       "Project documents (ADR-0189, ADR-0190): the stack adds a private S3 bucket warsoc-<env>-artifacts-<account> and gives the BFF OBJECT_STORE_BUCKET and OBJECT_STORE_REGION with access to arch/* through its task role. Without OBJECT_STORE_BUCKET, document uploads answer 503 and AI discovery can't run. Other installations set OBJECT_STORE_* (an endpoint, path-style addressing and keys for an S3-compatible server). Discovery uses the configured chat model; with Ollama, image documents need OLLAMA_VISION_MODEL.",
       "Security Approvals (ADR-0196): the role SADD_APPROVAL is now SECURITY_APPROVAL and the toggle feature.sadd-approval is feature.security-approvals; the old toggle key stays an alias, so saved values keep working. At start the Keycloak image gives SECURITY_APPROVAL to every user who holds SADD_APPROVAL and then deletes the old role (realm-role-renames.txt). Role-mapping rules that grant SADD_APPROVAL must be changed to SECURITY_APPROVAL by hand. Deploying it signs every user out (ADR-0178).",
+      "Background jobs (ADR-0198): the deployed BFF runs the inventory watch, the security approval drift check, Data Studio maintenance and the search catalog refresh every 6 hours, and no alert rule more often (Terraform background_job_interval). Other installations keep the previous cadence unless they set ALERTS_MIN_INTERVAL, INVENTORY_WATCH_INTERVAL, SECURITY_APPROVALS_DRIFT_INTERVAL or DATA_STUDIO_MAINTENANCE_INTERVAL. Owners and approvers hear about new detections and drift up to one interval later.",
+      "Quality Gates and CI integrations (ADR-0203): Keycloak creates the DEVOPS_MANAGER role in an existing realm at its next start (realm-roles.txt); grant it in User Management. build-and-push.yml pushes the warsoc-gate CI image to the new private warsoc-gate ECR repository (output ecr_gate_repository_url); mirror it to a registry your customers' pipelines can pull, or have them build it (integrations/ci/README.md).",
       "Content packs (ADR-0200): the default content packs now come from the warsoc-content-packs repository. The BFF still installs the packs embedded in its image at start, and also reads the latest release catalog from GitHub (CONTENT_PACKS_REGISTRY_URL, default https://github.com/jpaulo0866/warsoc-content-packs/releases/latest/download). Installations without internet egress set CONTENT_PACKS_REGISTRY_URL=off. KNOWLEDGE_BASE_PATH is no longer needed: knowledge-base articles come from the installed packs.",
       "Content packs (ADR-0201): default packs are now read-only. At the first start of this version, a pack with dashboards or other objects you had changed (forks) becomes a customized pack, so your changes stay; from then on, new default versions are not installed over it until you merge them or discard your changes. Changes made outside a customized or custom pack (for example by the emergency dashboard seeder) are overwritten by the next upgrade.",
       "Content packs (ADR-0202): the BFF checks the content release registry every CONTENT_PACKS_CHECK_INTERVAL (6h) and offers updates of default packs; set the runtime setting CONTENT_PACKS_AUTO_UPDATE=true (Admin Page → Settings, or the environment) to install them automatically. Registry archives must be signed by a trusted key, as uploads are. PlatformAdmins are notified once per new version of a pack they customized."
