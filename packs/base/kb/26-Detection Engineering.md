@@ -92,6 +92,13 @@ You may not need to import the well-known collections yourself: WarSOC ships con
 
 When you know what you want to catch but not where it is recorded or how to write it, start a **Security Intent**: Detection Engineering → **Security Intents** → **New intent**, and describe the goal in your own words ("alert when a service account logs on interactively").
 
+You can also start an intent from what you are looking at, and Waryn reads it before asking anything:
+
+- **ATT&CK coverage map**: open a technique, then **Start an intent**.
+- **An alert, a case or a threat hunt**: **Detect this next time**.
+- **Search**: **Start an intent** next to the query's actions.
+- **Import rules**: on a rule that couldn't be converted, **Ask Waryn to write it**.
+
 Waryn then works it out with you:
 
 1. It looks for the tables that record the activity and checks that your organization has data in them, reading real values from the columns it needs.
