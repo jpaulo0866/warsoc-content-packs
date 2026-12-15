@@ -1,6 +1,6 @@
 # Waryn
 
-Waryn helps you navigate documentation, understand dashboard data, and manage personal AI Visualization boards through conversation.
+Waryn is WarSOC's assistant. Ask it how the portal works, what a dashboard or alert means, which project a host belongs to, or how to write a detection; depending on your role it can also build your boards, open cases and notebooks, help with Data Studio pipelines and draft detection rules. It works only with what you are allowed to see, and every tool call it makes is recorded in **Waryn Activity**.
 
 ## Open the assistant
 
@@ -67,16 +67,53 @@ Be specific about the target board when you have more than one. The assistant wi
 
 See [My Dashboards](04-My%20Dashboards.md) for direct board and widget controls.
 
-## Triage alerts, build notebooks, and draft reports
+## What Waryn can do for you
 
-Beyond conversational Q&A, Waryn accelerates core security workflows across the portal:
+What Waryn can reach depends on your roles and on the features your organization has turned on. It always works with your permissions, never more.
 
-- **Alert triage.** Select **Triage with Waryn** on an alert in [Alert Center → Detections Queue](06-Alerts.md#work-the-detections-queue) to review correlated context, confidence, and recommended investigative steps.
-- **Investigation notebooks and Search.** Ask Waryn to translate plain-language questions into guarded [Search](05-Search.md) queries or draft hypothesis cells in **Investigation Notebooks**; you always review and run queries yourself.
-- **Case and executive summaries.** Summarize complex incident timelines in **Cases** or generate board-ready posture narratives in [Govern → Executive Reports](21-Governance%20and%20Compliance.md).
-- **Projects and components.** On a project or component page, ask what is open on it; anywhere, ask which component or project a host or address belongs to (see [Projects and Components](24-Projects%20and%20Components.md#ask-waryn-about-a-project)). When Waryn triages an alert on a business-critical project, it escalates instead of closing it and links the case to the components involved.
-- **Data Studio pipelines.** In the pipeline editor, **Ask Waryn** explains a pipeline or a step and helps fix errors; data engineers can have Waryn change the draft or preview a step on the captured sample, then review and deploy it themselves (see [Data Studio](22-Data%20Studio.md#ask-waryn)).
-- **External AI tools via MCP.** Connect authorized desktop assistants or coding tools using personal API tokens (`wsk_...`) from the user menu; every tool call respects your permissions and is logged in **Waryn Activity** (see [Admin Guide](09-Admin%20Guide.md#personal-api-tokens-and-headless-mcp)).
+| You are | Waryn can |
+|---|---|
+| Anyone signed in | Search these guides and explain how WarSOC works. |
+| Analyst (dashboard access) | Read and explain dashboard widgets; list, create and change your AI Visualization boards; draft Search queries; list and open cases; start investigation notebooks and add cells to them. |
+| Inventory reader | List projects, explain a component, show a project's or component's open detections, findings and approvals, show connection telemetry, and say which project or component a host, address or ARN belongs to. |
+| Security approver | List the approvals waiting for you and propose an approval, a rejection, a revocation or a risk acceptance (see below). |
+| Detection reader | List detection rules and explain one: what it looks for, where it runs, its last runs and alerts. |
+| Detection engineer | Build a rule with you as a **Security Intent**: ask questions, look at the columns and values in your tables, draft the rule and preview it (see [Detection Engineering](26-Detection%20Engineering.md#build-a-rule-with-waryn-security-intents)). |
+| Data Studio reader | List pipelines and streams, explain a pipeline, a step or a stream, and describe known source formats. |
+| Data engineer | Draft a pipeline, change the draft on screen, and preview a step on the captured sample. Deploying stays with you. |
+
+Waryn knows the page you are on. On a dashboard it gets the time range, filters, region and the widget you asked about; in the pipeline editor, the pipeline and step; on a project, component, detection rule, Security Intent or stream page, that record; on **Security Approvals**, the queue. Elsewhere, name what you mean.
+
+## What Waryn does by itself, and what you confirm
+
+- **Done directly, at your request:** creating, renaming and deleting your own boards and generated widgets, opening a case (**create a case for this**), and starting a notebook or adding a cell to it. A notebook cell runs its query and writes a takeaway, as if you had added it yourself.
+- **Drafted, never applied:** Search queries, pipeline drafts and detection rules. A draft pipeline is deployed by a data engineer; a drafted rule becomes a rule only when you select **Create draft rule**, and you still backtest and enable it yourself.
+- **Proposed, then confirmed by you:** approval decisions and risk acceptances. Waryn checks the request and shows a confirmation card; nothing happens until you select **Confirm** on the card. A card can be used once and expires after 10 minutes.
+- **Never:** Waryn never approves, enables or deploys anything on its own, never changes manual links between data and components, and never sees another person's notebooks or boards unless they are shared with you.
+
+## Triage, investigate and report with Waryn
+
+- **Alert triage.** Select **Triage with Waryn** on an alert in [Alert Center → Detections Queue](06-Alerts.md#work-the-detections-queue) to review correlated context, confidence, and recommended investigative steps. For alert rule breaches, Waryn's pre-investigation verdict appears on the notification (see [Check Notifications](06-Alerts.md#check-notifications)). When Waryn triages an alert on a business-critical project, it escalates instead of closing it and links the case to the components involved.
+- **Investigation notebooks and Search.** Ask Waryn to turn a plain-language question into a guarded [Search](05-Search.md) query, or to start an **Investigation Notebook** and add cells to it.
+- **Case and executive summaries.** Select **Summarize with Waryn** on a case for a hand-off summary, or generate board-ready narratives in [Govern → Executive Reports](21-Governance%20and%20Compliance.md).
+- **Projects and components.** On a project or component page, ask what is open on it; anywhere, ask which component or project a host or address belongs to (see [Projects and Components](24-Projects%20and%20Components.md#ask-waryn-about-a-project)).
+- **Detection rules.** Ask what a rule detects or why it fired, or select **Start an intent** on an alert, a case, a hunt, an ATT&CK technique or a Search result to have Waryn help you write a new rule (see [Detection Engineering](26-Detection%20Engineering.md)).
+- **Data Studio pipelines and streams.** In the pipeline editor, **Ask Waryn** explains a pipeline or a step and helps fix errors (see [Data Studio](22-Data%20Studio.md#ask-waryn)); ask about a stream to see where its events land and which pipelines read them.
+
+## Use WarSOC from other AI tools (MCP)
+
+Desktop assistants and coding tools that speak the Model Context Protocol can use WarSOC with a personal API token (`wsk_...`) from your user menu (see [Admin Guide](09-Admin%20Guide.md#personal-api-tokens-and-headless-mcp)). They get these tools, each limited to what your token's account may see:
+
+| Tool | What it does |
+|---|---|
+| `search` | Runs a Search query. |
+| `explain_widget` | Explains a dashboard widget and its current data. |
+| `list_alerts` | Lists your organization's alert rules and their state. |
+| `list_cases`, `create_case` | Lists cases and opens a new one. |
+| `list_detection_rules`, `explain_detection_rule` | Lists and explains detection rules. |
+| `get_project_security`, `attribute_value` | Shows a project's security state and which component a value belongs to. |
+
+Approval and Security Intent tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
 
 ## Access and limitations
 

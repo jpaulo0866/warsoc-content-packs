@@ -2,6 +2,8 @@
 
 Administrative tools appear only when your account has the required role and the feature is enabled. Changes can affect other users, so confirm the target organization or user before saving.
 
+The gear menu in the header holds **Integrations**, **User Management**, **Data Platforms**, **Waryn Activity** and, for platform administrators, **Platform Admin**. **Platform Admin** opens the **Admin Page**, whose tabs are **Content packs**, **Feature toggles**, **Role mapping**, **Provisioning**, **Workload identity**, **Settings** and **Community boards**.
+
 ## User Management
 
 Authorized organization and platform administrators can open **User Management** from the **Admin** menu (gear icon) in the header.
@@ -85,9 +87,19 @@ Ticketing connections are configured under **Integrations → Ticketing & ITSM S
 
 A cloud account connection's provider, account, and scope cannot be edited after creation. If a connection was set up with the wrong account or scope, remove it from the connection's detail page and create a new connection with the correct details.
 
+## Workload identity
+
+AWS, Microsoft Entra ID and Google Cloud can trust WarSOC itself as an identity provider, so a cloud connection needs no stored secret (see [Values for workload identity](08-Cloud%20Accounts.md#values-for-workload-identity)). Platform administrators check this on **Admin Page → Workload identity**:
+
+- **Issuer URL** and **Signing key** show what the clouds trust. Each connection gets its own subject; the private key never leaves your installation. When the page says **The issuer is off**, federated connections can't be created; ask whoever runs your installation to set the issuer URL.
+- **Check public issuer** fetches the discovery document and the key set from the issuer URL the way a cloud would, and says whether both are reachable and name this issuer.
+- **Publish the documents yourself** applies when WarSOC runs on premises without inbound access: set the issuer URL to a public HTTPS location you control, such as a public bucket, and upload both files there as `application/json`. Upload them again whenever the signing key changes.
+
+Changing the issuer URL breaks every federated connection that trusts the old one: each cloud must be told the new URL.
+
 ## Collectors (Streaming Layer)
 
-Organization and platform administrators connect the organization's Cribl Stream Leader or Logstash on **Data Studio → Streams → Collectors**, and issue the Logstash config fetcher's tokens there. A Cribl password or API secret is stored encrypted and never shown again; a fetcher token is shown once. Data engineers then create and apply streams on those collectors. See [Streaming Layer](27-Streaming%20Layer.md).
+Organization and platform administrators connect the organization's Cribl Stream Leader or Logstash on **Data Studio → Streams → Collectors**, and issue the Logstash config fetcher's tokens there. A Cribl password or API secret is stored encrypted and never shown again; a fetcher token is shown once. Data engineers then create and apply streams on those collectors. See [Streaming Layer](31-Streaming%20Layer.md).
 
 ## Data Platforms
 
@@ -152,6 +164,10 @@ Dashboards and other product content ship as **content packs**: versioned bundle
 - **Where the default packs come from.** WarSOC's default packs are published as releases of the WarSOC content repository. Each WarSOC version brings the packs it was built with, so a new installation works without internet access. The **Available** column also shows **Latest release** when a newer version of a pack has been published; WarSOC checks for releases every few hours.
 - **Recent content pack changes** lists who installed, upgraded or removed which pack and when.
 
+## Community boards
+
+**Admin Page → Community boards** fills the community board gallery of [My Dashboards](04-My%20Dashboards.md) from the GitHub repository your installation is set up with. Select **Sync community boards** to fetch the board templates again: every widget is checked as if a person had written it, boards that fail are listed with the reason, and the gallery is replaced with the boards that passed.
+
 ## Feature toggles
 
 Platform administrators can turn any feature, domain, SAP module or dashboard on or off on **Admin Page → Feature toggles**.
@@ -164,8 +180,8 @@ Platform administrators can turn any feature, domain, SAP module or dashboard on
 - **Inventory** (`category.inventory`) turns off the whole Inventory menu. Within it, **Projects** (`feature.projects`) also covers the Inventory Map, **Components** (`feature.components`) needs Projects, and **Security approvals** (`feature.security-approvals`) needs Projects. **Architecture discovery** (`feature.architecture-discovery`, under Projects) turns off AI discovery on project documents; documents stay. Document uploads also need file storage: without `OBJECT_STORE_BUCKET` the Documents tab says file storage is not configured.
 - **Detections** (`category.detections`) turns off Detection Engineering. Within it, **Detection rules** (`feature.detection-rules`) covers the rules themselves, **Near-real-time detections** (`feature.detection-nrt`, needs Data Studio) runs rules inside your pipelines, **Posture findings** (`feature.posture-findings`) the findings of posture rules, and **Detection content import** (`feature.detection-import`) the importer for public rule repositories and uploads.
 - **DevSecOps** (`category.devsecops`) turns off the DevSecOps menu. Within it, **Quality Gates** (`feature.quality-gates`) needs Projects, and **CI integrations** (`feature.ci-integrations`) needs Quality Gates; turning CI integrations off makes pipelines' evaluation calls answer 404, so their quality gate step follows its on-error setting. See [Quality Gates and CI](25-Quality%20Gates%20and%20CI.md).
-- **Streaming Layer** (`feature.streaming-layer`) needs Data Studio. Turning it off hides **Data Studio → Streams** and Waryn's stream tools, and makes the Logstash config fetchers' calls answer 404, so they keep their current files. Streams keep running on your collectors and landed events stay in their buckets. See [Streaming Layer](27-Streaming%20Layer.md).
-- **Ticketing & ITSM** (`feature.ticketing`) controls ticketing connections and external ticket creation modals across Alerts, Cases, Notebooks, and SOAR playbooks.
+- **Streaming Layer** (`feature.streaming-layer`) needs Data Studio. Turning it off hides **Data Studio → Streams** and Waryn's stream tools, and makes the Logstash config fetchers' calls answer 404, so they keep their current files. Streams keep running on your collectors and landed events stay in their buckets. See [Streaming Layer](31-Streaming%20Layer.md).
+- **Ticketing & ITSM** (`feature.ticketing`) controls ticketing connections and external ticket creation modals across Alerts, Cases, Notebooks, and Marschall actions.
 - Changes apply within seconds, without a restart. **Recent toggle changes** shows who changed which toggle, for which scope, from what to what.
 
 Administration pages themselves can never be turned off.

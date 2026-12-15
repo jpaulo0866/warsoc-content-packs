@@ -21,6 +21,10 @@ Your boards appear as tabs.
 
 Deleting a board removes that personal layout and its custom widgets. It does not change the source WarSOC dashboards.
 
+## Start from a community dashboard
+
+Below your own boards, **Community Dashboards** lists ready-made board templates. Select one to copy it: under **Destination**, choose **+ Create as new dashboard** and give it a title, or append its widgets to one of your boards. The copy is yours to change; later changes to the template don't reach it. Administrators refresh the templates with **Sync Community** (see [Community boards](09-Admin%20Guide.md#community-boards)).
+
 ## Add existing WarSOC widgets
 
 Open a source dashboard and ask the assistant to add or pin a useful widget to your board. The new board widget remains connected to its source dashboard and uses the board's current time range, filters, and region when loading data.

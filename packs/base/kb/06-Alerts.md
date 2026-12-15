@@ -2,7 +2,7 @@
 
 Alerts run automated queries on a schedule and notify you when their results cross a threshold you define. They allow you to turn any [Search](05-Search.md) query into continuous, unattended security monitoring.
 
-Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has five tabs: **Alert Rules**, **Detections Queue**, **Detection Rules**, **Cases**, and **Notifications**.
+Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has six tabs: **Alert Rules**, **Detections Queue**, **Detection Rules**, **Findings**, **Cases**, and **Notifications**. Alert rules are the quickest way to watch a Search query; for detections with ATT&CK techniques, tests and versions, write a detection rule in [Detection Engineering](26-Detection%20Engineering.md).
 
 An alert rule can watch any source Search can query: every time-stamped security data source in WarSOC, including every SAP security module and the identity (IAM and PAM) sources. See [What you can search](05-Search.md#what-you-can-search).
 
@@ -180,14 +180,28 @@ Open **Alert Center → Cases** to track cross-domain incidents from initial tri
 - **Tie cases to projects.** A case created from a detection keeps the detection's links to projects and components; **New case** lets you choose a project or component. Cases about a business-critical project are flagged in the list, and WarSOC adds a timeline entry when it sees which component a case concerns.
 - **Review the unified timeline.** Every status transition, analyst note, attached evidence item, and Marschall execution or rollback is recorded chronologically.
 - **Generate an AI case summary.** Select **Summarize with Waryn** on a case to draft an executive hand-off covering affected entities, timeline highlights, containment state, and recommended next actions.
-- **Create external tickets.** When an external ticketing connection (Jira, ServiceNow, GitLab, or GitHub) is configured, select **Create ticket** on any case, alert, investigation notebook, or SOAR action to dispatch an external ticket and track its status and direct link.
+- **Create external tickets.** When an external ticketing connection (Jira, ServiceNow, GitLab, or GitHub) is configured, select **Create ticket** on any case, alert, investigation notebook, or Marschall action to dispatch an external ticket and track its status and direct link.
+
+## Review posture findings
+
+Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and organization administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Engineering.md#posture-findings).
 
 ## Check Notifications
 
 Open **Alert Center → Notifications** (or select the bell icon in the header) to review rule breaches, case assignments, Marschall approval requests, and triage updates, and mark items read as you work through them.
 
+When an alert rule breaches, its notification offers Waryn's pre-investigation:
+
+1. Select **Run AI Triage** if Waryn hasn't triaged the breach yet. For Critical and High breaches it runs by itself.
+2. Select **Triage & Evidence** to read **Waryn's verdict**, its conclusions and the evidence behind them: the rows it re-ran, the components they belong to, and the related queries.
+3. Mark the breach **True Positive** or **False Positive**. Your feedback is kept with the alert rule and feeds its [self-tuning suggestions](#self-tuning-alerts-and-historical-backtests).
+4. Select **Promote to Case** to open a case with the triage attached, or **View Linked Case** when one already exists.
+
+Waryn's verdict is advice: it never closes a breach or changes the rule by itself.
+
 ## Where to go next
 
 - [Search](05-Search.md) and [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md)
+- [Detection Engineering](26-Detection%20Engineering.md)
 - [Entities and Baselines](13-Entity%20Pages%20and%20Baselines.md) and [Threat Intelligence and MITRE ATT&CK](18-Threat%20Intelligence%20and%20MITRE%20ATTACK.md)
 - [Home](02-Home%20Page.md) and [Troubleshooting](10-Troubleshooting.md)
