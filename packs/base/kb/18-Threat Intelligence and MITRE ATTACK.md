@@ -36,6 +36,7 @@ Select any technique cell in the matrix to inspect:
 
 - **Active detections and alerts** mapped to that technique across cloud, network, endpoint, data, and SAP modules,
 - **Recent queue alerts** that fired under that technique,
+- **Detection rules** your organization enabled in [Detection Engineering](26-Detection%20Engineering.md) for that technique or one of its sub-techniques. A rule counts toward coverage only while its table received data in the last 7 days; otherwise it shows **Rule, no data**, because a rule over a table nothing writes can't detect anything. Rules count in the **All Domains** view.
 - **Coverage gaps and remediation**, linking directly to [Integrations](08-Cloud%20Accounts.md) when telemetry needs to be onboarded or to [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md#query-composer) and **SAP Threat Content Packs** when detection rules can close the gap.
 
 ## Related guides
