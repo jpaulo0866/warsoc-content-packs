@@ -77,6 +77,9 @@ What Waryn can reach depends on your roles and on the features your organization
 |---|---|
 | Anyone signed in | Search these guides and explain how WarSOC works. |
 | Analyst (dashboard access) | List and explain alerts in the Detections Queue and propose a status change; read and explain dashboard widgets; list, create and change your AI Visualization boards; draft Search queries; list cases and propose new ones; propose investigation notebooks and add cells to them. |
+| Analyst (also) | Look up an indicator in your Threat Intel feeds, show ATT&CK coverage for a tactic or technique, read an entity page and your threat hunts; list Marschall actions, plans and runs, and propose a dry run of an action on the alert or case you have open; read the latest briefing, the Security Overview, compliance status and the executive report figures. |
+| Anyone who reads integrations, cloud accounts or Data Studio | Ask why there is no data: which integrations are stale or empty, what discovery found in a cloud account, and whether a pipeline is deployed, drifted or failing. |
+| Quality Gates reader | List gates, say which gate a project uses, and explain the latest CI evaluations of a repository or project. |
 | Inventory reader | List projects, explain a component, show a project's or component's open detections, findings and approvals, show connection telemetry, and say which project or component a host, address or ARN belongs to. |
 | Security approver | List the approvals waiting for you and propose an approval, a rejection, a revocation or a risk acceptance (see below). |
 | Detection reader | List detection rules and explain one: what it looks for, where it runs, its last runs and alerts. |
@@ -89,7 +92,7 @@ Waryn knows the page you are on. On a dashboard it gets the time range, filters,
 ## What Waryn does by itself, and what you confirm
 
 - **Done directly, at your request:** creating and renaming your own boards, pinning and generating widgets on them, and adding a cell to a notebook you started. A notebook cell runs its query and writes a takeaway, as if you had added it yourself.
-- **Shown on a card for you to confirm:** opening a case, adding a note to it or changing its status, starting a notebook, deleting a board, changing an alert's status, creating an alert rule, accepting, resolving or reopening a posture finding. Waryn checks the request and shows a card with what it will do; nothing happens until you press its button. A card can be used once and expires after 10 minutes.
+- **Shown on a card for you to confirm:** opening a case, adding a note to it or changing its status, starting a notebook, deleting a board, changing an alert's status, creating an alert rule, accepting, resolving or reopening a posture finding, starting a Marschall dry run. Waryn checks the request and shows a card with what it will do; nothing happens until you press its button. A card can be used once and expires after 10 minutes.
 - **Drafted, never applied:** Search queries, pipeline drafts and detection rules. A draft pipeline is deployed by a data engineer; a drafted rule becomes a rule only when you select **Create draft rule**, and you still backtest and enable it yourself.
 - **Proposed, then confirmed by you:** approval decisions and risk acceptances. Waryn checks the request and shows a confirmation card; nothing happens until you select **Confirm** on the card. A card can be used once and expires after 10 minutes.
 - **Never:** Waryn never approves, enables or deploys anything on its own, never changes manual links between data and components, and never sees another person's notebooks or boards unless they are shared with you.
@@ -101,7 +104,7 @@ Waryn knows the page you are on. On a dashboard it gets the time range, filters,
 - **Case and executive summaries.** Select **Summarize with Waryn** on a case for a hand-off summary, or generate board-ready narratives in [Govern → Executive Reports](21-Governance%20and%20Compliance.md).
 - **Connections.** Ask what is connected to a host, address, user or account: Waryn lists its detections, the rules and techniques that fired, the cases that mention it, your notebooks about it and the components it belongs to.
 - **Projects and components.** On a project or component page, ask what is open on it; anywhere, ask which component or project a host or address belongs to (see [Projects and Components](24-Projects%20and%20Components.md#ask-waryn-about-a-project)).
-- **Detection rules.** Ask what a rule detects or why it fired, or select **Start an intent** on an alert, a case, a hunt, an ATT&CK technique or a Search result to have Waryn help you write a new rule (see [Detection Engineering](26-Detection%20Engineering.md)).
+- **Detection rules.** Ask what a rule detects or why it fired. Ask Waryn to write a rule anywhere and it offers **Start the Security Intent**, which opens a new intent with your goal; or select **Start an intent** on an alert, a case, a hunt, an ATT&CK technique or a Search result to have Waryn help you write a new rule (see [Detection Engineering](26-Detection%20Engineering.md)).
 - **Data Studio pipelines and streams.** In the pipeline editor, **Ask Waryn** explains a pipeline or a step and helps fix errors (see [Data Studio](22-Data%20Studio.md#ask-waryn)); ask about a stream to see where its events land and which pipelines read them.
 
 ## Use WarSOC from other AI tools (MCP)
@@ -116,11 +119,14 @@ Desktop assistants and coding tools that speak the Model Context Protocol can us
 | `list_cases`, `create_case` | Lists cases and opens a new one. |
 | `list_detection_rules`, `explain_detection_rule` | Lists and explains detection rules. |
 | `get_project_security`, `attribute_value` | Shows a project's security state and which component a value belongs to. |
+| Waryn's read tools | Detections Queue, Connections, cases, findings, alert rules, SAP Command Center, Threat Intel, ATT&CK, entities, hunts, Marschall, Quality Gates, integrations, cloud discovery, pipeline status and governance: the same answers Waryn gives you, without masking. |
 
-Approval and Security Intent tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
+Tools that change something (status changes, notes, dry runs, alert rules), approval and Security Intent tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
 
 ## Access and limitations
 
 The assistant, live dashboard tools, and AI Visualization tools can be enabled independently. You may be able to search documentation even when dashboard-data access is unavailable.
+
+IP addresses, email addresses and keys you type into the chat are removed before Waryn sees them, so Waryn can't act on them: open the alert, case or record that holds the value and ask from there, or make the change on the page yourself.
 
 Answers are based on the data and documentation the assistant can access. Verify important operational decisions in the source dashboard and follow your organization's incident-response procedures.
