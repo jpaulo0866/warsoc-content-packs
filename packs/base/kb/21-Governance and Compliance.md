@@ -1,6 +1,6 @@
 # Governance and Compliance
 
-WarSOC gives GRC, audit and security leadership teams three views of the organization's standing: the **security score** on Home and the Security Overview, audit evidence in **Govern → Compliance Binder**, and leadership reporting in **Govern → Executive Reports**.
+WarSOC gives GRC, audit and security leadership teams two views of the organization's standing: the **security score** on Home and the Security Overview, and leadership reporting in **Govern → Executive Reports**. Framework compliance lives on the domain dashboards (for example CSPM's Compliance Framework Overview and Data Security's Compliance dashboards).
 
 ## The security score
 
@@ -43,29 +43,6 @@ The panel lists the drivers sorted by how many points each one costs, with its r
 
 The drivers and their weights come from the score model your organization has installed, so an administrator's customized content can change them; the panel always shows the values in use.
 
-## Compliance Binder
-
-Open **Govern → Compliance Binder** to review automated control evaluations and export their evidence for an audit.
-
-### Frameworks and controls
-
-Choose a framework: **SOC 2 Type II**, **ISO/IEC 27001:2022** or the **SAP Security Baseline Standard**. The header shows the **Compliance Score** (the share of controls that pass), **Controls Evaluated**, **Compliant Controls**, and under **Remediation Action** the controls flagged for a fix.
-
-Each control shows its ID, name, category and status (pass, fail or needs review), with the evidence collected for it. Each evidence item names its source data, the number of records it sampled, its result (verified compliant, deficient or review required) and a summary.
-
-### Inspect and verify evidence
-
-Select an evidence item to open the **Evidence Artifact Inspector**:
-
-- **Auditor DSL Query** is the Search query that produced the evidence. An auditor can run it in [Search](05-Search.md) to reproduce the result.
-- **SHA-256 Hash Fingerprint** identifies the evidence item: it is computed from the evidence ID, the control, the source, the sample count and the query. If any of these change, the fingerprint changes. Select the fingerprint to copy it.
-
-### Export the binder
-
-Select **Export Verified Binder** to download the binder for the selected framework as a JSON file: every control with its status and every evidence item with its query, sample count, result, timestamp and SHA-256 fingerprint. Auditors can recompute each fingerprint from the item's fields to confirm nothing was changed after the export.
-
-Posture findings are binder evidence too: when a posture rule's **Controls** name a control of one of the binder's frameworks (for example *ISO 27001 A.8.20*), its open findings fail that control, accepted ones move it to **Needs review**, and resolved ones are passing evidence. Each such item shows the rule, the entity, when it was first seen, a link to the finding and its SHA-256 fingerprint. A control with no findings keeps its status. You see this evidence if you can read detection rules. See [Posture findings](26-Detection%20Engineering.md#posture-findings).
-
 ## Executive Reports
 
 Open **Govern → Executive Reports** for a board-level summary of the organization's security posture. Choose a business unit (or **All Business Units**) and a period: **Last 30 Days**, **Last Quarter (90d)** or **Trailing 12 Months**.
@@ -88,8 +65,6 @@ The executive report (page and PDF) also has a **Detection Engineering** section
 
 Waryn can read the same figures, so you can ask in your own words:
 
-- "What is our SOC 2 compliance status?" or "Which ISO 27001 controls fail, and what is the evidence?"
-- "Show the evidence for the SAP Security Baseline, including the controls that pass."
 - "Summarize this month's executive report: which domains carry the most residual risk and which ATT&CK tactics have the least coverage?"
 - On Home or the Security Overview, use the Waryn button to explain the score and its biggest drivers.
 

@@ -131,10 +131,10 @@ Any host, user, IP address, SAP system, CVE, detection or ATT&CK technique can o
 - the cases that hold one of those detections or mention the value,
 - your own notebooks that mention it, and the dashboards that show the data.
 
-From the panel you can open the Detections Queue filtered to the value, the entity page, start a notebook, or ask Waryn. Open Connections from:
+From the panel you can open the Detections Queue filtered to the value, start a notebook, or ask Waryn. Open Connections from:
 
 - **Dashboard tables:** select a row, then a value in the **Connections** strip above its details (for example a hostname or CVE on the Vulnerability Findings Explorer, or a user or SID on a SAP dashboard),
-- the entity in a Detections Queue row, or **Connections** on a detection, a SAP detection detail page or an entity page,
+- the entity in a Detections Queue row, or **Connections** on a detection, or a SAP detection detail page,
 - **Connections** on a MITRE ATT&CK technique,
 - the values under a case's linked evidence.
 
@@ -205,5 +205,5 @@ Waryn's verdict is advice: it never closes a breach or changes the rule by itsel
 
 - [Search](05-Search.md) and [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md)
 - [Detection Engineering](26-Detection%20Engineering.md)
-- [Entities and Baselines](13-Entity%20Pages%20and%20Baselines.md) and [Threat Intelligence and MITRE ATT&CK](18-Threat%20Intelligence%20and%20MITRE%20ATTACK.md)
+- [Threat Intelligence and MITRE ATT&CK](18-Threat%20Intelligence%20and%20MITRE%20ATTACK.md)
 - [Home](02-Home%20Page.md) and [Troubleshooting](10-Troubleshooting.md)

@@ -28,9 +28,9 @@ Empty states mean no records match your active filters and time range; missing s
 3. Pivot to **Risk & Exposure** and **Vulnerability Exposure** to check whether open CVEs, known exploits, or privilege factors raise the blast radius.
 4. Review **MITRE ATT&CK Coverage** and **Response & Containment** to verify host isolation or quarantine outcomes, or escalate into [Marschall](06-Alerts.md#respond-with-marschall-actions) for formal containment approval.
 
-## Drill down into Search and Entity Pages
+## Drill down into Search
 
-Select any queue row, chart segment, or **Open in Search** from a widget header to carry the endpoint, severity, or tactic into a guarded [Search](05-Search.md) query, or open the host in [Entities & Baselines](13-Entity%20Pages%20and%20Baselines.md) to correlate endpoint detections with cloud, network, and SAP activity.
+Select any queue row, chart segment, or **Open in Search** from a widget header to carry the endpoint, severity, or tactic into a guarded [Search](05-Search.md) query, or open **Connections** on the host to see its detections, cases and dashboards across cloud, network, and SAP.
 
 ## Related guides
 

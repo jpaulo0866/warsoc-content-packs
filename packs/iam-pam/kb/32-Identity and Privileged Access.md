@@ -55,7 +55,6 @@ Open an integration to see its status, how its records map onto WarSOC's identit
 - **Detections Queue.** Unresolved identity findings (privileged, dormant, risky and misconfigured accounts) appear in **Alert Center → Detections Queue** in the **Identity findings** feed, each with the identity as its entity. See [Work the Detections Queue](06-Alerts.md#work-the-detections-queue).
 - **Starter detection rules.** The IAM pack ships two rules in **Detection Engineering**, disabled until you enable them: **Failed password sign-in** and **Sign-in from an unmanaged device**. Backtest them before you enable them. See [Detection Engineering](26-Detection%20Engineering.md).
 - **Connections.** Select a row in an IAM table and a user in its **Connections** strip to see that user's detections, cases, notebooks and dashboards. See [Follow the connections](06-Alerts.md#follow-the-connections).
-- **Entity pages.** A user's page shows their behavioural baseline and timeline across domains. See [Entity Pages and Baselines](13-Entity%20Pages%20and%20Baselines.md).
 - **Search.** Every widget's **Open in Search** opens its table with the dashboard filters. The identity tables are named `iam_…`, for example:
 
 ```

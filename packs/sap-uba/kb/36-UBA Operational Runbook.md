@@ -120,4 +120,3 @@ Every closed detection records its classification (benign with reason, false pos
 
 - [SAP Security](20-SAP%20Security.md) for cross-module SAP views, correlations and the Detection Library
 - [Alerts](06-Alerts.md) for Detections Queue triage, Marschall Actions and Cases
-- [Entity Pages and Baselines](13-Entity%20Pages%20and%20Baselines.md) for a user's behavioural baseline across domains

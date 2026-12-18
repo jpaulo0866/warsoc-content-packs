@@ -171,4 +171,4 @@ Detection engineers and organization administrators can:
 - **Resolve** a finding by hand, for example after fixing it before the next run.
 - **Reopen** a resolved or accepted finding.
 
-Select an entity to see the evidence the rule found and every change to the finding. A finding's entity page (for an IP address, host or user) also lists its findings under **Posture findings**.
+Select an entity to see the evidence the rule found and every change to the finding.
