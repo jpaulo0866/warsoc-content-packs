@@ -1,6 +1,6 @@
 # SAP LogDetections
 
-SAP LogDetections watches your SAP landscape through its logfiles: the security audit log, work process and dispatcher traces, gateway and RFC logs, ICM and Web Dispatcher logs, HANA audit and traces, AS Java and PI/PO traces, transports, SAProuter, profile and gateway ACL snapshots, and the network, proxy, TLS, storage, WAF and file integrity telemetry around each SAP system. Open **Domains → SAP-LogDetections** from the main menu.
+SAP LogDetections watches your SAP landscape through its logfiles: the security audit log, work process and dispatcher traces, gateway and RFC logs, ICM and Web Dispatcher logs, HANA audit and traces, AS Java and PI/PO traces, transports, SAProuter, profile and gateway ACL snapshots, and the network, proxy, TLS, storage, WAF and file integrity telemetry around each SAP system. Open **Domains → SAP LogDetections** from the main menu.
 
 ## Dashboards in this workspace
 
