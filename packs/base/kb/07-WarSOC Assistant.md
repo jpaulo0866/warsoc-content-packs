@@ -77,7 +77,7 @@ What Waryn can reach depends on your roles and on the features your organization
 |---|---|
 | Anyone signed in | Search these guides and explain how WarSOC works. |
 | Analyst (dashboard access) | List and explain alerts in the Detections Queue and propose a status change; read and explain dashboard widgets; list, create and change your AI Visualization boards; draft Search queries; list cases and propose new ones; propose investigation notebooks and add cells to them. |
-| Analyst (also) | Look up an indicator in your Threat Intel feeds, show ATT&CK coverage for a tactic or technique, read an entity page and your threat hunts; list Marschall actions, plans and runs, and propose a dry run of an action on the alert or case you have open; read the latest briefing, the Security Overview, compliance status and the executive report figures. |
+| Analyst (also) | Look up an indicator in your Threat Intel feeds, show ATT&CK coverage for a tactic or technique, read your threat hunts; list Marschall actions, plans and runs, and propose a dry run of an action on the alert or case you have open; read the latest briefing, the Security Overview and the executive report figures. |
 | Anyone who reads integrations, cloud accounts or Data Studio | Ask why there is no data: which integrations are stale or empty, what discovery found in a cloud account, and whether a pipeline is deployed, drifted or failing. |
 | Quality Gates reader | List gates, say which gate a project uses, and explain the latest CI evaluations of a repository or project. |
 | Inventory reader | List projects, explain a component, show a project's or component's open detections, findings and approvals, show connection telemetry, and say which project or component a host, address or ARN belongs to. |
@@ -119,7 +119,7 @@ Desktop assistants and coding tools that speak the Model Context Protocol can us
 | `list_cases`, `create_case` | Lists cases and opens a new one. |
 | `list_detection_rules`, `explain_detection_rule` | Lists and explains detection rules. |
 | `get_project_security`, `attribute_value` | Shows a project's security state and which component a value belongs to. |
-| Waryn's read tools | Detections Queue, Connections, cases, findings, alert rules, SAP Command Center, Threat Intel, ATT&CK, entities, hunts, Marschall, Quality Gates, integrations, cloud discovery, pipeline status and governance: the same answers Waryn gives you, without masking. |
+| Waryn's read tools | Detections Queue, Connections, cases, findings, alert rules, SAP Command Center, Threat Intel, ATT&CK, hunts, Marschall, Quality Gates, integrations, cloud discovery, pipeline status and governance: the same answers Waryn gives you, without masking. |
 
 Tools that change something (status changes, notes, dry runs, alert rules), approval and Security Intent tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
 

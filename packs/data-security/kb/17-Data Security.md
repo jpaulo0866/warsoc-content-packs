@@ -43,5 +43,5 @@ Use **Data Compliance Overview**, **Framework Control Coverage**, **Evidence & E
 ## Related guides
 
 - [Alerts](06-Alerts.md) for sensitive-data Marschall Plans, Marschall containment actions, and Cases
-- [Governance and Compliance](21-Governance%20and%20Compliance.md) for sealing audit evidence in the Compliance Binder
+- [Governance and Compliance](21-Governance%20and%20Compliance.md) for the security score and Executive Reports
 - [Integrations](08-Cloud%20Accounts.md) for DSPM, DLP, and DAM connector coverage

@@ -47,4 +47,4 @@ Switch to **GCP** to access fifteen dashboards where GCP projects serve as the a
 
 - [Integrations](08-Cloud%20Accounts.md) to onboard AWS accounts, Azure subscriptions, and GCP projects
 - [Attack Simulation and Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md) to model blast radius from exposed cloud assets
-- [Governance and Compliance](21-Governance%20and%20Compliance.md) to seal CSPM control evidence into a Compliance Binder
+- [Governance and Compliance](21-Governance%20and%20Compliance.md) for the security score and Executive Reports

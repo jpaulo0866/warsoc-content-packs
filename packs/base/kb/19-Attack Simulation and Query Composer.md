@@ -4,7 +4,7 @@ WarSOC pairs graph-based blast-radius modeling (**Investigate → Attack Simulat
 
 ## Attack Simulation
 
-Open **Investigate → Attack Simulation** from the main menu (or launch **Simulate blast radius** directly from an alert or entity page) to model how an adversary could pivot from an exposed workload, identity, or SAP interface toward crown-jewel systems.
+Open **Investigate → Attack Simulation** from the main menu (or launch **Simulate blast radius** directly from an alert) to model how an adversary could pivot from an exposed workload, identity, or SAP interface toward crown-jewel systems.
 
 ### Run a blast-radius simulation
 

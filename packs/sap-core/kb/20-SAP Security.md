@@ -60,6 +60,5 @@ Open **SAP → Threat Content Packs** to deploy curated bundles of SAP detection
 ## Related guides
 
 - [INT Operational Runbook](11-INT%20Operational%20Runbook.md) and [CMP Production Readiness and Handover](12-CMP%20Production%20Readiness%20and%20Handover.md)
-- [Entity Pages and Baselines](13-Entity%20Pages%20and%20Baselines.md) for SAP system (`SID`) and user behavioral baselines
 - [Alerts](06-Alerts.md) for SAP Marschall Plans and Marschall containment actions
 

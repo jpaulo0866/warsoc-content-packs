@@ -127,7 +127,11 @@ On a rule's page, ask Waryn "explain this rule" or "why does this rule run on a 
 
 ## Preview a rule
 
-On the **Preview** tab, choose a window (the last hour, 24 hours or 7 days) and select **Run preview**. WarSOC runs the rule without saving it and shows how many times it would have fired, a chart of hits over time, and the first 100 hits with their entity, first and last time seen, and evidence.
+On the **Preview** tab, choose a window (the last hour, 24 hours or 7 days) and select **Run preview**. WarSOC runs the rule without saving it and shows how many times it would have fired, a chart of hits over time, and the newest 100 results. For a rule that matches single events, each result is the whole matching event, every column of the table (or the fields the rule projects); for a rule that counts or chains events, each result is the entity, the time span, the count and the rule's own values. Select a row to see all its values.
+
+## Clone a rule
+
+Detection engineers can select **Clone** on any rule, built-in, imported or your own, to start a new draft from it: same query, entity, severity, ATT&CK techniques and response settings, titled "Copy of …". Nothing is saved until you select **Save**; the copy is your own rule, with no versions, runs, exceptions or pack updates of the original. Backtest and enable it like any rule.
 
 ## Backtest and enable a rule
 
@@ -171,4 +175,4 @@ Detection engineers and organization administrators can:
 - **Resolve** a finding by hand, for example after fixing it before the next run.
 - **Reopen** a resolved or accepted finding.
 
-Select an entity to see the evidence the rule found and every change to the finding. A finding's entity page (for an IP address, host or user) also lists its findings under **Posture findings**.
+Select an entity to see the evidence the rule found and every change to the finding.

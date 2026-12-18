@@ -27,7 +27,7 @@ A component page describes the component:
 - **Technology**: the hosts it runs on, programming languages, frameworks, the tool or product, vendor, version, runtime, repository and tags.
 - **Bindings**: the identifiers WarSOC sees in your data for this component, such as host names, IP addresses, domains, AWS ARNs, Azure resource IDs, Google Cloud resources, cloud accounts, Kubernetes workloads, cloud identities, databases, data stores, endpoint agent IDs, repositories, container images, application names and SAP system IDs. Each value is checked against its type as you type and again when you save. An IP address binding can also be a range such as `10.20.0.0/16`: WarSOC uses it to recognize the component in detections and searches, but gates and observed traffic need single addresses, so a range alone leaves them **Unknown**.
 
-**Used by** lists the projects that use the component. For hosts and IP addresses, **Entity pages** links to what WarSOC knows about them.
+**Used by** lists the projects that use the component.
 
 A component that a project still uses cannot be deleted: remove it from those projects first.
 
@@ -125,7 +125,7 @@ WarSOC recognizes your components wherever their bindings show up, and shows whi
 
 - **Detections Queue** and each detection: a chip with the component under the entity, and a **Components & projects** panel with owners, business criticality and security approval status.
 - **Connections**: the drawer lists the components of the value you opened.
-- **Cases**, **Threat Intel** matches, **Marschall** runs and **entity pages** show the components they concern.
+- **Cases**, **Threat Intel** matches and **Marschall** runs show the components they concern.
 - **Search** results show a chip next to host, IP, resource, account and other identifier cells.
 
 Hover a chip to see why: the binding it matched (for example *bound Host web-01*), or who linked it. An IP range binding matches every address inside it; an AWS account, Azure subscription or Google Cloud project binding matches every resource in it.

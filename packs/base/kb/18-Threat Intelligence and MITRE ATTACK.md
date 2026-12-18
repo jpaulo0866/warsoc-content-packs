@@ -1,8 +1,8 @@
 # Threat Intelligence and MITRE ATT&CK
 
-Open **Investigate → Threat Intelligence** from the main menu to monitor indicator feeds, turn unstructured threat advisories into multi-domain hunts, measure MITRE ATT&CK detection coverage, and inspect entity profiles in one workspace.
+Open **Investigate → Threat Intelligence** from the main menu to monitor indicator feeds, turn unstructured threat advisories into multi-domain hunts, and measure MITRE ATT&CK detection coverage in one workspace.
 
-The workspace has four tabs: **Feeds**, **Threat Hunts**, **MITRE ATT&CK**, and **Entities & Baselines** (covered in [Entity Pages and Baselines](13-Entity%20Pages%20and%20Baselines.md)).
+The workspace has three tabs: **Feeds**, **Threat Hunts**, and **MITRE ATT&CK**.
 
 ## Monitor Threat Feeds
 
@@ -10,7 +10,7 @@ Select the **Feeds** tab to inspect active threat-intelligence sources, indicato
 
 - **Indicator types** include malicious IP addresses, domains, URLs, file hashes, and adversary tags.
 - **Feed health** tracks last sync time, active indicator count, and match volume so stale feeds stand out immediately.
-- **Direct drilldown** lets you select any matched indicator to open [Search](05-Search.md) or view the affected host, user, or IP in [Entities & Baselines](13-Entity%20Pages%20and%20Baselines.md).
+- **Direct drilldown** lets you select any matched indicator to open [Search](05-Search.md), or the Detections Queue filtered to an IP.
 
 ## Launch Threat Hunts from Advisories
 
@@ -41,7 +41,6 @@ Select any technique cell in the matrix to inspect:
 
 ## Related guides
 
-- [Entity Pages and Baselines](13-Entity%20Pages%20and%20Baselines.md) for 30-day behavioral baselines on users, hosts, SAP systems, and IPs
 - [Search](05-Search.md) for ad-hoc queries and Investigation Notebooks
 - [SAP Security](20-SAP%20Security.md) for SAP-specific MITRE ATT&CK mappings and threat content packs
 

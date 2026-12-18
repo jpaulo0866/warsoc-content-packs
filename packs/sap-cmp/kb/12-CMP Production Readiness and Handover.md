@@ -61,5 +61,5 @@ The operational dashboard is **CMP Production Readiness and Handover**. It shows
 ## Related guides
 
 - [SAP Security](20-SAP%20Security.md) for cross-module SAP compliance, reports, and module navigation
-- [Governance and Compliance](21-Governance%20and%20Compliance.md) for the Compliance Binder and Executive Reports
+- [Governance and Compliance](21-Governance%20and%20Compliance.md) for the security score and Executive Reports
 - [Alerts](06-Alerts.md) for case ownership and SLA tracking
