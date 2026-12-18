@@ -2,7 +2,7 @@
 
 Alerts run automated queries on a schedule and notify you when their results cross a threshold you define. They allow you to turn any [Search](05-Search.md) query into continuous, unattended security monitoring.
 
-Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has six tabs: **Alert Rules**, **Detections Queue**, **Detection Rules**, **Findings**, **Cases**, and **Notifications**. Alert rules are the quickest way to watch a Search query; for detections with ATT&CK techniques, tests and versions, write a detection rule in [Detection Engineering](26-Detection%20Engineering.md).
+Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has five tabs: **Alert Rules**, **Detections Queue**, **Findings**, **Cases**, and **Notifications**. Alert rules are the quickest way to watch a Search query; for detections with ATT&CK techniques, tests and versions, write a detection rule in [Detection Engineering](26-Detection%20Engineering.md).
 
 An alert rule can watch any source Search can query: every time-stamped security data source in WarSOC, including every SAP security module and the identity (IAM and PAM) sources. See [What you can search](05-Search.md#what-you-can-search).
 
@@ -80,7 +80,7 @@ Noisy alert rules can be tuned safely before changes go live:
 
 ## Work the Detections Queue
 
-**Alert Center → Detections Queue** lists detections from every domain in one place: SAP logon anomalies, RFC lateral movement and sensitive data access, endpoint detections, AWS network findings, data exfiltration signals, identity findings, exposed cloud findings, and exploitable vulnerabilities. The **Alert Rules** tab is where you manage the saved-search alerts described above; the **Detection Rules** tab shows the rules that fill this queue.
+**Alert Center → Detections Queue** lists detections from every domain in one place: SAP logon anomalies, RFC lateral movement and sensitive data access, endpoint detections, AWS network findings, data exfiltration signals, identity findings, exposed cloud findings, and exploitable vulnerabilities. The **Alert Rules** tab is where you manage the saved-search alerts described above; the rules that fill it live in [Detection Engineering](26-Detection%20Engineering.md) (**Detection rules** at the top of the queue).
 
 - The tiles at the top count new, investigating and contained alerts and the critical and high ones. Select a tile to filter by it, or filter by domain, severity, status or text.
 - Each row shows the severity, title, domain, entity, MITRE ATT&CK technique, when it was last seen, status, owner and linked case. Select the rule ID under the title to open its detection rule, or the entity to see everything connected to it.
@@ -115,13 +115,7 @@ Choose **Scope** in the queue's filter bar to list only the detections that belo
 
 ## See the detection rules
 
-**Alert Center → Detection Rules** lists every rule that fills the Detections Queue, grouped by domain. For each rule you see:
-
-- what it detects, the content pack it ships in and how far back it reads,
-- how many detections it raised and how many are still open, by severity (select a count to open those detections in the queue),
-- the rule IDs it raised, with the matching detection-as-code rule and version where one exists,
-- its MITRE ATT&CK techniques, the dashboards that show the same data, its source integration and the Marschall Actions it recommends,
-- the detection query itself (**Show the detection query**).
+The rules that fill the Detections Queue live in **Detect & Respond → Detection Engineering** (see [Detection Engineering](26-Detection%20Engineering.md)); select **Detection rules** at the top of the queue to get there. A detection's **Detection rule** step opens the rule: WarSOC's own rules open in Detection Engineering, and the rules a content pack's feed raises (for example the SAP modules' rules) open the queue filtered to the detections they raised. Old links to **Alert Center → Detection Rules** take you to the same places.
 
 ## Follow the connections
 
