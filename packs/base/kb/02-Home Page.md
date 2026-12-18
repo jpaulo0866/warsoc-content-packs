@@ -1,28 +1,36 @@
 # Home
 
-Home is the first page after sign-in. It provides a unified snapshot of your organization's current security risk, data coverage, and pillar status.
+Home is the first page after sign-in. Each person chooses what their Home shows: the work waiting for them in the part of WarSOC they spend their day in. People in the same organization can use different Homes.
 
-## What Home shows
+## Choose your Home
 
-- A greeting header with your organization's current provider, account, and region coverage, and when the data was last synced.
-- **Today's Briefing**: An AI-synthesized operational digest delivered each morning, highlighting risk direction, new critical and high detections (SAP modules and threats), aged SLAs, and top KPI deltas with direct links.
-- **Calibrated Security Score**: A 0–100 posture score computed with diminishing penalties across 6 grounded drivers (open criticals, SLA breaches, internet exposures, active threats, compliance failures, open highs). Select **View breakdown** to open the interactive drawer and trace points to underlying findings.
-- Provider, account, and region filters to scope the page.
-- A pillar strip showing each security pillar — Cloud Posture, Exposure, Vulnerability, Threat Detection, Attack Paths, Data Security, and Compliance & Remediation — and whether it is connected.
-- A metric strip covering open findings, critical findings, total findings, connected providers, and connected accounts, each labeled with its data freshness.
-- A risk direction panel showing whether open risk is trending up, down, or holding steady, with a trend chart. Use **Review findings** to open the underlying data, or **Explain with Waryn** to have the assistant explain the trend, using the figures on screen, and suggest where to start.
-- An application risk queue listing open findings rolled up by the application they affect, ordered by severity, so you can see which applications carry the most risk.
-- A personal-work section with **My Dashboards**, **My Saved Searches**, and **Alerts** cards summarizing your own boards, searches, and alert states, each linking to its full page.
-- Finding breakdowns by severity and by cloud provider.
+Select **Home layout ▾** at the top of Home, or open **Settings → Home**. Only you see your choice, and you can change it at any time. You see the layouts your roles allow:
 
-## Use Home effectively
+| Layout | What it shows | Who can use it |
+|---|---|---|
+| **SOC desk** | Detections to triage, your open cases, Marschall Plans in progress | Analysts (the Detections Queue roles) |
+| **Detection engineering** | Rule health, noisy and failing rules, Security Intents, ATT&CK coverage and rules waiting for data | Detection engineers |
+| **Data** | Pipelines with failed runs or drift, streams, source freshness, newly discovered sources, background jobs | Data engineers |
+| **Approvals & DevSecOps** | Approval requests, drifted projects, risk acceptances that end soon, your projects, Quality Gate results | Security approvers and DevOps managers |
+| **Posture** | The security score and its drivers, pillars, risk direction, the application risk queue and findings | Everyone with WarSOC access |
 
-1. Check coverage and freshness before interpreting metrics.
+Until you choose, Home is the SOC desk (or Posture if you can't use the SOC desk). Administrators see a role's layout only when they hold that role.
+
+## What every layout has
+
+- **Daily briefing**: one line from today's briefing that fits your layout. **Full briefing** opens the whole briefing.
+- **Area tiles**: the Detections Queue, Detection rules, Data Studio, Security Approvals and Quality Gates, each with one number and what needs attention. You see the tiles you have access to; your layout's own tile is highlighted.
+- **Waiting on you**: the decisions that wait for you, most urgent first: approval requests, failed pipelines, degraded rules you enabled, cases past their SLA, Marschall actions to approve, pull requests of your projects that a Quality Gate blocked, and more. Each item opens the page where you decide. Nothing happens on Home itself.
+- **Ask Waryn**: asks the assistant to help you prioritize, using the figures on screen.
+- **Quick actions** at the bottom to start common work.
+
+## If a section is unavailable
+
+Each section loads on its own. Sections that read your data warehouse load after the rest of the page. A section that can't be loaded says so and why ("took too long to load", "needs a role you don't have"); it never shows zeros in place of data it could not read. See [Troubleshooting](10-Troubleshooting.md) if Home does not load as expected.
+
+## Use the Posture layout
+
+1. Check coverage and freshness before interpreting metrics, and scope the page with the provider, account and region filters.
 2. Review each pillar's status and the largest categories in the finding breakdowns.
 3. Open the application risk queue to see which applications need attention first.
-4. Use the My Dashboards, My Saved Searches, and Alerts cards to resume your own work — each card links to its full page.
-5. Ask [Waryn](07-WarSOC%20Assistant.md) for a summary if you need help identifying where to start.
-
-## If a widget is unavailable
-
-Home respects your access and your organization's enabled data sources. Empty, partial, stale, unavailable, and API-failure states are shown explicitly. See [Troubleshooting](10-Troubleshooting.md) if the page does not load as expected.
+4. Select **View driver breakdown** on the security score to trace points to the underlying findings, or **Explain with Waryn** on the risk direction panel.
