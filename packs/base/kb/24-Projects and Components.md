@@ -117,7 +117,8 @@ Observed traffic is information for reviewers; it doesn't block an approval. The
 - Filter by project, business criticality, environment or a tag (`key=value`).
 - **Highlight blast radius**: choose a component to highlight every project that uses it and everything in those projects; the rest of the map is dimmed.
 - Drag to arrange the map. Your layout is saved for you only; **Reset layout** returns to the automatic layout.
-- Double-click a project or component to open it.
+- **Data locations** (with Harbor on): shows the buckets, streams, APIs and Splunk destinations the components on the map write to or read from, as anchor nodes in a column of their own, with dotted arrows labelled *writes* or *reads*. A blast radius highlight includes them. Turn the switch off to hide them.
+- Double-click a project or component to open it; double-click a location to open it in Harbor.
 
 ## Your projects across WarSOC
 

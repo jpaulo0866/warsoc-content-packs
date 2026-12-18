@@ -21,7 +21,7 @@ WarSOC suggests locations from the sources a discovery run finds, the streams yo
 
 ## Link locations to components
 
-The owners of a component, and administrators, link it to the locations it **writes to** or **reads from**: on the component's page under **Data locations**, or from the location in Harbor with **Link a component**. Links show up on the component's projects.
+The owners of a component, and administrators, link it to the locations it **writes to** or **reads from**: on the component's page under **Data locations**, or from the location in Harbor with **Link a component**. Links show up on the component's projects, and on the **Inventory Map** when its **Data locations** switch is on.
 
 ## Build pipelines from a project
 
