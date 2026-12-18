@@ -17,7 +17,7 @@ Data engineers and administrators register locations.
 
 ## Suggestions
 
-WarSOC suggests locations from the sources a discovery run finds, the streams you apply on **Data Studio → Streams**, and the addresses your pipelines already have typed in. Open **Suggested**, check a suggestion and select **Accept**, or **Retire** it to dismiss it. When pipelines have the accepted address typed in, **Use in N pipelines** points their drafts at the location; deployed pipelines change at their next deploy.
+WarSOC suggests locations from the sources a discovery run finds, the streams you apply on **Data Studio → Streams**, and the addresses your pipelines already have typed in. Open **Suggested**, check a suggestion and select **Accept**, or **Dismiss** it. To handle many at once, tick the suggestions (or the box above the list for the whole page) and select **Accept** or **Dismiss**; with none ticked, **Accept all** and **Dismiss all** act on every suggestion your search and kind match, after you confirm. A dismissed suggestion moves to **Retired** and is never suggested again; **Restore** brings it back. When pipelines have the accepted address typed in, **Use in N pipelines** points their drafts at the location; deployed pipelines change at their next deploy.
 
 ## Link locations to components
 
