@@ -40,6 +40,8 @@ When the assistant searches documentation, reads dashboard data, or changes a bo
 
 If a tool fails, the assistant shows the failure without applying a partial change. You can adjust the request and try again.
 
+Waryn takes a limited number of steps in one reply, and more on a Security Intent, where it reads the data, records facts, drafts and previews in one go. When it reaches the limit it says so: send **continue** and it picks up from what it already found.
+
 ## Protect sensitive data
 
 Data masking is on by default. When the assistant can access dashboard data, the shield in its header indicates whether supported sensitive values are replaced with stable tokens before they reach the AI provider.
