@@ -34,7 +34,7 @@ The **Quality Gate** tab on a project shows the gate its pull requests are check
 
 Open **DevSecOps → CI Integrations → Setup**, pick GitHub Actions, GitLab CI or Azure Pipelines, and copy the step. It already contains your WarSOC address. You need:
 
-1. A **CI token** from the **Tokens** tab, stored as a secret in your CI system (`WARSOC_CI_TOKEN`). Tokens belong to the organization, can only ask for evaluations, and are shown once. Limit a token to some repositories with patterns such as `github.com/acme/*`, and revoke it when it's no longer used.
+1. A **CI token** from the **Tokens** tab, stored as a secret in your CI system (`WARSOC_CI_TOKEN`). Tokens belong to the organization, can only ask for evaluations, and are shown once. Limit a token to some repositories with patterns such as `github.com/acme/*` or `github.com/acme/payments-*` (`*` matches any characters within one part of the address, never a `/`), and revoke it when it's no longer used.
 2. The `warsoc-gate` image your organization makes available to its pipelines.
 3. To **block merging**, branch protection: require the quality gate job (GitHub required status check, GitLab *Pipelines must succeed*, Azure DevOps build validation policy). WarSOC can't block a merge on its own.
 
