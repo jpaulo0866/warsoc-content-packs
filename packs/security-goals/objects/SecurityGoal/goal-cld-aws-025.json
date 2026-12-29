@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-025",
+  "name": "Inspector Finding: Critical CVE on Internet-Facing EC2 or Lambda",
+  "spec": {
+    "title": "Inspector Finding: Critical CVE on Internet-Facing EC2 or Lambda",
+    "goal": "AWS Inspector V2 reported a Critical or High severity vulnerability (CVSS >= 8.0) on an EC2 instance that is associated with a public-facing Application Load Balancer or has a public IP, or on a Lambda function, where the vulnerable package is actively exploitable according to the VEX (Vulnerability Exploitability eXchange) status or is listed in CISA KEV (Known Exploited Vulnerabilities). Critical vulnerabilities on internet-facing compute represent an immediate exploitation risk; detection correlates Inspector findings with network reachability analysis to prioritise only externally reachable assets.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS Inspector",
+      "AWS Security Hub"
+    ],
+    "tables": [
+      "network_security.ns_findings",
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "rules": [
+      "det-net-finding-critical-open",
+      "det-vuln-internet-critical"
+    ],
+    "falsePositives": "Inspector findings are factual vulnerability disclosures, not anomalous events; however their SIEM integration enables automated prioritisation and ticket creation workflows. False positives occur when network reachability data is stale (instance recently moved behind a load balancer). Cross-reference Inspector's network reachability path data with VPC Flow Logs to confirm actual inbound traffic to the instance before SLA escalation. CVSS scores without actively-exploited flags should be treated as medium rather than critical priority, allowing the patching team to remediate within the standard vulnerability SLA.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1190: Exploit Public-Facing Application",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "AWS Inspector V2 Findings",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html"
+      },
+      {
+        "title": "CISA Known Exploited Vulnerabilities Catalog",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      {
+        "title": "AWS Inspector EC2 Scanning",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/enable-disable-scanning-ec2.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "inspector",
+      "vulnerability",
+      "cve",
+      "internet-facing",
+      "initial-access",
+      "kev"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-025",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-010",
+  "name": "macOS Periodic Scripts and at Job Persistence",
+  "spec": {
+    "title": "macOS Periodic Scripts and at Job Persistence",
+    "goal": "macOS executes periodic scripts from /etc/periodic/daily/, /etc/periodic/weekly/, and /etc/periodic/monthly/ as root. Attackers can drop scripts into these directories to achieve root-privileged periodic execution. Additionally, the at command (launchd job scheduling) can be used to schedule one-time execution. This use case detects ESF file creation events in /etc/periodic/ directories by non-package-manager processes, process execution of the at command for scheduling unauthorized tasks, and Unified Log entries from launchd executing periodic tasks with anomalous command patterns.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1053.003"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-login-item"
+    ],
+    "falsePositives": "macOS system components and legitimate software may install periodic maintenance scripts. Package managers (Homebrew) rarely install scripts to /etc/periodic/. Any file creation in /etc/periodic/ by an interactive user or scripting environment outside of a software installation workflow should be investigated. Cross-reference with installed software change logs and MDM deployment records to establish provenance.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Scheduled Task/Job: Cron",
+        "url": "https://attack.mitre.org/techniques/T1053/003/"
+      },
+      {
+        "title": "theevilbit: macOS Periodic Scripts Persistence",
+        "url": "https://theevilbit.github.io/beyond/beyond_0014/"
+      },
+      {
+        "title": "SentinelOne: macOS Persistence Mechanisms",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "Elastic Security: macOS Periodic Task Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-periodic-tasks.html"
+      },
+      {
+        "title": "Apple: macOS Scheduled Jobs",
+        "url": "https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/ScheduledJobs.html"
+      }
+    ],
+    "tags": [
+      "periodic-scripts",
+      "persistence",
+      "scheduled-task",
+      "macos",
+      "t1053",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

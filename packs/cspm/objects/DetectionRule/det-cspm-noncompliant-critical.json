@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-noncompliant-critical",
+  "name": "Critical configuration findings, by tenant",
+  "spec": {
+    "title": "Critical configuration findings, by tenant",
+    "description": "Open critical configuration findings, counted per tenant with the number of accounts and resources they touch.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_findings | where severity == \"CRITICAL\" and status in (\"OPEN\", \"IN_PROGRESS\") | summarize findings = count(), accounts = dcount(cloud_account_id), resources = dcount(resource_id) by tenant_id, category",
+    "entity": {
+      "type": "tenant",
+      "field": "tenant_id"
+    },
+    "severity": "high",
+    "confidence": 0.75,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 4.1",
+      "NIST SP 800-53 CM-6"
+    ],
+    "tags": [
+      "cloud",
+      "cspm"
+    ],
+    "falsePositives": [
+      "Findings with an accepted risk"
+    ],
+    "status": "disabled"
+  }
+}

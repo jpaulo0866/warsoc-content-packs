@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-cleartext-protocol",
+  "name": "Data sent over an unencrypted protocol",
+  "spec": {
+    "title": "Data sent over an unencrypted protocol",
+    "description": "A host sent 1 MB or more in a day to an outside address over FTP, Telnet, TFTP, rsync or LDAP without encryption.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where dst_port in (20, 21, 23, 69, 389, 873) and traffic_scope == \"INTERNET_OUTBOUND\" and action == \"ACCEPT\" | summarize sent = sum(bytes) by src_ip, dst_ip, dst_port over 1d | where sent >= 1000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "6h",
+    "lookback": "1d",
+    "mitre": [
+      "T1048"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Downloads from public FTP mirrors, which send little"
+    ],
+    "status": "disabled"
+  }
+}

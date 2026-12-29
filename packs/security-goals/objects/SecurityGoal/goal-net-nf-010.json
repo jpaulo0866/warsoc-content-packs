@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-010",
+  "name": "NetFlow-Based Detection of New Peer Relationship for Critical Asset",
+  "spec": {
+    "title": "NetFlow-Based Detection of New Peer Relationship for Critical Asset",
+    "goal": "Critical assets such as domain controllers, database servers, certificate authority servers, and financial application servers should communicate with a well-defined and stable set of peers. Any new communication relationship (a never-before-seen source-destination IP pair) involving a critical asset is a high-value detection signal, especially if the new peer is an unexpected host type or subnet. This use case implements a first-seen peer analysis using NetFlow data: for a defined list of critical asset IPs, any new source IP that initiates a connection to the critical asset and was not observed in the last 30 days of NetFlow history triggers an alert. The alert is enriched with the new peer's subnet classification, role (workstation/server/unknown), and any threat intelligence match. Cisco Stealthwatch's new connection alarm and NetFlow-based peer relationship baselining are the primary detection mechanisms.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1046",
+      "T1021.002",
+      "T1021.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "New user onboarding, system deployment, infrastructure changes, and application version upgrades legitimately introduce new communication relationships. The 30-day lookback window may miss seasonal or infrequent but legitimate connections. Alert on new peers but expect a moderate false positive rate when infrastructure changes occur. Correlate new peer alerts with the change management system (new VM deployment, application migration) and IT operations tickets to rapidly triage. During major infrastructure changes, temporarily extend the alert review SLA rather than suppressing detections. Focus immediate escalation on new peers involving lateral movement ports (RDP/3389, SMB/445, WinRM/5985) or new connections from low-classification network zones (guest, DMZ) to critical asset subnets.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1021/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Cisco Stealthwatch: New Connection Alarm",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 7011: IPFIX Protocol Specification",
+        "url": "https://tools.ietf.org/html/rfc7011"
+      },
+      {
+        "title": "SANS: Peer Relationship Baselining with NetFlow",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/peer-relationship-baselining-netflow-37899"
+      }
+    ],
+    "tags": [
+      "new-peer",
+      "lateral-movement",
+      "critical-asset",
+      "netflow",
+      "stealthwatch",
+      "peer-relationship",
+      "t1021",
+      "t1046",
+      "ta0008",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

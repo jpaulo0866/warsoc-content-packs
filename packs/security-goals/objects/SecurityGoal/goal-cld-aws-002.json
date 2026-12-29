@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-002",
+  "name": "Security Group Opens All Traffic (0.0.0.0/0 Inbound)",
+  "spec": {
+    "title": "Security Group Opens All Traffic (0.0.0.0/0 Inbound)",
+    "goal": "An IAM principal invoked AuthorizeSecurityGroupIngress to allow unrestricted inbound traffic from 0.0.0.0/0 (all IPv4) or ::/0 (all IPv6) on any port or protocol, effectively disabling the firewall boundary for the affected EC2 instances. Adversaries perform this action after gaining initial access to cloud management APIs in order to maintain persistent network access or facilitate lateral movement into private resources. The detection triggers on CloudTrail events where the CIDR range matches a world-open prefix, regardless of port or protocol.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1562.007"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-security-group-open"
+    ],
+    "falsePositives": "Security groups with 0.0.0.0/0 inbound rules are sometimes intentionally created for public-facing load balancers on ports 80 and 443, or for temporary testing environments. Validate the port number, protocol, and purpose of the target security group. Rules scoped to specific ports for public ALBs may be suppressed; wildcard port rules (fromPort=0 toPort=65535) should always be investigated regardless of context.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.007: Disable or Modify Cloud Firewall",
+        "url": "https://attack.mitre.org/techniques/T1562/007/"
+      },
+      {
+        "title": "AWS EC2 Security Group Rules",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html"
+      },
+      {
+        "title": "AWS Security Hub EC2 Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html"
+      },
+      {
+        "title": "AWS IAM Policy Examples for EC2 Security Groups",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_ec2_securitygroups-vpc.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "ec2",
+      "security-group",
+      "network-exposure",
+      "firewall-bypass",
+      "cloudtrail"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

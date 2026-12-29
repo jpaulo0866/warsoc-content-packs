@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-009",
+  "name": "NetFlow Detection of Potential DDoS Reflection/Amplification Participant",
+  "spec": {
+    "title": "NetFlow Detection of Potential DDoS Reflection/Amplification Participant",
+    "goal": "UDP amplification attacks exploit protocols that respond to small requests with large replies (DNS, NTP, Memcached, SSDP, CLDAP) by spoofing the victim's IP as the source address, causing the amplifier server to flood the victim with traffic. Compromised internal servers may be used as unwitting amplification participants. This use case detects amplification participation by identifying internal hosts generating a high volume of UDP traffic to external IPs on amplification-prone ports (UDP/53, UDP/123, UDP/11211, UDP/1900, UDP/389) where the outbound packet rate significantly exceeds incoming request rate — indicating the host is responding to spoofed requests. Additionally, it detects potential reflection sourcing by flagging hosts receiving large volumes of UDP traffic from many distinct external IPs on these ports simultaneously (indicating the host is a victim receiving reflected traffic).",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1498.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-amplification"
+    ],
+    "falsePositives": "DNS servers, NTP servers, and LDAP directory services legitimately generate high outbound UDP traffic on their respective service ports. The key differentiator for amplification participation is the absence of corresponding inbound requests at the same scale — a DNS server responding to spoofed requests will show many outbound DNS responses with few or no matching inbound queries. For NTP, the response-to-request ratio can exceed 10:1 for NTP amplification. Correlate with DDoS threat intelligence feeds reporting active amplification campaigns to validate whether flagged hosts are confirmed amplifier nodes. Immediate response should include rate limiting or service restriction on the affected host.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Denial of Service: Reflection Amplification",
+        "url": "https://attack.mitre.org/techniques/T1498/002/"
+      },
+      {
+        "title": "CISA: UDP-Based Amplification Attacks",
+        "url": "https://www.cisa.gov/uscert/ncas/alerts/TA14-017A"
+      },
+      {
+        "title": "Cloudflare: DNS Amplification DDoS Attack",
+        "url": "https://www.cloudflare.com/learning/ddos/dns-amplification-ddos-attack/"
+      },
+      {
+        "title": "Cisco Stealthwatch: DDoS Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 7873: DNS Cookies for Mitigation of DDoS",
+        "url": "https://tools.ietf.org/html/rfc7873"
+      }
+    ],
+    "tags": [
+      "ddos",
+      "reflection",
+      "amplification",
+      "udp",
+      "dns-amplification",
+      "ntp-amplification",
+      "netflow",
+      "t1498",
+      "ta0040"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

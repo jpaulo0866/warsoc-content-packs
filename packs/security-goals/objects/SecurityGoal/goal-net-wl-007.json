@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-wl-007",
+  "name": "WPA Enterprise EAP Credential Harvesting Attempt",
+  "spec": {
+    "title": "WPA Enterprise EAP Credential Harvesting Attempt",
+    "goal": "WPA Enterprise (802.1X) deployments using PEAP-MSCHAPv2 or EAP-TTLS/PAP are vulnerable to credential harvesting attacks when clients connect to an attacker-controlled AP that presents a fraudulent RADIUS server certificate. Tools like hostapd-WPE and EAPHammer intercept WPA Enterprise authentication exchanges to capture password hashes (NTLMv2 for PEAP-MSCHAPv2 or plaintext passwords for EAP-TTLS/PAP). This use case detects WPA Enterprise credential harvesting by monitoring for: clients that perform EAP authentication to unrecognized RADIUS server certificate fingerprints (certificate validation failures in wireless client logs), WIPS detection of unauthorized RADIUS servers responding to EAP requests, or clients that authenticate to the corporate SSID but against an unauthorized RADIUS IP. Aruba ClearPass, Cisco ISE, and enterprise wireless controller RADIUS authentication logs are primary data sources.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1056",
+      "T1557.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network wireless",
+      "RADIUS sign-ins",
+      "Network wireless IPS"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "RADIUS server IP or certificate changes during planned infrastructure upgrades may cause transient validation failures. Load-balanced RADIUS deployments with multiple server IPs may appear as multiple RADIUS servers. Maintain an allowlist of approved RADIUS server IPs and certificate fingerprints in the Cisco ISE or Aruba ClearPass configuration. Any EAP authentication to an unauthorized RADIUS IP should be treated as a confirmed attack scenario. Review wireless client configuration to ensure EAP server certificate validation is enforced and that clients reject connections to APs presenting untrusted certificates (disable \"Trust Any Server Certificate\" in EAP supplicant configuration).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "MITRE ATT&CK: Input Capture",
+        "url": "https://attack.mitre.org/techniques/T1056/"
+      },
+      {
+        "title": "EAPHammer: WPA Enterprise Attack Tool",
+        "url": "https://github.com/s0lst1c3/eaphammer"
+      },
+      {
+        "title": "hostapd-WPE: EAP Credential Harvesting",
+        "url": "https://github.com/OpenSecurityResearch/hostapd-wpe"
+      },
+      {
+        "title": "Cisco ISE: 802.1X RADIUS Authentication",
+        "url": "https://www.cisco.com/c/en/us/products/security/identity-services-engine/index.html"
+      }
+    ],
+    "tags": [
+      "wpa-enterprise",
+      "eap",
+      "radius",
+      "credential-harvesting",
+      "8021x",
+      "wireless",
+      "t1557",
+      "t1056",
+      "ta0006",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-WL-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

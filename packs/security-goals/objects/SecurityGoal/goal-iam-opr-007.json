@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-007",
+  "name": "Active Directory AS-REP Roasting via Pre-Authentication Disabled Accounts",
+  "spec": {
+    "title": "Active Directory AS-REP Roasting via Pre-Authentication Disabled Accounts",
+    "goal": "Detects AS-REP Roasting attacks where an attacker targets Active Directory user accounts configured with DONT_REQUIRE_PREAUTH (userAccountControl flag 0x400000), requesting AS-REP responses that are partially encrypted with the target user's password hash and can be cracked offline. Windows Security Event ID 4768 (Kerberos Authentication Service Request) with PreAuthType=0x0 and successful response status indicates a pre-auth disabled account was targeted. The detection flags AS-REP requests for multiple distinct pre-auth-disabled accounts from a single source IP within a short time window, indicating enumeration and harvesting of roastable accounts. This attack requires no initial credentials, making it an unauthenticated initial access technique.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1558.004"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "escu-cca37478-8377-11ec-b59a-acde48001122",
+      "sigma-1eeed653-dbc8-4187-ad0c-eeebb20e6599",
+      "sigma-7ec2c172-dceb-4c10-92c9-87c1881b7e18"
+    ],
+    "falsePositives": "Legacy applications requiring non-pre-authentication Kerberos may legitimately use this configuration. The recommended remediation is to enable pre-authentication on all accounts via Group Policy, eliminating the attack surface entirely. Any account with DONT_REQUIRE_PREAUTH should be inventoried and each instance reviewed for business justification. The detection generates very few false positives when pre-auth is properly enforced.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: AS-REP Roasting (T1558.004)",
+        "url": "https://attack.mitre.org/techniques/T1558/004/"
+      },
+      {
+        "title": "Red Team Notes: AS-REP Roasting",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/as-rep-roasting-using-rubeus-and-hashcat"
+      },
+      {
+        "title": "Microsoft: Audit Kerberos Authentication Service (Event 4768)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1558",
+      "T1558.004",
+      "active-directory",
+      "kerberos",
+      "as-rep-roasting",
+      "pre-authentication",
+      "unauthenticated"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

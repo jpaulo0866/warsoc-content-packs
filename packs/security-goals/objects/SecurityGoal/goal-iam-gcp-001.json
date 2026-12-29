@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-001",
+  "name": "GCP Service Account Key Created by Human User",
+  "spec": {
+    "title": "GCP Service Account Key Created by Human User",
+    "goal": "Detects Google Cloud Audit Log events for `google.iam.admin.v1.CreateServiceAccountKey` where the calling principal is a human user identity (e.g., `user:` prefix) rather than a service account or automated pipeline identity (`serviceAccount:` prefix), indicating that an individual may be extracting long-lived credentials to enable persistent, MFA-bypass access to GCP resources. Service account keys are equivalent to static passwords and persist until explicitly rotated or revoked. The detection query in Log Analytics / Chronicle SIEM is: `protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\" AND protoPayload.authenticationInfo.principalEmail:(\"@\" AND NOT \"gserviceaccount.com\")` An attacker with IAM write permissions who creates a service account key obtains a credential that persists beyond session expiry, bypasses conditional access, and can be exfiltrated for use from outside the GCP environment.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1552.004"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-service-account-key"
+    ],
+    "falsePositives": "CI/CD pipeline service accounts and IaC automation tools (Terraform, Deployment Manager) may require creating service account keys during initial setup or credential rotation. Suppress alerts where the creating principal is a known DevOps automation account and the target service account is on an approved list. Human-initiated key creation should always require a corresponding change/request ticket. Consider using Workload Identity Federation or short-lived tokens rather than persistent keys as the standard pattern, which eliminates the need for most legitimate key creation by humans.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials - Private Keys (T1552.004)",
+        "url": "https://attack.mitre.org/techniques/T1552/004/"
+      },
+      {
+        "title": "Google Cloud IAM: Creating and Managing Service Account Keys",
+        "url": "https://cloud.google.com/iam/docs/creating-managing-service-account-keys"
+      },
+      {
+        "title": "Google Cloud Audit Logs Overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      },
+      {
+        "title": "Google Cloud IAM: Best Practices for Service Accounts",
+        "url": "https://cloud.google.com/iam/docs/best-practices-service-accounts"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "persistence",
+      "T1552",
+      "T1552.004",
+      "gcp",
+      "cloud-audit",
+      "service-account",
+      "access-key"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

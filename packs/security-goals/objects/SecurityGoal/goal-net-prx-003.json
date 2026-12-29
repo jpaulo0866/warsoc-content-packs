@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-003",
+  "name": "HTTP/S Exfiltration via Uncommon User-Agent String",
+  "spec": {
+    "title": "HTTP/S Exfiltration via Uncommon User-Agent String",
+    "goal": "Attackers who use HTTP-based C2 frameworks (Cobalt Strike, Metasploit, Sliver, Havoc) or custom exfiltration scripts often use hardcoded, uncommon, or deliberately crafted User-Agent strings that differ from browser or OS-generated strings. This use case detects HTTP/HTTPS requests containing User-Agent strings that do not match a whitelist of known legitimate browsers and client software versions (Chrome, Firefox, Edge, Safari, curl from known management tools), are absent from the User-Agent string entirely, contain obvious attacker tool signatures (e.g., \"python-requests\", \"Go-http-client\", \"Wget\", \"curl\" from non-approved hosts), or exhibit static/non-versioned patterns associated with specific offensive frameworks such as Cobalt Strike default profiles. Web proxy logs from Zscaler, Bluecoat ProxySG, Squid, and McAfee Web Gateway are the primary data sources.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1041",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Automation and scripting tools (curl, wget, Python requests, PowerShell Invoke-WebRequest) are legitimately used by developers, DevOps engineers, and IT operations staff for API interactions, software downloads, and system management. Maintain an allowlist of approved source hosts and user accounts authorized to use scripting User-Agents. IoT devices, printers, and industrial control systems often use vendor-specific User-Agent strings. Focus alerts on unusual User-Agents originating from endpoint workstations (not servers) and correlate with the destination domain reputation and volume of data transferred. Cobalt Strike default User-Agents (e.g., \"Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Trident/5.0;\") matched against known malleable C2 profiles are high-confidence indicators.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "Cobalt Strike Malleable C2 Profiles",
+        "url": "https://github.com/threatexpress/malleable-c2"
+      },
+      {
+        "title": "SANS: Detecting Cobalt Strike Modules Using SIEM",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/detecting-cobalt-strike-default-modules-using-siem-38157"
+      },
+      {
+        "title": "Zscaler: Web Log Fields",
+        "url": "https://help.zscaler.com/zia/web-logs"
+      },
+      {
+        "title": "User-Agent String Reference Database",
+        "url": "https://www.useragentstring.com/"
+      }
+    ],
+    "tags": [
+      "user-agent",
+      "c2",
+      "cobalt-strike",
+      "http-exfiltration",
+      "proxy",
+      "web-gateway",
+      "t1071",
+      "t1041",
+      "ta0011",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

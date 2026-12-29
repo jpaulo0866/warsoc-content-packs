@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-mass-file-delete",
+  "name": "Many files deleted on one host",
+  "spec": {
+    "title": "Many files deleted on one host",
+    "description": "One host deleted 500 or more files in five minutes.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_file_events | where action in~ (\"deleted\", \"delete\", \"removed\") | summarize files = count(), names = dcount(file_name) by endpoint_id over 5m | where files >= 500",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "15m",
+    "lookback": "15m",
+    "mitre": [
+      "T1485"
+    ],
+    "tags": [
+      "endpoint",
+      "impact"
+    ],
+    "falsePositives": [
+      "Software updates, cache clean-up and build servers"
+    ],
+    "status": "disabled"
+  }
+}

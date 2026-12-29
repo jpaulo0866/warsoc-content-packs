@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-data-key-rotation-overdue",
+  "name": "Encryption key past its rotation date",
+  "spec": {
+    "title": "Encryption key past its rotation date",
+    "description": "An enabled key whose next rotation date has passed.",
+    "kind": "posture",
+    "query": "from warsoc_data_security.ds_encryption_key | where next_rotation_ts < ago(1d) and key_state in~ (\"enabled\", \"active\") | project provider, key_alias, algorithm, rotation_period_days, last_rotated_ts, next_rotation_ts",
+    "entity": {
+      "type": "resource",
+      "field": "key_id"
+    },
+    "severity": "medium",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "NIST SP 800-53 SC-12",
+      "PCI DSS 3.7.4"
+    ],
+    "tags": [
+      "data",
+      "encryption"
+    ],
+    "falsePositives": [
+      "Keys that cannot rotate and have an accepted reason"
+    ],
+    "status": "disabled"
+  }
+}

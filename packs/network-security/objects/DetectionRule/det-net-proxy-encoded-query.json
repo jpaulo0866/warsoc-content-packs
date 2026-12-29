@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-proxy-encoded-query",
+  "name": "Long encoded data in a web address",
+  "spec": {
+    "title": "Long encoded data in a web address",
+    "description": "A request whose address carries 200 or more characters of encoded data in one parameter.",
+    "kind": "threat",
+    "query": "from azure_proxy_logs.proxy_logs | where url matches \"[?&][^=&]{1,40}=[A-Za-z0-9+/_-]{200,}\" | summarize requests = count(), sent = sum(bytes_out) by src_ip, url_domain over 1h | where requests >= 10",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1048",
+      "T1132"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Single sign-on and advertising, which pass long tokens"
+    ],
+    "status": "disabled"
+  }
+}

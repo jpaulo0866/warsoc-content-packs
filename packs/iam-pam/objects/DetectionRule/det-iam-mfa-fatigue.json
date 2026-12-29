@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-mfa-fatigue",
+  "name": "Flood of refused MFA prompts",
+  "spec": {
+    "title": "Flood of refused MFA prompts",
+    "description": "Five or more failed or refused MFA prompts for one account in an hour. Attackers who hold a password send prompts until the user gives in.",
+    "kind": "threat",
+    "query": "from iam.iam_authentication_events | where authentication_method in~ (\"MFA\", \"Push\", \"Authenticator\") and result == \"failure\" | summarize prompts = count(), addresses = dcount(source_ip) by account_id over 1h | where prompts >= 5",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1621"
+    ],
+    "tags": [
+      "identity",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "A user with a new phone who has not set it up yet"
+    ],
+    "status": "disabled"
+  }
+}

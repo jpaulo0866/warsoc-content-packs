@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-windows-admin-fanout",
+  "name": "Windows remote administration to many hosts",
+  "spec": {
+    "title": "Windows remote administration to many hosts",
+    "description": "One host reached file sharing, RPC or WinRM ports on ten or more hosts in an hour, the way ransomware crews spread before they encrypt.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where dst_port in (135, 445, 5985, 5986) and action == \"ACCEPT\" and traffic_scope != \"INTERNET_OUTBOUND\" | summarize hosts = dcount(dst_ip), ports = dcount(dst_port) by src_ip over 1h | where hosts >= 10",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "network",
+      "lateral-movement"
+    ],
+    "falsePositives": [
+      "Domain controllers, software deployment and management servers"
+    ],
+    "status": "disabled"
+  }
+}

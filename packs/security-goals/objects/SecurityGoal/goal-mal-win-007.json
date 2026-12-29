@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-007",
+  "name": "LockBit Ransomware Indicators - Ransom Note Creation and Extension Change",
+  "spec": {
+    "title": "LockBit Ransomware Indicators - Ransom Note Creation and Extension Change",
+    "goal": "Detects LockBit ransomware family activity through multiple behavioural indicators: (1) creation of ransom note files matching LockBit naming patterns (Restore-My-Files.txt, LockBit_Readme.hta, [LOCKBIT]-README.txt) on file shares or local drives; (2) mass file extension changes to .lockbit, .lockbit2, .abcd, or random 9-character extensions at high velocity; (3) execution of LockBit-specific anti-recovery commands (deletion of shadow copies, event log clearing with wevtutil.exe); (4) modification of Windows boot configuration to disable recovery mode; (5) creation of a scheduled task named 'LockBit' or execution from the TEMP directory following a network logon. LockBit 3.0 (LockBit Black) incorporates code from BlackMatter and uses intermittent encryption for speed; detection should fire on the ransom note creation as an early indicator even before full encryption completes.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1070.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security",
+      "Windows file audit"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-ransom-extension"
+    ],
+    "falsePositives": "Ransom note filenames are unique to ransomware operations and should produce no false positives in legitimate environments. If a file named Restore-My-Files.txt or similar appears on a file server, an active ransomware incident is in progress. The mass extension rename threshold may be triggered by backup software during file organisation; validate the initiating process path before isolating.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: LockBit (S0691)",
+        "url": "https://attack.mitre.org/software/S0691/"
+      },
+      {
+        "title": "CISA: LockBit 3.0 Ransomware Affiliates Exploit CVE 2023-4966",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-165a"
+      },
+      {
+        "title": "CISA: StopRansomware",
+        "url": "https://www.cisa.gov/stopransomware"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "lockbit",
+      "lockbit3",
+      "ransom-note",
+      "file-encryption",
+      "critical",
+      "windows",
+      "shadow-copy"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

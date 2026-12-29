@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-014",
+  "name": "AMSI Bypass via Memory Patching or Registry Tampering",
+  "spec": {
+    "title": "AMSI Bypass via Memory Patching or Registry Tampering",
+    "goal": "The Antimalware Scan Interface (AMSI) allows Windows to pass script content to registered security products for scanning before execution. Attackers bypass AMSI to execute malicious scripts without detection using techniques including: (1) patching the AmsiScanBuffer function in amsi.dll to always return AMSI_RESULT_CLEAN; (2) setting the registry value HKCU\\Software\\Microsoft\\Windows Script\\Settings\\AmsiEnable to 0; (3) unloading amsi.dll from the PowerShell process space using reflection; (4) using COM server tampering to hijack the AMSI interface. This use case detects PowerShell Script Block Logging (EventID 4104) containing AMSI bypass strings, registry modifications to AmsiEnable, and ETW events indicating amsi.dll tampering within scripting host processes.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1562.001",
+      "T1059.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows PowerShell operational",
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-amsi-etw-bypass"
+    ],
+    "falsePositives": "AMSI bypass strings are highly specific and rarely appear in legitimate scripts. Script block logging captures decoded content, making obfuscation largely ineffective at the content level. Registry-based AmsiEnable=0 is not used by any known legitimate software in production. Focus on the correlation of these indicators rather than broad pattern matching on individual strings such as \"AmsiUtils\" which may appear in security research contexts. Lab or penetration testing environments can be suppressed by host exclusion.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses: Disable or Modify Tools",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "Microsoft: Antimalware Scan Interface",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal"
+      },
+      {
+        "title": "CyberArk: AMSI Bypass via Memory Patching",
+        "url": "https://www.cyberark.com/resources/threat-research-blog/amsi-bypass-patching-technique"
+      },
+      {
+        "title": "GitHub: AMSI Bypass Collection",
+        "url": "https://github.com/S3cur3Th1sSh1t/Amsi-Bypass-Powershell"
+      },
+      {
+        "title": "Rasta Mouse: Memory Patching AMSI Bypass",
+        "url": "https://rastamouse.me/memory-patching-amsi-bypass/"
+      }
+    ],
+    "tags": [
+      "amsi-bypass",
+      "defense-evasion",
+      "powershell",
+      "script-block-logging",
+      "windows",
+      "t1562",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-001",
+  "name": "Entra ID Impossible Travel Detected via Sign-In Risk",
+  "spec": {
+    "title": "Entra ID Impossible Travel Detected via Sign-In Risk",
+    "goal": "Detects risky sign-in events in Microsoft Entra ID (formerly Azure Active Directory) flagged with the `impossibleTravel` risk event type, indicating that a user has authenticated from two geographically distant locations within a time window too short for legitimate travel. The detection leverages both Microsoft Identity Protection's built-in risk scoring and direct KQL analysis of SigninLogs: `SigninLogs | where RiskEventTypes_V2 has \"impossibleTravel\" | project TimeGenerated, UserPrincipalName, IPAddress, Location, RiskLevelDuringSignIn, AppDisplayName, ConditionalAccessStatus` This pattern is a primary indicator of credential compromise where an adversary uses stolen credentials from a different geography than the legitimate user, and can precede privilege escalation, lateral movement, or data exfiltration within Microsoft 365 and Azure resources.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-two-countries",
+      "det-iam-risky-sign-in"
+    ],
+    "falsePositives": "Users who access resources via global VPN infrastructure, anonymising proxies, or cloud desktop services (Azure Virtual Desktop, Citrix) may appear to log in from distant locations without actual travel. Correlate with VPN session logs and check whether the IP resolves to a known corporate proxy or cloud service provider. Users who have recently moved between offices in different countries may also trigger this alert; HR records can help disambiguate. Identity Protection risk detections have their own machine-learning threshold and may suppress low-confidence impossible travel events automatically.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Microsoft Entra ID Protection: Risk Detections",
+        "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks"
+      },
+      {
+        "title": "Azure Monitor: SigninLogs Table Reference",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs"
+      },
+      {
+        "title": "Microsoft Entra: Investigate Risk Detections",
+        "url": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-investigate-risk"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "T1078",
+      "T1078.004",
+      "azure",
+      "entra-id",
+      "impossible-travel",
+      "identity-protection",
+      "credential-compromise"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

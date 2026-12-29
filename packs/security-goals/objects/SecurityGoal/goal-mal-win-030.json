@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-030",
+  "name": "Metasploit / Post-Exploitation: Hashdump and Token Impersonation",
+  "spec": {
+    "title": "Metasploit / Post-Exploitation: Hashdump and Token Impersonation",
+    "goal": "Detects post-exploitation credential and privilege escalation activities commonly performed via Metasploit's post-exploitation modules. This includes: (1) hashdump module execution (reading SAM hive via reg save HKLM\\SAM or shadow volume copy access to ntds.dit); (2) token impersonation via Incognito module or Windows API calls to DuplicateTokenEx, ImpersonateLoggedOnUser from non-system processes; (3) getsystem attempts via named pipe impersonation (CreateNamedPipe + ConnectNamedPipe followed by ImpersonateNamedPipeClient); (4) privilege escalation via UAC bypass techniques (eventvwr.exe, fodhelper.exe, sdclt.exe registry hijacking); (5) Windows Security EventID 4672 (Special privileges assigned) for unexpected user accounts combined with EventID 4624 Logon Type 9 (NewCredentials).",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1003.002",
+      "T1134.001",
+      "T1548.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-named-pipe-impersonation"
+    ],
+    "falsePositives": "Domain administrators and service account processes legitimately receive Special Privileges (EventID 4672) during normal operations. The suspicious indicator is 4672 for a standard user account not in the Domain Admins or local Administrators group, combined with credential dumping activity on the same host. UAC bypass techniques via eventvwr.exe, fodhelper.exe are never required for legitimate administration and should always be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Access Token Manipulation (T1134)",
+        "url": "https://attack.mitre.org/techniques/T1134/"
+      },
+      {
+        "title": "MITRE ATT&CK: Bypass User Account Control (T1548.002)",
+        "url": "https://attack.mitre.org/techniques/T1548/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Meterpreter (S0038)",
+        "url": "https://attack.mitre.org/software/S0038/"
+      }
+    ],
+    "tags": [
+      "metasploit",
+      "meterpreter",
+      "hashdump",
+      "token-impersonation",
+      "uac-bypass",
+      "privilege-escalation",
+      "credential-access",
+      "critical",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-030",
+      "license": "Apache-2.0"
+    }
+  }
+}

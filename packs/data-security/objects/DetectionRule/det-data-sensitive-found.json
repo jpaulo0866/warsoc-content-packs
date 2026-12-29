@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-data-sensitive-found",
+  "name": "Newly classified sensitive data",
+  "spec": {
+    "title": "Newly classified sensitive data",
+    "description": "A classifier found payment, health or secret data, with high confidence, that nobody has reviewed.",
+    "kind": "posture",
+    "query": "from warsoc_data_security.ds_classification_finding | where classification matches \"(?i)(pci|phi|health|payment|card|secret|credential|restricted)\" and confidence >= 0.8 and not status in~ (\"resolved\", \"dismissed\", \"accepted\") | project object_id, element_id, classifier, classification, confidence, status",
+    "entity": {
+      "type": "resource",
+      "field": "object_id"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 3.7",
+      "ISO 27001 A.5.12"
+    ],
+    "tags": [
+      "data",
+      "classification"
+    ],
+    "falsePositives": [
+      "Test data that looks real"
+    ],
+    "status": "disabled"
+  }
+}

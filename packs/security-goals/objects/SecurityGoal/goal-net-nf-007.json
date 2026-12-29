@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-007",
+  "name": "Asymmetric NetFlow Traffic Ratio Indicating Data Staging",
+  "spec": {
+    "title": "Asymmetric NetFlow Traffic Ratio Indicating Data Staging",
+    "goal": "Data exfiltration typically produces an asymmetric traffic pattern where outbound bytes significantly exceed inbound bytes for a given session, in contrast to normal browsing or SaaS usage where inbound (download) typically exceeds outbound. This use case analyzes NetFlow records to detect hosts where the total outbound-to-inbound byte ratio for external connections exceeds 10:1 over a one-hour window, while the absolute outbound volume exceeds 100 MB. This pattern is indicative of data staging followed by exfiltration, file upload exfiltration, or large-scale credential/data package transmission. The detection is designed to catch exfiltration activity that falls below absolute volume thresholds but exhibits abnormal directional asymmetry. Cisco Stealthwatch's data hoarding and exfiltration detection alarms, combined with IPFIX flow data from edge routers, provide the analysis data.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1560",
+      "T1048.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-large-egress"
+    ],
+    "falsePositives": "Backup-to-cloud operations (AWS S3 sync, Azure Blob sync, Backblaze, Carbonite) produce highly asymmetric upload-heavy traffic patterns. Software deployment to remote systems, content publishing workflows (video upload, documentation sync), and data synchronization pipelines legitimately produce high upload ratios. Build a list of approved hosts and services known to perform large uploads and suppress those pairs. The highest-confidence anomalies are workstations (not backup servers) with unusual upload patterns to uncategorized or low-reputation external destinations outside of business hours. Cross-reference with DLP events and proxy logs to confirm the content type being transferred.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Archive Collected Data",
+        "url": "https://attack.mitre.org/techniques/T1560/"
+      },
+      {
+        "title": "Cisco Stealthwatch: Data Hoarding Alarm",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 7011: IPFIX Protocol",
+        "url": "https://tools.ietf.org/html/rfc7011"
+      },
+      {
+        "title": "SANS: Asymmetric NetFlow Analysis for Exfiltration",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/netflow-asymmetry-data-exfil-38012"
+      }
+    ],
+    "tags": [
+      "asymmetric-traffic",
+      "data-exfiltration",
+      "upload",
+      "netflow",
+      "stealthwatch",
+      "t1048",
+      "t1560",
+      "ta0010",
+      "ta0009"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

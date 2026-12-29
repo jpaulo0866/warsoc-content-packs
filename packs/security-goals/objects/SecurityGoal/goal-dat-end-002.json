@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-end-002",
+  "name": "Unencrypted Sensitive Data Transfer over Cleartext Protocol",
+  "spec": {
+    "title": "Unencrypted Sensitive Data Transfer over Cleartext Protocol",
+    "goal": "Detects transmission of data classified as Confidential or above over unencrypted network protocols (HTTP, FTP, SMTP without TLS, Telnet) from endpoints where the payload inspection reveals sensitive information types such as PII, PAN, or credentials. The detection combines endpoint DLP network inspection events with network traffic analysis (Zeek/Suricata) to identify cleartext protocol usage carrying sensitive content between internal assets or to external destinations. Transmitting regulated data over unencrypted channels violates PCI-DSS Requirement 4, HIPAA Technical Safeguards, and most organizational security policies.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1041",
+      "T1048.003"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "Network"
+    ],
+    "dataSources": [
+      "Network traffic",
+      "Endpoint DLP events",
+      "Network Zeek"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-cleartext-protocol"
+    ],
+    "falsePositives": "Legacy applications that do not support TLS may legitimately transmit data over unencrypted channels within trusted network segments. Internal FTP servers used for log shipping or backup may trigger alerts if not configured to use FTPS. Verify whether the traffic is contained within a trusted internal network segment with compensating controls such as network segmentation and access control lists. Prioritize alerts for external destinations or cross-segment traffic involving sensitive data types over same-segment internal transfers.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Unencrypted Non-C2 Protocol (T1048.003)",
+        "url": "https://attack.mitre.org/techniques/T1048/003/"
+      },
+      {
+        "title": "PCI-DSS Requirement 4: Encrypt Transmission of Cardholder Data",
+        "url": "https://www.pcisecuritystandards.org/document_library/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "unencrypted-transfer",
+      "cleartext",
+      "network-dlp",
+      "pci-dss",
+      "hipaa",
+      "compliance",
+      "exfiltration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-END-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

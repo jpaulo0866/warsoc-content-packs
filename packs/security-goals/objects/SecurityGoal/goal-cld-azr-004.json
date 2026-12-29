@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-004",
+  "name": "Subscription-Level Role Assignment",
+  "spec": {
+    "title": "Subscription-Level Role Assignment",
+    "goal": "A principal was granted an Azure RBAC role directly at the subscription scope (/subscriptions/{subscriptionId}) rather than at the resource group or resource level, providing them with broad permissions across all resource groups and resources in that subscription. Subscription-level role assignments — especially for privileged roles such as Owner, Contributor, or User Access Administrator — are a common persistence and privilege escalation technique used by adversaries who have compromised an account with Microsoft.Authorization/roleAssignments/write permission. Detection monitors Azure Activity Logs for successful roleAssignments/write operations where the scope path contains only the subscription ID segment.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure activity log"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-azure-role-at-subscription"
+    ],
+    "falsePositives": "Legitimate subscription-level role assignments occur when onboarding new platform engineers, granting billing access to finance, or assigning the Security Reader role to SIEM/monitoring service principals. All such assignments should follow a formal IAM review process and be resolvable to a specific Jira/ServiceNow ticket. Automated role assignments by Azure Lighthouse or Azure Policy remediation tasks may also trigger this detection. Validate the assignedRole (roleDefinitionId), the principalId, and the initiating Caller against expected patterns before escalation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1098.003: Additional Cloud Roles",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "MITRE ATT&CK T1098: Account Manipulation",
+        "url": "https://attack.mitre.org/techniques/T1098/"
+      },
+      {
+        "title": "Azure RBAC Overview",
+        "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+      },
+      {
+        "title": "Azure RBAC Best Practices",
+        "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices"
+      },
+      {
+        "title": "Azure Security Benchmark: Privileged Access",
+        "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/security-controls-v3-privileged-access"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "rbac",
+      "privilege-escalation",
+      "persistence",
+      "role-assignment",
+      "subscription-scope",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

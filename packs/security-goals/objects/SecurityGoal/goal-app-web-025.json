@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-025",
+  "name": "GraphQL Introspection Abuse or Denial of Service Attack Detected",
+  "spec": {
+    "title": "GraphQL Introspection Abuse or Denial of Service Attack Detected",
+    "goal": "Detects GraphQL attacks including schema introspection queries used for reconnaissance (exposing the full API schema to map attack surface) and deeply nested or recursive queries crafted to cause resource exhaustion (GraphQL DoS). The detection identifies GraphQL POST requests containing __schema or __type introspection queries from unauthorized sources in production environments, and monitors for queries exceeding depth thresholds or with circular fragment references that cause exponential query complexity. GraphQL APIs without depth limiting and introspection controls expose complete data models and are vulnerable to billion-node query denial of service attacks.",
+    "domain": "application",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1498"
+    ],
+    "platforms": [
+      "Web applications",
+      "APIs"
+    ],
+    "dataSources": [
+      "Web access logs",
+      "API GraphQL logs",
+      "Application performance metrics"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-graphql-introspection"
+    ],
+    "falsePositives": "Development and staging environments often have introspection enabled by design for tooling such as GraphQL Playground and Apollo Studio. CI/CD pipeline schema validation tools use introspection queries. Suppress introspection alerts from known developer IP ranges and CI/CD system addresses. Focus production alerts on introspection from anonymous or external users and on depth/complexity violations that indicate genuine DoS attempts. Implement query depth and complexity limits as controls regardless of alerting.",
+    "references": [
+      {
+        "title": "PortSwigger: GraphQL API Vulnerabilities",
+        "url": "https://portswigger.net/web-security/graphql"
+      },
+      {
+        "title": "OWASP API Security Top 10",
+        "url": "https://owasp.org/www-project-api-security/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery (T1046)",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "graphql",
+      "introspection",
+      "dos",
+      "T1046",
+      "T1498",
+      "web-application",
+      "api-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-025",
+      "license": "Apache-2.0"
+    }
+  }
+}

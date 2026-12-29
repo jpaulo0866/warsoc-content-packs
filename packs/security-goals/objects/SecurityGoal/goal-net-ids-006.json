@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-006",
+  "name": "Zeek Detection of TLS Certificate Anomalies",
+  "spec": {
+    "title": "Zeek Detection of TLS Certificate Anomalies",
+    "goal": "Malware C2 infrastructure, phishing sites, and attacker-controlled servers frequently use self-signed TLS certificates, certificates with mismatched Common Names (CN), expired certificates, or certificates issued by untrusted or unusual Certificate Authorities. Legitimate enterprise services use certificates from trusted public CAs (DigiCert, Let's Encrypt, Sectigo) or well-known corporate PKIs. Zeek's SSL/TLS log captures certificate subject, issuer, validity dates, and validation status for all TLS connections. This use case flags TLS connections where: the certificate is self-signed (issuer equals subject), the certificate is expired or not yet valid, the CN does not match the SNI hostname (hostname mismatch), the certificate uses a weak signing algorithm (MD5, SHA-1), or the issuer is a CA not observed in historical traffic baselines. Corelight Sensor and Zeek deployments on network TAP or SPAN port are required.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1071",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network TLS"
+    ],
+    "tables": [
+      "warsoc_mock_net.logserv_tls_telemetry"
+    ],
+    "rules": [
+      "det-net-tls-anomaly"
+    ],
+    "falsePositives": "Legacy internal applications, lab environments, development servers, IoT devices, and network equipment management interfaces frequently use self-signed certificates. Build a baseline inventory of internal hosts known to use self-signed certificates and suppress those pairs. Expired certificates are common on neglected internal services and legacy systems; these may indicate poor security hygiene rather than active attacks. Focus anomaly investigation on connections to external IP addresses with self-signed certificates, particularly those in low-reputation ASNs or with recently allocated IP addresses. Certificate CN mismatch to SNI for external connections is a stronger indicator of malicious infrastructure.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "Zeek: SSL/TLS Log Reference",
+        "url": "https://docs.zeek.org/en/master/logs/ssl.html"
+      },
+      {
+        "title": "Zeek: X.509 Certificate Log Reference",
+        "url": "https://docs.zeek.org/en/master/logs/x509.html"
+      },
+      {
+        "title": "Corelight: Detecting TLS Certificate Anomalies",
+        "url": "https://www.corelight.com/resources/blog/tls-certificate-anomalies-with-zeek"
+      },
+      {
+        "title": "Censys: TLS Certificates in Malware Infrastructure",
+        "url": "https://censys.io/research/tls-certificates-malware-infrastructure"
+      }
+    ],
+    "tags": [
+      "tls",
+      "certificate",
+      "self-signed",
+      "expired-certificate",
+      "cn-mismatch",
+      "zeek",
+      "corelight",
+      "ja3",
+      "t1573",
+      "t1071",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

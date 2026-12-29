@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-019",
+  "name": "Lateral Movement via SSH with StrictHostKeyChecking Disabled",
+  "spec": {
+    "title": "Lateral Movement via SSH with StrictHostKeyChecking Disabled",
+    "goal": "Attackers who gain access to a Linux host search for private SSH keys and use them to connect to other systems within the network. The -o StrictHostKeyChecking=no flag bypasses host key verification, allowing connection to any host without manual verification. Attackers also use ssh -o BatchMode=yes for scripted, non-interactive lateral movement. This use case detects auditd EXECVE records for ssh commands with StrictHostKeyChecking=no, ProxyCommand patterns, or multiple rapid SSH connections from a single source host indicating automated lateral movement scanning. Correlation with private key reads from non-standard paths preceding SSH connections strengthens the signal.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1021.004"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-ssh-no-host-check"
+    ],
+    "falsePositives": "Automation scripts, CI/CD pipelines, and configuration management tools frequently use SSH with StrictHostKeyChecking=no for automated deployments. Establish an allowlist of authorized automation accounts and hosts that legitimately use this flag. Alert on interactive user accounts using StrictHostKeyChecking=no, especially combined with reading SSH keys from non-standard paths or rapidly connecting to multiple hosts. Correlate with the destination IP to identify whether lateral movement targets are within the authorized deployment scope.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services: SSH",
+        "url": "https://attack.mitre.org/techniques/T1021/004/"
+      },
+      {
+        "title": "Linux ssh_config man page",
+        "url": "https://linux.die.net/man/5/ssh_config"
+      },
+      {
+        "title": "Red Team Notes: SSH Lateral Movement",
+        "url": "https://www.ired.team/offensive-security/lateral-movement/t1021.004-ssh-lateral-movement"
+      },
+      {
+        "title": "Elastic Security: SSH Lateral Movement",
+        "url": "https://www.elastic.co/guide/en/security/current/ssh-lateral-movement.html"
+      },
+      {
+        "title": "Sigma Rule: SSH Lateral Movement",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/auditd/lnx_auditd_ssh_lateral_movement.yml"
+      }
+    ],
+    "tags": [
+      "ssh",
+      "lateral-movement",
+      "stricthostkeychecking",
+      "linux",
+      "auditd",
+      "t1021",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-019",
+      "license": "Apache-2.0"
+    }
+  }
+}

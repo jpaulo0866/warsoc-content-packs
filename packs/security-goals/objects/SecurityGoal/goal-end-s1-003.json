@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-003",
+  "name": "SentinelOne: Unquoted Service Path Exploitation",
+  "spec": {
+    "title": "SentinelOne: Unquoted Service Path Exploitation",
+    "goal": "When a Windows service executable path contains spaces but is not enclosed in quotation marks, Windows attempts to execute each space-delimited segment as a potential executable. For example, C:\\Program Files\\My Service\\service.exe becomes attempts at C:\\Program.exe, C:\\Program Files\\My.exe, then the full path. If an attacker can place an executable in one of these tried paths (e.g., C:\\Program.exe), they achieve execution with SYSTEM or the service account's privileges. SentinelOne detects this by monitoring service registration events for unquoted paths, combined with file creation in directories where exploitation binaries would be placed, and execution patterns matching the unquoted path search order resolution.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1574.009"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "sigma-68bcd73b-37ef-49cb-95fc-edc809730be6",
+      "sigma-8c3c76ca-8f8b-4b1d-aaf3-81aebcd367c9"
+    ],
+    "falsePositives": "Unquoted service paths are common in legacy software and even some modern applications. The mere existence of an unquoted path is a vulnerability, not an attack. The malicious indicator is the placement of an executable in an interceptable path (e.g., C:\\Program.exe) combined with subsequent service restart events triggering execution. Alert on file creation in root-level directories with names matching partial path components of registered services, particularly in C:\\ which is typically write-restricted.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Path Interception by Unquoted Path",
+        "url": "https://attack.mitre.org/techniques/T1574/009/"
+      },
+      {
+        "title": "SentinelOne: Unquoted Service Path Exploitation",
+        "url": "https://www.sentinelone.com/blog/windows-privilege-escalation-unquoted-service-path/"
+      },
+      {
+        "title": "Microsoft: Windows Service Paths",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/services/service-failure-actions"
+      },
+      {
+        "title": "Red Team Notes: Unquoted Service Path",
+        "url": "https://www.ired.team/offensive-security/privilege-escalation/unquoted-service-paths"
+      },
+      {
+        "title": "GitHub: PrivescCheck - Windows Privilege Escalation",
+        "url": "https://github.com/itm4n/PrivescCheck"
+      }
+    ],
+    "tags": [
+      "unquoted-service-path",
+      "privilege-escalation",
+      "path-interception",
+      "sentinelone",
+      "t1574",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-007",
+  "name": "JWT None Algorithm Attack Bypassing API Authentication",
+  "spec": {
+    "title": "JWT None Algorithm Attack Bypassing API Authentication",
+    "goal": "Detects JWT none algorithm attacks where an attacker submits a token with the algorithm field set to none, an empty string, or case-variant spellings (None, NONE, nOnE) with an empty or stripped signature section, exploiting vulnerable JWT libraries that accept unsigned tokens. The detection parses Authorization Bearer tokens in API requests, base64- decodes the JWT header, and flags any token where the alg field is not in the application's approved algorithm list (typically RS256 or ES256). This attack completely bypasses authentication and authorization, granting attackers arbitrary identity claims with no cryptographic verification.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1550"
+    ],
+    "platforms": [
+      "APIs",
+      "Web applications"
+    ],
+    "dataSources": [
+      "API access logs",
+      "Application authentication logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Development environments may deliberately use unsigned tokens with alg:none for local testing. Production API gateways should never accept alg:none tokens; this finding is almost always a true positive in production. Ensure the JWT library is configured to use an algorithm allowlist rather than accepting whatever algorithm the token claims. Any alg:none detection in production warrants immediate investigation and library patching if confirmed vulnerable.",
+    "references": [
+      {
+        "title": "Auth0: Critical Vulnerabilities in JWT Libraries",
+        "url": "https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/"
+      },
+      {
+        "title": "PortSwigger: JWT Attacks",
+        "url": "https://portswigger.net/web-security/jwt"
+      },
+      {
+        "title": "MITRE ATT&CK: Use Alternate Authentication Material (T1550)",
+        "url": "https://attack.mitre.org/techniques/T1550/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "jwt",
+      "none-algorithm",
+      "authentication-bypass",
+      "T1550",
+      "api-security",
+      "token-forgery"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

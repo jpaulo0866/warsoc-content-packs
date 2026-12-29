@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-002",
+  "name": "VPN Split Tunneling Abuse - Direct Internet Access for Sensitive Data",
+  "spec": {
+    "title": "VPN Split Tunneling Abuse - Direct Internet Access for Sensitive Data",
+    "goal": "Split tunneling allows VPN clients to send corporate network traffic through the encrypted VPN tunnel while routing internet traffic directly through the local network connection, bypassing corporate security controls (web proxy, DLP, Zscaler, Palo Alto GlobalProtect inspection). Attackers who have compromised a VPN-connected endpoint can exploit split tunneling to exfiltrate data to the internet without it traversing the corporate security stack. This use case detects split tunneling abuse by correlating VPN session data with firewall logs: a VPN-connected user's local IP address should not appear in firewall or proxy logs as a source of direct internet connections while their VPN session is active. When a VPN-connected host generates external connections that bypass the corporate proxy during an active VPN session, this indicates split tunneling being used for policy bypass.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1048",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "Network firewall logs",
+      "Network proxy logs"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events",
+      "network_security.ns_flows",
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Some organizations explicitly permit split tunneling for bandwidth optimization, allowing direct internet access for non-sensitive traffic while routing corporate traffic via VPN. In these environments, distinguish policy-permitted split tunneling from unauthorized bypass by monitoring for access to sensitive corporate applications or data repositories while in split tunneling mode. Focus on users accessing financial, HR, or customer data systems while split tunneling is active. Correlate with DLP events on the endpoint to identify whether sensitive data was involved in the direct internet connections.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Impair Defenses",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Split Tunneling",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide/globalprotect-quick-configs/split-tunneling"
+      },
+      {
+        "title": "Cisco AnyConnect: Split Tunneling Configuration",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/split-tunneling.html"
+      },
+      {
+        "title": "CISA: VPN Split Tunneling Security Guidance",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Emergency_Directive_20-03.pdf"
+      }
+    ],
+    "tags": [
+      "split-tunneling",
+      "vpn",
+      "data-exfiltration",
+      "defense-evasion",
+      "policy-bypass",
+      "t1048",
+      "t1562",
+      "ta0010",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-011",
+  "name": "Kubernetes Secret Exposed via Misconfigured RBAC or Namespace Access",
+  "spec": {
+    "title": "Kubernetes Secret Exposed via Misconfigured RBAC or Namespace Access",
+    "goal": "Detects unauthorized access to Kubernetes Secrets resources through overly permissive RBAC policies (wildcard resource access, cluster-admin binding to service accounts), API server audit log events showing Secret list/get/watch operations by unexpected service accounts or users, or secrets exposed through pod environment variables readable via the Kubernetes API. The detection correlates Kubernetes audit logs for Secret resource access with RBAC policy analysis, flagging access by service accounts with broader permissions than the principle of least privilege requires. Kubernetes secrets contain database credentials, TLS certificates, cloud provider keys, and application API tokens.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1613",
+      "T1552.007"
+    ],
+    "platforms": [
+      "Containers",
+      "DevOps",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Container Kubernetes audit logs",
+      "Cloud audit logs"
+    ],
+    "falsePositives": "Cluster operators, monitoring agents (Prometheus, Datadog), and operators that legitimately require broad cluster access will trigger this alert. Suppress alerts for known operator service accounts with documented broad access requirements. Focus on newly created service accounts accessing secrets outside their expected namespace, service accounts accessed by unexpected pods, and list operations on secrets (which return all secrets rather than a specific one). Migrate to external secret management (HashiCorp Vault, AWS Secrets Manager) to reduce Kubernetes Secret access surface.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "Kubernetes: RBAC Good Practices",
+        "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+      },
+      {
+        "title": "MITRE ATT&CK: Container and Resource Discovery (T1613)",
+        "url": "https://attack.mitre.org/techniques/T1613/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "kubernetes",
+      "secret-exposure",
+      "rbac",
+      "T1552",
+      "T1613",
+      "devops",
+      "container-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

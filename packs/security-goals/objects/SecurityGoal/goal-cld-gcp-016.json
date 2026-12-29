@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-016",
+  "name": "GCP Excessive Service Account Impersonation Attempts",
+  "spec": {
+    "title": "GCP Excessive Service Account Impersonation Attempts",
+    "goal": "A GCP principal made a high volume of generateAccessToken or signBlob calls to impersonate other service accounts in a short time window, consistent with automated tools attempting to find over-privileged impersonation permissions. Service account impersonation (iam.serviceAccounts.actAs, getAccessToken) is a GCP-specific privilege escalation technique where an identity with the Service Account Token Creator role on a target service account can generate tokens for that SA, gaining its permissions. Enumeration of impersonatable service accounts is a precursor to privilege escalation.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1548"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-impersonation-refused"
+    ],
+    "falsePositives": "Legitimate service account impersonation occurs when application components use token exchange to operate under different identities (Workload Identity Federation, chained impersonation). The key anomaly signal is impersonation of multiple distinct target service accounts within a short window (enumeration behaviour). A single caller impersonating more than 5 distinct service accounts in 10 minutes is highly anomalous. Correlate with the caller's normal impersonation patterns from the previous 30-day baseline.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1548: Abuse Elevation Control Mechanism",
+        "url": "https://attack.mitre.org/techniques/T1548/"
+      },
+      {
+        "title": "GCP Service Account Impersonation",
+        "url": "https://cloud.google.com/iam/docs/impersonating-service-accounts"
+      },
+      {
+        "title": "GCP Understanding Service Accounts",
+        "url": "https://cloud.google.com/iam/docs/understanding-service-accounts"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "iam",
+      "service-account-impersonation",
+      "privilege-escalation",
+      "enumeration",
+      "discovery"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

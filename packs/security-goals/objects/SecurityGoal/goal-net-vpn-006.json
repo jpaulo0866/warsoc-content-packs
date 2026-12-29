@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-006",
+  "name": "VPN Connection from TOR Exit Node or Known VPN Service IP",
+  "spec": {
+    "title": "VPN Connection from TOR Exit Node or Known VPN Service IP",
+    "goal": "Attackers who have obtained stolen VPN credentials use Tor exit nodes or commercial VPN services to anonymize their source location, making geographic anomaly detection less effective. When a VPN authentication succeeds from a source IP identified as a Tor exit node, a known commercial VPN service IP (NordVPN, ExpressVPN, ProtonVPN), or a datacenter IP range (AWS, Azure, Vultr, DigitalOcean, Linode) rather than a residential ISP, it indicates potential credential abuse with anonymization. This use case detects VPN logins from anonymizing or hosting infrastructure IPs by correlating source IPs against Tor exit node lists, commercial VPN provider IP feeds, and datacenter ASN classification feeds. Alert on successful VPN authentications originating from these IP categories, as legitimate users almost never VPN into corporate infrastructure via a commercial VPN or Tor.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1133",
+      "T1090.003"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "Threat intelligence IP feed"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "Security researchers, privacy-conscious employees, and developers may legitimately use VPN services or access corporate infrastructure via Tor in extreme cases. Datacenter IP ranges may be used by developers for testing environments or remote access from cloud-based developer workstations (AWS Cloud9, GitHub Codespaces). After generating an alert, contact the user to confirm the access was intentional and verify no anomalous activity occurred during the session. Organizations with strict acceptable-use policies may choose to block VPN authentications from these IP categories entirely rather than alerting.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "MITRE ATT&CK: Proxy: Multi-hop Proxy",
+        "url": "https://attack.mitre.org/techniques/T1090/003/"
+      },
+      {
+        "title": "Tor Project: Bulk Exit Node List",
+        "url": "https://check.torproject.org/torbulkexitlist"
+      },
+      {
+        "title": "Commercial VPN Provider IP Lists",
+        "url": "https://github.com/X4BNet/lists_vpn"
+      },
+      {
+        "title": "IP API: ASN and ISP Type Classification",
+        "url": "https://ipapi.co/api/"
+      }
+    ],
+    "tags": [
+      "tor",
+      "vpn",
+      "anonymization",
+      "credential-abuse",
+      "datacenter-ip",
+      "t1133",
+      "t1090",
+      "ta0001",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

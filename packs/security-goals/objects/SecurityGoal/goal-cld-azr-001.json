@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-001",
+  "name": "Azure Key Vault Secret Accessed by Unknown Identity",
+  "spec": {
+    "title": "Azure Key Vault Secret Accessed by Unknown Identity",
+    "goal": "An Azure service principal or managed identity not present in the approved access list performed a SecretGet operation against an Azure Key Vault, suggesting unauthorized credential harvesting. Azure Key Vaults store secrets, certificates, and cryptographic keys used by applications; access by an unapproved identity is a high-fidelity indicator of compromised credentials or a misconfigured access policy. Detection correlates Key Vault diagnostic logs (category: AuditEvent, operationName: SecretGet) with a maintained lookup of approved service principal object IDs per vault, and alerts when the accessing identity is absent from that list.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure Key Vault logs",
+      "Azure diagnostics logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-azure-key-vault-bulk-read"
+    ],
+    "falsePositives": "New application deployments and onboarding of additional service principals frequently trigger this alert until the lookup table is updated. Automation pipelines rotating secrets will access Key Vaults from service principals that may not yet be catalogued. Cross-reference with Azure AD sign-in logs and application registration dates. Confidence is medium rather than high due to the operational complexity of maintaining a complete approved-identity list; treat all alerts as requiring validation even if a matching lookup entry is subsequently found and added.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552: Unsecured Credentials",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "MITRE ATT&CK T1552.001: Credentials In Files",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "Azure Key Vault Logging",
+        "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/logging"
+      },
+      {
+        "title": "Azure Key Vault Security Overview",
+        "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/security-overview"
+      },
+      {
+        "title": "Microsoft Sentinel Key Vault Solution",
+        "url": "https://learn.microsoft.com/en-us/azure/sentinel/key-vault-solution"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "key-vault",
+      "credential-access",
+      "secrets",
+      "unauthorized-access",
+      "sentinel"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

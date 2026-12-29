@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-013",
+  "name": "AWS IAM Overprivileged Role Identified via Access Analyzer",
+  "spec": {
+    "title": "AWS IAM Overprivileged Role Identified via Access Analyzer",
+    "goal": "Detects IAM roles where the set of permissions granted by the attached policies significantly exceeds the permissions actually exercised over a 90-day analysis window, as reported by AWS IAM Access Analyzer policy generation. The detection ingests Access Analyzer findings of type UNUSED_PERMISSION or leverages IAM Access Advisor LastAuthenticated data to identify roles with a privilege excess ratio greater than 70%. Overprivileged roles violate least-privilege principles and dramatically expand the blast radius of any credential compromise, enabling attackers to perform actions far beyond what the role's intended function requires.",
+    "domain": "identity",
+    "severity": "medium",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS IAM Access Analyzer"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_iam_policies"
+    ],
+    "rules": [
+      "det-cld-wildcard-policy"
+    ],
+    "falsePositives": "Roles used for disaster recovery, break-glass procedures, or broad infrastructure automation may legitimately require wide permissions that are rarely exercised in normal operations. These should be documented as exceptions. The detection is most valuable for application-specific roles and Lambda execution roles, which should follow strict least-privilege patterns.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "AWS IAM Access Analyzer Policy Generation",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
+      },
+      {
+        "title": "AWS IAM Access Advisor",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "T1078",
+      "aws",
+      "iam",
+      "access-analyzer",
+      "overprivileged",
+      "least-privilege",
+      "posture"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

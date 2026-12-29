@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-aws-006",
+  "name": "Excessive Data Access by Service Account (AWS)",
+  "spec": {
+    "title": "Excessive Data Access by Service Account (AWS)",
+    "goal": "Detects when an AWS service account or IAM role used by an application accesses a volume or variety of S3 objects, DynamoDB items, or Secrets Manager secrets significantly exceeding its expected operational baseline, suggesting compromise of the service account credentials or permission boundary bypass. The detection uses CloudTrail data events to build per-role access baselines and flags when a role's hourly API call count to data-plane operations (GetObject, GetItem, GetSecretValue) exceeds three standard deviations above the 30-day mean. Compromised service accounts with broad data access permissions pose a severe exfiltration risk as they often have programmatic access to production datasets without MFA controls.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1530",
+      "T1552.005"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-s3-bulk-download"
+    ],
+    "falsePositives": "Deployment of new application features, increased traffic during marketing campaigns, or scheduled batch processing jobs can legitimately cause service account access volume spikes. Correlate volume anomalies with application deployment events and business activity metrics (e.g., order volume) before escalating. Consider implementing per-deployment baseline resets for known application service accounts. Investigate anomalies that occur outside expected batch processing windows or from unexpected source IP addresses (e.g., not VPC-internal).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      },
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials: Cloud Instance Metadata API",
+        "url": "https://attack.mitre.org/techniques/T1552/005/"
+      },
+      {
+        "title": "AWS: Identify Unusual API Activity with CloudTrail",
+        "url": "https://aws.amazon.com/blogs/security/how-to-use-aws-cloudtrail-to-identify-unusual-api-activity/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "aws",
+      "service-account",
+      "anomaly-detection",
+      "cloudtrail",
+      "ueba",
+      "credential-compromise"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AWS-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

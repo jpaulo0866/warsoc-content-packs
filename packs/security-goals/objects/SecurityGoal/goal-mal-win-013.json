@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-013",
+  "name": "Rootkit/Bootkit Detection - Suspicious Kernel Driver Load",
+  "spec": {
+    "title": "Rootkit/Bootkit Detection - Suspicious Kernel Driver Load",
+    "goal": "Detects rootkit and bootkit activity through kernel-level driver loading from unusual locations, unsigned or improperly signed drivers, and known malicious driver hashes. Rootkits operate at kernel privilege to hide processes, files, registry keys, and network connections from OS-level detection tools. Indicators include: (1) Sysmon EventID 6 (Driver Load) showing a driver without a valid Microsoft or WHQL signature loaded from non-standard paths (%TEMP%, %APPDATA%, user directories); (2) Windows Security EventID 7045 (Service installed) for new kernel-mode services; (3) BYOVD (Bring Your Own Vulnerable Driver) attacks where a known vulnerable but legitimately signed driver is loaded to disable EDR sensors; (4) modification of WFP (Windows Filtering Platform) rules by a non-system process to intercept network traffic. Cross-reference driver hashes against the Microsoft LOLDrivers and known malicious driver databases.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1014",
+      "T1543.003",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "sigma-431a1fdb-4799-4f3b-91c3-a683b003fc49",
+      "escu-628d9c7c-3242-43b5-9620-7234c080a726"
+    ],
+    "falsePositives": "Third-party software (VPN clients, virtualisation tools, security products) legitimately install kernel drivers. These should be catalogued and their hashes allowlisted. The key indicator for malicious driver loading is: unsigned drivers, drivers loaded from user-writable locations, or drivers whose hash matches the LOLDrivers / known-vulnerable driver database. BYOVD attacks use legitimately signed drivers; the LOLDrivers database provides signed driver hashes that should be treated as malicious when loaded from non-standard vendor paths.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Rootkit (T1014)",
+        "url": "https://attack.mitre.org/techniques/T1014/"
+      },
+      {
+        "title": "LOLDrivers: Living Off The Land Drivers",
+        "url": "https://www.loldrivers.io/"
+      },
+      {
+        "title": "Sigma: Driver Load Detection Rules",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/driver_load/"
+      }
+    ],
+    "tags": [
+      "rootkit",
+      "bootkit",
+      "kernel-driver",
+      "byovd",
+      "defense-evasion",
+      "windows",
+      "critical",
+      "sysmon"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

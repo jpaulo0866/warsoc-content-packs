@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-waf-removed",
+  "name": "AWS WAF protection removed",
+  "spec": {
+    "title": "AWS WAF protection removed",
+    "description": "A web access list was deleted or detached from what it protects, or a rule group was deleted.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source in (\"wafv2\", \"waf\", \"waf-regional\") and event_name in (\"DeleteWebACL\", \"DisassociateWebACL\", \"DeleteRuleGroup\", \"DeleteLoggingConfiguration\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Decommissioned applications",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

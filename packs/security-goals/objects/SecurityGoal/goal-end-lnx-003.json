@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-003",
+  "name": "Sudo Privilege Abuse and Unexpected Escalation",
+  "spec": {
+    "title": "Sudo Privilege Abuse and Unexpected Escalation",
+    "goal": "Sudo allows delegated privilege execution on Linux and is a frequent target for privilege escalation and abuse. This use case detects two distinct scenarios: attempted sudo execution by users not listed in /etc/sudoers (which generates a syslog \"user is not in the sudoers file\" message indicating potential unauthorized escalation attempts or account compromise), and legitimate sudo calls invoking binaries not normally authorized under corporate policy such as interpreters (python, perl, ruby, bash, sh) or file manipulation tools (find, awk, vim) that have known GTFOBins sudo escape paths. Both patterns indicate misuse that can lead to full root compromise.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1548.003"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-edr-account-file-change",
+      "det-syslog-sudo-refused"
+    ],
+    "falsePositives": "Developers and data engineers with legitimate sudo rights may invoke interpreters under sudo for authorized administrative tasks. Tune by building a per-user baseline of approved sudo commands sourced from your sudoers policy and suppress alerts for user-command combinations explicitly listed in /etc/sudoers or /etc/sudoers.d/*. Alert on unauthorized users attempting sudo regardless of outcome, as repeated failures indicate brute-forcing or misuse. Correlate \"not in sudoers\" events with prior authentication events (SSH logins, su attempts) to assess whether the account itself was compromised.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+        "url": "https://attack.mitre.org/techniques/T1548/003/"
+      },
+      {
+        "title": "GTFOBins: Sudo Privilege Escalation Binaries",
+        "url": "https://gtfobins.github.io/#+sudo"
+      },
+      {
+        "title": "Linux man page: sudo(8)",
+        "url": "https://linux.die.net/man/8/sudo"
+      },
+      {
+        "title": "STIG: Configure Sudoers to Restrict Privileges",
+        "url": "https://www.stigviewer.com/stig/red_hat_enterprise_linux_8/2020-11-25/finding/V-230272"
+      },
+      {
+        "title": "Elastic Security: Sudo Command Enumeration Detected",
+        "url": "https://www.elastic.co/guide/en/security/current/sudo-command-enumeration-detected.html"
+      }
+    ],
+    "tags": [
+      "sudo",
+      "privilege-escalation",
+      "gtfobins",
+      "linux",
+      "auditd",
+      "t1548",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

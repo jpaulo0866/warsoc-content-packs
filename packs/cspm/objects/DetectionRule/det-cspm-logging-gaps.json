@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-logging-gaps",
+  "name": "Missing cloud audit logging, by tenant",
+  "spec": {
+    "title": "Missing cloud audit logging, by tenant",
+    "description": "Open high or critical findings about logging, counted per tenant with the number of accounts they touch.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_findings | where category == \"LOGGING\" and status in (\"OPEN\", \"IN_PROGRESS\") and severity in (\"HIGH\", \"CRITICAL\") | summarize findings = count(), accounts = dcount(cloud_account_id) by tenant_id",
+    "entity": {
+      "type": "tenant",
+      "field": "tenant_id"
+    },
+    "severity": "high",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 8.2",
+      "NIST SP 800-53 AU-2"
+    ],
+    "tags": [
+      "cloud",
+      "cspm"
+    ],
+    "falsePositives": [
+      "Accounts that hold nothing yet"
+    ],
+    "status": "disabled"
+  }
+}

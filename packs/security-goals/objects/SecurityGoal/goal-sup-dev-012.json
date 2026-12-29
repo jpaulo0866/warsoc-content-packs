@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-012",
+  "name": "Compromised Update Mechanism: Unexpected Network Connection from Update Process",
+  "spec": {
+    "title": "Compromised Update Mechanism: Unexpected Network Connection from Update Process",
+    "goal": "Detects when a software auto-update process makes network connections to IP addresses or domains not belonging to the software vendor's ASN or certificate-validated update infrastructure, indicating the update mechanism may have been hijacked to serve malicious payloads to systems that trust the update process. The detection correlates EDR network connection events (parent process = update executable, destination = non-vendor IP/domain) with DNS resolution of the destination against vendor IP ranges and certificate subject names. Hijacked update infrastructure can deliver malware to all systems running the affected software while appearing to perform legitimate maintenance, as demonstrated in multiple supply chain attacks against IT management software vendors.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1195.002",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Network traffic",
+      "Endpoint network events"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_network_events"
+    ],
+    "falsePositives": "Software vendors may use multiple CDN providers, third-party analytics services, or licensing servers that are not in the vendor's primary ASN. Build a comprehensive list of approved network destinations for each major auto-updating software product by observing baseline traffic during known-good updates. Focus investigation on connections to newly registered domains, IP addresses in unusual geographic regions, or destinations with no corresponding TLS certificate from the expected vendor CA chain.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "CISA: SolarWinds Supply Chain Attack",
+        "url": "https://www.cisa.gov/solarwinds"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "auto-update",
+      "network-anomaly",
+      "c2",
+      "software-update",
+      "solarwinds"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

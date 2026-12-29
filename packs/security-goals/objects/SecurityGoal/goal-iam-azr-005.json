@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-005",
+  "name": "Azure Entra ID MFA Fatigue Attack via Push Notification Flooding",
+  "spec": {
+    "title": "Azure Entra ID MFA Fatigue Attack via Push Notification Flooding",
+    "goal": "Detects Microsoft Authenticator push notification fatigue attacks where an attacker who possesses a victim's credentials generates a high volume of MFA push requests in rapid succession hoping the user accidentally approves one. Microsoft Entra ID sign-in logs record each MFA attempt with resultType and authenticationDetail fields; the detection identifies users receiving more than 10 MFA push requests within a 10-minute window where the authentication method is microsoftAuthenticator and resultType is 500121 (MFA denied) or 50074 (strong auth required). This attack has been used by threat actors including Lapsus$ to bypass MFA on high-value accounts.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1621"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs",
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-mfa-fatigue"
+    ],
+    "falsePositives": "Users who repeatedly tap their phone notification by mistake while unlocking may generate multiple denials in quick succession. The key differentiator is the number of requests (more than 10 in 10 minutes is unusual for accidental taps) and the absence of any successful sign-in. Consider enabling number matching in Authenticator which prevents accidental approvals.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: MFA Request Generation (T1621)",
+        "url": "https://attack.mitre.org/techniques/T1621/"
+      },
+      {
+        "title": "Microsoft Entra: Number Matching for MFA",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match"
+      },
+      {
+        "title": "CISA: Implement Number Matching in MFA Applications",
+        "url": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implement-number-matching-in-mfa-applications-508c.pdf"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1621",
+      "azure",
+      "entra-id",
+      "mfa-fatigue",
+      "push-notification",
+      "authenticator",
+      "lapsus"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

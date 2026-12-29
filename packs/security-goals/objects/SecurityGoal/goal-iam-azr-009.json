@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-009",
+  "name": "Azure OAuth Application Excessive Permission Consent Grant",
+  "spec": {
+    "title": "Azure OAuth Application Excessive Permission Consent Grant",
+    "goal": "Detects when users grant OAuth consent to third-party applications requesting high-risk Microsoft Graph API permissions such as Mail.ReadWrite, Files.ReadWrite.All, or Directory.ReadWrite.All, which can expose the entire tenant's data. Entra ID audit logs record ApplicationConsentGrant and ApplicationPermissionsAdded events with the requested scopes; the detection flags consent grants for permissions classified as high-risk in the Microsoft permission taxonomy or for applications not on the organization's approved application catalog. Shadow IT OAuth apps with broad permissions represent a significant data exfiltration and persistence vector used in adversary-in-the-middle phishing (AiTM) campaigns.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1550.001"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Business productivity applications (e.g., approved project management tools) frequently request broad Graph API permissions. Maintain a pre-approved application registry and configure Entra ID to require admin consent for high-risk permissions, which moves the alert to admin consent workflows rather than individual user consent events. Suppress alerts for applications in the approved catalog.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Access Token (T1550.001)",
+        "url": "https://attack.mitre.org/techniques/T1550/001/"
+      },
+      {
+        "title": "Microsoft Entra: Configure User Consent",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent"
+      },
+      {
+        "title": "Microsoft Incident Response: App Consent Grant",
+        "url": "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-app-consent"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "persistence",
+      "T1550",
+      "T1550.001",
+      "azure",
+      "oauth",
+      "consent",
+      "graph-api",
+      "shadow-it"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-amsi-etw-bypass",
+  "name": "Windows script scanning or tracing disabled",
+  "spec": {
+    "title": "Windows script scanning or tracing disabled",
+    "description": "A command that patches or turns off the script scanner (AMSI) or event tracing, so that later scripts run unseen.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(amsiInitFailed|AmsiScanBuffer|AmsiUtils|EtwEventWrite|logman[ ]+(stop|delete)|Set-EtwTraceProvider|Remove-EtwTraceProvider|COMPlus_ETWEnabled)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "endpoint",
+      "windows",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Security research"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-008",
+  "name": "NetFlow Detection of Internal Network Reconnaissance via ICMP Echo",
+  "spec": {
+    "title": "NetFlow Detection of Internal Network Reconnaissance via ICMP Echo",
+    "goal": "ICMP echo requests (ping sweeps) are a classic network discovery technique used to enumerate live hosts on a network segment before detailed port scanning. Automated reconnaissance tools (Nmap, Masscan, PowerShell-based enumeration scripts) generate high volumes of ICMP echo requests to entire subnets. NetFlow data captures ICMP flows including protocol type and code, enabling detection of ICMP ping sweeps without full packet inspection. This use case detects ping sweeps by identifying hosts generating ICMP echo request flows to more than 20 distinct destination IPs within a 2-minute window. It differentiates between ICMP floods (DoS, same destination) and sweeps (reconnaissance, many destinations). The detection applies to both IPv4 and IPv6 ICMP. Cisco Stealthwatch, AWS VPC Flow Logs (which include ICMP protocol data), and Palo Alto NGFW flow logs are the primary data sources.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1018",
+      "T1046"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-icmp-sweep"
+    ],
+    "falsePositives": "Network availability monitoring systems (SolarWinds, PRTG, Nagios) ping all managed hosts and will generate ICMP sweep patterns. Establish an allowlist of monitoring system source IPs and suppress their ICMP sweep activity. Network engineers manually pinging subnets for troubleshooting generate transient sweep patterns. Focus alerts on ICMP sweeps from workstations or servers without a network management role, particularly during non-business hours. ICMP sweeps combined with subsequent port scans from the same source indicate a progressive reconnaissance campaign and warrant immediate escalation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote System Discovery",
+        "url": "https://attack.mitre.org/techniques/T1018/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Nmap: Host Discovery Techniques",
+        "url": "https://nmap.org/book/host-discovery-techniques.html"
+      },
+      {
+        "title": "Cisco Stealthwatch: ICMP Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "AWS VPC Flow Logs: ICMP Protocol Data",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+      }
+    ],
+    "tags": [
+      "ping-sweep",
+      "icmp",
+      "reconnaissance",
+      "host-discovery",
+      "netflow",
+      "stealthwatch",
+      "t1018",
+      "t1046",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

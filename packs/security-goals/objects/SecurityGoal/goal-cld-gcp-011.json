@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-011",
+  "name": "GCP Cloud Logging Sink Deleted or Log Exclusion Added",
+  "spec": {
+    "title": "GCP Cloud Logging Sink Deleted or Log Exclusion Added",
+    "goal": "A GCP principal deleted a Cloud Logging sink (log export destination to BigQuery, Cloud Storage, or Pub/Sub) or added a log exclusion filter that removes audit log events from the centralised logging pipeline. Cloud Logging sinks are the mechanism by which log data is forwarded to the SIEM; their deletion creates a blind spot in the monitoring pipeline. Log exclusion filters that match audit log event types (data_access, activity) constitute a defense evasion technique equivalent to disabling CloudTrail in AWS.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1562.008"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-logging-tamper"
+    ],
+    "falsePositives": "Logging sink migrations (changing destination from Cloud Storage to Pub/Sub) involve deleting the old sink and creating a new one. Correlate with a corresponding CreateSink event within a short time window. Any sink deletion without a recreate within 10 minutes in production should be treated as an incident. Log exclusions added with filter expressions matching logName:activity or logName:data_access are critical regardless of the stated justification.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.008: Disable or Modify Cloud Logs",
+        "url": "https://attack.mitre.org/techniques/T1562/008/"
+      },
+      {
+        "title": "GCP Cloud Logging Log Routing and Sinks",
+        "url": "https://cloud.google.com/logging/docs/export/configure_export_v2"
+      },
+      {
+        "title": "GCP Cloud Logging Log Exclusions",
+        "url": "https://cloud.google.com/logging/docs/exclusions"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "cloud-logging",
+      "defense-evasion",
+      "logging-disable",
+      "sink-deletion",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

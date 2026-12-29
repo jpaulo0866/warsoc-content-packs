@@ -1,6 +1,6 @@
 # Google SecOps Community Rules
 
-The Google SecOps Community Rules pack brings YARA-L rules from Google's [community detection repository](https://github.com/chronicle/detection-rules) into Detection Engineering. WarSOC converted each one to its own rule language, so it runs on your endpoint data like any other rule.
+The Google SecOps Community Rules pack brings YARA-L rules from Google's [community detection repository](https://github.com/chronicle/detection-rules) into Detection Rules. WarSOC converted each one to its own rule language, so it runs on your endpoint data like any other rule.
 
 ## What you get
 

@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-004",
+  "name": "Entra ID Guest Account Created and Used Within Minutes",
+  "spec": {
+    "title": "Entra ID Guest Account Created and Used Within Minutes",
+    "goal": "Detects when an external guest user account is invited to the Entra ID tenant and then performs a successful sign-in within a very short window (default: 10 minutes), which may indicate a pre-planned takeover where an attacker with administrative access creates a backdoor guest identity and immediately begins operating under it. The detection joins AuditLogs (guest invite event) with SigninLogs (first successful authentication) on the guest user's UPN: `let invites = AuditLogs | where OperationName == \"Invite external user\" | extend GuestUPN = tostring(TargetResources[0].userPrincipalName), InviteTime = TimeGenerated; let logins = SigninLogs | where UserType == \"Guest\" and ResultType == 0 | extend LoginTime = TimeGenerated; invites | join kind=inner logins on $left.GuestUPN == $right.UserPrincipalName | where datetime_diff(\"minute\", LoginTime, InviteTime) <= 10` An adversary who creates and immediately uses a guest account may be establishing a persistence mechanism that bypasses standard user lifecycle controls and Conditional Access policies scoped only to member users.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Azure",
+      "Microsoft 365",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs",
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Automated B2B provisioning workflows that pre-create and immediately authenticate guest accounts for partner portals or vendor onboarding systems will trigger this detection. Identify the service principals and automation accounts used for guest provisioning and suppress alerts where the inviting entity is a known automation identity. Manual guest invites followed immediately by the invited user accepting and signing in (e.g., during a live meeting or onboarding call) are also legitimate; look for the guest acceptance step in AuditLogs (`Redeem external user invite`) between the invite and the sign-in event as a differentiating indicator.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Microsoft Entra: B2B Collaboration Overview",
+        "url": "https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b"
+      },
+      {
+        "title": "Microsoft Entra: Audit and Reporting for B2B Users",
+        "url": "https://learn.microsoft.com/en-us/entra/external-id/auditing-and-reporting"
+      },
+      {
+        "title": "Azure Monitor: SigninLogs Table Reference",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "persistence",
+      "T1078",
+      "T1078.004",
+      "azure",
+      "entra-id",
+      "guest-account",
+      "b2b",
+      "account-creation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

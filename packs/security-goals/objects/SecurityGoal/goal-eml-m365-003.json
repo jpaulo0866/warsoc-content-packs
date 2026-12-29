@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-003",
+  "name": "Mass Email Send from Compromised Account",
+  "spec": {
+    "title": "Mass Email Send from Compromised Account",
+    "goal": "Detects when a single user account sends more than 500 emails within a one-hour window, which is a strong indicator of account takeover where the adversary is using the compromised mailbox for spam distribution, phishing campaigns targeting the victim's contacts, or malware propagation via internal spearphishing. Legitimate users rarely send more than a few dozen emails per hour; bulk sending at this volume typically indicates automated abuse. The detection should be correlated with any recent suspicious login events (new geography, new device, MFA bypass) to increase confidence.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1496",
+      "T1534"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 unified audit log",
+      "Microsoft 365 Exchange Online",
+      "Microsoft 365 Defender for Office 365"
+    ],
+    "falsePositives": "Marketing teams using Exchange Online directly (rather than a dedicated bulk-send service) may trigger this rule during large campaign sends. Automated notification systems, ticketing integrations, and DevOps alert mailers may also legitimately send high volumes. Allowlist known service accounts and validate against approved bulk-send exceptions. Consider tuning the threshold based on organizational baseline (e.g., use the 99th percentile per-user send rate + 3 sigma).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Internal Spearphishing (T1534)",
+        "url": "https://attack.mitre.org/techniques/T1534/"
+      },
+      {
+        "title": "MITRE ATT&CK: Resource Hijacking (T1496)",
+        "url": "https://attack.mitre.org/techniques/T1496/"
+      },
+      {
+        "title": "Microsoft: Outbound spam protection in EOP",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/outbound-spam-controls"
+      },
+      {
+        "title": "Microsoft: Sent and received email report in the EAC",
+        "url": "https://learn.microsoft.com/en-us/exchange/monitoring/mail-flow-reports/mfr-sent-and-received-email-report"
+      }
+    ],
+    "tags": [
+      "account-takeover",
+      "mass-mailing",
+      "spam",
+      "internal-spearphishing",
+      "microsoft-365",
+      "exchange-online",
+      "resource-hijacking"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

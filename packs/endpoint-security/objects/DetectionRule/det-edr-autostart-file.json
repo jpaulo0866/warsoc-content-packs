@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-autostart-file",
+  "name": "File placed where it starts by itself",
+  "spec": {
+    "title": "File placed where it starts by itself",
+    "description": "A file was created in a place that runs it at start or sign-in: a macOS launch folder, a systemd unit, a cron folder or the Windows Startup folder.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_file_events | where action in~ (\"created\", \"modified\", \"renamed\") and file_path matches \"(?i)(/Library/Launch(Agents|Daemons)/|/etc/systemd/system/[^/]+[.](service|timer)|/etc/cron([.][a-z]+)?/|/var/spool/cron/|/etc/rc[.]local|/etc/profile[.]d/|Start Menu.Programs.Startup.)\" | project file_path, file_name, sha256, action",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "mitre": [
+      "T1543",
+      "T1547"
+    ],
+    "tags": [
+      "endpoint",
+      "persistence"
+    ],
+    "falsePositives": [
+      "Software installers and package updates"
+    ],
+    "status": "disabled"
+  }
+}

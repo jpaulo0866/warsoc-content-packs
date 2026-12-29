@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-004",
+  "name": "TTP Match: MITRE ATT&CK Technique Correlation Across Multiple Events",
+  "spec": {
+    "title": "TTP Match: MITRE ATT&CK Technique Correlation Across Multiple Events",
+    "goal": "Detects when multiple endpoint and network events occurring within a 24-hour window for the same host or user map to the ATT&CK techniques associated with a known threat actor kill chain or attack playbook, suggesting a coordinated attack rather than isolated incidents. The detection uses a threat intelligence correlation engine to match sequences of observed techniques (e.g., T1566 Phishing followed by T1059 Script Execution followed by T1055 Process Injection followed by T1071 C2) against known threat actor TTP profiles in MISP or OpenCTI, scoring the match confidence based on the number and sequence of matching techniques. TTP-based detection provides higher fidelity than IOC-only detection as TTPs are harder for adversaries to change than infrastructure.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1566",
+      "T1059",
+      "T1071"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS",
+      "Network"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Endpoint network events",
+      "Email gateway logs",
+      "Threat intelligence TTP profiles"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_network_events"
+    ],
+    "falsePositives": "Individual ATT&CK techniques occur in legitimate administrative and development activities. TTP correlation reduces false positives by requiring multiple technique matches in a logical sequence. The confidence score should reflect the number of matching techniques and the specificity of the matched actor profile. Tune the minimum number of matching techniques required to trigger the alert (recommend at least 3 techniques from at least 2 different ATT&CK tactics) to balance coverage with false positive rate. Red team exercises will match TTP profiles and should be excluded by source host or time window.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK Framework",
+        "url": "https://attack.mitre.org/"
+      },
+      {
+        "title": "MISP Galaxy: Threat Actor Profiles",
+        "url": "https://www.misp-project.org/galaxy.html"
+      },
+      {
+        "title": "CISA: Shields Ready",
+        "url": "https://www.cisa.gov/shields-ready"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ttp",
+      "mitre-attack",
+      "threat-actor",
+      "correlation",
+      "campaign",
+      "kill-chain"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

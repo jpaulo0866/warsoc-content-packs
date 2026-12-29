@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-012",
+  "name": "Azure AD SAML Token Forgery via Federated Domain Manipulation",
+  "spec": {
+    "title": "Azure AD SAML Token Forgery via Federated Domain Manipulation",
+    "goal": "Detects indicators of a SAML golden ticket attack against Azure AD federation where an attacker with access to the AD FS token signing certificate (or via AADConnect compromise) forges SAML assertions to authenticate as any user in the tenant, including Global Administrators. Entra ID sign-in logs show successful authentications with authentication method SAML but no corresponding on-premises event in the domain controller security logs; the detection correlates federated sign-ins against the organization's known federation server IP ranges and flags SAML assertions from unexpected issuers or for users with no recent on-premises logon activity. This technique was used in the SolarWinds/SUNBURST campaign.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1606.002"
+    ],
+    "platforms": [
+      "Azure",
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs",
+      "Microsoft Entra audit logs",
+      "Windows security"
+    ],
+    "tables": [
+      "iam.iam_authentication_events",
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Users who sign in exclusively via cloud identity (non-federated) or whose domain controller is temporarily unavailable may show mismatches. The key indicator is the SAML issuer IP not matching known AD FS servers combined with no corresponding Windows logon event. Organizations using Managed (non-federated) domains are not affected by this specific attack vector.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: SAML Tokens (T1606.002)",
+        "url": "https://attack.mitre.org/techniques/T1606/002/"
+      },
+      {
+        "title": "CISA: Detecting Post-Compromise Threat Activity in Microsoft Cloud Environments",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA%20Insights_Detecting%20Post-Compromise%20Threat%20Activity%20in%20Microsoft%20Cloud%20Environments_S508C.pdf"
+      },
+      {
+        "title": "Microsoft Azure AD Connect Overview",
+        "url": "https://learn.microsoft.com/en-us/azure/active-directory/hybrid/connect/whatis-azure-ad-connect"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "persistence",
+      "T1606",
+      "T1606.002",
+      "azure",
+      "saml",
+      "golden-ticket",
+      "adfs",
+      "federation",
+      "solarwinds"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

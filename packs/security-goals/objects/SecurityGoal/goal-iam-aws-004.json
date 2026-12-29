@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-004",
+  "name": "AWS IAM MFA Device Deleted or Disabled",
+  "spec": {
+    "title": "AWS IAM MFA Device Deleted or Disabled",
+    "goal": "Detects CloudTrail events where a virtual or hardware MFA device is deactivated (DeactivateMFADevice) or deleted (DeleteVirtualMFADevice) for an IAM user, which may indicate an attacker weakening authentication controls to facilitate persistent access without requiring a second factor. Adversaries who gain temporary console or API access often disable MFA to ensure continued access even after a password reset. The detection query is: `index=aws sourcetype=aws:cloudtrail (eventName=DeactivateMFADevice OR eventName=DeleteVirtualMFADevice) | table _time, userIdentity.userName, userIdentity.arn, requestParameters.userName, sourceIPAddress, userAgent` Successful MFA removal substantially increases the risk of subsequent account compromise and should be treated as an active incident until verified as authorized.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1556.006"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-mfa-removed"
+    ],
+    "falsePositives": "Legitimate scenarios include an employee replacing a lost or damaged MFA device (helpdesk-initiated), offboarding workflows that clean up user credentials, or automated deprovisioning scripts. Verify that the acting principal (`userIdentity.arn`) is an authorised IAM administrator or helpdesk automation role and that a corresponding service ticket exists for the target user. Flag any instance where a user removes their own MFA device or where the acting principal is not from the security/IT team.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Modify Authentication Process - Multi-Factor Authentication (T1556.006)",
+        "url": "https://attack.mitre.org/techniques/T1556/006/"
+      },
+      {
+        "title": "AWS IAM API: DeactivateMFADevice",
+        "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeactivateMFADevice.html"
+      },
+      {
+        "title": "AWS IAM API: DeleteVirtualMFADevice",
+        "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteVirtualMFADevice.html"
+      },
+      {
+        "title": "AWS Security Hub Control IAM.5: MFA for IAM Users",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html#iam-5"
+      }
+    ],
+    "tags": [
+      "defense-evasion",
+      "T1556",
+      "T1556.006",
+      "aws",
+      "cloudtrail",
+      "mfa-bypass",
+      "authentication-tampering"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

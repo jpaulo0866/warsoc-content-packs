@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-001",
+  "name": "LSASS Credential Dumping via Process Access",
+  "spec": {
+    "title": "LSASS Credential Dumping via Process Access",
+    "goal": "Adversaries attempt to dump credentials from the Local Security Authority Subsystem Service (LSASS) process memory to harvest authentication material such as NTLM hashes and Kerberos tickets. This use case detects Sysmon EventID 10 (ProcessAccess) events where the target process is lsass.exe, which is a strong indicator of tools such as Mimikatz, ProcDump, or Task Manager being used to read LSASS memory. Legitimate software rarely accesses LSASS directly, making this a high-fidelity signal for credential theft activity.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1003.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-lsass-dump",
+      "escu-3742ebfe-64c2-11eb-ae93-0242ac130002",
+      "escu-8943b567-f14d-4ee8-a0bb-2121d4ce3184",
+      "sigma-5afee48e-67dd-4e03-a783-f74259dcf998",
+      "sigma-a5a2d357-1ab8-4675-a967-ef9990a59391",
+      "sigma-ca621ba5-54ab-4035-9942-d378e6fcde3c",
+      "sigma-ffa6861c-4461-4f59-8a41-578c39f3f23e"
+    ],
+    "falsePositives": "Security tools such as CrowdStrike Falcon, Microsoft Defender for Endpoint, and other EDR agents legitimately access LSASS for monitoring purposes. Antivirus engines and Windows Credential Guard may also generate this event. Tune by excluding known-good process images (e.g., MsMpEng.exe, CSFalconService.exe) and their respective hashes after baselining your environment. Correlate with the GrantedAccess mask: 0x1010 and 0x1410 are typical for credential dumping tools, while 0x0400 is common for benign queries.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: OS Credential Dumping: LSASS Memory",
+        "url": "https://attack.mitre.org/techniques/T1003/001/"
+      },
+      {
+        "title": "Microsoft Sysinternals Sysmon Documentation",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "Red Team Notes: Dumping Credentials from LSASS",
+        "url": "https://www.ired.team/offensive-security/credential-access-and-credential-dumping/dumping-credentials-from-lsass.exe-process-memory"
+      },
+      {
+        "title": "Mimikatz GitHub Repository",
+        "url": "https://github.com/gentilkiwi/mimikatz"
+      },
+      {
+        "title": "Elastic Security: Potential Credential Access via LSASS Memory",
+        "url": "https://www.elastic.co/guide/en/security/current/potential-credential-access-via-lsass-memory.html"
+      }
+    ],
+    "tags": [
+      "credential-dumping",
+      "lsass",
+      "sysmon",
+      "mimikatz",
+      "windows",
+      "t1003",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

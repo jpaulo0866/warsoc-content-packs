@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-009",
+  "name": "Compromised Update Mechanism: Software Update Delivering Malicious Payload",
+  "spec": {
+    "title": "Compromised Update Mechanism: Software Update Delivering Malicious Payload",
+    "goal": "Detects when a software update received through an automatic update mechanism is flagged as malicious by endpoint security tools or when the update binary fails code signature verification against the publisher's known certificate, mirroring the SolarWinds Sunburst and 3CX supply chain attack patterns. The detection monitors EDR telemetry for auto-update processes spawning unexpected child processes, making outbound connections to non-vendor infrastructure, or installing files to locations inconsistent with normal update behavior. Compromised update mechanisms deliver malware with high trust to all systems running the affected software, bypassing application allowlisting and perimeter security controls.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1072",
+      "T1195.002"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Network traffic",
+      "Endpoint file events"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "falsePositives": "Legitimate software updates regularly spawn child processes for installation and may connect to vendor telemetry and licensing servers during the update process. Build a behavioral baseline for each auto-updating software product including expected child processes, network connections, and file system operations. Alert specifically on deviations from this baseline, such as an update process connecting to IP addresses outside vendor ASNs, spawning command interpreters (cmd.exe, powershell.exe), or installing DLLs with names not matching the expected update file list.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "CISA: SolarWinds Supply Chain Attack",
+        "url": "https://www.cisa.gov/solarwinds"
+      },
+      {
+        "title": "SentinelOne: 3CX Supply Chain Attack Analysis",
+        "url": "https://www.sentinelone.com/blog/smoothoperator-ongoing-campaign-trojanizes-3cx-software-in-software-supply-chain-attack/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "software-update",
+      "solarwinds",
+      "3cx",
+      "auto-update",
+      "trojanized-software",
+      "sunburst"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

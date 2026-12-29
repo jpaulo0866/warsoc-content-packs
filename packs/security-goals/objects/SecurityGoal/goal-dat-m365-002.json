@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-m365-002",
+  "name": "Microsoft 365 DLP: Credit Card Data in Outbound Email",
+  "spec": {
+    "title": "Microsoft 365 DLP: Credit Card Data in Outbound Email",
+    "goal": "Detects outbound email messages containing valid credit card numbers matching PAN format patterns (Luhn-validated 15-16 digit sequences matching Visa, Mastercard, Amex, Discover patterns) in email body or attachments, as identified by Microsoft 365 DLP policy enforcement. The detection monitors Exchange Online DLP audit logs for PolicyMatch events with the CreditCardNumber sensitive information type where the recipient is external to the organization. Transmission of PANs via unencrypted email violates PCI-DSS Requirement 4.2.1 (prohibiting transmission of unprotected PANs over open public networks) and may constitute a reportable data breach.",
+    "domain": "data",
+    "severity": "critical",
+    "mitre": [
+      "T1048.003"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft 365 Exchange audit",
+      "Microsoft 365 DLP audit"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_dlp_incident"
+    ],
+    "rules": [
+      "det-data-dlp-allowed"
+    ],
+    "falsePositives": "Customer service teams sending partial card numbers (last 4 digits only) for verification purposes may be misidentified if DLP pattern matching is not tuned for masked formats. Payment-related business processes that legitimately transmit card details to payment processors should use dedicated secure channels (payment gateways) rather than email. Review the matched sensitive information type confidence score and the number of card numbers detected. Implement automatic quarantine for high-confidence matches and require manager approval override with documented business justification for any override.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "PCI-DSS Requirement 4: Encrypt Transmission of Cardholder Data",
+        "url": "https://www.pcisecuritystandards.org/document_library/"
+      },
+      {
+        "title": "Microsoft Purview: Credit Card Number SIT",
+        "url": "https://learn.microsoft.com/en-us/purview/sit-defn-credit-card-number"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "m365",
+      "dlp",
+      "credit-card",
+      "pci-dss",
+      "email",
+      "exfiltration",
+      "compliance"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-M365-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

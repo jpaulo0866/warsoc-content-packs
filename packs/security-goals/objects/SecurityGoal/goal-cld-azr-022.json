@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-022",
+  "name": "Azure Storage Ransomware: Mass Blob Deletion or Overwrite",
+  "spec": {
+    "title": "Azure Storage Ransomware: Mass Blob Deletion or Overwrite",
+    "goal": "An Azure principal performed a high-volume blob deletion or overwrite operation across an Azure Storage account within a short time window, consistent with ransomware encrypting and replacing cloud-stored files or destructively deleting backup data. Azure Blob Storage is frequently used as a backup target; ransomware actors increasingly target cloud storage to prevent recovery. Detection uses Azure Storage diagnostic logs (or Defender for Storage alerts) to identify abnormal mass delete or put operations that significantly exceed the account's historical baseline.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1486",
+      "T1485"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure storage diagnostics",
+      "Azure Defender for Cloud"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_cspm.cspm_findings"
+    ],
+    "falsePositives": "Bulk delete operations during application data cleanup, storage migration, and log archival are common. Establish a per-account hourly baseline of delete operations and trigger at 10x the baseline rather than a fixed threshold to reduce false positives. Defender for Storage's anomaly detection provides additional context about whether the operation pattern is consistent with the account's historical usage. Correlate with the initiating identity's recent activity — a user who has not previously accessed the storage account performing mass deletions is a critical indicator.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1486: Data Encrypted for Impact",
+        "url": "https://attack.mitre.org/techniques/T1486/"
+      },
+      {
+        "title": "Microsoft Defender for Storage",
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction"
+      },
+      {
+        "title": "Azure Blob Storage Soft Delete",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-soft-delete"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "storage",
+      "ransomware",
+      "data-destruction",
+      "mass-deletion",
+      "impact",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-022",
+      "license": "Apache-2.0"
+    }
+  }
+}

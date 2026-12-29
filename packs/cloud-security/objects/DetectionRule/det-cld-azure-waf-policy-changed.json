@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-waf-policy-changed",
+  "name": "Azure WAF policy changed or deleted",
+  "spec": {
+    "title": "Azure WAF policy changed or deleted",
+    "description": "A web application firewall policy was changed or deleted. Check that it still runs in Prevention mode.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name matches \"(?i)^microsoft.network/.*webapplicationfirewallpolicies/(write|delete)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Rule tuning by the web security team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

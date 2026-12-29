@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-008",
+  "name": "Duo Security Authentication Bypass via Failed Passcode Flooding",
+  "spec": {
+    "title": "Duo Security Authentication Bypass via Failed Passcode Flooding",
+    "goal": "Detects attempts to bypass Duo Security MFA by flooding a target account with failed passcode attempts (bypassing rate limiting through automated tools) or by exploiting Duo bypass codes that have been stored and not yet used. Duo Admin API and authentication log events record all authentication attempts with result, factor type, and user; the detection identifies accounts receiving more than 15 failed MFA attempts within 5 minutes regardless of factor type, or the use of a bypass code from an IP or device not associated with the user's typical access pattern. Duo bypass codes issued for disaster recovery are high-value targets if an attacker can obtain them from administrative systems.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1621",
+      "T1556.006"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Duo auth",
+      "Duo admin"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-account-guessing"
+    ],
+    "falsePositives": "Users who have lost or damaged their MFA device may legitimately generate multiple failed attempts while switching to a backup factor. Correlate with IT helpdesk tickets for MFA device issues. Bypass code usage from unusual locations with no helpdesk ticket correlation should be treated as high priority regardless of success/failure status.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: MFA Request Generation (T1621)",
+        "url": "https://attack.mitre.org/techniques/T1621/"
+      },
+      {
+        "title": "Duo: Admin API Documentation",
+        "url": "https://duo.com/docs/adminapi"
+      },
+      {
+        "title": "Duo: Authentication Log Reference",
+        "url": "https://duo.com/docs/authlog"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1621",
+      "T1556",
+      "duo",
+      "mfa",
+      "bypass-code",
+      "authentication-flooding",
+      "mfa-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-dns-anonymizer",
+  "name": "Lookup of an anonymity or VPN service",
+  "spec": {
+    "title": "Lookup of an anonymity or VPN service",
+    "description": "A host asked for a Tor or consumer VPN name, which hides where its traffic goes.",
+    "kind": "threat",
+    "query": "from network_security.ns_dns_events | where query_name matches \"(?i)(^|[.])(torproject[.]org|onion|onion[.](ly|ws|pet)|tor2web[.]org|nordvpn[.]com|expressvpn[.]com|protonvpn[.](com|ch)|surfshark[.]com|mullvad[.]net|windscribe[.]com|hide[.]me|cyberghostvpn[.]com|privateinternetaccess[.]com|ngrok[.]io|ngrok-free[.]app|trycloudflare[.]com)[.]?$\" | project query_name, resolved_ip, action",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "suppression": "1d",
+    "mitre": [
+      "T1090"
+    ],
+    "tags": [
+      "network",
+      "dns",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Remote staff with a private VPN",
+      "Developers who use a tunnel for testing"
+    ],
+    "status": "disabled"
+  }
+}

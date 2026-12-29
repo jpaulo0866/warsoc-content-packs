@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-007",
+  "name": "IT Admin Covering Tracks - Log Deletion and Audit Policy Modification",
+  "spec": {
+    "title": "IT Admin Covering Tracks - Log Deletion and Audit Policy Modification",
+    "goal": "Detects privileged IT administrators who attempt to cover their tracks by deleting or modifying audit logs, disabling auditing, or altering SIEM forwarding configuration to prevent their activities from being recorded. This is an indicator of a malicious insider who is aware of monitoring capabilities and is actively evading detection. Detection fires on: (1) EventID 1102 (Security Log Cleared) initiated by an IT admin account; (2) EventID 4719 (System Audit Policy Changed) showing audit categories being disabled; (3) SIEM forwarder (Splunk UF, Winlogbeat, NXLog) service stopped or configuration modified on managed endpoints; (4) deletion of Windows event log files from winevt\\Logs; (5) removal or modification of Group Policy Audit settings via GPMC or PowerShell.",
+    "domain": "insider",
+    "severity": "critical",
+    "mitre": [
+      "T1070.001",
+      "T1562.002"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "iam.pam_sessions"
+    ],
+    "rules": [
+      "det-iam-privileged-risky-command"
+    ],
+    "falsePositives": "SIEM and log management platforms perform log archival and rotation that may superficially resemble log deletion; these should operate under service accounts with known activity patterns and should not trigger EventID 1102. Authorised audit policy changes must follow the change management process and be initiated from approved management hosts. Any audit disabling or log clearing by an IT admin account outside a registered change management window is a critical incident regardless of business justification provided by the admin.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Clear Windows Event Logs (T1070.001)",
+        "url": "https://attack.mitre.org/techniques/T1070/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Disable Windows Event Logging (T1562.002)",
+        "url": "https://attack.mitre.org/techniques/T1562/002/"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "it-admin",
+      "log-deletion",
+      "audit-tampering",
+      "defense-evasion",
+      "covering-tracks",
+      "critical",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

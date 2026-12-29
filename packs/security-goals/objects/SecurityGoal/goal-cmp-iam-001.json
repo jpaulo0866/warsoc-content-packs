@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-iam-001",
+  "name": "SOC2 Control Breach: Segregation of Duties Violation Detected",
+  "spec": {
+    "title": "SOC2 Control Breach: Segregation of Duties Violation Detected",
+    "goal": "Detects when a single user account holds role assignments that violate the organization's segregation of duties (SoD) matrix, such as having both the ability to initiate financial transactions and approve them, create user accounts and assign privileged roles to them, or modify audit logs and perform audited actions, as defined in the SoD conflict matrix for SOC2 Trust Service Criteria CC6.3. The detection integrates identity platform role assignments from Azure AD/Okta with the organization's SoD conflict matrix to identify users with conflicting role combinations, running daily to catch new SoD violations introduced through role assignments. SoD violations are a common SOC2 audit finding and indicate a breakdown in preventive access controls designed to prevent fraud and error.",
+    "domain": "compliance",
+    "severity": "high",
+    "mitre": [
+      "T1078",
+      "T1098"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS",
+      "Windows"
+    ],
+    "dataSources": [
+      "IAM role assignments",
+      "IAM identity governance",
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "iam.iam_assignments",
+      "iam.iam_access_reviews"
+    ],
+    "rules": [
+      "det-iam-unapproved-assignment",
+      "det-iam-review-self-approved"
+    ],
+    "falsePositives": "Approved SoD exceptions with business justification documentation (e.g., small teams requiring a single person to perform conflicting roles in certain geographic areas) should be recorded in the GRC system and suppressed from this alert. Temporary role escalations for specific projects should be time-limited and have an end date for automatic role removal. Verify whether a formal SoD exception has been approved for the specific user and role combination before treating as a compliance breach. Work with the IAM team to implement access reviews that catch SoD violations before they persist into audit periods.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "AICPA: SOC 2 Trust Service Criteria",
+        "url": "https://www.aicpa.org/resources/article/soc-2-examination"
+      },
+      {
+        "title": "Microsoft Entra ID Governance",
+        "url": "https://learn.microsoft.com/en-us/azure/active-directory/governance/identity-governance-overview"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "soc2",
+      "segregation-of-duties",
+      "iam",
+      "access-control",
+      "identity-governance",
+      "audit"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-IAM-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

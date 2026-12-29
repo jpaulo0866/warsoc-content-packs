@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-007",
+  "name": "XMAS and NULL TCP Scan Detection",
+  "spec": {
+    "title": "XMAS and NULL TCP Scan Detection",
+    "goal": "XMAS scans set the FIN, PSH, and URG TCP flags simultaneously, while NULL scans send packets with no TCP flags set. Both techniques are used for stealthy operating system fingerprinting and port discovery because they can evade some stateless packet filter rulesets and may not generate connection log entries in systems that only log established sessions. Per RFC 793, closed ports respond with RST while open ports drop the packet silently, enabling service enumeration without completing a TCP handshake. This use case detects XMAS or NULL scan packets in firewall deny logs or IDS/IPS alerts where the TCP flag combination is anomalous. Cisco ASA, Check Point, and Fortinet FortiGate log TCP flag fields in traffic deny records. Alert on five or more such packets from the same source IP within a ten-minute window targeting multiple distinct destination ports or hosts.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1595.001",
+      "T1595.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network IDS/IPS"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "network_security.ns_findings"
+    ],
+    "falsePositives": "XMAS and NULL scan patterns from known authorized vulnerability assessment scanner IPs (Tenable Nessus, Qualys, Rapid7) during scheduled scan windows should be suppressed. Some legacy network equipment and non-compliant TCP/IP stack implementations may generate malformed TCP packets that superficially match these patterns. Network testing tools used by IT operations staff (Nmap in OS detection mode) will also trigger this rule. Maintain a scanner subnet allowlist and correlate any alerts from production or sensitive network segments with the change management calendar to validate scanning authorization.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Active Scanning: Scanning IP Blocks",
+        "url": "https://attack.mitre.org/techniques/T1595/001/"
+      },
+      {
+        "title": "Nmap: NULL, FIN, and Xmas Scans",
+        "url": "https://nmap.org/book/scan-methods-null-fin-xmas-scan.html"
+      },
+      {
+        "title": "RFC 793: Transmission Control Protocol",
+        "url": "https://tools.ietf.org/html/rfc793"
+      },
+      {
+        "title": "Cisco ASA Log Reference",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/show-commands.html"
+      },
+      {
+        "title": "Check Point: Port Scanning Reference",
+        "url": "https://www.checkpoint.com/cyber-hub/network-security/what-is-port-scanning/"
+      }
+    ],
+    "tags": [
+      "xmas-scan",
+      "null-scan",
+      "tcp-flags",
+      "port-scan",
+      "reconnaissance",
+      "stealthy-scan",
+      "t1046",
+      "t1595",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

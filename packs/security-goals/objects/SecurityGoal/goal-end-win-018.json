@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-018",
+  "name": "Mshta Execution of Malicious HTA or Remote Script",
+  "spec": {
+    "title": "Mshta Execution of Malicious HTA or Remote Script",
+    "goal": "Mshta.exe (Microsoft HTML Application Host) executes HTA (HTML Application) files that contain HTML and scripting (VBScript, JScript) with full trust and no sandbox. Attackers use mshta.exe to execute inline VBScript via mshta.exe \"about:<script>...</script>\", load remote HTA files from attacker-controlled servers, or use it to download and execute second-stage payloads. This technique bypasses application whitelisting since mshta.exe is a signed Microsoft binary. This use case detects Sysmon EventID 1 for mshta.exe with suspicious arguments (HTTP/HTTPS URLs, about: protocol, javascript: protocol, vbscript:) and EventID 3 for mshta.exe making outbound network connections to non-intranet addresses.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1218.005"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-4d33a488-5b5f-11eb-ae93-0242ac130002",
+      "escu-60023bb6-5500-11eb-ae93-0242ac130002",
+      "escu-9b3af1e6-5b68-11eb-ae93-0242ac130002",
+      "sigma-03cc0c25-389f-4bf8-b48d-11878079f1ca",
+      "sigma-67f113fa-e23d-4271-befa-30113b3e08b1",
+      "sigma-b98d0db6-511d-45de-ad02-e82a98729620"
+    ],
+    "falsePositives": "Mshta.exe executing local HTA files is rare in modern enterprise environments but may occur with legacy internal applications. Document all legitimate uses of mshta.exe in your environment. Mshta.exe connecting to external internet addresses should always be investigated. Broad suppression of mshta.exe is acceptable in environments where it has no legitimate use, as it represents a minimal business risk. Correlate with any parent process to identify the initial execution vector (e.g., Office macro spawning mshta.exe).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution: Mshta",
+        "url": "https://attack.mitre.org/techniques/T1218/005/"
+      },
+      {
+        "title": "LOLBAS Project: Mshta",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Mshta/"
+      },
+      {
+        "title": "Sigma Rule: Mshta LOLBin",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_mshta_lolbin.yml"
+      },
+      {
+        "title": "Microsoft: HTML Applications",
+        "url": "https://docs.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa753484(v=vs.85)"
+      },
+      {
+        "title": "Red Team Notes: Signed Binary Proxy Execution via Mshta",
+        "url": "https://www.ired.team/offensive-security/defense-evasion/t1218.005-mshta-signed-binary"
+      }
+    ],
+    "tags": [
+      "mshta",
+      "hta",
+      "lolbin",
+      "signed-binary-proxy",
+      "defense-evasion",
+      "windows",
+      "t1218",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-018",
+      "license": "Apache-2.0"
+    }
+  }
+}

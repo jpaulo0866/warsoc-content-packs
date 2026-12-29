@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-011",
+  "name": "DNS Query Pattern Consistent with C2 Low-and-Slow Polling",
+  "spec": {
+    "title": "DNS Query Pattern Consistent with C2 Low-and-Slow Polling",
+    "goal": "Some C2 frameworks use DNS queries as a lightweight polling mechanism — the implant periodically resolves a domain to receive encoded commands embedded in A, AAAA, TXT, or CNAME records. Unlike aggressive DNS tunneling, this technique generates a small number of periodic DNS queries to a single parent domain at regular intervals (every 60-300 seconds), making each individual query appear benign. The collective pattern — high regularity, single-domain focus, low query count per hour — distinguishes C2 DNS polling from normal DNS caching behavior. This use case detects periodic DNS polling patterns where a single host queries a single domain more than 30 times in a 24-hour window with inter-query time coefficient of variation below 0.3 (indicating machine-driven scheduling), combined with the queried domain having low reputation or being recently registered. Zeek DNS logs and Cisco Umbrella are primary data sources.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1568",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Monitoring agents, cloud synchronization clients, and application keepalive mechanisms perform periodic DNS lookups as part of service discovery. These are almost always directed at high-rank domains (SaaS providers, cloud platforms). The key differentiator for malicious DNS polling is the combination of regular timing, single-domain focus, and low domain reputation. Suppress periodic DNS queries to high-rank domains, CDN providers, and known SaaS applications. Focus on regular DNS polling patterns to low-rank, uncategorized, or recently registered domains, particularly from hosts with no business justification for external DNS polling behavior.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution",
+        "url": "https://attack.mitre.org/techniques/T1568/"
+      },
+      {
+        "title": "RITA: Real Intelligence Threat Analytics - DNS Beacon Detection",
+        "url": "https://github.com/activecm/rita"
+      },
+      {
+        "title": "Cisco Umbrella: DNS-Based C2 Detection",
+        "url": "https://umbrella.cisco.com/blog/dns-based-c2-detection"
+      },
+      {
+        "title": "SANS: Finding DNS Beacons",
+        "url": "https://www.sans.org/white-papers/finding-beacons-in-the-dark/"
+      }
+    ],
+    "tags": [
+      "dns-beaconing",
+      "c2",
+      "low-and-slow",
+      "periodic",
+      "dns",
+      "polling",
+      "t1071",
+      "t1568",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-console-guessing",
+  "name": "AWS console password guessing",
+  "spec": {
+    "title": "AWS console password guessing",
+    "description": "Ten or more failed console sign-ins from one address in an hour, across one user or many.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_name == \"ConsoleLogin\" and result == \"FAILURE\" | summarize failures = count(), users = dcount(user_identity), accounts = dcount(account_id) by src_ip over 1h | where failures >= 10",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.65,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1110"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "An office address shared by many people",
+      "A password manager with an old password"
+    ],
+    "status": "disabled"
+  }
+}

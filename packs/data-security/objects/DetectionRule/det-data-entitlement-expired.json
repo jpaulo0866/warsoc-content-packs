@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-data-entitlement-expired",
+  "name": "Expired access to data still in place",
+  "spec": {
+    "title": "Expired access to data still in place",
+    "description": "An entitlement whose end date has passed but that still exists.",
+    "kind": "posture",
+    "query": "from warsoc_data_security.ds_entitlement | where expires_ts < ago(1d) or approval_state ==~ \"expired\" | project resource_id, resource_type, access_level, expires_ts, last_used_ts, approval_state",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "high",
+    "confidence": 0.75,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 6.2",
+      "NIST SP 800-53 AC-6"
+    ],
+    "tags": [
+      "data",
+      "governance"
+    ],
+    "falsePositives": [
+      "Extensions that were agreed but not recorded"
+    ],
+    "status": "disabled"
+  }
+}

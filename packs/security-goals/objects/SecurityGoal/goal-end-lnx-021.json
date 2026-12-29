@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-021",
+  "name": "Linux Auditd: Unexpected setuid or chmod +s on Binary",
+  "spec": {
+    "title": "Linux Auditd: Unexpected setuid or chmod +s on Binary",
+    "goal": "Setting the SUID bit on a binary (chmod u+s or chmod 4755) grants it elevated privileges upon execution. While some system binaries legitimately carry the SUID bit, attackers with write access to directories set the SUID bit on copies of shells or utilities to create persistent privilege escalation backdoors. This use case detects auditd SYSCALL records for chmod and fchmod syscalls where the new permissions include the SUID or SGID bit (mode contains 04000 or 02000), targeting files in world-writable, user-home, or non-standard directories. eBPF probes on the chmod syscall with post-call permission verification provide real-time detection without polling.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1548.001"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-9d96022e-6250-11ec-9a19-acde48001122",
+      "escu-bf0304b6-6250-11ec-9d7c-acde48001122",
+      "sigma-c21c4eaa-ba2e-419a-92b2-8371703cbe21",
+      "sigma-7ab8f73a-fcff-428b-84aa-6a5ff7877dea"
+    ],
+    "falsePositives": "Package installations and configuration management tools may legitimately set SUID bits on system utilities during installation (e.g., passwd, ping, su). These operations should be performed by root/package manager processes on files in /usr/bin/ or /bin/. Alert on SUID bit setting by interactive non-root users, on files in home directories or world- writable paths, or by processes that are not package managers or configuration management agents. Regular SUID audits as part of CIS benchmark compliance can be suppressed by process and time-window allowlisting.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Setuid and Setgid",
+        "url": "https://attack.mitre.org/techniques/T1548/001/"
+      },
+      {
+        "title": "Linux chmod syscall man page",
+        "url": "https://linux.die.net/man/2/chmod"
+      },
+      {
+        "title": "GTFOBins: SUID Exploitable Binaries",
+        "url": "https://gtfobins.github.io/#+suid"
+      },
+      {
+        "title": "Sigma Rule: SUID Set via chmod",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/auditd/lnx_auditd_suid_set.yml"
+      },
+      {
+        "title": "Elastic Security: SUID/SGID Bit Set via chmod",
+        "url": "https://www.elastic.co/guide/en/security/current/setuid-setgid-bit-set-via-chmod.html"
+      }
+    ],
+    "tags": [
+      "suid",
+      "chmod",
+      "privilege-escalation",
+      "persistence",
+      "linux",
+      "auditd",
+      "t1548",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

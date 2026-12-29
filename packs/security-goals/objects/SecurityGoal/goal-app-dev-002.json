@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-002",
+  "name": "Hardcoded Credential Detected in Dockerfile or Container Image",
+  "spec": {
+    "title": "Hardcoded Credential Detected in Dockerfile or Container Image",
+    "goal": "Detects hardcoded credentials, secrets, and sensitive environment variable assignments embedded directly in Dockerfiles or baked into container image layers, discoverable through container image scanning tools and Docker history inspection. The detection integrates with CI/CD pipeline image scanning (Trivy, Snyk Container, Anchore) and registry push webhooks to flag images containing ENV instructions with credential-pattern values or layers containing secret files copied into the image. Credentials in container images are exposed to anyone with image pull access, container orchestration systems, and cloud container registries that may be publicly accessible.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1610",
+      "T1552.001"
+    ],
+    "platforms": [
+      "Containers",
+      "DevOps"
+    ],
+    "dataSources": [
+      "DevOps container scanning",
+      "DevOps registry events",
+      "DevOps CI pipeline logs"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "Development-only container images with temporary test credentials may trigger alerts. Container images for local development tools with placeholder credentials are common. Apply scanning to production image registries and CI/CD pipelines building production images. ENV instructions with clearly dummy values (password=changeme, key=PLACEHOLDER) should be allowlisted after verification. Secret injection via Kubernetes secrets or vault agent at runtime—not via Dockerfile ENV—is the correct pattern and should be encouraged through developer guidance.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "Docker: Build Secrets",
+        "url": "https://docs.docker.com/build/building/secrets/"
+      },
+      {
+        "title": "Trivy: Container Vulnerability Scanner",
+        "url": "https://github.com/aquasecurity/trivy"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "dockerfile",
+      "container-security",
+      "hardcoded-credential",
+      "T1552",
+      "T1610",
+      "devops",
+      "supply-chain"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-010",
+  "name": "Zscaler Policy Bypass via PAC File Manipulation",
+  "spec": {
+    "title": "Zscaler Policy Bypass via PAC File Manipulation",
+    "goal": "Proxy Auto-Configuration (PAC) files define rules for routing browser traffic to proxy servers. Attackers with local administrator privileges on endpoints can modify PAC file settings or browser proxy settings to bypass Zscaler ZIA, Blue Coat, or other web proxy policies. This use case detects anomalous proxy configuration changes by monitoring: browser or OS proxy settings changes via endpoint telemetry (Windows registry modifications to HKCU\\Software\\Microsoft\\ Windows\\CurrentVersion\\Internet Settings), connections to external web resources not routed through the corporate proxy (detected by web proxy telemetry gaps combined with DNS or firewall logs showing direct HTTP connections), and sudden drops in a user's proxy traffic volume correlated with continued web activity on DNS logs. Zscaler ZIA Client Connector enrollment status changes also indicate bypass attempts.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1090",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Endpoint registry",
+      "Endpoint process"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs",
+      "warsoc_endpoint_security.edr_registry_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "IT administrators may legitimately modify proxy settings during troubleshooting, software deployment, or proxy migration activities. Some enterprise software installers modify proxy settings as part of their configuration. Exclude changes made by IT admin accounts or system deployment processes (SCCM, Intune). Focus on user-driven registry modifications outside of change management windows, particularly on endpoints belonging to users with elevated data access or under insider threat investigation. Correlate proxy traffic volume drops with DNS query volume to identify hosts that continue to communicate but are no longer routing through the proxy.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses: Disable or Modify Tools",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Proxy",
+        "url": "https://attack.mitre.org/techniques/T1090/"
+      },
+      {
+        "title": "Zscaler: Client Connector Documentation",
+        "url": "https://help.zscaler.com/zapp/client-connector-overview"
+      },
+      {
+        "title": "Microsoft: WinHTTP Proxy Configuration",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/winhttp/winhttp-proxy-configuration"
+      },
+      {
+        "title": "SANS: Detecting PAC Proxy Configurations",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/detecting-pac-proxy-configurations-37914"
+      }
+    ],
+    "tags": [
+      "proxy-bypass",
+      "pac-file",
+      "zscaler",
+      "defense-evasion",
+      "registry",
+      "client-connector",
+      "t1090",
+      "t1562",
+      "ta0005",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

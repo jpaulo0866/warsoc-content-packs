@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-007",
+  "name": "SailPoint IdentityNow Access Request Approval Bypass via Direct Role Assignment",
+  "spec": {
+    "title": "SailPoint IdentityNow Access Request Approval Bypass via Direct Role Assignment",
+    "goal": "Detects the direct assignment of entitlements or access roles in SailPoint IdentityNow that bypasses the normal access request and approval workflow, potentially indicating an insider threat or compromised administrator using privileged API access to grant permissions without leaving an approver audit trail. SailPoint audit events differentiate between provisioned-via-request and directly-provisioned entitlements; the detection flags any entitlement grant event where the provisioningChannel is \"direct\" or \"API\" rather than \"accessRequest\" for roles classified as sensitive or privileged. This technique allows an attacker to grant unauthorized access while avoiding governance controls and approval audit trails.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "SailPoint audit log"
+    ],
+    "tables": [
+      "iam.pam_access_requests"
+    ],
+    "rules": [
+      "det-iam-approval-bypassed"
+    ],
+    "falsePositives": "Emergency provisioning during system outages, new employee onboarding in bulk via HR system integration, and birthright provisioning rules legitimately use direct provisioning channels. Distinguish alert severity by entitlement sensitivity classification; direct provisioning of non-privileged standard entitlements is low risk while direct provisioning of privileged roles requires immediate review.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "SailPoint IdentityNow: Access Requests",
+        "url": "https://documentation.sailpoint.com/saas/help/access/access-requests.html"
+      },
+      {
+        "title": "SailPoint IdentityNow API Reference",
+        "url": "https://developer.sailpoint.com/idn/api/v3/access-profiles"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1098",
+      "sailpoint",
+      "identitynow",
+      "access-request-bypass",
+      "direct-provisioning",
+      "governance"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

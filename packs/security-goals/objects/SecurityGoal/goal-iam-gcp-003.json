@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-003",
+  "name": "GCP Service Account Key Created and Used from External IP",
+  "spec": {
+    "title": "GCP Service Account Key Created and Used from External IP",
+    "goal": "Detects the creation of a new service account key in Google Cloud IAM immediately followed by authentication using that key from an IP address outside the organization's known GCP environment or corporate network ranges, suggesting the key was exfiltrated and is being used by an attacker. Cloud Audit Logs record iam.serviceAccounts.keys.create events; the detection correlates key creation with subsequent service account authentication events (token.create or oauth2 activities) originating from external IPs within a 24-hour window. Exfiltrated service account keys provide persistent, credential-based access that persists until the key is explicitly deleted.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Development workflows that create service account keys for local testing and then use them from developer workstations (non-GCP IPs) will match this pattern. The recommended mitigation is to enforce the constraints/iam.disableServiceAccountKeyCreation organization policy and use Workload Identity Federation instead. Alert should be highest priority in production projects and suppressed in designated development projects with compensating controls.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Credentials In Files (T1552.001)",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "GCP: Service Account Credentials",
+        "url": "https://cloud.google.com/iam/docs/service-account-creds"
+      },
+      {
+        "title": "GCP: Workload Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "persistence",
+      "T1552",
+      "gcp",
+      "iam",
+      "service-account",
+      "key-exfiltration",
+      "external-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-015",
+  "name": "DMARC/DKIM/SPF Failure on Email Claiming to Be from Internal Domain",
+  "spec": {
+    "title": "DMARC/DKIM/SPF Failure on Email Claiming to Be from Internal Domain",
+    "goal": "Detects inbound emails that claim to originate from the organisation's own domain (via the From header) but fail DMARC authentication, DKIM signature verification, or SPF checks. This is a primary indicator of domain spoofing used in phishing, BEC, and spam campaigns. When DMARC policy is set to 'reject' or 'quarantine' the mail should not reach user inboxes; however, misconfigured policies (p=none), sub-domain gaps, or deliberate policy bypasses mean spoofed emails may still be delivered. This rule fires on delivery of any email that fails all three authentication mechanisms (SPF fail + DKIM none/fail + DMARC fail) where the purported sender domain matches the organisation's primary or subsidiary domains.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1656",
+      "T1566.002"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft 365 Exchange Online"
+    ],
+    "falsePositives": "Third-party email services sending on behalf of the organisation (marketing platforms, ticketing systems, CRM tools) that are not properly configured as authorised senders in SPF records will legitimately fail SPF alignment while being business-justified. Ensure all authorised bulk mail senders are listed in the SPF record and DKIM-sign their outbound email. Address SPF failures from these services by updating records rather than suppressing the alert. Shared hosting platforms may also cause SPF failures for legacy configurations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Phishing (T1566)",
+        "url": "https://attack.mitre.org/techniques/T1566/"
+      },
+      {
+        "title": "Microsoft: Email authentication in Microsoft 365",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/email-authentication-about"
+      },
+      {
+        "title": "DMARC.org: DMARC Overview",
+        "url": "https://dmarc.org/overview/"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "dmarc",
+      "dkim",
+      "spf",
+      "email-authentication",
+      "domain-spoofing",
+      "microsoft-365"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-007",
+  "name": "Azure AD B2C External Identity Federation Abuse",
+  "spec": {
+    "title": "Azure AD B2C External Identity Federation Abuse",
+    "goal": "Detects abuse of Azure AD B2C external identity provider (IdP) federation where an attacker manipulates a federated external identity to gain access to B2C protected resources under a victim's identity. The detection monitors for B2C sign-in events where the identityProvider field is an external social or enterprise IdP and the correlating user object was last seen authenticating natively, or where the identity provider trust configuration was modified within the past 24 hours prior to the suspicious sign-in. Federation abuse can allow attackers to bypass organizational MFA policies and access B2C-protected APIs using compromised external identity provider accounts.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1199"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs",
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "iam.iam_authentication_events",
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Users who switch authentication methods from local to federated (e.g., enabling social login on an existing account) will trigger this pattern. Cross-reference with account linking events in B2C audit logs and user-initiated identity provider association flows. Alert primarily when federation configuration changes precede a sign-in by less than 1 hour.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Trusted Relationship (T1199)",
+        "url": "https://attack.mitre.org/techniques/T1199/"
+      },
+      {
+        "title": "Azure AD B2C: External Identity Providers",
+        "url": "https://learn.microsoft.com/en-us/azure/active-directory-b2c/identity-provider-generic-openid-connect"
+      },
+      {
+        "title": "Azure AD B2C: Threat Management",
+        "url": "https://learn.microsoft.com/en-us/azure/active-directory-b2c/threat-manage-with-smart-lockout"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "T1199",
+      "azure",
+      "b2c",
+      "federation",
+      "external-identity",
+      "idp-abuse",
+      "trusted-relationship"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

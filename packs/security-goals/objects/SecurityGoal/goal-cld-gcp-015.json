@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-015",
+  "name": "GCP Compute IMDS: Metadata Server Abuse via SSRF",
+  "spec": {
+    "title": "GCP Compute IMDS: Metadata Server Abuse via SSRF",
+    "goal": "A GCE instance generated excessive HTTP requests to the internal metadata server at 169.254.169.254 specifically targeting the service account token endpoint (/computeMetadata/v1/instance/service-accounts/default/token) or project-level metadata paths that return service account credentials. SSRF vulnerabilities in GCE-hosted web applications can be exploited to steal the instance's service account token, granting API access equivalent to the service account's IAM bindings. Unlike AWS IMDSv2, GCP metadata server does not have a session-based protection mechanism, making all SSRF attacks potentially impactful.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1552.005"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud VPC flow logs",
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-server-side-request"
+    ],
+    "falsePositives": "GCP SDKs and client libraries query the metadata server on every application startup to obtain the access token. Normal application patterns generate a small burst of token requests at startup followed by periodic refresh requests (approximately every 3600 seconds). The alert threshold should be set significantly above the expected baseline — typically >10 token requests within a 1-minute window is anomalous. Correlate with application logs to determine whether the requests originate from application code or an unexpected process.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552.005: Cloud Instance Metadata API",
+        "url": "https://attack.mitre.org/techniques/T1552/005/"
+      },
+      {
+        "title": "GCP Compute Engine Metadata Server",
+        "url": "https://cloud.google.com/compute/docs/storing-retrieving-metadata"
+      },
+      {
+        "title": "GCP Compute VM Best Practices",
+        "url": "https://cloud.google.com/compute/docs/best-practices-for-vms"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "imds",
+      "ssrf",
+      "metadata-service",
+      "credential-access",
+      "compute-engine"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

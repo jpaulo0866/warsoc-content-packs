@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-001",
+  "name": "Ransomware Precursor: Mass File Rename with Encrypted Extension",
+  "spec": {
+    "title": "Ransomware Precursor: Mass File Rename with Encrypted Extension",
+    "goal": "Detects rapid mass renaming of files to extensions commonly associated with ransomware encryption, such as .locked, .encrypted, .crypt, .enc, .crypted, or actor-specific extensions (e.g., .ryuk, .conti, .lockbit). The detection threshold of more than 100 file rename events within 60 seconds via Sysmon EventID 11 (FileCreate) or Windows file system auditing provides high confidence of active ransomware encryption activity. At this stage lateral movement may already have occurred; immediate host isolation is critical to prevent further spread across network shares.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1486"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows file audit"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-ransom-extension"
+    ],
+    "falsePositives": "Backup software, file encryption utilities (VeraCrypt, BitLocker preparation scripts), and large-scale file management or migration jobs may rename files in bulk. Software deployment tools that extract and rename temporary files can also trigger this rule. Validate the process name initiating the renames; ransomware typically operates from unusual paths such as %TEMP%, %APPDATA%, or from a randomly named executable. Exclude known backup agent executables and file migration tool processes from this detection.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data Encrypted for Impact (T1486)",
+        "url": "https://attack.mitre.org/techniques/T1486/"
+      },
+      {
+        "title": "Microsoft Sysinternals: System Monitor (Sysmon)",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "CISA: Ransomware Guide",
+        "url": "https://www.cisa.gov/stopransomware/ransomware-guide"
+      },
+      {
+        "title": "Sigma: Ransomware File Rename Detection",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/file/file_rename/win_ransomware_files.yml"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "file-encryption",
+      "sysmon",
+      "mass-rename",
+      "impact",
+      "windows",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

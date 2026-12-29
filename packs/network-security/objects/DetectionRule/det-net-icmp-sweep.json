@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-icmp-sweep",
+  "name": "Ping sweep",
+  "spec": {
+    "title": "Ping sweep",
+    "description": "One host pinged 25 or more addresses in an hour.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where protocol in~ (\"ICMP\", \"1\") | summarize hosts = dcount(dst_ip) by src_ip over 1h | where hosts >= 25",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1018"
+    ],
+    "tags": [
+      "network",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Monitoring servers"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-dormant-account",
+  "name": "Active account nobody has used for 90 days",
+  "spec": {
+    "title": "Active account nobody has used for 90 days",
+    "description": "An account that is still active although its last sign-in was more than 90 days ago.",
+    "kind": "posture",
+    "query": "from iam.accounts | where status ==~ \"active\" and last_login_at < ago(90d) | project account_name, account_type, is_privileged, last_login_at, source_system",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "medium",
+    "confidence": 0.7,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 5.3",
+      "NIST SP 800-53 AC-2(3)"
+    ],
+    "tags": [
+      "identity",
+      "hygiene"
+    ],
+    "falsePositives": [
+      "Accounts of people on long leave",
+      "Yearly batch jobs"
+    ],
+    "status": "disabled"
+  }
+}

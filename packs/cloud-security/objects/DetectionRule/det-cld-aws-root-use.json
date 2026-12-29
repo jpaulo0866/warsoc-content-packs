@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-root-use",
+  "name": "AWS root account used",
+  "spec": {
+    "title": "AWS root account used",
+    "description": "A call made as the account root user. Root cannot be limited by policy, so day-to-day use is a risk and unexpected use is an incident.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and user_identity endswith \":root\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "suppression": "6h",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "The few tasks only root can do, such as closing an account or changing its support plan"
+    ],
+    "status": "disabled"
+  }
+}

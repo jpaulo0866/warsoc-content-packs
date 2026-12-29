@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-002",
+  "name": "Suricata JA3 Fingerprint Match to Known Malware TLS Client",
+  "spec": {
+    "title": "Suricata JA3 Fingerprint Match to Known Malware TLS Client",
+    "goal": "JA3 is a TLS client fingerprinting method that generates an MD5 hash from client-side TLS handshake parameters (SSLVersion, Ciphers, Extensions, EllipticCurves, EllipticCurvePointFormats). Since malware implants and offensive tools use hardcoded TLS libraries or configurations, their JA3 fingerprints remain consistent across deployments even when connection details vary. Known malware JA3 hashes include Cobalt Strike (e.g., 72a589da586844d7f0818ce684948eea), Meterpreter, TrickBot, Emotet, and other commodity malware. This use case correlates JA3 hashes extracted from TLS handshakes by Suricata or Zeek/Bro against a threat intelligence feed of malware-associated JA3 hashes (Salesforce JA3 database, ThreatFox). Alert on any JA3 match to a known malicious fingerprint regardless of destination IP, as the same JA3 may be used across multiple C2 servers.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1573.002",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network TLS"
+    ],
+    "tables": [
+      "network_security.ns_findings",
+      "warsoc_mock_net.logserv_tls_telemetry"
+    ],
+    "falsePositives": "JA3 fingerprints are shared by any TLS client using the same library version and configuration. A popular JA3 hash may appear in both malware and legitimate software that uses the same TLS library version. High false-positive JA3 hashes (appearing in both malware and benign software) should be excluded from automated alerting or tuned with additional context. The Salesforce JA3 database provides prevalence data to help identify overloaded hashes. Focus on JA3 hashes with low prevalence in benign traffic, combined with destination domain reputation indicators. The JA3S (server-side) fingerprint matching can further qualify alerts by confirming the server TLS response profile matches known C2 infrastructure.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "Salesforce JA3: TLS Client Fingerprinting",
+        "url": "https://github.com/salesforce/ja3"
+      },
+      {
+        "title": "Suricata: TLS Keywords and JA3 Matching",
+        "url": "https://suricata.readthedocs.io/en/latest/rules/tls-keywords.html"
+      },
+      {
+        "title": "ThreatFox: Malware IOC Repository",
+        "url": "https://abuse.ch/blog/threatfox/"
+      },
+      {
+        "title": "Corelight: JA3 and JA3S Support",
+        "url": "https://www.corelight.com/blog/announcing-ja3-and-ja3s-support-in-corelight"
+      }
+    ],
+    "tags": [
+      "ja3",
+      "tls-fingerprint",
+      "malware",
+      "cobalt-strike",
+      "c2",
+      "suricata",
+      "zeek",
+      "t1573",
+      "t1071",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

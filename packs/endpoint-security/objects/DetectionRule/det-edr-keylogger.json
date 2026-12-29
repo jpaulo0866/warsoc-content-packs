@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-keylogger",
+  "name": "Keylogger started",
+  "spec": {
+    "title": "Keylogger started",
+    "description": "A command that starts a known keylogger or calls the functions that read keystrokes.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(GetAsyncKeyState|SetWindowsHookEx|Get-Keystrokes|pynput[.]keyboard|logkeys[ ]|xinput[ ]+test|keylogger|/dev/input/event[0-9]+)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.65,
+    "mitre": [
+      "T1056"
+    ],
+    "tags": [
+      "endpoint",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "Accessibility and hotkey tools",
+      "Testers of input devices"
+    ],
+    "status": "disabled"
+  }
+}

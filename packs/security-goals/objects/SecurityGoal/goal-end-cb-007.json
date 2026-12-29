@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-007",
+  "name": "Carbon Black: Compiled HTML File (CHM) Malware Execution",
+  "spec": {
+    "title": "Carbon Black: Compiled HTML File (CHM) Malware Execution",
+    "goal": "Compiled HTML Help files (.chm) can contain embedded scripts (VBScript, JavaScript) that execute when the CHM is opened using hh.exe (HTML Help executable). Attackers craft malicious CHM files that execute payloads via ShortCut (.lnk) or Object tags embedded in the HTML content. When HH.exe opens the file, it activates the ActiveX object, potentially spawning cmd.exe, PowerShell, or performing registry modifications. Carbon Black detects CHM-based attacks by monitoring hh.exe spawning child processes or making network connections, process tree analysis showing suspicious process chains originating from hh.exe, and file download events where hh.exe is the downloading process.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1218.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "car-2020-11-009",
+      "escu-723716de-ee55-4cd4-9759-c44e7e55ba4b",
+      "escu-8c5835b9-39d9-438b-817c-95f14c69a31e",
+      "sigma-52cad028-0ff0-4854-8f67-d25dfcbc78b4",
+      "sigma-e8a95b5e-c891-46e2-b33a-93937d3abc31",
+      "sigma-f57c58b3-ee69-4ef5-9041-455bf39aaa89"
+    ],
+    "falsePositives": "CHM files are used for software documentation and may legitimately open in enterprise environments. The key differentiators are hh.exe spawning command interpreters (cmd.exe, powershell.exe), making outbound network connections, or writing executable files. Legitimate CHM documentation does not perform these actions. Focus on hh.exe invocations for CHM files received via email or downloaded from untrusted sources (look at file path and origin). Carbon Black's binary reputation can flag known malicious CHM files.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Compiled HTML File",
+        "url": "https://attack.mitre.org/techniques/T1218/001/"
+      },
+      {
+        "title": "LOLBAS Project: HH.exe",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Hh/"
+      },
+      {
+        "title": "Carbon Black: CHM Malware Detection",
+        "url": "https://www.carbonblack.com/blog/chm-malware-detection/"
+      },
+      {
+        "title": "Sigma Rule: HH.exe CHM Execution",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_hh_chm_execution.yml"
+      },
+      {
+        "title": "Red Team Notes: Compiled HTML File",
+        "url": "https://www.ired.team/offensive-security/defense-evasion/t1223-compiled-html-file-chm"
+      }
+    ],
+    "tags": [
+      "chm",
+      "hh-exe",
+      "lolbin",
+      "signed-binary-proxy",
+      "carbon-black",
+      "t1218",
+      "ta0002"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

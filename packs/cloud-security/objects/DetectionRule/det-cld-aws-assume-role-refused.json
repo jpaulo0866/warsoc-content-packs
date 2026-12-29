@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-assume-role-refused",
+  "name": "Repeated refused AWS role assumptions",
+  "spec": {
+    "title": "Repeated refused AWS role assumptions",
+    "description": "One identity was refused ten or more role assumptions in an hour, the sign of someone trying roles until one lets them in.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_name startswith \"AssumeRole\" and result == \"FAILURE\" | summarize attempts = count(), accounts = dcount(account_id) by user_identity over 1h | where attempts >= 10",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1078",
+      "T1548"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "A broken deployment that retries with a removed role"
+    ],
+    "status": "disabled"
+  }
+}

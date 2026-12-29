@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-004",
+  "name": "CrowdStrike Falcon: Living-off-the-Land Binary Network Activity",
+  "spec": {
+    "title": "CrowdStrike Falcon: Living-off-the-Land Binary Network Activity",
+    "goal": "Living-off-the-land binaries (LOLBins) are trusted Windows system tools repurposed by attackers for malicious activities, including network reconnaissance, file download, and C2 communication. Falcon's network visibility layer specifically monitors binaries that should not normally initiate network connections: bitsadmin.exe, certutil.exe, mshta.exe, regsvr32.exe, rundll32.exe, wmic.exe, odbcconf.exe, mavinject.exe, MSBuild.exe, and InstallUtil.exe. This use case correlates Falcon NetworkConnectIP4/6 events from these binary paths with ProcessRollup2 (process creation) events to build a LOLBin network activity detection with process tree context, filtered to external non-RFC1918 destinations.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1218",
+      "T1105"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "network_security.ns_firewall_events"
+    ],
+    "rules": [
+      "escu-7fac8d40-e370-45ea-a4a3-031bbcc18b02",
+      "escu-a6628e6d-be28-4278-b17d-6b5a32968eea",
+      "escu-d09b66cc-269b-4675-81b5-a3dabe4f5ac2",
+      "sigma-19b08b1c-861d-4e75-a1ef-ea0c1baf202b"
+    ],
+    "falsePositives": "BITS (bitsadmin.exe) is used extensively by Windows Update and enterprise software distribution. Suppress BITS connections to known Microsoft CDN IP ranges. WMIC making local WMI calls does not generate network connections; external WMIC connections are inherently suspicious. Certutil connecting to CRL distribution points is expected but should be scoped to known CA distribution endpoints. Any LOLBin connecting to external IPs not matching known-good patterns should be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution",
+        "url": "https://attack.mitre.org/techniques/T1218/"
+      },
+      {
+        "title": "LOLBAS Project",
+        "url": "https://lolbas-project.github.io/"
+      },
+      {
+        "title": "CrowdStrike: LOLBin Techniques",
+        "url": "https://www.crowdstrike.com/blog/the-use-of-living-off-the-land-techniques/"
+      },
+      {
+        "title": "CrowdStrike Falcon: NetworkConnectIP4 Event",
+        "url": "https://docs.crowdstrike.com/documentation/26/falcon-event-schema#networkconnectip4"
+      },
+      {
+        "title": "GitHub: LOLBAS Repository",
+        "url": "https://github.com/api0cradle/LOLBAS"
+      }
+    ],
+    "tags": [
+      "lolbin",
+      "living-off-the-land",
+      "network-activity",
+      "bitsadmin",
+      "certutil",
+      "crowdstrike",
+      "t1218",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

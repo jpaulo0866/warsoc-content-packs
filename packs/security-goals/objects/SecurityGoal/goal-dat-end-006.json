@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-end-006",
+  "name": "Shadow Copy of Database via Unauthorized Backup Utility",
+  "spec": {
+    "title": "Shadow Copy of Database via Unauthorized Backup Utility",
+    "goal": "Detects unauthorized creation of database shadow copies or backup files using native database backup utilities (mysqldump, pg_dump, exp/expdp, sqlcmd) or volume shadow copy tools by users without an approved DBA role, particularly outside of scheduled backup windows. The detection monitors endpoint process creation events for backup utility executions and correlates with the executing user's role assignments. Database shadow copies created by unauthorized personnel can be exfiltrated as a single compressed archive containing all data, bypassing row-level and column-level security controls that protect individual queries against the live database.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1005",
+      "T1560.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Endpoint file events",
+      "Database audit logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "rules": [
+      "det-data-bulk-read"
+    ],
+    "falsePositives": "Authorized DBAs and database backup service accounts run scheduled backups at defined intervals. Whitelist known backup service accounts, authorized DBA accounts, and scheduled backup execution times and hostnames. Alert on executions by interactive user sessions, unexpected source hosts, or executions outside the maintenance window. Correlate with the subsequent file size and destination of the backup file to assess exfiltration risk.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Archive Collected Data (T1560)",
+        "url": "https://attack.mitre.org/techniques/T1560/"
+      },
+      {
+        "title": "MITRE ATT&CK: Data from Local System (T1005)",
+        "url": "https://attack.mitre.org/techniques/T1005/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "database",
+      "shadow-copy",
+      "backup",
+      "unauthorized",
+      "insider-threat",
+      "mysqldump",
+      "pg-dump"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-END-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

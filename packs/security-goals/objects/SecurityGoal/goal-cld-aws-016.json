@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-016",
+  "name": "EC2 Security Group Opens Port 22 or 3389 to 0.0.0.0/0",
+  "spec": {
+    "title": "EC2 Security Group Opens Port 22 or 3389 to 0.0.0.0/0",
+    "goal": "An IAM principal invoked AuthorizeSecurityGroupIngress to add a rule that permits unrestricted inbound access (source 0.0.0.0/0 or ::/0) on TCP port 22 (SSH), 3389 (RDP), 5985/5986 (WinRM), or 445 (SMB). Exposing administrative ports to the internet dramatically increases the attack surface for brute-force, credential stuffing, and exploitation of unpatched vulnerabilities. This misconfiguration is a CIS AWS benchmark violation and AWS Security Hub control failure. Detection monitors CloudTrail for the specific API call and security group rule parameters.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_cspm.cspm_exposures",
+      "network_security.aws_network_config"
+    ],
+    "rules": [
+      "det-cld-aws-admin-port-open",
+      "det-cspm-open-admin-port",
+      "det-net-rdp-open-to-internet"
+    ],
+    "falsePositives": "Developers occasionally open SSH access from 0.0.0.0/0 for temporary debugging, intending to remove it later. Infrastructure-as-code pipelines with misconfigured security group templates will trigger this continuously. Automated response should be to immediately revoke the offending rule using RevokeSecurityGroupIngress and notify the creating principal. Legitimate SSH/RDP access should use AWS Systems Manager Session Manager (no open port required), bastion hosts with IP restrictions, or VPN-gated access.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1190: Exploit Public-Facing Application",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "AWS EC2 Security Group Rules",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html"
+      },
+      {
+        "title": "AWS Security Hub EC2 Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "ec2",
+      "security-group",
+      "network-exposure",
+      "ssh",
+      "rdp",
+      "misconfiguration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-disk-wipe",
+  "name": "Disk or partition overwritten",
+  "spec": {
+    "title": "Disk or partition overwritten",
+    "description": "A command that writes over a whole disk, its boot record or its partition table.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(dd[ ].*of=/dev/(sd|hd|vd|xvd|nvme|disk|rdisk)[a-z0-9]*|shred[ ].*/dev/(sd|hd|vd|nvme)|wipefs[ ]+(-a|--all)|mkfs[.a-z0-9]*[ ].*/dev/|format[ ]+[c-z]:.*/(q|y)|diskpart.*clean|cipher[ ]+/w)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.6,
+    "mitre": [
+      "T1561"
+    ],
+    "tags": [
+      "endpoint",
+      "impact"
+    ],
+    "falsePositives": [
+      "Setup of new disks and machines",
+      "Secure disposal"
+    ],
+    "status": "disabled"
+  }
+}

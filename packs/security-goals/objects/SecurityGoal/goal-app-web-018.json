@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-018",
+  "name": "HTTP Request Smuggling Attack Detected",
+  "spec": {
+    "title": "HTTP Request Smuggling Attack Detected",
+    "goal": "Detects HTTP request smuggling attacks where an attacker exploits discrepancies between front-end (reverse proxy/load balancer) and back-end server parsing of Transfer-Encoding and Content-Length headers to inject a partial request that is prepended to the next legitimate user's request. The detection identifies anomalous HTTP requests containing both Content-Length and Transfer-Encoding headers simultaneously (CL.TE or TE.CL patterns), chunked encoding irregularities, or abnormal header combinations that may cause desync. Request smuggling can lead to cache poisoning, session hijacking, and unauthorized access to other users' requests.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications"
+    ],
+    "dataSources": [
+      "Web access logs",
+      "Network HTTP traffic",
+      "WAF logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Legitimate HTTP/1.1 clients rarely send both Content-Length and Transfer-Encoding in the same request. Some broken HTTP client implementations may generate non-standard headers accidentally. Load balancer health check probes occasionally generate anomalous HTTP requests. Correlate suspicious header combinations with the source IP reputation and the specific timing pattern—true request smuggling typically involves sequential requests designed to poison the back-end connection state. Ensure load balancers are configured to reject ambiguous Content-Length/Transfer-Encoding combinations.",
+    "references": [
+      {
+        "title": "PortSwigger: HTTP Request Smuggling",
+        "url": "https://portswigger.net/web-security/request-smuggling"
+      },
+      {
+        "title": "OWASP: HTTP Request Smuggling",
+        "url": "https://owasp.org/www-community/attacks/HTTP_Request_Smuggling"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "http-request-smuggling",
+      "desync",
+      "T1190",
+      "web-application",
+      "proxy-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-018",
+      "license": "Apache-2.0"
+    }
+  }
+}

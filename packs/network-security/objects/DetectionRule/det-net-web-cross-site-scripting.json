@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-cross-site-scripting",
+  "name": "Script injection in a web request",
+  "spec": {
+    "title": "Script injection in a web request",
+    "description": "A request that carries a script tag, an event handler or a javascript: address.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)((<|%3c)(script|svg|img|iframe|body)[^&]*(>|%3e|on[a-z]+(=|%3d))|(on(error|load|click|mouseover|focus))(=|%3d)|javascript(:|%3a)|document[.]cookie)\" or query_string matches \"(?i)((<|%3c)(script|svg|img|iframe|body)[^&]*(>|%3e|on[a-z]+(=|%3d))|(on(error|load|click|mouseover|focus))(=|%3d)|javascript(:|%3a)|document[.]cookie)\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.6,
+    "mitre": [
+      "T1189"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites",
+      "Content editors that send HTML"
+    ],
+    "status": "disabled"
+  }
+}

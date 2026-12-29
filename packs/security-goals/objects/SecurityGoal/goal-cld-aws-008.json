@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-008",
+  "name": "AWS Secrets Manager Secret Exfiltration via GetSecretValue",
+  "spec": {
+    "title": "AWS Secrets Manager Secret Exfiltration via GetSecretValue",
+    "goal": "An IAM principal outside of approved application service roles invoked GetSecretValue against one or more secrets in AWS Secrets Manager. Secrets Manager stores database credentials, API keys, OAuth tokens, and SSH private keys; bulk retrieval of secrets by an unexpected identity is a primary indicator of credential theft. Detection monitors CloudTrail for GetSecretValue calls and applies a frequency threshold and allowlist-based filter to surface anomalous access patterns, including access from EC2 instance profiles not associated with the secret's intended application and human IAM users accessing secrets in production environments.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1552.004"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-secrets-bulk-read"
+    ],
+    "falsePositives": "Application deployments, automated secret rotation functions, and DevOps tooling routinely call GetSecretValue. Maintain an allowlist of IAM role ARNs that are approved to access each secret and suppress alerts when the accessing principal matches. Increase sensitivity for human IAM users (not roles) accessing secrets, bulk retrieval (more than 5 distinct secrets in a 1-minute window), and access from IP addresses not associated with known VPC CIDR ranges or approved corporate egress addresses.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552: Unsecured Credentials",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "AWS Secrets Manager Monitoring with CloudTrail",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/monitoring.html"
+      },
+      {
+        "title": "AWS Secrets Manager Security Best Practices",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-best-practices.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "secrets-manager",
+      "credential-access",
+      "exfiltration",
+      "cloudtrail"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

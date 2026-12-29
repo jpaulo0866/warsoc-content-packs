@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-006",
+  "name": "LD_PRELOAD Injection for Process Credential Interception",
+  "spec": {
+    "title": "LD_PRELOAD Injection for Process Credential Interception",
+    "goal": "The LD_PRELOAD environment variable allows specifying shared libraries to load before all others, enabling function interception. Attackers use LD_PRELOAD to intercept calls to system functions like getpwnam(), authenticate(), pam_sm_authenticate() to harvest credentials from SSH, sudo, and su operations. The malicious library can also be installed globally via /etc/ld.so.preload. This use case detects auditd EXECVE records with LD_PRELOAD set to non-standard library paths, file writes to /etc/ld.so.preload by non-package-manager processes, and eBPF-based detection of unexpected shared library loads preceding authentication function calls. Falco rules for /etc/ld.so.preload modification provide immediate alerting.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1574.006",
+      "T1056.001"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux Falco",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-cbe2ca30-631e-11ec-8670-acde48001122",
+      "escu-7add8520-71d5-43aa-b262-ee082b1f0238"
+    ],
+    "falsePositives": "LD_PRELOAD is legitimately used by developers for testing and debugging, and by some profiling tools (valgrind, strace wrappers). In production servers, LD_PRELOAD use by non-root users accessing authentication binaries should be extremely rare. /etc/ld.so.preload modification by any process other than a package manager (dpkg, rpm) or configuration management tool is highly suspicious. Distinguish development workstations from production servers in suppression rules.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Dynamic Linker Hijacking",
+        "url": "https://attack.mitre.org/techniques/T1574/006/"
+      },
+      {
+        "title": "Intezer: Linux LD_PRELOAD Attacks",
+        "url": "https://www.intezer.com/blog/malware-analysis/linux-threat-hunting-detecting-command-and-control-evasion-techniques/"
+      },
+      {
+        "title": "GitHub: patchelf - Inspect ELF Dependencies",
+        "url": "https://github.com/NixOS/patchelf"
+      },
+      {
+        "title": "Linux ldconfig Documentation",
+        "url": "https://linux.die.net/man/8/ldconfig"
+      },
+      {
+        "title": "Elastic Security: Dynamic Linker Copy Detection",
+        "url": "https://www.elastic.co/guide/en/security/current/dynamic-linker-copy.html"
+      }
+    ],
+    "tags": [
+      "ld-preload",
+      "dynamic-linker-hijacking",
+      "credential-access",
+      "persistence",
+      "linux",
+      "auditd",
+      "t1574",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

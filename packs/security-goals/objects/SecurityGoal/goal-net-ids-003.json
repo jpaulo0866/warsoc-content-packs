@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-003",
+  "name": "Snort Detection of WinRM Lateral Movement",
+  "spec": {
+    "title": "Snort Detection of WinRM Lateral Movement",
+    "goal": "Windows Remote Management (WinRM) uses HTTP (TCP/5985) and HTTPS (TCP/5986) for remote PowerShell execution and system management. Attackers use WinRM for lateral movement (via Invoke-Command, Evil-WinRM, and similar tools) because it blends with legitimate administrative traffic and uses standard web ports that are often permitted through internal firewall segments. This use case detects WinRM-based lateral movement through Snort and Suricata signature matching on WinRM SOAP envelope patterns, WSMan protocol headers, and known offensive WinRM tool signatures (Evil-WinRM User-Agent patterns). Additionally, it detects WinRM connections originating from unexpected source hosts — specifically workstations initiating WinRM connections to domain controllers or server subnets outside of authorized management windows. Snort, Suricata, and Cisco Sourcefire IDS alert data are the primary sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1021.006",
+      "T1059.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-windows-admin-fanout"
+    ],
+    "falsePositives": "WinRM is legitimately used by IT administrators for remote server management, by PowerShell DSC (Desired State Configuration) for system configuration management, and by Azure Arc for hybrid server management. Establish an allowlist of authorized management hosts (jump servers, Ansible control nodes, SCCM servers) permitted to initiate WinRM connections. Alert on WinRM connections from non-approved source hosts, particularly user workstations. Correlate IDS alerts with Windows Security Event ID 4624 (Logon Type 3 or 10) on the destination host to confirm whether remote session establishment was successful.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services: Windows Remote Management",
+        "url": "https://attack.mitre.org/techniques/T1021/006/"
+      },
+      {
+        "title": "Evil-WinRM: WinRM Shell for Penetration Testing",
+        "url": "https://github.com/Hackplayers/evil-winrm"
+      },
+      {
+        "title": "Microsoft: Windows Remote Management Documentation",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/winrm/portal"
+      },
+      {
+        "title": "Snort: WinRM Detection Rules",
+        "url": "https://www.snort.org/rule_docs/1-50016"
+      },
+      {
+        "title": "CISA: Lateral Movement Techniques Reference",
+        "url": "https://www.cisa.gov/sites/default/files/publications/AA21-200B_Joint_CSA_Lateral_Movement.pdf"
+      }
+    ],
+    "tags": [
+      "winrm",
+      "lateral-movement",
+      "powershell",
+      "evil-winrm",
+      "remote-management",
+      "snort",
+      "suricata",
+      "t1021",
+      "t1059",
+      "ta0008",
+      "ta0002"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

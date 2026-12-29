@@ -1,0 +1,50 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-mmc-001",
+  "name": "Cisco Secure Email (IronPort): Malicious Attachment Bypass via Password-Protected Archive",
+  "spec": {
+    "title": "Cisco Secure Email (IronPort): Malicious Attachment Bypass via Password-Protected Archive",
+    "goal": "Detects emails containing password-protected ZIP, 7z, or RAR archives where the archive password is provided in the email body, a technique used to bypass Cisco Secure Email (ESA) attachment scanning because the gateway cannot decrypt and inspect the contents. The email body typically contains a short message stating 'Password: [X]' alongside the protected archive. When the user opens the email, extracts the archive with the provided password, and executes the contents, Cisco Secure Email's post-delivery retrospective scanning (AMP) may still detect the extracted payload on the endpoint. This detection fires on Cisco ESA log events where the attachment content type is application/zip or application/x-rar-compressed, combined with keyword extraction identifying a password pattern in the message body.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1566.001",
+      "T1027.013"
+    ],
+    "platforms": [
+      "On-premises",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Cisco ESA"
+    ],
+    "falsePositives": "Password-protected archives are a legitimate means of sharing sensitive documents securely, particularly in legal, financial, and healthcare contexts. The suspicious indicator is the combination of an external sender, a recently registered domain, and the password being provided in the same email message (negating any security benefit). Legitimate use cases typically involve the password being shared via a separate channel (phone, SMS). Establish a process to escalate all external-sender password-protected archives received alongside the decryption key for manual review.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Encrypted/Encoded File (T1027.013)",
+        "url": "https://attack.mitre.org/techniques/T1027/013/"
+      },
+      {
+        "title": "MITRE ATT&CK: Phishing - Spearphishing Attachment (T1566.001)",
+        "url": "https://attack.mitre.org/techniques/T1566/001/"
+      },
+      {
+        "title": "Cisco Secure Email",
+        "url": "https://www.cisco.com/c/en/us/products/security/email-security/index.html"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "cisco-esa",
+      "password-protected-archive",
+      "gateway-evasion",
+      "defense-evasion",
+      "malicious-attachment"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-MMC-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

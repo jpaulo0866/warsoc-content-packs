@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-012",
+  "name": "Sabotage: Mass Data Destruction - Bulk File Deletion by Departing Employee",
+  "spec": {
+    "title": "Sabotage: Mass Data Destruction - Bulk File Deletion by Departing Employee",
+    "goal": "Detects a departing or disgruntled employee performing mass file deletion across network shares, project directories, or shared drives as an act of sabotage. Detection fires when a user deletes more than 200 files within a 30-minute window from network shares or shared OneDrive/SharePoint libraries, particularly when: the files are in directories not primarily owned or created by the deleting user; the deletions occur outside normal business hours; or the user is on an HR departure watchlist. Windows Security EventID 4663 (Object Access - DELETE), SharePoint FileDeleted and FileDeletedFirstStageRecycleBin audit events, and OneDrive deletion events are the primary data sources. Correlate with shadow copy deletion to identify ransomware-like sabotage patterns.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1485",
+      "T1070.004"
+    ],
+    "platforms": [
+      "Windows",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Windows security",
+      "Microsoft 365 unified audit log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-mass-file-delete"
+    ],
+    "falsePositives": "IT cleanup operations, project closeout activities, and automated archival scripts may perform bulk file deletions from shared directories. These should operate under approved service accounts during registered maintenance windows. Users cleaning up their own project workspace before departure is a grey area; the high-risk indicator is deletion of files created or owned by other users. SharePoint's recycle bin provides recovery options for recently deleted files; ensure recycle bin is enabled and monitored.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data Destruction (T1485)",
+        "url": "https://attack.mitre.org/techniques/T1485/"
+      },
+      {
+        "title": "Microsoft: Audit log activities in Microsoft 365",
+        "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "sabotage",
+      "data-destruction",
+      "mass-deletion",
+      "sharepoint",
+      "onedrive",
+      "offboarding"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

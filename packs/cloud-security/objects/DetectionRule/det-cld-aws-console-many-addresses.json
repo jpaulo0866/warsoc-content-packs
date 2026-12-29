@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-console-many-addresses",
+  "name": "AWS console sign-ins from several addresses",
+  "spec": {
+    "title": "AWS console sign-ins from several addresses",
+    "description": "One user signed in to the console from three or more addresses in an hour. That is hard for one traveller and easy for a shared or stolen password.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_name == \"ConsoleLogin\" and result == \"SUCCESS\" | summarize addresses = dcount(src_ip), signins = count() by user_identity over 1h | where addresses >= 3",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "VPN clients and mobile networks that change address"
+    ],
+    "status": "disabled"
+  }
+}

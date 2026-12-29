@@ -1,0 +1,48 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-003",
+  "name": "Malicious Build Script Execution in CI/CD Pipeline",
+  "spec": {
+    "title": "Malicious Build Script Execution in CI/CD Pipeline",
+    "goal": "Detects execution of unexpected shell commands, network connections, or file system operations within a CI/CD pipeline build step that deviate from the declared build script, indicating a potentially compromised build tool, Makefile, or build configuration that executes malicious code during the build process. The detection analyzes pipeline execution logs and syscall audit events from build runners for outbound connections to non-approved hosts, downloads of unsigned binaries, or spawning of unexpected child processes (e.g., reverse shells) during build steps. Malicious build scripts can inject backdoors into build artifacts before signing, contaminating every system that installs the resulting software.",
+    "domain": "supply-chain",
+    "severity": "high",
+    "mitre": [
+      "T1059.004",
+      "T1195.002"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "CI/CD pipeline logs",
+      "Endpoint process events",
+      "Network traffic"
+    ],
+    "falsePositives": "Build scripts that perform dependency downloads from approved package registries, run integration tests against test environments, or execute code coverage tools will make network connections that may appear unexpected. Establish an allowlist of approved external hosts that build runners may contact (package registries, test infrastructure) and alert on connections to any host outside this list. Correlate unexpected process spawning with the specific build step and line number in the pipeline configuration to distinguish legitimate build tool behavior from injected commands.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "Cider Security: Top 10 CI/CD Security Risks",
+        "url": "https://www.cidersecurity.io/blog/research/top-10-cicd-security-risks/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "cicd",
+      "build-script",
+      "malicious-build",
+      "pipeline-security",
+      "artifact-tampering"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-iam-002",
+  "name": "Excessive Admin Access Duration: Privileged Role Held Beyond Approved Period",
+  "spec": {
+    "title": "Excessive Admin Access Duration: Privileged Role Held Beyond Approved Period",
+    "goal": "Detects when privileged role assignments (Global Administrator, Domain Admin, AWS AdministratorAccess, root account usage) remain active for longer than the organization's Just-in-Time (JIT) access policy allows, or when standing privileged access is maintained on accounts that should have temporary role elevation through PAM systems (CyberArk, BeyondTrust, Microsoft Entra PIM). The detection monitors identity platform logs for persistent privileged role assignments that exceed the JIT session limit or identifies users with permanent privileged roles that the access governance policy requires to be time-limited. Standing privileged access dramatically increases the blast radius of credential compromise and is a key control gap highlighted in NIST SP 800-207 Zero Trust Architecture.",
+    "domain": "compliance",
+    "severity": "medium",
+    "mitre": [
+      "T1078.004",
+      "T1098.003"
+    ],
+    "platforms": [
+      "Azure",
+      "AWS",
+      "Windows"
+    ],
+    "dataSources": [
+      "IAM role assignments",
+      "PAM session logs",
+      "Microsoft Entra audit logs",
+      "AWS IAM role data"
+    ],
+    "tables": [
+      "iam.accounts",
+      "warsoc_data_security.ds_entitlement"
+    ],
+    "rules": [
+      "det-iam-privileged-without-mfa",
+      "det-data-entitlement-expired"
+    ],
+    "falsePositives": "Break-glass emergency accounts require standing privileged access as a last resort when JIT access systems are unavailable. These accounts should be explicitly excluded from this detection with compensating controls (MFA enforced, usage monitoring, sealed credentials). Service accounts that require continuous elevated access for automation workflows may require standing permissions if they cannot use JIT elevation. Verify whether the user or account has an approved exception documented in the access governance records before treating as a compliance breach.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Microsoft Entra PIM: Privileged Identity Management",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"
+      },
+      {
+        "title": "NIST SP 800-207: Zero Trust Architecture",
+        "url": "https://csrc.nist.gov/publications/detail/sp/800-207/final"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "privileged-access",
+      "just-in-time",
+      "pam",
+      "identity-governance",
+      "entra-pim",
+      "nist",
+      "zero-trust"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-IAM-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

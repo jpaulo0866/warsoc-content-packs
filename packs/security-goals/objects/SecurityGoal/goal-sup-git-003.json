@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-git-003",
+  "name": "Secrets Detected in Public GitHub Repository",
+  "spec": {
+    "title": "Secrets Detected in Public GitHub Repository",
+    "goal": "Detects when API keys, database credentials, private keys, or OAuth tokens are committed to a public GitHub repository owned by the organization or by an employee using their corporate identity, using GitHub Advanced Security secret scanning alerts or third-party tools such as GitGuardian, TruffleHog, or gitleaks. The detection monitors GitHub webhook events and security alert notifications for secret scanning findings on public repositories, triggering on severity levels High and Critical. Exposed secrets in public repositories are frequently harvested by automated scanners within minutes of commit, enabling immediate credential abuse against the organization's production systems.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1195",
+      "T1552.001"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "GitHub audit log",
+      "GitHub secret scanning",
+      "GitHub webhooks"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "Test credentials, example API keys used in documentation, and dummy secrets used in test fixtures may trigger secret scanning. GitHub Advanced Security and GitGuardian use pattern matching that can produce false positives on placeholder values (e.g., \"AKIA_EXAMPLE_KEY_12345\"). Verify the detected secret by attempting to validate it against the respective service (non-destructively) before rotating. Focus immediate rotation on secrets matching patterns for active cloud provider services (AWS, Azure, GCP). Implement pre-commit hooks with gitleaks to prevent secrets from reaching remote repositories.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials: Credentials In Files (T1552.001)",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "GitHub: About Secret Scanning",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning"
+      },
+      {
+        "title": "GitGuardian: Secret Detection",
+        "url": "https://www.gitguardian.com/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "github",
+      "secrets",
+      "credential-exposure",
+      "api-key",
+      "public-repo",
+      "devsecops"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-GIT-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

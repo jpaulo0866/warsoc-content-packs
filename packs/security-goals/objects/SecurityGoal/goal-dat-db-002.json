@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-db-002",
+  "name": "Credit Card Data Exposure in Database (PCI-DSS)",
+  "spec": {
+    "title": "Credit Card Data Exposure in Database (PCI-DSS)",
+    "goal": "Detects queries or stored procedure executions that retrieve unmasked primary account numbers (PANs), CVV codes, or magnetic stripe data from the cardholder data environment (CDE) database by principals not authorized under PCI-DSS Requirement 7 (Restrict Access to System Components and Cardholder Data by Business Need to Know). The detection monitors database audit logs for SELECT operations on PCI-designated tables (e.g., card_number, track_data, cvv_value) and cross-references the executing user against the approved CDE access control list. Any access to full PANs outside of a narrow set of authorized payment processing functions constitutes a PCI-DSS control failure and potential data breach.",
+    "domain": "data",
+    "severity": "critical",
+    "mitre": [
+      "T1213"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Database audit logs",
+      "Database query logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_classification_finding"
+    ],
+    "rules": [
+      "det-data-sensitive-found"
+    ],
+    "falsePositives": "Payment processing applications and authorized settlement systems will legitimately access PAN data as part of transaction processing. These should be whitelisted by service account name and source IP. PCI-DSS requires that PANs be masked when displayed (showing only the last four digits) except when there is a specific, documented business need. Review whether the querying application is performing tokenization or masking on the retrieved data. Isolate the cardholder data environment and ensure only PCI-approved systems have network access to CDE databases.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "PCI Security Standards Council: Document Library",
+        "url": "https://www.pcisecuritystandards.org/document_library/"
+      },
+      {
+        "title": "PCI DSS Scoping on AWS",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/pci-dss-scoping-on-aws/pci-dss-scoping-on-aws.html"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "database",
+      "pci-dss",
+      "credit-card",
+      "pan",
+      "cardholder-data",
+      "compliance",
+      "cde"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-DB-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

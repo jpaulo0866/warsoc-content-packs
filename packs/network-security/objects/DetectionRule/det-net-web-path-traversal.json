@@ -1,0 +1,28 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-path-traversal",
+  "name": "File access attempt in a web request",
+  "spec": {
+    "title": "File access attempt in a web request",
+    "description": "A request that climbs out of its folder or names a system file or a stream wrapper.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)(([.]|%2e){2}(/|%2f|%5c)([.]|%2e){2}(/|%2f|%5c)|/etc/(passwd|shadow)|/proc/self|win[.]ini|(php|file|data|expect|zip)(:|%3a)(/|%2f){2})\" or query_string matches \"(?i)(([.]|%2e){2}(/|%2f|%5c)([.]|%2e){2}(/|%2f|%5c)|/etc/(passwd|shadow)|/proc/self|win[.]ini|(php|file|data|expect|zip)(:|%3a)(/|%2f){2})\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites"
+    ],
+    "status": "disabled"
+  }
+}

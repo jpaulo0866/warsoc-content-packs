@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-008",
+  "name": "DOM-Based XSS via Client-Side JavaScript Sink Detected",
+  "spec": {
+    "title": "DOM-Based XSS via Client-Side JavaScript Sink Detected",
+    "goal": "Detects DOM-based XSS attacks where the payload never reaches the server but is processed entirely by client-side JavaScript, commonly through unsafe sinks such as innerHTML, document.write(), eval(), or location.href manipulation. The detection leverages Content Security Policy violation reports (CSP report-uri endpoint) and browser telemetry to identify script execution from unexpected sources, combined with web server logs showing requests with fragment identifiers (#) or hash payloads targeting known vulnerable JavaScript patterns. DOM XSS bypasses traditional server-side WAF filtering and can compromise sessions without server-side evidence.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1189"
+    ],
+    "platforms": [
+      "Web applications"
+    ],
+    "dataSources": [
+      "Web CSP reports",
+      "Web browser telemetry",
+      "Web access logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-cross-site-scripting"
+    ],
+    "falsePositives": "CSP violations frequently occur during legitimate application development when third-party scripts are added without updating the CSP header. Browser extensions can also trigger CSP violations. Focus on CSP violation reports referencing unknown external domains or inline script execution from user-controlled parameters. Correlate CSP violations with the specific JavaScript source file and line number to determine if the sink is genuinely unsafe.",
+    "references": [
+      {
+        "title": "PortSwigger: DOM-Based XSS",
+        "url": "https://portswigger.net/web-security/cross-site-scripting/dom-based"
+      },
+      {
+        "title": "OWASP: DOM Based XSS",
+        "url": "https://owasp.org/www-community/attacks/DOM_Based_XSS"
+      },
+      {
+        "title": "MDN: Content Security Policy",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "xss",
+      "dom-xss",
+      "cross-site-scripting",
+      "csp",
+      "T1189",
+      "web-application"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

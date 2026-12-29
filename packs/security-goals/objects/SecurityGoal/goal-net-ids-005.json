@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-005",
+  "name": "Cisco IDS Detection of SQL Injection in HTTP Traffic",
+  "spec": {
+    "title": "Cisco IDS Detection of SQL Injection in HTTP Traffic",
+    "goal": "SQL injection (SQLi) is a web application attack technique where malicious SQL statements are inserted into input fields processed by the backend database. Network-based IDS/IPS systems can detect SQLi attempts in unencrypted HTTP traffic by matching request payloads against known SQLi pattern signatures (UNION SELECT, OR 1=1, comment sequences --, /**/, blind time-based injection patterns SLEEP, WAITFOR DELAY). Cisco Sourcefire / Secure IPS, Snort, and Suricata maintain SQLi detection rule sets. This use case aggregates IDS alerts for SQLi signatures against web application servers in the DMZ or internal application tiers. It fires when three or more distinct SQLi signature alerts are generated from the same source IP within a one-minute window, indicating a systematic attack rather than a single probe. HTTPS-based SQLi requires SSL inspection for detection.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "Web application security scanners (OWASP ZAP, Burp Suite, Acunetix, Nessus Web Application Scanning) run by authorized security teams will fire all SQLi IDS signatures during scheduled assessments. These should be suppressed by source IP during approved scanning windows. Some legitimate URL parameters may contain SQL keywords (product names, article titles) but should not match multi-pattern SQLi sequences. For unencrypted HTTP traffic, the detection confidence is high. For HTTPS traffic without SSL inspection, consider supplementing with WAF logs (AWS WAF, Cloudflare WAF, F5 ASM) which perform application-layer inspection on the decrypted payload.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "OWASP: SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/SQL_Injection"
+      },
+      {
+        "title": "Snort: SQL Injection Detection Rules",
+        "url": "https://www.snort.org/rule_docs/1-13483"
+      },
+      {
+        "title": "Cisco Firepower: Intrusion Policy Reference",
+        "url": "https://www.cisco.com/c/en/us/products/security/firepower-ngfw/index.html"
+      },
+      {
+        "title": "sqlmap: Automatic SQL Injection Tool",
+        "url": "https://github.com/sqlmapproject/sqlmap"
+      }
+    ],
+    "tags": [
+      "sql-injection",
+      "web-attack",
+      "sqli",
+      "cisco-ids",
+      "snort",
+      "suricata",
+      "web-application",
+      "t1190",
+      "ta0001",
+      "ta0009"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

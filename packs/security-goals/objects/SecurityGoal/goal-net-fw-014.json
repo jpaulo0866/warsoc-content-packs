@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-014",
+  "name": "Outbound RDP Lateral Movement to Internal Hosts",
+  "spec": {
+    "title": "Outbound RDP Lateral Movement to Internal Hosts",
+    "goal": "Remote Desktop Protocol (RDP, TCP/3389) is a common vector for lateral movement in enterprise environments. Attackers who have compromised a workstation use RDP to pivot to servers, domain controllers, and other workstations using stolen credentials. This use case detects east-west RDP connections originating from workstation subnet ranges to server or domain controller subnets through internal firewall segments, or from non-IT-staff user devices to critical infrastructure. Secondary detection logic identifies RDP connection chains (host A connects to host B, which then RDP connects to host C) that indicate multi-hop lateral movement. Palo Alto NGFW internal segment logs, Cisco ASA firewall logs between VLANs, and AWS Security Group flow logs across subnet boundaries serve as data sources. Alert on new or first-seen RDP source-to-destination pairs not observed in the prior 30 days.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1021.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "IT helpdesk staff and system administrators legitimately use RDP for remote administration. Establish an allowlist of authorized source IPs (admin jump hosts, IT support subnets) and suppress alerts from those sources. Privileged access workstations (PAWs) used for server administration should be inventoried and excluded. Monitor for RDP sessions originating outside defined administrative subnets or from user workstations in non-IT departments. Correlate with Active Directory login events (Event ID 4624 Logon Type 10) and RDP session creation events to confirm session establishment and identify the user account used.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services: Remote Desktop Protocol",
+        "url": "https://attack.mitre.org/techniques/T1021/001/"
+      },
+      {
+        "title": "CISA: Securing Remote Desktop Protocol",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Fact_Sheet_RDP.pdf"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4624 - Logon",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1021/"
+      },
+      {
+        "title": "SANS: Protecting Privileged Domain Accounts",
+        "url": "https://www.sans.org/blog/protecting-privileged-domain-accounts-network-access/"
+      }
+    ],
+    "tags": [
+      "lateral-movement",
+      "rdp",
+      "east-west",
+      "remote-desktop",
+      "pivot",
+      "t1021",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

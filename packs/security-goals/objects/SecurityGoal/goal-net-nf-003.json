@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-003",
+  "name": "NetFlow Detection of Unusually Long-Duration Outbound Connection",
+  "spec": {
+    "title": "NetFlow Detection of Unusually Long-Duration Outbound Connection",
+    "goal": "Long-duration TCP sessions to external IP addresses can indicate persistent C2 connections, SSH tunnels, or interactive remote shell sessions maintained by attackers. While some protocols (LDAP, database connections, SSH file transfers) legitimately maintain long sessions, long outbound connections from workstations to external internet IPs on ports other than expected SaaS application ports are anomalous. This use case detects NetFlow records where a single TCP session to an external IP address has an active duration exceeding 4 hours, combined with continuous bi-directional data flow (ruling out idle connection state). Sessions with low bytes-per-minute rates sustained over long periods are particularly suspicious (indicative of interactive C2 sessions rather than bulk transfers). Cisco Stealthwatch, ntopng, and AWS VPC Flow Logs provide session duration and byte count data for this analysis.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1021.004",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "warsoc_mock_net.logserv_netflow"
+    ],
+    "rules": [
+      "det-net-long-connection"
+    ],
+    "falsePositives": "Persistent connections for database services (Oracle, MySQL long-running queries), remote desktop sessions, SSH file transfers, cloud management API sessions (AWS CLI, Azure CLI), and streaming services (video conferencing, media) can be legitimately long-duration. Focus on connections from workstations (not servers) to external IPs (not known SaaS providers) with low-rate bidirectional traffic (interactive session profile rather than bulk transfer). Correlate the external destination IP with threat intelligence and certificate data. Any multi-hour session from a workstation to an IP in a low-reputation ASN or hosting-only provider should be escalated for investigation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Services: SSH",
+        "url": "https://attack.mitre.org/techniques/T1021/004/"
+      },
+      {
+        "title": "Cisco Stealthwatch: Long-Duration Connection Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 7011: IPFIX Protocol",
+        "url": "https://tools.ietf.org/html/rfc7011"
+      },
+      {
+        "title": "SANS: Long-Duration Connection Analysis with NetFlow",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/long-duration-netflow-analysis-37801"
+      }
+    ],
+    "tags": [
+      "long-duration",
+      "persistent-connection",
+      "c2",
+      "ssh-tunnel",
+      "netflow",
+      "interactive-session",
+      "t1573",
+      "t1021",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

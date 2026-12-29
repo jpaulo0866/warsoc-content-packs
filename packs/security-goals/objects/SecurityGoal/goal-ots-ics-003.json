@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ots-ics-003",
+  "name": "Modbus Protocol Anomaly: Unauthorized Function Code Detected",
+  "spec": {
+    "title": "Modbus Protocol Anomaly: Unauthorized Function Code Detected",
+    "goal": "Detects the use of Modbus TCP function codes associated with write operations (Function Code 5: Write Single Coil, FC6: Write Single Register, FC15: Write Multiple Coils, FC16: Write Multiple Registers) originating from IP addresses that are not in the approved engineering workstation list, or occurring outside of approved maintenance windows, indicating potential unauthorized control command injection targeting PLC registers. The detection parses Modbus TCP sessions from OT network IDS/NMS (Claroty, Dragos, Nozomi Networks) and enforces a strict allowlist of source devices permitted to issue write function codes to each PLC. Unauthorized Modbus write commands can alter setpoints, disable safety interlocks, or cause physical process disruptions.",
+    "domain": "ot-ics",
+    "severity": "critical",
+    "mitre": [
+      "T0855",
+      "T0803"
+    ],
+    "platforms": [
+      "Network",
+      "Industrial control"
+    ],
+    "dataSources": [
+      "OT network traffic",
+      "OT ICS protocol logs"
+    ],
+    "falsePositives": "Authorized PLC programmers and process control engineers perform legitimate write operations during commissioning, calibration, and maintenance activities. These should be pre-approved with specific maintenance windows documented in the OT change management system. Correlate the source device against the asset inventory and verify whether a maintenance work order was open at the time of the write command. Consider implementing OT firewall rules that restrict Modbus write function codes at the network level for all non-authorized source IPs.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK ICS: Unauthorized Command Message (T0855)",
+        "url": "https://attack.mitre.org/techniques/T0855/"
+      },
+      {
+        "title": "CISA: ICS Recommended Cybersecurity Best Practices",
+        "url": "https://www.cisa.gov/sites/default/files/publications/Recommended%20Cybersecurity%20Best%20Practices%20for%20ICS.pdf"
+      },
+      {
+        "title": "SANS: Securing Modbus",
+        "url": "https://www.sans.org/reading-room/whitepapers/ICS/securing-modbus-37108"
+      }
+    ],
+    "tags": [
+      "ot-ics",
+      "modbus",
+      "plc",
+      "unauthorized-command",
+      "protocol-anomaly",
+      "industrial-control"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-OTS-ICS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

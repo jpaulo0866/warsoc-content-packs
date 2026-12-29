@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-008",
+  "name": "Database Schema Enumeration Attack via Metadata Queries Detected",
+  "spec": {
+    "title": "Database Schema Enumeration Attack via Metadata Queries Detected",
+    "goal": "Detects database schema enumeration attacks where an attacker queries database metadata tables (information_schema.tables, information_schema.columns, sys.objects, pg_catalog, SYSCOLUMNS) to map the database structure, discover table names, column names, and data types as preparation for targeted data extraction. The detection identifies application user accounts querying information_schema or database catalog objects—which normal application operation should not require—especially when performed in sequential patterns suggesting automated enumeration. Schema enumeration is typically the second phase of a SQL injection attack, following initial injection confirmation.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1082"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database query audit logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "ORM frameworks (Hibernate, Entity Framework, SQLAlchemy) query information_schema during connection initialization for schema validation and migration checks. Database management tools (DBeaver, MySQL Workbench) used by DBAs regularly query metadata tables. ORMs should be allowlisted based on their characteristic initialization query patterns. Focus on metadata queries from application service accounts at runtime (after application startup) which indicate injection-driven enumeration rather than ORM initialization.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: System Information Discovery (T1082)",
+        "url": "https://attack.mitre.org/techniques/T1082/"
+      },
+      {
+        "title": "PortSwigger: SQL Injection - Examining the Database",
+        "url": "https://portswigger.net/web-security/sql-injection/examining-the-database"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "schema-enumeration",
+      "information-schema",
+      "T1082",
+      "database",
+      "discovery",
+      "sql-injection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-005",
+  "name": "API Rate Limit Bypass via IP Rotation or Header Manipulation Detected",
+  "spec": {
+    "title": "API Rate Limit Bypass via IP Rotation or Header Manipulation Detected",
+    "goal": "Detects API rate limit bypass attempts where an attacker circumvents per-IP rate limiting by rotating source IP addresses through proxy networks, manipulating X-Forwarded-For or X-Real-IP headers to spoof client IPs, or using distributed botnets to stay under per-IP thresholds while maintaining a high aggregate request rate. The detection correlates API gateway logs across source IPs sharing similar behavioral patterns (identical user-agent, sequential API operation sequences) and identifies X-Forwarded-For header values containing multiple IPs with the leftmost being private ranges (rate limit evasion). Rate limit bypass enables credential stuffing, automated BOLA enumeration, and content scraping at scale.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1090",
+      "T1110.004"
+    ],
+    "platforms": [
+      "APIs"
+    ],
+    "dataSources": [
+      "API access logs",
+      "WAF logs",
+      "Network HTTP traffic"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Legitimate CDN and NAT gateway traffic may show multiple users with the same source IP, creating inverse false positives. Corporate environments with outbound proxy may show X-Forwarded-For with internal IPs. Focus on X-Forwarded-For manipulation where the forwarded IP changes rapidly across requests in the same session, and behavioral clustering across distributed IPs suggesting coordinated automation. CAPTCHA triggers and account lockout events are strong corroborating signals.",
+    "references": [
+      {
+        "title": "OWASP API Security 2023: API4 Unrestricted Resource Consumption",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+      },
+      {
+        "title": "MITRE ATT&CK: Brute Force (T1110)",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "rate-limit-bypass",
+      "credential-stuffing",
+      "T1110",
+      "T1090",
+      "api-security",
+      "owasp-api-top10",
+      "automation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

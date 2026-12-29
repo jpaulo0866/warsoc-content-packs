@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-logging-tamper",
+  "name": "Google Cloud log sink removed or logs excluded",
+  "spec": {
+    "title": "Google Cloud log sink removed or logs excluded",
+    "description": "A log sink or log bucket was deleted or changed, or an exclusion was added that drops log entries.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"ConfigServiceV2.(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|DeleteLog)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Log cost reduction by the platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

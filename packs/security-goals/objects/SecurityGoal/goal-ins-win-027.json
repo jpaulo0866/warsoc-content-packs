@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-027",
+  "name": "Database Query Exfiltration - Direct SQL Access to Sensitive Tables Outside Business Hours",
+  "spec": {
+    "title": "Database Query Exfiltration - Direct SQL Access to Sensitive Tables Outside Business Hours",
+    "goal": "Detects an insider threat actor using direct SQL access to production databases to query and extract sensitive tables (customer PII, financial transactions, HR salary data, medical records) outside of their normal business hours or in volumes significantly exceeding their query baseline. This covers database administrators and data analysts who have legitimate query access but misuse it for data theft. Detection fires when: a user submits SQL SELECT queries against tables classified as sensitive (defined in a lookup table) returning more than 10,000 rows in a single session; query activity occurs outside business hours for a user with no historical after-hours database access; or a user queries tables not related to their approved data stewardship role. Database audit logs (SQL Server Audit, Oracle Unified Auditing, PostgreSQL pgaudit) are primary data sources.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1213"
+    ],
+    "platforms": [
+      "On-premises",
+      "Windows"
+    ],
+    "dataSources": [
+      "SQL Server",
+      "Oracle Database",
+      "PostgreSQL"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "rules": [
+      "det-data-bulk-read"
+    ],
+    "falsePositives": "Data analysts and reporting teams legitimately run large queries against production databases for business intelligence and reporting. The suspicious indicators are: queries outside the user's established working hours without an on-call justification, queries against tables outside the user's data stewardship scope, or large result sets being immediately written to external files or cloud storage rather than used in a business dashboard. Establish per-user and per-role query volume baselines before deploying this detection.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "Microsoft: SQL Server Audit",
+        "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "database",
+      "sql",
+      "data-exfiltration",
+      "after-hours",
+      "pii",
+      "financial-data"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-027",
+      "license": "Apache-2.0"
+    }
+  }
+}

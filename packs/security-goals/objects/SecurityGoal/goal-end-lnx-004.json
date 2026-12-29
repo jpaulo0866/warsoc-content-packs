@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-004",
+  "name": "SUID/SGID Binary Abuse for Privilege Escalation",
+  "spec": {
+    "title": "SUID/SGID Binary Abuse for Privilege Escalation",
+    "goal": "SUID (Set User ID) and SGID (Set Group ID) binaries execute with the privileges of their owner rather than the executing user. Attackers search for misconfigured or vulnerable SUID binaries to gain root access. Common abused binaries include find, vim, nmap, python, perl, bash, and cp when incorrectly set SUID. This use case detects auditd EXECVE records for known SUID abuse commands (find -exec, vim -c with shell escape, python -c with os.setuid), auditd SYSCALL records for setuid(0) or setgid(0) calls from non-privileged processes, and eBPF/Falco telemetry for privileged execution from binaries found in world-writable directories or with unusual SUID bit combinations.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1548.001"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-9d96022e-6250-11ec-9a19-acde48001122",
+      "escu-bf0304b6-6250-11ec-9d7c-acde48001122",
+      "sigma-c21c4eaa-ba2e-419a-92b2-8371703cbe21",
+      "sigma-7ab8f73a-fcff-428b-84aa-6a5ff7877dea"
+    ],
+    "falsePositives": "Many system utilities are legitimately SUID (passwd, su, sudo, ping, mount). Security scanners (Lynis, OpenSCAP) enumerate SUID binaries and may appear in auditd logs. Focus detection on execve of SUID binaries in non-standard paths or world-writable directories, and on the resulting effective UID changing to 0 for processes owned by non-root users. Regular SUID audits (find / -perm -4000) run as authorized processes can be suppressed by process name and scheduled time window.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Setuid and Setgid",
+        "url": "https://attack.mitre.org/techniques/T1548/001/"
+      },
+      {
+        "title": "GTFOBins: Exploitable SUID/SGID Binaries",
+        "url": "https://gtfobins.github.io/"
+      },
+      {
+        "title": "Linux auditd Documentation",
+        "url": "https://linux.die.net/man/8/auditd"
+      },
+      {
+        "title": "Elastic Security: Setuid/Setgid Bit Set",
+        "url": "https://www.elastic.co/guide/en/security/current/setuid-setgid-bit-set-via-chmod.html"
+      },
+      {
+        "title": "HackTricks: Linux SUID Privilege Escalation",
+        "url": "https://book.hacktricks.xyz/linux-hardening/privilege-escalation#suid"
+      }
+    ],
+    "tags": [
+      "suid",
+      "sgid",
+      "privilege-escalation",
+      "gtfobins",
+      "linux",
+      "auditd",
+      "t1548",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

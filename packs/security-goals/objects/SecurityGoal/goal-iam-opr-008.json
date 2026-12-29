@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-008",
+  "name": "Active Directory DCSync Attack via Replication Permissions Abuse",
+  "spec": {
+    "title": "Active Directory DCSync Attack via Replication Permissions Abuse",
+    "goal": "Detects DCSync attacks where an attacker uses a compromised account with DS-Replication-Get-Changes and DS-Replication-Get-Changes-All Active Directory extended rights to request domain replication data from a domain controller, effectively dumping all password hashes including the KRBTGT account hash. Windows Security Event ID 4662 on the domain controller with ObjectType of 1131f70a-e20c-be00-98bdabce7fe3 (Replication extended right) from a source that is not a domain controller computer account is the primary indicator. The krbtgt hash obtained via DCSync enables Golden Ticket creation for unlimited, persistent administrative access to the domain.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1003.006"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "falsePositives": "Legitimate domain replication traffic between domain controllers will generate 4662 events, but these will have computer accounts (ending in $) as the Subject. Alert only when the Subject is a user account rather than a computer account. AAD Connect and backup solutions performing AD replication should use dedicated service accounts that can be whitelisted by name.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: DCSync (T1003.006)",
+        "url": "https://attack.mitre.org/techniques/T1003/006/"
+      },
+      {
+        "title": "Red Team Notes: DCSync Attack",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/dump-password-hashes-from-domain-controller-with-dcsync"
+      },
+      {
+        "title": "Microsoft: Audit Directory Service Access (Event 4662)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4662"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1003",
+      "T1003.006",
+      "active-directory",
+      "dcsync",
+      "replication",
+      "krbtgt",
+      "golden-ticket",
+      "credential-dump"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-001",
+  "name": "Impossible Travel Detected via AWS CloudTrail ConsoleLogin",
+  "spec": {
+    "title": "Impossible Travel Detected via AWS CloudTrail ConsoleLogin",
+    "goal": "Detects AWS IAM ConsoleLogin events originating from two or more geographically distinct countries within a 60-minute rolling window for the same user, which is a strong indicator of credential compromise or account sharing. The detection correlates CloudTrail ConsoleLogin records against a GeoIP database and applies the SPL pattern: `index=aws sourcetype=aws:cloudtrail eventName=ConsoleLogin | iplocation sourceIPAddress | stats values(Country) as countries, values(sourceIPAddress) as ips by userIdentity.userName | where mvcount(countries) > 1` to surface any user whose login country set exceeds one within the time window. Successful exploitation of stolen credentials can result in full account takeover, data exfiltration, and privilege escalation within the AWS environment.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-console-many-addresses"
+    ],
+    "falsePositives": "Legitimate business travellers or employees using corporate VPNs with geo-distributed exit nodes may trigger this alert when their apparent source IP changes rapidly. Correlate with the user's VPN session logs, corporate travel records, and HR data before escalating. Consider maintaining an exclusion list of known VPN egress IP ranges and suppressing alerts for service accounts or automation roles that never perform interactive console logins.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "AWS CloudTrail Event Record Contents",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      },
+      {
+        "title": "AWS IAM and AWS CloudTrail Integration",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html"
+      },
+      {
+        "title": "CISA Ransomware Guide - Credential Compromise Detection",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "T1078",
+      "T1078.004",
+      "aws",
+      "cloudtrail",
+      "impossible-travel",
+      "credential-compromise",
+      "console-login",
+      "geolocation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

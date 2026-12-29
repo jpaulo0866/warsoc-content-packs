@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-009",
+  "name": "Active Directory AdminSDHolder ACL Backdoor Installation",
+  "spec": {
+    "title": "Active Directory AdminSDHolder ACL Backdoor Installation",
+    "goal": "Detects unauthorized modifications to the AdminSDHolder object's ACL in Active Directory, which is used by the SDProp process to automatically propagate permissions to all protected groups and their members. An attacker who can modify the AdminSDHolder ACL effectively gains persistent rights over all Domain Admins, Enterprise Admins, and other privileged groups without directly modifying those groups. Windows Security Event ID 5136 (Directory Service Object Modification) on the CN=AdminSDHolder,CN=System object combined with ACE additions of GenericAll or GenericWrite for a non-administrative account is the primary indicator. This technique provides stealthy, persistent backdoor access that reactivates every 60 minutes via the SDProp process.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "falsePositives": "Legitimate AdminSDHolder modifications are extremely rare and should only be performed by Domain Admins during documented identity governance reviews. Any modification to this object outside an approved change window should be treated as a critical incident. Enable auditing on the AdminSDHolder object specifically to minimize noise from unrelated directory changes.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Account Manipulation (T1098)",
+        "url": "https://attack.mitre.org/techniques/T1098/"
+      },
+      {
+        "title": "Red Team Notes: AdminSDHolder Abuse",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/how-to-abuse-and-backdoor-adminsdholder-to-compromise-active-directory"
+      },
+      {
+        "title": "Microsoft: Audit Directory Service Changes (Event 5136)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1098",
+      "active-directory",
+      "adminsdholder",
+      "acl-abuse",
+      "sdprop",
+      "backdoor"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

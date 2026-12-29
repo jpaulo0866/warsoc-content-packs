@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-006",
+  "name": "NetFlow-Based Peer-to-Peer Traffic Detection on Corporate Network",
+  "spec": {
+    "title": "NetFlow-Based Peer-to-Peer Traffic Detection on Corporate Network",
+    "goal": "Peer-to-peer (P2P) network protocols (BitTorrent, eDonkey, Gnutella, DC++, and similar) generate distinctive traffic patterns in NetFlow data: many simultaneous connections to diverse external IPs and ports, inbound connection acceptance from external IPs on ephemeral ports (indicating a listening role), and high bidirectional data volumes distributed across many flows rather than few large flows. P2P software on corporate networks is a policy violation and can be a vector for malware download, data exfiltration, and copyright liability. Additionally, some malware families use P2P protocols for distributed C2. This use case detects P2P patterns in NetFlow data: more than 20 simultaneous external connections from a single host on ephemeral destination ports with bidirectional traffic, sustained over a 15-minute window. Cisco Stealthwatch's P2P application classification and AWS VPC Flow Logs are sources.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1048",
+      "T1090.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-irc-or-p2p"
+    ],
+    "falsePositives": "WebRTC-based video conferencing (Zoom, Teams, Google Meet) uses many simultaneous peer connections that superficially resemble P2P traffic. CDN download acceleration for software distribution (Steam, Windows Update accelerators, game clients) uses P2P mechanisms. Cloud storage sync clients can establish connections to multiple peers for chunk-based downloads. Distinguish benign P2P-like traffic by correlating with the source application (browser, known application) and destination IP reputation. Suppress traffic to known CDN and cloud provider IP ranges. Focus investigation on P2P-like patterns from server hosts or during off-hours from workstations with no known legitimate P2P application installation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Proxy",
+        "url": "https://attack.mitre.org/techniques/T1090/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "Cisco Stealthwatch: P2P Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 5765: Security Issues and Solutions in P2P",
+        "url": "https://tools.ietf.org/html/rfc5765"
+      },
+      {
+        "title": "SANS: Peer-to-Peer Detection with NetFlow",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/peer-to-peer-detection-netflow-37802"
+      }
+    ],
+    "tags": [
+      "p2p",
+      "peer-to-peer",
+      "bittorrent",
+      "policy-violation",
+      "netflow",
+      "stealthwatch",
+      "t1090",
+      "t1048",
+      "ta0011",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

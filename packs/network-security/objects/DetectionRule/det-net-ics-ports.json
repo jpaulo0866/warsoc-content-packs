@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-ics-ports",
+  "name": "Traffic to industrial control ports",
+  "spec": {
+    "title": "Traffic to industrial control ports",
+    "description": "A host connected to a port that controllers and building systems use: Siemens S7, Modbus, EtherNet/IP, OPC UA, DNP3 or BACnet.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where dst_port in (102, 502, 2222, 4840, 20000, 44818, 47808) and action == \"ACCEPT\" | summarize controllers = dcount(dst_ip), ports = dcount(dst_port) by src_ip over 1h",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "network",
+      "ot"
+    ],
+    "falsePositives": [
+      "Engineering workstations and historians: add an exception for each",
+      "Other software on port 2222"
+    ],
+    "status": "disabled"
+  }
+}

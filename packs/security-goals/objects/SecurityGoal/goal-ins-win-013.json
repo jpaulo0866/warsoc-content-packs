@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-013",
+  "name": "DLP Alert - Excessive Sensitive Data Access Triggering Policy Violation",
+  "spec": {
+    "title": "DLP Alert - Excessive Sensitive Data Access Triggering Policy Violation",
+    "goal": "Detects sustained Microsoft Purview DLP policy violations by a single user, indicating systematic mishandling or deliberate exfiltration of sensitive data rather than an isolated error. A single DLP alert may be a mistake; multiple DLP violations by the same user within a short window (3+ violations within 24 hours) indicate a pattern requiring investigation. This detection aggregates Purview DLP incident events by user identity and fires when a user exceeds 3 DLP policy violations in 24 hours, 5 violations in 7 days, or any single violation involving more than 1000 sensitive records (PII, PCI, PHI). Correlate with the specific policy categories violated (e.g., Financial Data, Health Data, Source Code) and the egress channel (email, USB, cloud upload, print) to assess severity.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1048",
+      "T1213"
+    ],
+    "platforms": [
+      "Microsoft 365",
+      "Windows"
+    ],
+    "dataSources": [
+      "Microsoft 365 Purview DLP"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_dlp_incident"
+    ],
+    "rules": [
+      "det-data-dlp-allowed",
+      "det-data-dlp-repeat"
+    ],
+    "falsePositives": "Users who regularly work with sensitive data as part of their role (finance team, HR, legal, medical staff) will trigger DLP policies more frequently; tune per-role thresholds accordingly. DLP false positives from misconfigured sensitive information types or overly broad policies are common during the first months of DLP deployment. Ensure DLP policies are tested and refined before production deployment to reduce noise. Any user generating more than 3 DLP violations per day consistently warrants a DLP policy review and user awareness training at minimum.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "Microsoft Purview: Data Loss Prevention",
+        "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "dlp",
+      "data-loss-prevention",
+      "policy-violation",
+      "purview",
+      "microsoft-365",
+      "exfiltration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

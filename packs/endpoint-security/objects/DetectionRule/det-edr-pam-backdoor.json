@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-pam-backdoor",
+  "name": "Linux sign-in module or configuration changed",
+  "spec": {
+    "title": "Linux sign-in module or configuration changed",
+    "description": "A command that writes to the PAM configuration or replaces a PAM library. A changed module can record every password or accept a secret one.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"((cp|mv|install|tee|sed|echo|wget|curl|chmod)[ ].*(/etc/pam[.]d/|/security/pam_[a-z0-9_]+[.]so)|pam_exec[.]so)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.6,
+    "mitre": [
+      "T1556"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "Package updates and configuration management"
+    ],
+    "status": "disabled"
+  }
+}

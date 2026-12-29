@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-027",
+  "name": "Host-Based Cryptominer - Excessive CPU Usage from Suspicious Process",
+  "spec": {
+    "title": "Host-Based Cryptominer - Excessive CPU Usage from Suspicious Process",
+    "goal": "Detects cryptomining malware on endpoint systems through host-based telemetry showing sustained high CPU utilisation (> 80% for > 10 minutes) from an unexpected process combined with indicators specific to mining software: (1) process names or hashes matching known miners (xmrig, cpuminer, ethminer, t-rex, kawpow, nbminer); (2) command-line arguments containing Stratum protocol options (--pool, -o stratum+tcp://, --wallet, -u WALLET_ADDRESS); (3) execution from TEMP, AppData, or non-standard paths; (4) network connections on Stratum ports (3333, 4444, 7777) from the mining process; (5) the process attempting to maximise CPU affinity by calling SetThreadAffinityMask or modifying CPU frequency settings.",
+    "domain": "malware",
+    "severity": "medium",
+    "mitre": [
+      "T1496"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "network_security.ns_dns_events",
+      "warsoc_endpoint_security.edr_network_events"
+    ],
+    "rules": [
+      "det-net-dns-mining-pool",
+      "det-edr-mining-connection"
+    ],
+    "falsePositives": "High CPU utilisation is common during video encoding, compilation, ML inference, security scanning, and software updates. The key differentiator for cryptomining is the combination of high CPU + network connection on a Stratum port + process name/hash matching known mining software + execution from a user-writable temporary directory. Authorised mining operations (extremely rare in enterprise) should have approved host lists and known wallet addresses registered with the security team.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Resource Hijacking (T1496)",
+        "url": "https://attack.mitre.org/techniques/T1496/"
+      },
+      {
+        "title": "XMRig: High Performance Monero Miner",
+        "url": "https://github.com/xmrig/xmrig"
+      },
+      {
+        "title": "Palo Alto Unit 42: Cryptojacking",
+        "url": "https://unit42.paloaltonetworks.com/cryptojacking/"
+      }
+    ],
+    "tags": [
+      "cryptominer",
+      "xmrig",
+      "resource-hijacking",
+      "cpu-abuse",
+      "stratum",
+      "windows",
+      "endpoint"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-027",
+      "license": "Apache-2.0"
+    }
+  }
+}

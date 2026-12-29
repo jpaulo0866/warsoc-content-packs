@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-syslog-sudo-refused",
+  "name": "Refused sudo on a Linux host",
+  "spec": {
+    "title": "Refused sudo on a Linux host",
+    "description": "Someone who may not use sudo tried to, or failed its password three times.",
+    "kind": "threat",
+    "query": "from warsoc_streaming.syslog_events | where app_name == \"sudo\" and message matches \"(NOT in sudoers|user not allowed|command not allowed|[0-9]+ incorrect password attempts)\" | project app_name, message, source_host",
+    "entity": {
+      "type": "host",
+      "field": "hostname"
+    },
+    "severity": "medium",
+    "confidence": 0.6,
+    "mitre": [
+      "T1548"
+    ],
+    "tags": [
+      "syslog",
+      "linux",
+      "privilege-escalation"
+    ],
+    "falsePositives": [
+      "New administrators whose rights are not set up yet"
+    ],
+    "status": "disabled"
+  }
+}

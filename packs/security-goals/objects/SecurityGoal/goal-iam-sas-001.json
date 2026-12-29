@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-001",
+  "name": "Okta MFA Fatigue Attack Detected",
+  "spec": {
+    "title": "Okta MFA Fatigue Attack Detected",
+    "goal": "Detects MFA fatigue (also known as MFA push bombing) attacks against Okta by identifying a pattern of multiple push notification challenges sent to a user (`system.push.send_factor_verify_push`) within a short time window, followed by an eventual MFA approval — indicating the user may have succumbed to repeated push prompts. The detection correlates Okta System Log events across two stages: the flood of push notifications and the eventual approval: `index=okta sourcetype=\"OktaIM2:log\" eventType=system.push.send_factor_verify_push | bucket _time span=10m | stats count as push_count by _time, actor.alternateId | where push_count >= 5` combined with a follow-on join to `user.authentication.auth_via_mfa` success events. MFA fatigue attacks have been used by threat actors including Lapsus$ and Scattered Spider to bypass MFA controls and gain access to Okta-protected applications, potentially leading to downstream SaaS application compromise.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1621"
+    ],
+    "platforms": [
+      "SaaS",
+      "Identity provider"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-mfa-fatigue"
+    ],
+    "falsePositives": "Users who accidentally lock their phone, have connectivity issues, or who are in the habit of rapidly approving or dismissing push notifications may generate multiple push sends in a short window. However, five or more push notifications within 10 minutes to the same user is unusual under normal circumstances and should always be verified with the user via an out-of-band channel (phone call or in-person confirmation) before closing the alert. Tune the push count threshold based on your organisation's observed baseline — some high-activity users may legitimately receive 3–4 push re-sends per session.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Multi-Factor Authentication Request Generation (T1621)",
+        "url": "https://attack.mitre.org/techniques/T1621/"
+      },
+      {
+        "title": "Okta Security: Cross-Tenant Impersonation Prevention and Detection",
+        "url": "https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection"
+      },
+      {
+        "title": "Okta API: System Log Event Types Reference",
+        "url": "https://developer.okta.com/docs/reference/api/event-types/"
+      },
+      {
+        "title": "CISA Advisory AA22-279A: Top CVEs Exploited by PRC State-Sponsored Actors",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-279a"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1621",
+      "okta",
+      "mfa-fatigue",
+      "push-bombing",
+      "saas",
+      "lapsus",
+      "scattered-spider"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-004",
+  "name": "Zeek/Bro Detection of SSH Brute-Force and Credential Spray",
+  "spec": {
+    "title": "Zeek/Bro Detection of SSH Brute-Force and Credential Spray",
+    "goal": "SSH brute-force attacks attempt to guess credentials by trying many username/password combinations against SSH services (TCP/22). Credential spray attacks use a small number of common passwords against many accounts to avoid lockout thresholds. Both techniques are commonly used for initial access to Linux servers, network devices, and cloud infrastructure. Zeek/Bro's SSH log (conn.log and ssh.log) captures authentication success/failure outcomes, client version strings, and connection metadata. This use case detects brute-force patterns (more than 10 failed SSH authentications from a single source IP within 5 minutes to the same destination) and spray patterns (more than 5 distinct destination IPs receiving SSH authentication attempts from a single source within 10 minutes). Zeek SSH logs and Suricata SSH protocol detection provide the event data.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1110.001",
+      "T1110.003",
+      "T1021.004"
+    ],
+    "platforms": [
+      "Network",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network SSH"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-net-ssh-attempts",
+      "det-syslog-ssh-guessing"
+    ],
+    "falsePositives": "Misconfigured automation scripts with hardcoded SSH credentials that have rotated, batch SSH jobs with incorrect key configurations, and monitoring agents performing SSH connectivity checks can generate authentication failure bursts. Distinguish between internal source IPs (more likely legitimate misconfiguration) and external source IPs (higher threat confidence). Correlate with subsequent successful authentication — a brute-force followed immediately by a successful login is a confirmed compromise indicator. Authorized penetration testing from known scanner IPs should be suppressed during approved testing windows.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Services: SSH",
+        "url": "https://attack.mitre.org/techniques/T1021/004/"
+      },
+      {
+        "title": "Zeek: SSH Log Reference",
+        "url": "https://docs.zeek.org/en/master/logs/ssh.html"
+      },
+      {
+        "title": "Corelight: Detecting SSH Brute-Force with Zeek",
+        "url": "https://www.corelight.com/resources/blog/detecting-ssh-brute-force-with-zeek"
+      },
+      {
+        "title": "SANS: SSH Brute-Force Detection Using Zeek",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/ssh-brute-force-detection-using-zeek-38134"
+      }
+    ],
+    "tags": [
+      "ssh",
+      "brute-force",
+      "credential-spray",
+      "zeek",
+      "suricata",
+      "authentication-failure",
+      "t1110",
+      "t1021",
+      "ta0001",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

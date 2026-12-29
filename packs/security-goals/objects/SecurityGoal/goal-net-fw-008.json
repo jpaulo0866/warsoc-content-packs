@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-008",
+  "name": "Outbound Traffic to Tor Exit Nodes",
+  "spec": {
+    "title": "Outbound Traffic to Tor Exit Nodes",
+    "goal": "The Tor anonymity network routes traffic through a series of relays and exits through Tor exit nodes before reaching the destination. Threat actors use Tor to anonymize C2 traffic, conduct reconnaissance, and exfiltrate data while masking the true origin. This use case detects outbound connections from internal hosts to known Tor exit node IP addresses by correlating firewall traffic logs against a regularly updated threat intelligence feed of Tor exit node IPs (available from the Tor Project at https://check.torproject.org/torbulkexitlist and aggregated by commercial TI platforms). Alert on any allowed or attempted connection to a Tor exit node IP regardless of destination port. Update the IP feed at least every 4 hours given the dynamic nature of the Tor network. Palo Alto NGFW, Cisco ASA, and AWS Security Groups are primary data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1048",
+      "T1090.003"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Threat intelligence IP feed"
+    ],
+    "tables": [
+      "network_security.ns_dns_events",
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-dns-anonymizer",
+      "det-net-tor-ports"
+    ],
+    "falsePositives": "Security researchers, privacy advocates, and journalists may legitimately use Tor. In most enterprise environments, Tor usage is prohibited by acceptable use policy, so the false positive rate should be very low. Verify whether the organization has an explicit Tor usage policy and apply it consistently. If blocking outbound Tor is not enforced at the network level, this detection rule provides visibility. Correlate the internal source IP with user identity and recent behavior. Prioritize alerts where the source host is a server or unattended workstation rather than an individual user device.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Proxy: Multi-hop Proxy",
+        "url": "https://attack.mitre.org/techniques/T1090/003/"
+      },
+      {
+        "title": "Tor Project: Bulk Exit Node List",
+        "url": "https://check.torproject.org/torbulkexitlist"
+      },
+      {
+        "title": "Dan.me.uk: Tor Exit Node List",
+        "url": "https://www.dan.me.uk/torlist/"
+      },
+      {
+        "title": "CISA: Threat Actors Using Tor",
+        "url": "https://www.cisa.gov/sites/default/files/2022-10/CISA_Tor_Technical_Alert.pdf"
+      },
+      {
+        "title": "Palo Alto Networks: Threat Intelligence Feeds",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/threat-prevention/threat-intelligence-feeds"
+      }
+    ],
+    "tags": [
+      "tor",
+      "anonymization",
+      "c2",
+      "proxy",
+      "exit-node",
+      "threat-intelligence",
+      "t1090",
+      "t1048",
+      "ta0011",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

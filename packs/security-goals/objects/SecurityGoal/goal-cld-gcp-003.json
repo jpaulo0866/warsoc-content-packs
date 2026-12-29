@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-003",
+  "name": "GCP IAM: Service Account Key Created Outside Approved Process",
+  "spec": {
+    "title": "GCP IAM: Service Account Key Created Outside Approved Process",
+    "goal": "A GCP principal created a user-managed service account key (CreateServiceAccountKey) for a service account that is not in an approved key-rotation program, or created a key with a lifespan exceeding the organisation policy maximum. User-managed service account keys are long-lived, downloadable credentials that bypass GCP's default keyless authentication patterns (Workload Identity, Application Default Credentials). They are a primary target for exfiltration and are frequently found committed to source code repositories. Detection monitors Cloud Audit Logs for key creation events on privileged service accounts.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-service-account-key"
+    ],
+    "falsePositives": "Legacy applications that cannot use Workload Identity Federation or ADC may legitimately use service account keys. Maintain an approved list of service accounts permitted to use user-managed keys and suppress creation events for keys on those accounts when performed by approved automation. Any key creation by a human user (not an automation SA) on a production service account should be investigated. Keys should be monitored via Cloud Asset Inventory and automatically deleted if unused for 90+ days.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1098.001: Additional Cloud Credentials",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "GCP Service Account Key Best Practices",
+        "url": "https://cloud.google.com/iam/docs/understanding-service-accounts"
+      },
+      {
+        "title": "GCP Managing Service Account Key Best Practices",
+        "url": "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "iam",
+      "service-account",
+      "persistence",
+      "credential-access",
+      "key-creation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

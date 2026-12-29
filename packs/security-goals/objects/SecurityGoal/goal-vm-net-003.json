@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-vm-net-003",
+  "name": "Patch SLA Breach: High Severity CVE Unpatched Beyond Policy Window",
+  "spec": {
+    "title": "Patch SLA Breach: High Severity CVE Unpatched Beyond Policy Window",
+    "goal": "Detects when vulnerability management scan data shows high-severity CVEs (CVSS 7.0-8.9) remaining unpatched on production assets beyond the organization's patch SLA window (typically 30 days for high severity) or critical CVEs on non-internet-facing assets beyond the 15-day window, with cross-referencing against patch deployment records to confirm the patch has not been applied. The detection generates escalating alerts based on how far beyond the SLA the unpatched state persists (at SLA breach, 2x SLA, and 3x SLA milestones) and routes alerts to the asset owner, patch team, and management escalation path based on SLA overrun duration. Persistent SLA breaches indicate systemic vulnerability management process failures that expand attacker opportunity windows.",
+    "domain": "vulnerability",
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1210"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "Vulnerability scan results",
+      "Patch deployment logs",
+      "Asset inventory"
+    ],
+    "tables": [
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "rules": [
+      "det-vuln-overdue"
+    ],
+    "falsePositives": "Assets in extended maintenance windows or with approved patch exception processes may legitimately exceed standard SLA windows. Verify whether a formal exception request has been approved with documented compensating controls and a risk acceptance sign-off. Systems that are offline or powered down during scheduled scan windows may show stale vulnerability data; rescan before treating as an SLA breach. Consider excluding assets with approved exception tickets from SLA breach alerting until the exception expires.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploitation of Remote Services (T1210)",
+        "url": "https://attack.mitre.org/techniques/T1210/"
+      },
+      {
+        "title": "NIST: National Vulnerability Database",
+        "url": "https://nvd.nist.gov/"
+      },
+      {
+        "title": "CISA Cyber Essentials: Patch Management",
+        "url": "https://www.cisa.gov/cyber-essentials"
+      }
+    ],
+    "tags": [
+      "vuln-mgmt",
+      "patch-management",
+      "sla-breach",
+      "compliance",
+      "high-severity-cve",
+      "escalation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-VM-NET-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

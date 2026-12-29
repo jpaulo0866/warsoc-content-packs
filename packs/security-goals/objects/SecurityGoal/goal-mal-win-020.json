@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-020",
+  "name": "Ransomware Precursor: AV and Windows Defender Disabled via Registry or Command",
+  "spec": {
+    "title": "Ransomware Precursor: AV and Windows Defender Disabled via Registry or Command",
+    "goal": "Detects adversary attempts to disable Windows Defender or third-party antivirus products as a pre-encryption step to allow undetected ransomware deployment. Common methods include: (1) registry modification of HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender DisableAntiSpyware or related keys; (2) sc.exe stop/delete WinDefend or other AV service names; (3) Set-MpPreference -DisableRealtimeMonitoring $true in PowerShell; (4) tampering with security product executables in Program Files; (5) modification of Group Policy to disable Windows Security Center. This rule fires on Windows Security EventID 4719 (System audit policy changed), Sysmon EventID 13 (RegistryValue Set) for Defender policy keys, and process creation events for sc.exe with security service names as arguments.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1562.001",
+      "T1562.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "car-2021-01-007",
+      "escu-773b66fe-4dd9-11ec-8289-acde48001122",
+      "escu-8567da9e-47f0-11ec-99a9-acde48001122",
+      "sigma-07e3cb2c-0608-410d-be4b-1511cb1a0448",
+      "sigma-1ec65a5f-9473-4f12-97da-622044d6df21",
+      "sigma-452bce90-6fb0-43cc-97a5-affc283139b3"
+    ],
+    "falsePositives": "IT administrators may legitimately disable Windows Defender on managed endpoints where a third-party AV product is deployed as the primary protection; this should be performed via Group Policy from approved management systems and logged as a change management action. Security product updates or migration activities may temporarily stop AV services. Any Defender or AV disable action initiated from a user context, an interactive session, or from an unusual process path should be investigated as a possible ransomware precursor.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Disable or Modify Tools (T1562.001)",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "Sigma: Windows Defender Tamper",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_windows_defender_tamper.yml"
+      },
+      {
+        "title": "CISA: Ransomware Guide",
+        "url": "https://www.cisa.gov/stopransomware/ransomware-guide"
+      }
+    ],
+    "tags": [
+      "ransomware-precursor",
+      "av-disable",
+      "windows-defender",
+      "defense-evasion",
+      "registry",
+      "windows",
+      "impair-defenses"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-020",
+      "license": "Apache-2.0"
+    }
+  }
+}

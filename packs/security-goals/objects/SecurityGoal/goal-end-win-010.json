@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-010",
+  "name": "DCSync Attack via Directory Service Replication",
+  "spec": {
+    "title": "DCSync Attack via Directory Service Replication",
+    "goal": "DCSync is a credential dumping technique that abuses the MS-DRSR (Directory Replication Service Remote Protocol) to simulate the behavior of a Domain Controller and request password hashes from Active Directory without touching LSASS memory or logging into the DC. An attacker with Replicating Directory Changes All privilege can run Mimikatz lsadump::dcsync from any domain-joined host. This use case detects Windows Security EventID 4662 (operation performed on an object) where the object type includes msDS-Directory-ReplicationService and the access mask indicates DS-Replication-Get-Changes-All (1131f6ad), filtered to alert when the requesting account is not a known Domain Controller computer account.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1003.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "falsePositives": "Legitimate Domain Controller machine accounts perform replication as part of normal AD operations and must be excluded. Azure AD Connect, Microsoft Identity Manager (MIM), and third-party IdP sync tools may also hold replication rights and perform legitimate sync. Enumerate all accounts with the DS-Replication-Get-Changes-All permission, validate business justification, and suppress alerts for those accounts after confirming they are authorized. Any non-DC, non-IdP user account triggering EventID 4662 with these GUIDs should be treated as a critical incident.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: OS Credential Dumping: DCSync",
+        "url": "https://attack.mitre.org/techniques/T1003/006/"
+      },
+      {
+        "title": "ADSecurity: Mimikatz DCSync Usage",
+        "url": "https://adsecurity.org/?p=1729"
+      },
+      {
+        "title": "Microsoft Docs: Audit Event 4662",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4662"
+      },
+      {
+        "title": "Mimikatz: lsadump::dcsync Documentation",
+        "url": "https://github.com/gentilkiwi/mimikatz/wiki/module-~-lsadump#dcsync"
+      },
+      {
+        "title": "SpecterOps: ACE Up the Sleeve - AD ACL Attacks",
+        "url": "https://www.specterops.io/assets/resources/an_ace_up_the_sleeve.pdf"
+      }
+    ],
+    "tags": [
+      "dcsync",
+      "credential-dumping",
+      "active-directory",
+      "replication",
+      "mimikatz",
+      "windows",
+      "t1003",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

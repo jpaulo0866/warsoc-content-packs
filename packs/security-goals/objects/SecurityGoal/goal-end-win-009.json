@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-009",
+  "name": "WMI Persistence via Event Subscription",
+  "spec": {
+    "title": "WMI Persistence via Event Subscription",
+    "goal": "Windows Management Instrumentation (WMI) event subscriptions provide a stealthy persistence mechanism that survives reboots without writing files to disk or modifying the registry in obvious locations. Attackers create a WMI event filter (triggering condition, e.g., system boot), a WMI event consumer (action to execute), and a FilterToConsumerBinding (linking the two). This use case detects Sysmon EventID 19 (WmiEventFilter activity), EventID 20 (WmiEventConsumer activity), and EventID 21 (WmiEventConsumerToFilter binding) to identify the creation of all three components. Script and CommandLine consumers are highest risk; ActiveScriptEventConsumer with VBScript or JScript payloads is a common attacker technique.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.003"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows WMI activity"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "sigma-f6d1dd2f-b8ce-40ca-bc23-062efb686b34"
+    ],
+    "falsePositives": "Enterprise management software including Microsoft SCCM/ConfigMgr, HP hardware diagnostics, Dell OpenManage, and some AV products legitimately use WMI subscriptions. Baselining the existing WMI subscriptions on managed hosts before deploying detection will establish a known-good set. Any subscription with a Script or CommandLine consumer type that was not created during a known change window should be investigated. Namespace __EventFilter and consumer names matching known toolkits (e.g., \"IRON\", \"SCM Event Log Consumer\") are strong indicators of malicious activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: WMI Event Subscription",
+        "url": "https://attack.mitre.org/techniques/T1546/003/"
+      },
+      {
+        "title": "FireEye: WMI Attack and Defense",
+        "url": "https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/wp-windows-management-instrumentation.pdf"
+      },
+      {
+        "title": "Sigma Rule: WMI Persistence via Event Subscription",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/wmi_event/sysmon_wmi_persistence.yml"
+      },
+      {
+        "title": "Elastic Security: Suspicious WMI Event Subscription",
+        "url": "https://www.elastic.co/guide/en/security/current/suspicious-wmi-event-subscription.html"
+      },
+      {
+        "title": "GitHub: WMI Persistence Detection Research",
+        "url": "https://github.com/matterpreter/WMISPY"
+      }
+    ],
+    "tags": [
+      "wmi",
+      "persistence",
+      "event-subscription",
+      "sysmon",
+      "fileless",
+      "windows",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

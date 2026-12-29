@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-aws-001",
+  "name": "AWS: Cryptominer Deployed via Compromised EC2 Instance or Lambda Function",
+  "spec": {
+    "title": "AWS: Cryptominer Deployed via Compromised EC2 Instance or Lambda Function",
+    "goal": "Detects cryptocurrency mining deployed on AWS infrastructure by identifying characteristic patterns in CloudTrail logs, VPC Flow Logs, and GuardDuty findings. AWS GuardDuty natively detects CryptoCurrency:EC2/BitcoinTool.B findings when an EC2 instance communicates with known mining pool infrastructure. Additional signals include: unusual EC2 instance type changes (scaling to compute-optimised instances), Lambda functions with execution times approaching the 15-minute limit running CPU-intensive code, unusual outbound network connections on mining ports from EC2 instances, and IAM credential abuse to provision compute resources. Detection correlates GuardDuty findings with CloudTrail for RunInstances API calls from unusual principals or regions.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1496",
+      "T1078.004"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS GuardDuty",
+      "AWS CloudTrail",
+      "AWS VPC flow logs"
+    ],
+    "tables": [
+      "network_security.ns_findings"
+    ],
+    "rules": [
+      "det-net-finding-crypto-mining"
+    ],
+    "falsePositives": "High-performance computing workloads, machine learning training jobs, and video rendering pipelines on EC2 may exhibit high CPU utilisation patterns that superficially resemble mining. GuardDuty's CryptoCurrency findings are based on network connectivity to known mining pool infrastructure, not CPU utilisation alone; a GuardDuty finding combined with outbound connections on Stratum ports is high-confidence. Authorised blockchain development workloads should be tagged and excluded from the GuardDuty mining suppression list.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Resource Hijacking (T1496)",
+        "url": "https://attack.mitre.org/techniques/T1496/"
+      },
+      {
+        "title": "AWS GuardDuty: EC2 Finding Types - CryptoCurrency:EC2/BitcoinTool.B",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html"
+      },
+      {
+        "title": "Palo Alto Unit 42: Cloud Cryptomining",
+        "url": "https://unit42.paloaltonetworks.com/cloud-cryptomining/"
+      }
+    ],
+    "tags": [
+      "cryptominer",
+      "aws",
+      "ec2",
+      "lambda",
+      "guardduty",
+      "resource-hijacking",
+      "cloud-security",
+      "cryptojacking"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-AWS-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

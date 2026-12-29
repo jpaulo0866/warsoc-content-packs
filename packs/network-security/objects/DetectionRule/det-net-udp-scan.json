@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-udp-scan",
+  "name": "UDP port scan of one host",
+  "spec": {
+    "title": "UDP port scan of one host",
+    "description": "One host sent UDP to 20 or more ports of the same address in an hour.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where protocol in~ (\"UDP\", \"17\") | summarize ports = dcount(dst_port) by src_ip, dst_ip over 1h | where ports >= 20",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1046"
+    ],
+    "tags": [
+      "network",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Voice and video calls, which use many UDP ports"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-server-side-request",
+  "name": "Request that makes the server call an internal address",
+  "spec": {
+    "title": "Request that makes the server call an internal address",
+    "description": "A request parameter that names the cloud metadata service or a loopback address: server-side request forgery, often used to steal cloud credentials.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)(169[.]254[.]169[.]254|metadata[.]google[.]internal|100[.]100[.]100[.]200|fd00:ec2::254|(=|%3d)(https?|gopher|dict)(:|%3a)(/|%2f){2}(127[.]0[.]0[.]1|localhost|0[.]0[.]0[.]0|(%5b|[[])::1))\" or query_string matches \"(?i)(169[.]254[.]169[.]254|metadata[.]google[.]internal|100[.]100[.]100[.]200|fd00:ec2::254|(=|%3d)(https?|gopher|dict)(:|%3a)(/|%2f){2}(127[.]0[.]0[.]1|localhost|0[.]0[.]0[.]0|(%5b|[[])::1))\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "mitre": [
+      "T1190",
+      "T1552"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites"
+    ],
+    "status": "disabled"
+  }
+}

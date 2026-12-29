@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-vm-end-005",
+  "name": "CVE Match Against Running Software Version via SBOM/Inventory",
+  "spec": {
+    "title": "CVE Match Against Running Software Version via SBOM/Inventory",
+    "goal": "Detects when a new CVE is published to the NVD that matches the specific software name and version range installed on production assets as recorded in the software inventory (via EDR agent, SBOM, or configuration management database), triggering immediate asset-specific vulnerability notification before the next scheduled scan cycle. The detection integrates NVD/OVAL feed updates with the CMDB software inventory, using CPE (Common Platform Enumeration) matching to identify assets running affected software versions. Proactive CVE-to-inventory matching reduces the gap between CVE disclosure and organizational awareness from days (waiting for the next scan cycle) to minutes, enabling faster patch prioritization for newly disclosed vulnerabilities.",
+    "domain": "vulnerability",
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1203"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "Vulnerability NVD feed",
+      "Asset software inventory",
+      "Endpoint software inventory"
+    ],
+    "tables": [
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "rules": [
+      "det-vuln-known-exploited"
+    ],
+    "falsePositives": "CPE matching can produce false positives due to version string format inconsistencies between the NVD CPE definition and the installed software version string in the inventory. Verify the software version matches the affected version range specified in the CVE advisory before treating as a confirmed finding. Stale software inventory data may identify software versions that have already been updated. Trigger an on-demand scan of affected assets to verify current patch state rather than relying solely on CMDB data.",
+    "references": [
+      {
+        "title": "NIST: National Vulnerability Database",
+        "url": "https://nvd.nist.gov/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "NIST SP 800-40: Guide to Enterprise Patch Management",
+        "url": "https://csrc.nist.gov/publications/detail/sp/800-40/rev-4/final"
+      }
+    ],
+    "tags": [
+      "vuln-mgmt",
+      "cve-matching",
+      "software-inventory",
+      "sbom",
+      "nvd",
+      "patch-prioritization"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-VM-END-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

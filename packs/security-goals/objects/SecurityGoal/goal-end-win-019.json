@@ -1,0 +1,74 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-019",
+  "name": "Active Directory Enumeration via LDAP Queries",
+  "spec": {
+    "title": "Active Directory Enumeration via LDAP Queries",
+    "goal": "After gaining initial access, adversaries enumerate Active Directory to map the domain topology, identify privileged accounts, find delegation misconfigurations, and locate high-value targets. Tools such as BloodHound (SharpHound), PowerView, ldifde, and ADExplorer perform bulk LDAP queries that are distinctive in volume and query patterns. This use case detects Windows Security EventID 4662 (LDAP query on directory objects), Sysmon EventID 18 (pipe connection to LDAP named pipes), and network traffic analysis for high-volume LDAP/LDAPS (port 389/636) sessions from workstations. SharpHound's characteristic query patterns (querying all computers, all users, all group memberships in rapid succession) are detectable via threshold-based correlation.",
+    "domain": "endpoint",
+    "severity": "medium",
+    "mitre": [
+      "T1018",
+      "T1087.002",
+      "T1069.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-a0bdd2f6-c2ff-11eb-b918-acde48001122",
+      "escu-bd3b0187-189b-46c0-be45-f52da2bae67f",
+      "escu-c3e05466-5f22-11eb-ae93-0242ac130002",
+      "sigma-02773bed-83bf-469f-b7ff-e676e7d78bab",
+      "sigma-455b9d50-15a1-4b99-853f-8d37655a4c1b",
+      "sigma-f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
+    ],
+    "falsePositives": "Active Directory management tools, HR systems, identity governance platforms (SailPoint, Saviynt), and monitoring solutions perform regular LDAP enumeration. The key differentiator for BloodHound-style enumeration is the breadth and speed of queries: querying all computer objects, all user SIDs, and all group memberships within seconds from a workstation is anomalous. Establish per-user and per-host LDAP query rate thresholds and alert on deviations. Exclude known management servers and scheduled tasks that perform legitimate bulk queries.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Account Discovery: Domain Account",
+        "url": "https://attack.mitre.org/techniques/T1087/002/"
+      },
+      {
+        "title": "BloodHound: AD Enumeration Tool",
+        "url": "https://github.com/BloodHoundAD/BloodHound"
+      },
+      {
+        "title": "SpecterOps: AD Attack Paths",
+        "url": "https://www.specterops.io/assets/resources/an_ace_up_the_sleeve.pdf"
+      },
+      {
+        "title": "PowerSploit: PowerView AD Recon",
+        "url": "https://github.com/PowerShellMafia/PowerSploit/tree/master/Recon"
+      },
+      {
+        "title": "Elastic Security: AD Reconnaissance Detection",
+        "url": "https://www.elastic.co/guide/en/security/current/potential-active-directory-recon.html"
+      }
+    ],
+    "tags": [
+      "active-directory",
+      "enumeration",
+      "ldap",
+      "bloodhound",
+      "sharphound",
+      "discovery",
+      "windows",
+      "t1087",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-019",
+      "license": "Apache-2.0"
+    }
+  }
+}

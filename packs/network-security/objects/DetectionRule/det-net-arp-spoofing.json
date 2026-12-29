@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-arp-spoofing",
+  "name": "One address claimed by two network cards",
+  "spec": {
+    "title": "One address claimed by two network cards",
+    "description": "Two or more hardware addresses claimed the same IP address within an hour. An attacker does this to stand between two machines.",
+    "kind": "threat",
+    "query": "from warsoc_mock_net.logserv_arp | summarize cards = dcount(mac_address), messages = count() by ip_address over 1h | where cards >= 2",
+    "entity": {
+      "type": "ip",
+      "field": "ip_address"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1557"
+    ],
+    "tags": [
+      "network",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "Failover pairs and virtual router addresses",
+      "A replaced network card"
+    ],
+    "status": "disabled"
+  }
+}

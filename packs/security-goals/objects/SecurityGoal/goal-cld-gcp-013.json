@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-013",
+  "name": "GCP Cloud DNS: Private Zone Deleted or Wildcard Record Added",
+  "spec": {
+    "title": "GCP Cloud DNS: Private Zone Deleted or Wildcard Record Added",
+    "goal": "A GCP principal deleted a Cloud DNS private zone used for internal service discovery, or added a wildcard DNS record (*) to a Cloud DNS zone that redirects all queries to an attacker-controlled IP. DNS manipulation in GCP can redirect internal service calls to malicious infrastructure (DNS hijacking), facilitate C2 communications via DNS tunneling, or disrupt internal service discovery. Wildcard record creation in a private zone is particularly dangerous as it can intercept traffic from all GCE instances in the VPC.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1584.002"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-dns-zone-deleted"
+    ],
+    "falsePositives": "Cloud DNS zone deletions occur during infrastructure decommissioning. Correlate with Terraform state changes and change management records. Wildcard DNS records are legitimately used in some load-balancing scenarios and wildcard TLS certificate validation. Alert specifically on wildcard records (*) in private zones that resolve to external IP addresses. Any private zone deletion should require immediate confirmation that the zone is not used by active services.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1584.002: DNS Server",
+        "url": "https://attack.mitre.org/techniques/T1584/002/"
+      },
+      {
+        "title": "GCP Cloud DNS Security Overview",
+        "url": "https://cloud.google.com/dns/docs/security-overview"
+      },
+      {
+        "title": "GCP Cloud DNS Audit Logging",
+        "url": "https://cloud.google.com/dns/docs/audit-logging"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "dns",
+      "dns-hijacking",
+      "lateral-movement",
+      "credential-access",
+      "impact"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

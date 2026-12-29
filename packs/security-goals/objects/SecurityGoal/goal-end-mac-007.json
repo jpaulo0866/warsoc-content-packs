@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-007",
+  "name": "macOS Keychain Access for Credential Theft",
+  "spec": {
+    "title": "macOS Keychain Access for Credential Theft",
+    "goal": "The macOS Keychain stores passwords, certificates, and cryptographic keys. Attackers access the Keychain to steal credentials for email accounts, websites, VPNs, and application secrets. Access methods include: security command-line tool (security find-generic-password, security dump-keychain), Keychainpy, or exploiting vulnerable applications with Keychain access entitlements. This use case detects Unified Log entries from the Security subsystem for keychain access by unusual processes, ESF process execution events for the security binary with credential-dumping arguments, and anomalous application requests for keychain items triggering TCC dialogs captured in Unified Log.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1555.001"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-dcb45a09-5e6f-441e-b2f8-cbbf923e36d9",
+      "sigma-b120b587-a4c2-4b94-875d-99c9807d6955"
+    ],
+    "falsePositives": "Authorized keychain access by browsers (Chrome, Firefox, Safari), email clients, and 1Password/Keychain-integrated applications is expected and common. Focus on the security binary being used to dump keychain contents, processes without matching keychain access entitlements accessing the keychain, or scripting environments (osascript, python, bash) querying keychain items. Correlate with subsequent network connections to external hosts as indicators of exfiltration.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Keychain",
+        "url": "https://attack.mitre.org/techniques/T1555/001/"
+      },
+      {
+        "title": "Apple Developer: Keychain Services",
+        "url": "https://developer.apple.com/documentation/security/keychain_services"
+      },
+      {
+        "title": "SentinelOne: Stealing macOS Keychain",
+        "url": "https://www.sentinelone.com/blog/how-malware-steals-macos-keychain/"
+      },
+      {
+        "title": "GitHub: chainbreaker - macOS Keychain Extractor",
+        "url": "https://github.com/n0fate/chainbreaker"
+      },
+      {
+        "title": "Elastic Security: macOS Keychain Credential Theft",
+        "url": "https://www.elastic.co/guide/en/security/current/keychain-access-credential-theft.html"
+      }
+    ],
+    "tags": [
+      "keychain",
+      "credential-theft",
+      "macos",
+      "password-stores",
+      "t1555",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

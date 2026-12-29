@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-kms-key-deletion",
+  "name": "AWS KMS key scheduled for deletion or disabled",
+  "spec": {
+    "title": "AWS KMS key scheduled for deletion or disabled",
+    "description": "A customer-managed key was disabled or scheduled for deletion. Data encrypted with it becomes unreadable.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"kms\" and event_name in (\"ScheduleKeyDeletion\", \"DisableKey\", \"DeleteImportedKeyMaterial\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1485"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "impact"
+    ],
+    "falsePositives": [
+      "Retirement of keys that no longer protect data"
+    ],
+    "status": "disabled"
+  }
+}

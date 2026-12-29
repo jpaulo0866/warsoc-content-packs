@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-005",
+  "name": "Lambda Function Created in Unusual Region",
+  "spec": {
+    "title": "Lambda Function Created in Unusual Region",
+    "goal": "An IAM principal invoked the CreateFunction API in an AWS region where no Lambda functions are normally deployed according to historical baseline activity for the account. Adversaries with access to Lambda:CreateFunction permissions can deploy malicious serverless functions in lesser-monitored regions to establish persistent execution capability or as a beachhead for further exploitation. The detection uses a lookup of approved or historically active regions and flags CreateFunction events in regions outside that baseline, which is a strong indicator of either misconfiguration or adversarial activity.",
+    "domain": "cloud",
+    "severity": "medium",
+    "mitre": [
+      "T1525",
+      "T1648"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Development teams expanding workloads to new AWS regions will trigger this detection. Cross-reference with infrastructure change management records and confirm the deploying IAM principal is a known developer or CI/CD service account. Disaster recovery runbooks occasionally provision Lambda functions in secondary regions as part of failover testing. Maintain a managed lookup of approved deployment regions per account and update it through the change management process to reduce false positive rate over time.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1525: Implant Internal Image",
+        "url": "https://attack.mitre.org/techniques/T1525/"
+      },
+      {
+        "title": "MITRE ATT&CK T1648: Serverless Execution",
+        "url": "https://attack.mitre.org/techniques/T1648/"
+      },
+      {
+        "title": "AWS Lambda Security Monitoring",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/security-logging-monitoring.html"
+      },
+      {
+        "title": "AWS Lambda CloudTrail Logging",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/logging-using-cloudtrail.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "lambda",
+      "serverless",
+      "unusual-region",
+      "persistence",
+      "execution"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

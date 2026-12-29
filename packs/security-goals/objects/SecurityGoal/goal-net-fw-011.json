@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-011",
+  "name": "IPv6 Covert Channel Over Dual-Stack Network",
+  "spec": {
+    "title": "IPv6 Covert Channel Over Dual-Stack Network",
+    "goal": "IPv6 offers multiple mechanisms that can be exploited for covert data exfiltration or C2 communication on dual-stack networks where IPv6 monitoring is less mature than IPv4. Techniques include encoding data in IPv6 flow labels, extension headers, or hop-by-hop options fields; using IPv6-in-IPv4 tunneling protocols (6to4, Teredo, ISATAP) to bypass IPv4-only inspection; and exploiting link-local address communication that never traverses firewalls. This use case detects anomalous IPv6 usage including: Teredo or 6to4 tunneling to external endpoints, IPv6 extension header chains longer than 2 headers, outbound IPv6 traffic from hosts that have no legitimate business requirement for external IPv6 connectivity, and large volumes of IPv6 traffic without corresponding DNS AAAA queries. Palo Alto NGFW and Cisco ASA with IPv6 inspection enabled are required data sources.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1095",
+      "T1048.003"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "Organizations with native IPv6 deployments will have baseline IPv6 traffic that should be excluded after establishing a normal traffic profile. Teredo tunneling is used by Windows systems for NAT traversal in legitimate scenarios. Azure and AWS services increasingly use IPv6-only or dual-stack configurations. Build an inventory of systems with approved external IPv6 connectivity and suppress alerts from those hosts. Focus anomaly detection on Teredo or 6to4 tunneled traffic to unexpected external endpoints, and on systems that do not appear in the IPv6 connectivity inventory.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Non-Application Layer Protocol",
+        "url": "https://attack.mitre.org/techniques/T1095/"
+      },
+      {
+        "title": "RFC 4380: Teredo - Tunneling IPv6 over UDP through NATs",
+        "url": "https://tools.ietf.org/html/rfc4380"
+      },
+      {
+        "title": "SANS: IPv6 Covert Channels",
+        "url": "https://www.sans.org/reading-room/whitepapers/covert/ipv6-covert-channels-37548"
+      },
+      {
+        "title": "Palo Alto Networks: IPv6 Configuration",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/networking/ipv6"
+      }
+    ],
+    "tags": [
+      "ipv6",
+      "covert-channel",
+      "teredo",
+      "6to4",
+      "isatap",
+      "tunneling",
+      "dual-stack",
+      "t1048",
+      "t1095",
+      "ta0010",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

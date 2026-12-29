@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-git-002",
+  "name": "GitHub: Repository Secrets Exposed in Public Repository",
+  "spec": {
+    "title": "GitHub: Repository Secrets Exposed in Public Repository",
+    "goal": "Detects when GitHub Secret Scanning generates an alert or a push protection bypass is logged for a public repository, indicating that a credential, token, or private key has been committed and is now accessible to anyone with internet access. GitHub automatically scans public repositories for over 200 secret patterns in partnership with service providers; a secret scanning alert for a public repository is a critical incident because the credential may have been harvested by automated scanners within seconds of the push. Immediate secret rotation, audit of the exposed credential's usage logs, and removal of the secret from git history (via git filter-repo or BFG Repo Cleaner) are required.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "GitHub audit log"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "GitHub maintains a list of known test/example credential patterns (e.g., AWS documentation example keys starting with AKIAIOSFODNN7EXAMPLE) that are excluded from real alerts. Any alert that reaches the SIEM from GitHub Secret Scanning for a public repository should be treated as a confirmed secret exposure requiring immediate rotation, not investigation — the only question is whether the secret was already abused. The only valid false positive scenario is a custom secret pattern configured in GitHub Advanced Security that matches non-credential content; review custom pattern configurations if this occurs.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials - Credentials In Files (T1552.001)",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "GitHub: About secret scanning",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning"
+      },
+      {
+        "title": "GitHub: Secret scanning patterns",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/secret-scanning-patterns"
+      },
+      {
+        "title": "GitHub: Removing sensitive data from a repository",
+        "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+      }
+    ],
+    "tags": [
+      "secret-exposure",
+      "github",
+      "public-repository",
+      "credentials",
+      "supply-chain",
+      "secret-scanning",
+      "credential-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-GIT-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

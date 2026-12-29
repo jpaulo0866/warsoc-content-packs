@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-015",
+  "name": "Container Escape via Privileged Container or Host Path Mount",
+  "spec": {
+    "title": "Container Escape via Privileged Container or Host Path Mount",
+    "goal": "Container escapes allow an attacker with access to a container to gain access to the underlying host. Common techniques include: (1) privileged container with --privileged flag allowing /dev/mem and /proc/sysrq-trigger access; (2) host filesystem mounts (/etc, /var/run/docker.sock, /proc/host); (3) capability exploitation (CAP_SYS_ADMIN, CAP_NET_ADMIN); (4) CVE exploitation (runc, containerd, overlay filesystem CVEs). This use case detects Falco events for privileged container creation, writes to host paths from within containers, access to /var/run/docker.sock from container namespace, cgroup release_agent modification, and nsenter commands executed from within containers.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1611"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux Falco",
+      "Linux auditd",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-container-escape"
+    ],
+    "falsePositives": "Privileged containers used by node agents (DaemonSets), security monitoring tools (Falco itself, Sysdig), and storage plugins have legitimate reasons to run privileged or access host paths. Maintain an allowlist of authorized privileged container images and suppress alerts for those. Any privileged container not in the allowlist or any container accessing docker.sock without authorization should be investigated. Runtime security policies (OPA Gatekeeper, Kyverno) should enforce restrictions at the admission level as a preventive control.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Escape to Host",
+        "url": "https://attack.mitre.org/techniques/T1611/"
+      },
+      {
+        "title": "Falco Default Rules: Container Escape",
+        "url": "https://github.com/falcosecurity/falco/blob/master/rules/falco_rules.yaml"
+      },
+      {
+        "title": "CyberArk: Docker Container Escape",
+        "url": "https://www.cyberark.com/resources/threat-research-blog/how-i-hacked-play-with-docker-and-remotely-ran-code-on-the-host"
+      },
+      {
+        "title": "Unit 42: Container Escape Techniques",
+        "url": "https://unit42.paloaltonetworks.com/threat-brief-understanding-container-escapes/"
+      },
+      {
+        "title": "Elastic Security: Container Escape Detection",
+        "url": "https://www.elastic.co/guide/en/security/current/container-escape.html"
+      }
+    ],
+    "tags": [
+      "container-escape",
+      "privilege-escalation",
+      "docker",
+      "kubernetes",
+      "falco",
+      "linux",
+      "t1611",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-001",
+  "name": "DNS Tunneling Detection via iodine or dnscat2",
+  "spec": {
+    "title": "DNS Tunneling Detection via iodine or dnscat2",
+    "goal": "DNS tunneling encodes TCP/IP data within DNS protocol messages to create a covert communication channel that bypasses network controls permitting DNS traffic. Tools such as iodine and dnscat2 are commonly used for this purpose. iodine uses NULL, TXT, MX, CNAME, and A record types to encode binary data, while dnscat2 primarily uses TXT records. Both tools require an attacker- controlled authoritative DNS server for the tunneled domain. Detection signatures include: DNS queries with subdomain labels containing only Base32/Base64 characters exceeding 20 characters in length, DNS TXT query response sizes consistently above 150 bytes, rapid polling of a single parent domain (more than 100 queries per minute), and DNS traffic sourced from hosts that have no business requirement for external DNS resolution. Alert when DNS traffic to a single parent domain meets two or more of these criteria simultaneously.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1048.001",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-tunnel-labels"
+    ],
+    "falsePositives": "Some CDN and cloud services use long, random-looking subdomain labels for content distribution or tracking purposes. CNAME chains for load balancing and traffic management can appear similar to tunneling patterns. TXT record queries for SPF/DMARC verification, DKIM public keys, and cloud service ownership verification use long TXT records. Allowlist known high-rank domains and suppress TXT queries matching SPF/DKIM patterns. Focus on sustained query sequences to low-rank domains with consistent Base32/Base64 character distribution in subdomain labels. Passive DNS analysis of the queried parent domain helps confirm whether it has a known malicious or suspicious registration history.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "iodine: DNS Tunnel Tool",
+        "url": "https://github.com/yarrick/iodine"
+      },
+      {
+        "title": "dnscat2: DNS-based C2 Tool",
+        "url": "https://github.com/iagox86/dnscat2"
+      },
+      {
+        "title": "SANS: Detecting DNS Tunneling",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/detecting-dns-tunneling-34152"
+      },
+      {
+        "title": "Cisco Umbrella: Using DNS to Detect Data Exfiltration",
+        "url": "https://umbrella.cisco.com/blog/using-dns-detect-block-data-exfiltration"
+      }
+    ],
+    "tags": [
+      "dns-tunneling",
+      "iodine",
+      "dnscat2",
+      "dns-exfiltration",
+      "covert-channel",
+      "c2",
+      "t1048",
+      "t1071",
+      "ta0010",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-008",
+  "name": "CrowdStrike Falcon: ETW Patching and Tracing Provider Tampering",
+  "spec": {
+    "title": "CrowdStrike Falcon: ETW Patching and Tracing Provider Tampering",
+    "goal": "Event Tracing for Windows (ETW) is the foundation for many security monitoring capabilities including Microsoft Defender, PowerShell Script Block Logging, and security tool detections. Attackers patch ETW providers in memory to suppress telemetry by overwriting EtwEventWrite function bytes with a RET instruction, disabling specific providers via NtTraceControl, or corrupting the ETW session's circular buffer. CrowdStrike Falcon detects ETW tampering via its kernel sensor's self-protection capabilities and ETW subsystem integrity checks. This use case correlates Falcon's EtwTamperingEvent telemetry with process context to identify processes attempting to disable Windows security monitoring infrastructure.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1562.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-amsi-etw-bypass"
+    ],
+    "falsePositives": "ETW patching is not a behavior performed by any legitimate software in production environments. CrowdStrike's kernel sensor has visibility into memory modifications to NT kernel functions used by ETW. This detection should have near-zero false positives when properly scoped to production systems. Development/research systems may exhibit this behavior during security research.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Indicator Blocking",
+        "url": "https://attack.mitre.org/techniques/T1562/006/"
+      },
+      {
+        "title": "CrowdStrike: ETW Attacks and Detection",
+        "url": "https://www.crowdstrike.com/blog/etw-attacks-detection/"
+      },
+      {
+        "title": "GitHub: EDRSandblast - ETW/ETW Bypass",
+        "url": "https://github.com/optiv/EDRSandblast"
+      },
+      {
+        "title": "Red/Blue/Purple: ETW Injection Evasion",
+        "url": "https://blog.redbluepurple.io/windows-security-research/kernel-tracing-injection-evasion"
+      },
+      {
+        "title": "Microsoft: Event Tracing for Windows",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/etw/event-tracing-portal"
+      }
+    ],
+    "tags": [
+      "etw-patching",
+      "indicator-blocking",
+      "defense-evasion",
+      "ntdll-patch",
+      "crowdstrike",
+      "t1562",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

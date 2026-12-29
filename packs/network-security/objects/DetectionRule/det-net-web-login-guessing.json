@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-login-guessing",
+  "name": "Password guessing on a web login page",
+  "spec": {
+    "title": "Password guessing on a web login page",
+    "description": "One address posted to a login page 50 or more times in ten minutes.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where http_method == \"POST\" and uri matches \"(?i)(login|signin|sign-in|/auth|oauth/token|/session)\" | summarize attempts = count(), pages = dcount(uri) by src_ip, host over 10m | where attempts >= 50",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "15m",
+    "lookback": "15m",
+    "mitre": [
+      "T1110"
+    ],
+    "tags": [
+      "network",
+      "web",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "An office or carrier address shared by many people",
+      "Load tests"
+    ],
+    "status": "disabled"
+  }
+}

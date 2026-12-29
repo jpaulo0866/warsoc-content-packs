@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-account-without-owner",
+  "name": "Service account without an owner",
+  "spec": {
+    "title": "Service account without an owner",
+    "description": "A service or workload account that names no owner, so nobody answers for its key or its rights.",
+    "kind": "posture",
+    "query": "from iam.accounts | where account_type in~ (\"service\", \"workload\") and status ==~ \"active\" and (owner_identity_id isnull or owner_identity_id == \"\") | project account_name, account_type, is_privileged, source_system",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "medium",
+    "confidence": 0.7,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 5.5",
+      "NIST SP 800-53 AC-2"
+    ],
+    "tags": [
+      "identity",
+      "hygiene"
+    ],
+    "falsePositives": [
+      "Accounts the platform vendor manages"
+    ],
+    "status": "disabled"
+  }
+}

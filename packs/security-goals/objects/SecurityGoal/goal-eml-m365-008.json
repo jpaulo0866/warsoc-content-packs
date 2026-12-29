@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-008",
+  "name": "HTML Smuggling Attachment Delivering Malicious Payload",
+  "spec": {
+    "title": "HTML Smuggling Attachment Delivering Malicious Payload",
+    "goal": "Detects HTML attachments that use the HTML5 Blob API or base64-encoded data URIs embedded in JavaScript to reconstruct and auto-download a malicious binary (EXE, ISO, ZIP, MSI) entirely within the browser's sandbox, bypassing email gateway scanning. When the HTML file is opened, the script dynamically constructs the payload in memory and forces a file-save dialog to the user's Downloads folder. This technique is used by threat actors including NOBELIUM (Cozy Bear) and Qakbot loaders. Detection relies on Safe Attachments sandbox behavioral analysis of HTML attachments that call Blob.createObjectURL or msSaveOrOpenBlob APIs combined with the presence of large base64-encoded strings characteristic of embedded payloads.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1566.001",
+      "T1027.006"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft 365 Exchange Online"
+    ],
+    "falsePositives": "Legitimate web-based tools occasionally distribute HTML reports or interactive dashboards via email that may use Blob URLs for local rendering. These rarely contain large base64-encoded binary payloads. Any HTML attachment from an external sender with an embedded base64 payload exceeding 500 KB is highly suspicious. Validate by extracting and deobfuscating the HTML to identify what binary is reconstructed. E-signature platforms (DocuSign, Adobe Sign) do not use this delivery method.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: HTML Smuggling (T1027.006)",
+        "url": "https://attack.mitre.org/techniques/T1027/006/"
+      },
+      {
+        "title": "Microsoft: HTML smuggling surges",
+        "url": "https://www.microsoft.com/security/blog/2021/11/11/html-smuggling-surges-highly-evasive-loader-technique-increasingly-used-in-banking-malware-targeted-attacks/"
+      },
+      {
+        "title": "Microsoft: Safe Attachments in Microsoft Defender for Office 365",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/safe-attachments-about"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "html-smuggling",
+      "blob-api",
+      "obfuscation",
+      "defense-evasion",
+      "microsoft-365",
+      "initial-access",
+      "nobelium"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-006",
+  "name": "Carbon Black: Mavinject DLL Injection into Running Processes",
+  "spec": {
+    "title": "Carbon Black: Mavinject DLL Injection into Running Processes",
+    "goal": "Mavinject.exe (Microsoft Application Virtualization Injector) is a signed Windows binary that injects DLLs into running processes. The command syntax is: mavinject.exe <PID> /INJECTRUNNING <dll_path>. Threat actors use this for DLL injection via a trusted Windows binary, bypassing application control policies. It is particularly effective for injecting into processes that already have required privileges. Carbon Black detects mavinject.exe usage by monitoring for its execution with /INJECTRUNNING arguments on non-standard DLL paths, correlating with the DLL loaded into the target process and behavioral changes in the targeted process (network connections, additional process spawns).",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1218.013",
+      "T1055.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ccf4b61b-1b26-4f2e-a089-f2009c569c57"
+    ],
+    "falsePositives": "Mavinject.exe is exclusively used by the Microsoft App-V (Application Virtualization) infrastructure for legitimate DLL injection as part of the App-V runtime. If App-V is not deployed in the environment, any execution of mavinject.exe should be treated as malicious. If App-V is deployed, mavinject.exe should only be executed by the App-V client service (msiexec.exe context) with known App-V virtual DLL paths. Any other invocation is highly suspicious.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution: Mavinject",
+        "url": "https://attack.mitre.org/techniques/T1218/013/"
+      },
+      {
+        "title": "LOLBAS Project: Mavinject",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Mavinject/"
+      },
+      {
+        "title": "Carbon Black: Mavinject Abuse Detection",
+        "url": "https://www.carbonblack.com/blog/mavinject-dll-injection/"
+      },
+      {
+        "title": "Sigma Rule: Mavinject Process Injection",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_mavinject_process_injection.yml"
+      },
+      {
+        "title": "GitHub: Mavinject Injection PoC",
+        "url": "https://github.com/matterpreter/OffensiveCSharp/tree/master/NativePayload_RxThrMail"
+      }
+    ],
+    "tags": [
+      "mavinject",
+      "dll-injection",
+      "lolbin",
+      "signed-binary-proxy",
+      "carbon-black",
+      "t1218",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

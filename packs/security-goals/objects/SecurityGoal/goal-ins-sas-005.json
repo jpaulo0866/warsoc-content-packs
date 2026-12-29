@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-sas-005",
+  "name": "Downloading Entire Mailbox via MAPI or EWS - Full Mailbox Export",
+  "spec": {
+    "title": "Downloading Entire Mailbox via MAPI or EWS - Full Mailbox Export",
+    "goal": "Detects when a user performs a bulk download of their entire Exchange Online mailbox content via Outlook MAPI sync, Exchange Web Services (EWS), or IMAP protocol in a manner consistent with exporting the mailbox for external storage rather than normal email usage. Indicators include: (1) MailItemsAccessed events in the Microsoft 365 Unified Audit Log showing access to the entire mailbox in a single session (high item count with broad folder traversal); (2) eDiscovery or export operations initiated by a standard user account rather than a compliance administrator; (3) New-MailboxExportRequest PowerShell command executed by a non-admin user; (4) abnormally large PST file creation on the user's device detected via endpoint telemetry. Correlate with departure status and email volume to determine data exfiltration risk.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1048",
+      "T1114.002"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 unified audit log"
+    ],
+    "falsePositives": "E-discovery officers and compliance administrators legitimately export mailboxes for legal hold or litigation support via the Microsoft Purview Compliance portal; these should use dedicated compliance admin accounts and be linked to approved legal hold requests. IT helpdesk staff assisting users with mailbox migration have legitimate use cases for bulk mailbox access. Standard user accounts should never execute New-MailboxExportRequest; any occurrence from a non-admin account is high confidence malicious or policy violating.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Email Collection (T1114.002)",
+        "url": "https://attack.mitre.org/techniques/T1114/002/"
+      },
+      {
+        "title": "Microsoft Purview: eDiscovery",
+        "url": "https://learn.microsoft.com/en-us/purview/ediscovery"
+      },
+      {
+        "title": "Microsoft: Use MailItemsAccessed for forensic investigations",
+        "url": "https://learn.microsoft.com/en-us/purview/audit-mailitemsaccessed"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "mailbox-export",
+      "email-collection",
+      "mapi",
+      "ews",
+      "microsoft-365",
+      "exfiltration",
+      "pst"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-SAS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-010",
+  "name": "SSH Authorized Keys Backdoor Installation",
+  "spec": {
+    "title": "SSH Authorized Keys Backdoor Installation",
+    "goal": "Adding attacker-controlled SSH public keys to ~/.ssh/authorized_keys provides persistent access that survives password changes and does not appear in authentication logs the same way password logins do. Attackers also modify /etc/ssh/sshd_config to weaken security settings (PasswordAuthentication yes, PermitRootLogin yes) or add ForceCommand backdoors. This use case detects auditd file write events to authorized_keys files in any user's home directory, modifications to /etc/ssh/sshd_config and /etc/ssh/authorized_keys by non-sshd processes, and inotify alerts on SSH configuration paths. Falco rules tracking writes to ~/.ssh/ from non-administrative processes provide immediate detection.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1098.004",
+      "T1021.004"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux Falco"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-c04ef40c-72da-11ec-8eac-acde48001122",
+      "escu-f5ab595e-28e5-4327-8077-5008ba97c850"
+    ],
+    "falsePositives": "Authorized key deployment is a legitimate activity performed by configuration management tools (Ansible, Puppet, Chef) and DevOps pipelines. Suppress alerts for modifications made by known CM service accounts during authorized deployment windows. Monitor for keys added outside of these windows or by interactive users outside of authorized processes. Any modification to /etc/ssh/sshd_config by non-root processes or non-CM users should always be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: SSH Authorized Keys",
+        "url": "https://attack.mitre.org/techniques/T1098/004/"
+      },
+      {
+        "title": "OpenSSH Documentation",
+        "url": "https://www.openssh.com/manual.html"
+      },
+      {
+        "title": "Falco Rules: SSH Authorized Keys Modification",
+        "url": "https://github.com/falcosecurity/falco/blob/master/rules/falco_rules.yaml"
+      },
+      {
+        "title": "Red Team Notes: SSH Backdoor via Authorized Keys",
+        "url": "https://www.ired.team/offensive-security/persistence/ssh-backdoor"
+      },
+      {
+        "title": "Elastic Security: SSH Authorized Keys Modification",
+        "url": "https://www.elastic.co/guide/en/security/current/ssh-authorized-keys-file-modified.html"
+      }
+    ],
+    "tags": [
+      "ssh",
+      "authorized-keys",
+      "persistence",
+      "backdoor",
+      "linux",
+      "auditd",
+      "t1098",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

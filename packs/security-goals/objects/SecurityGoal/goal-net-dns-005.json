@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-005",
+  "name": "DNS Data Exfiltration via TXT Record Queries",
+  "spec": {
+    "title": "DNS Data Exfiltration via TXT Record Queries",
+    "goal": "DNS TXT records are legitimate for publishing SPF, DKIM, DMARC, and domain verification tokens. However, attackers exploit TXT record queries to exfiltrate data because TXT responses can carry up to 255 bytes per string and multiple strings per record. Exfiltration tools encode sensitive data (files, credentials, reconnaissance output) into TXT record queries and receive commands or acknowledgments in TXT record responses. This use case detects anomalous TXT record query patterns: more than 20 TXT record queries per minute from a single host, TXT queries to domains not on an organization's approved domain list, TXT response payload sizes consistently above 100 bytes from non-SPF/DKIM parent domains, and encoded data patterns (Base64, hex) in TXT query subdomain labels. Zeek DNS logs, Cisco Umbrella, and Windows DNS debug logs provide TXT record query visibility.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1071.004",
+      "T1048.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-txt-volume"
+    ],
+    "falsePositives": "DKIM validation, SPF lookups, DMARC policy lookups, Let's Encrypt ACME challenge verification, Google Search Console ownership verification, and AWS SES domain verification all use TXT queries. These should be filtered by matching the queried domain to known email or cloud service parent domains. High-volume TXT queries from mail servers (Postfix, Microsoft Exchange) during email delivery are expected. Focus anomaly detection on TXT queries from workstations and non-mail-server hosts to low-rank or uncategorized domains. Correlate with the data volume implied by the number and size of TXT responses to estimate potential exfiltration impact.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "RFC 7208: Sender Policy Framework (SPF) for Authorizing Use of Domains in Email",
+        "url": "https://tools.ietf.org/html/rfc7208"
+      },
+      {
+        "title": "dnscat2: DNS TXT Record C2 Capability",
+        "url": "https://github.com/iagox86/dnscat2"
+      },
+      {
+        "title": "SANS: DNS TXT Record Exfiltration Detection",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/dns-txt-record-exfiltration-37914"
+      }
+    ],
+    "tags": [
+      "dns-txt",
+      "data-exfiltration",
+      "dns",
+      "covert-channel",
+      "spf",
+      "dkim",
+      "t1048",
+      "t1071",
+      "ta0010",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

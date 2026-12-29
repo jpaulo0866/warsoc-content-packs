@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-028",
+  "name": "Account Takeover via Password Reset Poisoning Detected",
+  "spec": {
+    "title": "Account Takeover via Password Reset Poisoning Detected",
+    "goal": "Detects account takeover attacks via password reset poisoning where an attacker manipulates the Host header or X-Forwarded-Host header in a password reset request to redirect the reset link to an attacker-controlled domain. The detection identifies password reset requests where the Host header value differs from the application's configured domain, or where X-Forwarded-Host is set to an unexpected external domain, combined with subsequent password reset email delivery events. Password reset poisoning allows an attacker to capture reset tokens for any account whose email address they know, achieving full account takeover without requiring authentication.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1078",
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications"
+    ],
+    "dataSources": [
+      "Web access logs",
+      "Email delivery logs",
+      "WAF logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Load balancers and reverse proxies may set X-Forwarded-Host legitimately in multi-tier architectures. Internal load balancer health checks may send requests with unexpected Host headers. Focus on password reset endpoint specifically—not general application requests— and verify that the detected Host or X-Forwarded-Host value resolves to an external domain not belonging to the organization. Correlate with subsequent email delivery events and whether the reset link URL contains an external domain.",
+    "references": [
+      {
+        "title": "PortSwigger: Password Reset Poisoning via Host Header",
+        "url": "https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning"
+      },
+      {
+        "title": "OWASP: Host Header Injection",
+        "url": "https://owasp.org/www-community/attacks/Host_Header_Injection"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "account-takeover",
+      "password-reset",
+      "host-header-injection",
+      "T1078",
+      "T1190",
+      "web-application",
+      "credential-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-028",
+      "license": "Apache-2.0"
+    }
+  }
+}

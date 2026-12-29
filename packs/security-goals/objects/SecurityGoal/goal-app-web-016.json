@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-016",
+  "name": "Insecure Deserialization Attack Detected via Gadget Chain",
+  "spec": {
+    "title": "Insecure Deserialization Attack Detected via Gadget Chain",
+    "goal": "Detects insecure deserialization attacks where an attacker submits a serialized object payload crafted to execute code when deserialized by Java, PHP, Python, or .NET runtime. The detection identifies requests with serialized object magic bytes (Java: AC ED 00 05, PHP: O:, Python: gASV, .NET: AAEAAAD) in POST body content, cookie values, or HTTP headers alongside application error events from ObjectInputStream or deserialization libraries. Tools like ysoserial generate Java deserialization gadget chains that execute OS commands during deserialization, leading to immediate remote code execution without any application vulnerability beyond accepting serialized input.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Application error logs",
+      "Endpoint process events"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-deserialization"
+    ],
+    "falsePositives": "Java RMI, JMX, and enterprise application middleware legitimately exchange serialized Java objects. Java Web Start (JNLP) applications may send serialized content. Focus on deserialized payloads in web application tier (HTTP requests) rather than internal service-to-service communication. Monitor for the downstream indicator of exploitation: web server processes spawning unexpected child processes after deserialization events.",
+    "references": [
+      {
+        "title": "OWASP: Deserialization of Untrusted Data",
+        "url": "https://owasp.org/www-community/vulnerabilities/Deserialization_of_untrusted_data"
+      },
+      {
+        "title": "ysoserial: Java Deserialization Exploit Tool",
+        "url": "https://github.com/frohoff/ysoserial"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "deserialization",
+      "insecure-deserialization",
+      "rce",
+      "java",
+      "T1190",
+      "web-application",
+      "owasp-top10"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

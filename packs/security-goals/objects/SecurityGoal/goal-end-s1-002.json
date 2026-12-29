@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-002",
+  "name": "SentinelOne: Named Pipe Impersonation for Token Theft",
+  "spec": {
+    "title": "SentinelOne: Named Pipe Impersonation for Token Theft",
+    "goal": "Named pipe impersonation is a Windows privilege escalation technique where a malicious process creates a named pipe server and waits for a privileged process to connect. When the privileged process connects, the attacker calls ImpersonateNamedPipeClient to assume the security context of the connected process. This is frequently used in web server or service account compromise scenarios to escalate from limited service context to SYSTEM. SentinelOne detects named pipe impersonation via its behavioral analytics monitoring NtCreateNamedPipeFile followed by ImpersonateNamedPipeClient calls by processes that do not normally create named pipe servers, correlated with subsequent privilege changes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1134.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-named-pipe-impersonation"
+    ],
+    "falsePositives": "Named pipe IPC is used extensively by Windows components and legitimate applications for inter-process communication. The specific pattern of a low-privileged process creating a named pipe server then escalating privileges via impersonation is the malicious indicator. SentinelOne's context-aware detection focuses on the impersonation result (privilege gain) rather than the pipe creation alone. Alert confidence increases significantly when a service account process or web application worker process is the initiator.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Token Impersonation/Theft",
+        "url": "https://attack.mitre.org/techniques/T1134/001/"
+      },
+      {
+        "title": "SentinelOne: Privilege Escalation Detection",
+        "url": "https://www.sentinelone.com/blog/privilege-escalation-detection/"
+      },
+      {
+        "title": "itm4n: Abusing Impersonate Privileges",
+        "url": "https://itm4n.github.io/printspoofer-abusing-impersonate-privileges/"
+      },
+      {
+        "title": "GitHub: PrintSpoofer - Named Pipe Impersonation",
+        "url": "https://github.com/itm4n/PrintSpoofer"
+      },
+      {
+        "title": "Fortra: Token Impersonation Attacks",
+        "url": "https://www.fortra.com/blog/token-impersonation-attacks"
+      }
+    ],
+    "tags": [
+      "named-pipe-impersonation",
+      "token-theft",
+      "privilege-escalation",
+      "sentinelone",
+      "t1134",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

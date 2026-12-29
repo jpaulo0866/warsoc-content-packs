@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-logon-guessing",
+  "name": "Password guessing against a host",
+  "spec": {
+    "title": "Password guessing against a host",
+    "description": "Twenty or more failed sign-ins for one user in an hour, on one host or many.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_identity_events | where authentication_result in~ (\"failure\", \"failed\", \"denied\") | summarize failures = count(), hosts = dcount(endpoint_id), addresses = dcount(source_ip) by user_name over 1h | where failures >= 20",
+    "entity": {
+      "type": "user",
+      "field": "user_name"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1110"
+    ],
+    "tags": [
+      "endpoint",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "A service with an old password"
+    ],
+    "status": "disabled"
+  }
+}

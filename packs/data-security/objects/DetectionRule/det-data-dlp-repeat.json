@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-data-dlp-repeat",
+  "name": "Repeated DLP incidents for one person",
+  "spec": {
+    "title": "Repeated DLP incidents for one person",
+    "description": "Three or more data loss prevention incidents for one person in a day, blocked or not: someone who keeps trying.",
+    "kind": "threat",
+    "query": "from warsoc_data_security.ds_dlp_incident | summarize incidents = count(), channels = dcount(channel), objects = dcount(object_id) by identity_id over 1d | where incidents >= 3",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1048"
+    ],
+    "tags": [
+      "data",
+      "insider"
+    ],
+    "falsePositives": [
+      "A policy that is too strict for a team"
+    ],
+    "status": "disabled"
+  }
+}

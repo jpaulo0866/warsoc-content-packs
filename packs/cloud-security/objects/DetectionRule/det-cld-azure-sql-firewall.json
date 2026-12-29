@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-sql-firewall",
+  "name": "Azure SQL firewall rule added or changed",
+  "spec": {
+    "title": "Azure SQL firewall rule added or changed",
+    "description": "A server-level firewall rule changed. Check its address range: 0.0.0.0 lets every Azure tenant in, and 0.0.0.0 to 255.255.255.255 lets in the internet.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name matches \"(?i)^microsoft.(sql|dbforpostgresql|dbformysql)/.*firewallrules/write$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "mitre": [
+      "T1190",
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "data"
+    ],
+    "falsePositives": [
+      "Database administrators who add their own address for maintenance"
+    ],
+    "status": "disabled"
+  }
+}

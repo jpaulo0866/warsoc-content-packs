@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-004",
+  "name": "DCSync Attack Detected via Directory Replication Rights Abuse",
+  "spec": {
+    "title": "DCSync Attack Detected via Directory Replication Rights Abuse",
+    "goal": "Detects DCSync attacks by monitoring Windows Security Event ID 4662 (An operation was performed on an object) for Active Directory directory replication extended rights being accessed by a principal that is not a legitimate domain controller computer account. DCSync exploits the legitimate AD replication protocol to request password hash data for any domain account directly from a domain controller, without requiring local access to the DC. The critical GUID to watch is `1131f6ad-9c07-11d1-f79f-00c04fc2dcd2` (DS-Replication-Get-Changes-All): `index=wineventlog sourcetype=\"WinEventLog:Security\" EventCode=4662 Object_Type=\"Directory Service\" Properties=\"*1131f6ad-9c07-11d1-f79f-00c04fc2dcd2*\" | where NOT match(Account_Name, \".*\\$$\")` A successful DCSync attack extracts the NTLM hashes and Kerberos keys of all domain accounts, including krbtgt, enabling the attacker to forge Golden Tickets and achieve complete, persistent domain compromise.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1003.006"
+    ],
+    "platforms": [
+      "Windows",
+      "Active Directory"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "falsePositives": "Legitimate domain controllers (computer accounts ending in `$`) and Azure AD Connect synchronisation accounts require DS-Replication-Get-Changes-All rights and will appear in this log. Ensure the detection excludes computer accounts (`$`-suffixed) and the specific synchronisation account used by Azure AD Connect or other directory sync tools. Any human user account or non-DC machine triggering Event ID 4662 with these replication GUIDs is a true positive and should be treated as a critical incident. The list of authorised DC accounts should be maintained and reviewed regularly, as adding replication rights to any account is itself a high-risk change.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: OS Credential Dumping - DCSync (T1003.006)",
+        "url": "https://attack.mitre.org/techniques/T1003/006/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4662 - An Operation Was Performed on an Object",
+        "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662"
+      },
+      {
+        "title": "ADSecurity: Mimikatz DCSync Usage, Exploitation, and Detection",
+        "url": "https://adsecurity.org/?p=1729"
+      },
+      {
+        "title": "Semperis: Detecting DCSync Attacks",
+        "url": "https://www.semperis.com/blog/dcsync-attack-detection/"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1003",
+      "T1003.006",
+      "windows",
+      "active-directory",
+      "dcsync",
+      "replication-abuse",
+      "golden-ticket",
+      "event-4662",
+      "on-prem"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

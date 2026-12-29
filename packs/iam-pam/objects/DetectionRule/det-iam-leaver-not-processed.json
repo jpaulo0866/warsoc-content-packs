@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-leaver-not-processed",
+  "name": "Leaver whose access was not removed",
+  "spec": {
+    "title": "Leaver whose access was not removed",
+    "description": "Someone left, and removing their access failed or has not finished.",
+    "kind": "posture",
+    "query": "from iam.iam_lifecycle_events | where event_type ==~ \"leaver\" and not processing_status in~ (\"completed\", \"success\") | project processing_status, failure_reason, sla_due_at, effective_at, source_system",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 5.3",
+      "CIS Controls 6.2",
+      "NIST SP 800-53 PS-4"
+    ],
+    "tags": [
+      "identity",
+      "insider"
+    ],
+    "falsePositives": [
+      "Leavers whose last day is still ahead"
+    ],
+    "status": "disabled"
+  }
+}

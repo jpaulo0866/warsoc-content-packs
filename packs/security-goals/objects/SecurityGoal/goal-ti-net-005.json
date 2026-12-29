@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-005",
+  "name": "Vulnerability Exploit in the Wild: CISA KEV Match on Unpatched Asset",
+  "spec": {
+    "title": "Vulnerability Exploit in the Wild: CISA KEV Match on Unpatched Asset",
+    "goal": "Detects when the CISA Known Exploited Vulnerabilities (KEV) catalog is updated with a new CVE, and the organization's vulnerability management data (Tenable, Qualys, Rapid7) confirms the CVE is present on one or more internet-facing or critical internal assets, triggering an immediate patch prioritization alert that overrides normal patch SLA timelines. The detection integrates daily CISA KEV feed updates with the asset vulnerability database, enriching each match with the asset criticality, network exposure (internet-facing vs internal), and the CISA mandated remediation date. CISA KEV entries represent actively exploited vulnerabilities with confirmed real-world exploitation, dramatically elevating the urgency of patching compared to general CVSS scoring.",
+    "domain": "threat-intel",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1210"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "Network",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "Vulnerability scan results",
+      "Threat intelligence CISA KEV",
+      "Asset inventory"
+    ],
+    "tables": [
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "rules": [
+      "det-vuln-known-exploited"
+    ],
+    "falsePositives": "False positives are rare when matching verified vulnerability scan results against the CISA KEV catalog. The main false positive scenario is a stale vulnerability scan result that no longer reflects the current patch state of the asset. Verify the scan date and ensure the scan was performed after the patch deployment window before suppressing. For high-impact assets, perform an on-demand scan to confirm the current patch state before closing the alert. All KEV matches should be treated as requiring emergency patching regardless of normal patch SLA policies.",
+    "references": [
+      {
+        "title": "CISA: Known Exploited Vulnerabilities Catalog",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "cisa-kev",
+      "vulnerability",
+      "exploit-in-wild",
+      "patch-management",
+      "critical-asset"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-022",
+  "name": "Data Exfiltration via Covert Channel - Steganography or Encrypted Archive Upload",
+  "spec": {
+    "title": "Data Exfiltration via Covert Channel - Steganography or Encrypted Archive Upload",
+    "goal": "Detects potential covert channel data exfiltration where a user encodes sensitive data within image files (steganography) or uses encrypted archives with unknown passwords as an exfiltration channel that evades content-based DLP inspection. Indicators include: (1) unusually large image file uploads (JPEG, PNG, BMP > 10 MB) to external web services from non-creative-role users; (2) creation of encrypted 7z or RAR archives (using strong encryption with unknown passwords) containing sensitive files, followed by upload to external storage; (3) use of steganography tools detected via endpoint telemetry (OpenStego, StegHide, Invisible Secrets) or PowerShell scripts embedding data in images; (4) DLP bypass indicators where known sensitive file types are embedded within other file formats before upload.",
+    "domain": "insider",
+    "severity": "medium",
+    "mitre": [
+      "T1048",
+      "T1027.003"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy",
+      "Microsoft 365 Purview DLP"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_exfiltration_signal",
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-data-exfiltration-signal",
+      "escu-2015de95-fe91-413d-9d62-2fe011b67e82",
+      "escu-cb56a1ea-e0b1-46d5-913f-e024cba40cbe",
+      "escu-32e0baea-b3f1-11eb-a2ce-acde48001122",
+      "sigma-34986307-b7f4-49be-92f3-e7a4d01ac5db",
+      "sigma-9fbf5927-5261-4284-a71d-f681029ea574",
+      "sigma-e2e80da2-8c66-4e00-ae3c-2eebd29f6b6d"
+    ],
+    "falsePositives": "Photographers, designers, and marketing staff legitimately upload large image files to external services. This detection has an inherently low confidence for the steganography component because proving data-in-image requires forensic analysis. Focus on the combination of: sensitive data handling role + abnormal large image uploads + encrypted archive creation containing sensitive files. The process execution indicator for steganography tools is higher confidence and should be prioritised over upload volume alone.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Steganography (T1027.003)",
+        "url": "https://attack.mitre.org/techniques/T1027/003/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "steganography",
+      "covert-channel",
+      "exfiltration",
+      "dlp-evasion",
+      "defense-evasion",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-022",
+      "license": "Apache-2.0"
+    }
+  }
+}

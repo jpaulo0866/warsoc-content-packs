@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-020",
+  "name": "S3 Presigned URL Data Exfiltration via GetObject at Scale",
+  "spec": {
+    "title": "S3 Presigned URL Data Exfiltration via GetObject at Scale",
+    "goal": "An IAM principal generated a large number of S3 presigned URLs for GetObject operations (using CreatePresignedUrl-equivalent actions visible in CloudTrail as GeneratePresignedUrl audit events or via IAM data event analysis) across multiple buckets or objects in a short time window. Pre-signed URLs enable unauthenticated access to S3 objects and are a stealthy exfiltration channel because subsequent object downloads are not associated with the IAM principal, appear as anonymous HTTP requests in S3 access logs, and bypass most alerting that monitors IAM-authenticated GetObject calls directly.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1537",
+      "T1048"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS S3 access"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-s3-bulk-download"
+    ],
+    "falsePositives": "Presigned URLs are a standard S3 access pattern for sharing files, media CDN delivery, and enabling direct browser uploads. Measure the volume and velocity of presigned URL generation (not consumption) by reviewing CloudTrail data events on the principal. Legitimate application patterns generate presigned URLs predictably for specific resource paths. Anomalies to investigate include enumeration across all objects in a bucket, generation of hundreds of distinct presigned URLs in a minute, and generation by a human user rather than an application service role.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "AWS S3 Pre-Signed URLs",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html"
+      },
+      {
+        "title": "AWS S3 Server Access Log Format",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/LogFormat.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "s3",
+      "presigned-url",
+      "data-exfiltration",
+      "cloudtrail",
+      "anonymous-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-020",
+      "license": "Apache-2.0"
+    }
+  }
+}

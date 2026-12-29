@@ -1,0 +1,33 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-dns-txt-volume",
+  "name": "High volume of DNS TXT queries",
+  "spec": {
+    "title": "High volume of DNS TXT queries",
+    "description": "One host sent 100 or more TXT queries in an hour. Few programs need them, and they carry the most data per answer.",
+    "kind": "threat",
+    "query": "from network_security.ns_dns_events | where query_type in (\"TXT\", \"NULL\") | summarize queries = count(), names = dcount(query_name) by src_ip over 1h | where queries >= 100",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1048",
+      "T1071"
+    ],
+    "tags": [
+      "network",
+      "dns",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Mail servers that check SPF, DKIM and DMARC",
+      "Certificate automation"
+    ],
+    "status": "disabled"
+  }
+}

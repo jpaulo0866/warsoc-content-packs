@@ -1,0 +1,33 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-bulk-access",
+  "name": "Large volume of data read by one person",
+  "spec": {
+    "title": "Large volume of data read by one person",
+    "description": "One person read 1 GB or more from business applications in a day.",
+    "kind": "threat",
+    "query": "from iam.iam_resource_access_events | where result ==~ \"success\" | summarize volume = sum(data_volume), resources = dcount(resource_id) by identity_id over 1d | where volume >= 1000000000",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1213",
+      "T1530"
+    ],
+    "tags": [
+      "identity",
+      "insider",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Reporting and migration accounts"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-aws-005",
+  "name": "Backup File Public Exposure in S3 or Azure Blob Storage",
+  "spec": {
+    "title": "Backup File Public Exposure in S3 or Azure Blob Storage",
+    "goal": "Detects when database backup files, application backups, or archive files (extensions: .bak, .sql, .dump, .tar.gz, .zip) are uploaded to publicly accessible cloud storage locations, potentially exposing complete datasets including PII, credentials, and business-critical data. The detection combines S3/Azure Blob object creation events with public access configuration checks and content-based classification from Macie or Purview to flag backup files in public buckets or containers. Publicly exposed backup files are one of the most common causes of large-scale data breaches, frequently discovered by threat actors using automated internet scanners.",
+    "domain": "data",
+    "severity": "critical",
+    "mitre": [
+      "T1530"
+    ],
+    "platforms": [
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS S3 access logs",
+      "AWS Macie",
+      "Azure activity log",
+      "Azure Purview"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_mock_cld.orca_storage_posture",
+      "warsoc_data_security.ds_data_store"
+    ],
+    "rules": [
+      "det-cld-aws-s3-made-public",
+      "det-cld-public-storage",
+      "det-data-store-exposed"
+    ],
+    "falsePositives": "Intentionally public backup repositories for open-source projects or public datasets may legitimately store archive files. Verify the content classification of the backup file using Macie or Purview findings before escalating. Cross-reference the bucket or container against the asset inventory to determine whether it is tagged as an approved public repository. Immediately set the object ACL to private and restrict public access block settings as a first response action, then investigate the root cause.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      },
+      {
+        "title": "UpGuard: Public Cloud Data Exposure Research",
+        "url": "https://www.upguard.com/breaches/public-cloud-exposures"
+      },
+      {
+        "title": "Amazon Macie Finding Types",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/findings-types.html"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "aws",
+      "azure",
+      "s3",
+      "backup",
+      "public-exposure",
+      "cloud-storage",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AWS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

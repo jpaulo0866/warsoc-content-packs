@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-custom-role",
+  "name": "Google Cloud custom role created or changed",
+  "spec": {
+    "title": "Google Cloud custom role created or changed",
+    "description": "A custom role was created or changed. Read its permissions: one that can set policies or act as service accounts leads to administrator rights.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"google.iam.admin.v1.(CreateRole|UpdateRole|UndeleteRole)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.4,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

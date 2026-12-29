@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-010",
+  "name": "ICMP Tunneling Data Exfiltration Detection",
+  "spec": {
+    "title": "ICMP Tunneling Data Exfiltration Detection",
+    "goal": "ICMP tunneling encodes arbitrary data within ICMP echo request (ping) payloads to create a covert communication channel that bypasses firewalls configured to permit ICMP. Tools such as ptunnel, icmptunnel, and Hans exploit this technique to establish TCP sessions or exfiltrate data over ICMP. Legitimate ICMP echo requests contain 32-56 bytes of payload. This use case detects anomalous ICMP traffic by flagging ICMP echo packets with payload sizes exceeding 128 bytes, high ICMP packet rates (>50 packets per minute) from a single source, or bidirectional ICMP sessions with similar payload volumes in both directions (indicative of a tunnel rather than a simple ping). Palo Alto NGFW application identification and Cisco ASA firewall logs with protocol/byte counters provide the detection data.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1095",
+      "T1048.003"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-icmp-volume"
+    ],
+    "falsePositives": "Network diagnostic tools using large ICMP payloads for MTU path discovery (ping with -s flag) may trigger the payload size threshold. Network management systems (SolarWinds, PRTG) performing ICMP availability checks can generate high ICMP rates. Adjust the rate threshold based on the number of monitored hosts in the environment. Confirm anomalous ICMP sessions by examining the actual payload data for non-random, structured content indicative of tunneling. Any ICMP tunneling from server-class machines or hosts without an identified monitoring role warrants immediate investigation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Non-Application Layer Protocol",
+        "url": "https://attack.mitre.org/techniques/T1095/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Unencrypted Non-C2 Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/003/"
+      },
+      {
+        "title": "ptunnel: ICMP Tunnel Tool",
+        "url": "https://github.com/branca/ptunnel"
+      },
+      {
+        "title": "SANS: Covert Channels in the ICMP Protocol",
+        "url": "https://www.sans.org/reading-room/whitepapers/covert/covert-channels-icmp-protocol-668"
+      },
+      {
+        "title": "RFC 792: Internet Control Message Protocol",
+        "url": "https://tools.ietf.org/html/rfc792"
+      }
+    ],
+    "tags": [
+      "icmp-tunnel",
+      "covert-channel",
+      "data-exfiltration",
+      "icmp",
+      "protocol-abuse",
+      "t1048",
+      "t1095",
+      "ta0010",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-011",
+  "name": "Active Directory Pass-the-Hash Attack via NTLM Lateral Movement",
+  "spec": {
+    "title": "Active Directory Pass-the-Hash Attack via NTLM Lateral Movement",
+    "goal": "Detects pass-the-hash attacks where an attacker uses a captured NTLM password hash directly for authentication without knowing the plaintext password, enabling lateral movement to other systems where the compromised account has access. Windows Security Event ID 4624 with LogonType 3 (network logon) and AuthenticationPackageName NTLM, combined with no corresponding Event ID 4776 on the authenticating workstation (indicating the hash was not entered interactively), is a primary indicator. The detection correlates unusual NTLM network logons where the source IP differs from the user's known workstation and the user has not been seen on the source host in the past 30 days.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1550.002"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_identity_events"
+    ],
+    "rules": [
+      "det-edr-remote-logon-spread"
+    ],
+    "falsePositives": "Administrators using management tools (PsExec, WMI) from admin jump hosts may generate NTLM network logons that appear anomalous if the jump host is not in the user's baseline. Whitelist known management station IP addresses for administrative accounts. Enable Credential Guard on Windows 10/11 and Server 2016+ to prevent NTLM hash extraction from LSASS, which removes the source of hashes used in this attack.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Pass the Hash (T1550.002)",
+        "url": "https://attack.mitre.org/techniques/T1550/002/"
+      },
+      {
+        "title": "Red Team Notes: Pass-the-Hash",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/pass-the-hash-with-mimikatz"
+      },
+      {
+        "title": "Microsoft: An Account Was Successfully Logged On (Event 4624)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624"
+      }
+    ],
+    "tags": [
+      "lateral-movement",
+      "credential-access",
+      "T1550",
+      "T1550.002",
+      "active-directory",
+      "ntlm",
+      "pass-the-hash",
+      "mimikatz"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # MITRE CAR Analytics
 
-The MITRE CAR Analytics pack brings analytics from the [MITRE Cyber Analytics Repository](https://car.mitre.org) into Detection Engineering. WarSOC converted each one from the repository's pseudocode to its own rule language, so it runs on your endpoint data like any other rule.
+The MITRE CAR Analytics pack brings analytics from the [MITRE Cyber Analytics Repository](https://car.mitre.org) into Detection Rules. WarSOC converted each one from the repository's pseudocode to its own rule language, so it runs on your endpoint data like any other rule.
 
 ## What you get
 

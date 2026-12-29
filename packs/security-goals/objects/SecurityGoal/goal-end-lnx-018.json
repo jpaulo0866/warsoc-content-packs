@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-018",
+  "name": "Systemd Service Persistence with Malicious Unit File",
+  "spec": {
+    "title": "Systemd Service Persistence with Malicious Unit File",
+    "goal": "Systemd service unit files can be used by attackers to establish persistent execution at system boot or user login (user-level systemd units). Malicious unit files may be placed in /etc/systemd/system/, /lib/systemd/system/, ~/.config/systemd/user/, or /run/systemd/system/. The ExecStart directive can reference any executable or script. This use case detects auditd file creation/modification events in systemd unit directories by non-package-manager processes, systemd journal entries for new service units being enabled or started, and Falco rules for systemd unit file creation. Correlation with systemctl enable invocations for newly created service names identifies the full persistence chain.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1543.002"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux Falco"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-autostart-file",
+      "escu-c7495048-61b6-11ec-9a37-acde48001122"
+    ],
+    "falsePositives": "Software installations via package managers create systemd unit files legitimately. Configuration management tools (Ansible systemd module) create and modify unit files as part of service configuration. Suppress alerts for modifications by known package manager processes and CM service accounts. Focus on unit files created by interactive users, files referencing binary paths in /tmp or home directories, and services that start immediately after creation without a formal installation workflow. Correlate with systemctl daemon-reload to confirm enablement.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Systemd Service",
+        "url": "https://attack.mitre.org/techniques/T1543/002/"
+      },
+      {
+        "title": "systemd Unit File Documentation",
+        "url": "https://www.freedesktop.org/software/systemd/man/systemd.unit.html"
+      },
+      {
+        "title": "Sigma Rule: Systemd Service Created",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/auditd/lnx_auditd_systemd_service_created.yml"
+      },
+      {
+        "title": "Red Team Notes: Persistence via Systemd",
+        "url": "https://www.ired.team/offensive-security/persistence/t1501-persist-using-systemd"
+      },
+      {
+        "title": "Elastic Security: Systemd Service Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/systemd-service-persistence.html"
+      }
+    ],
+    "tags": [
+      "systemd",
+      "persistence",
+      "service-creation",
+      "linux",
+      "auditd",
+      "t1543",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-018",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-004",
+  "name": "Redis Instance Exposed Without Authentication Detected",
+  "spec": {
+    "title": "Redis Instance Exposed Without Authentication Detected",
+    "goal": "Detects Redis instances exposed without authentication (requirepass not configured or protected-mode disabled) accessible from external networks, identified through network traffic analysis on port 6379 or cloud security posture management findings. The detection correlates network connection logs showing Redis command protocol traffic from external or untrusted source addresses without authentication headers, and cloud configuration audit findings for Redis/ElastiCache instances without AUTH or TLS enabled. Unauthenticated Redis access allows attackers to read cached session tokens, PII, write arbitrary keys, and in some configurations achieve remote code execution via SLAVEOF, CONFIG SET, and cron job manipulation.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "platforms": [
+      "Linux",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Database connection logs",
+      "Cloud CSPM"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_data_security.ds_data_store"
+    ],
+    "rules": [
+      "det-net-database-from-outside",
+      "det-data-store-exposed"
+    ],
+    "falsePositives": "Internal application services connecting to Redis from application subnet IPs without authentication may be legitimate but represent a security gap. Redis instances intended for intra-service cache (session store, pub/sub) should use VPC security groups or firewall rules to restrict access regardless of authentication status. Alert on connections from outside the application's designated subnet. Any Redis instance reachable from the internet without authentication should be considered critically exposed.",
+    "references": [
+      {
+        "title": "Redis: Security",
+        "url": "https://redis.io/docs/manual/security/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "Shodan: Exposed Redis Instances",
+        "url": "https://www.shodan.io/search?query=product%3ARedis"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "redis",
+      "unauthenticated-access",
+      "database-exposure",
+      "T1190",
+      "T1133",
+      "database",
+      "misconfiguration",
+      "cache"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

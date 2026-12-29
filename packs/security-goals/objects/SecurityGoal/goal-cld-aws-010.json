@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-010",
+  "name": "CloudTrail Trail Disabled or Deleted",
+  "spec": {
+    "title": "CloudTrail Trail Disabled or Deleted",
+    "goal": "An IAM principal invoked StopLogging, DeleteTrail, or UpdateTrail to disable or modify an AWS CloudTrail trail, degrading the account's audit logging capability. Disabling CloudTrail is a hallmark defense-evasion technique performed by adversaries immediately after gaining access to conceal subsequent malicious API calls. Because CloudTrail is the primary audit log source for AWS environments, its disruption is treated as a critical security incident regardless of the principal performing the action. Detection fires on any StopLogging or DeleteTrail event and on UpdateTrail events that disable multi-region logging, management event capture, or log file validation.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1562.008"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-cloudtrail-tamper"
+    ],
+    "falsePositives": "Very few legitimate operational scenarios require disabling CloudTrail. Trail consolidation exercises (migrating from account-level trails to organization trails) may involve DeleteTrail on the old trail and should be correlated with change management records. Infrastructure-as-code pipelines creating and destroying trails in sandbox/development accounts during testing may trigger this rule. Any StopLogging or DeleteTrail in a production account should be treated as a critical incident pending confirmation. Automated response should re-enable the trail immediately.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.008: Disable or Modify Cloud Logs",
+        "url": "https://attack.mitre.org/techniques/T1562/008/"
+      },
+      {
+        "title": "AWS CloudTrail Log File Validation",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+      },
+      {
+        "title": "AWS Security Hub CloudTrail Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cloudtrail-controls.html"
+      },
+      {
+        "title": "AWS Config Rule: cloudtrail-enabled",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/cloudtrail-enabled.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "cloudtrail",
+      "defense-evasion",
+      "logging-disable",
+      "critical",
+      "impair-defenses"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

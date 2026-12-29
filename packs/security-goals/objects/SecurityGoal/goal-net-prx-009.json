@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-009",
+  "name": "High-Frequency Low-Bytes HTTP Beaconing Pattern via Proxy",
+  "spec": {
+    "title": "High-Frequency Low-Bytes HTTP Beaconing Pattern via Proxy",
+    "goal": "C2 frameworks that operate over HTTP often generate a distinctive pattern of frequent, small HTTP requests with minimal response body content, as the implant polls for commands and receives short instruction payloads. This pattern — high request frequency combined with low bytes transferred — differs from normal browsing (which shows variable request sizes with significant content download) and from known benign periodic agents. This use case detects HTTP/HTTPS sessions through the web proxy where a single source IP makes more than 60 requests per hour to the same destination domain with an average request/response body size below 2 KB and a coefficient of variation in inter-request timing below 0.4 (indicating machine-driven regularity). Zscaler Internet Access, Blue Coat ProxySG, and McAfee Web Gateway transaction logs provide the per-request timing, URL, and byte count data needed for this analysis.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1573",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-beacon"
+    ],
+    "falsePositives": "Monitoring agents (Datadog, New Relic, Dynatrace), cloud synchronization clients, and application heartbeat mechanisms create similar high-frequency, low-byte patterns. Browser extensions making periodic API calls (news feeds, weather widgets, chat notifications) also match this profile. Build a baseline of known agent-to-service beaconing pairs and suppress those with consistent historical patterns. Prioritize anomalies where the destination domain is new, uncategorized, or not associated with a recognized SaaS provider. Endpoint process attribution is essential for confirming whether the traffic originates from a browser or a background process.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "Active Countermeasures: Beacon Analysis for C2 Detection",
+        "url": "https://www.activecountermeasures.com/beacon-analysis-the-key-to-c2-infrastructure-detection/"
+      },
+      {
+        "title": "RITA: Real Intelligence Threat Analytics",
+        "url": "https://github.com/activecm/rita"
+      },
+      {
+        "title": "Zscaler: Transaction Log Fields",
+        "url": "https://help.zscaler.com/zia/transaction-logs"
+      },
+      {
+        "title": "SANS: Finding Beacons in the Dark",
+        "url": "https://www.sans.org/white-papers/finding-beacons-in-the-dark/"
+      }
+    ],
+    "tags": [
+      "beaconing",
+      "c2",
+      "http-beaconing",
+      "low-and-slow",
+      "proxy",
+      "web-gateway",
+      "frequency-analysis",
+      "t1071",
+      "t1573",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

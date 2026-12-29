@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-017",
+  "name": "GCP Storage: Bucket Retention Lock Disabled or Deleted",
+  "spec": {
+    "title": "GCP Storage: Bucket Retention Lock Disabled or Deleted",
+    "goal": "A GCP principal disabled or removed the retention policy lock on a Cloud Storage bucket, allowing previously locked objects to be deleted or overwritten before their retention period expires. Bucket retention policies with locks are used for compliance (WORM storage) in regulated industries; removing the lock destroys evidence integrity guarantees and may enable an attacker to delete audit logs, evidence of compromise, or financial records stored in GCS. This action is irreversible once a retention policy is locked — the lock cannot be re-locked, so each unlock represents a permanent compliance gap.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1485",
+      "T1562.008"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Retention policy lock removal is an extremely rare operation with very few legitimate use cases. Once a GCS bucket retention policy is locked, GCP does not allow it to be removed or reduced (only extended). Receiving an audit event for retention policy update that reduces retention or disables it on a locked bucket is a critical compliance and security incident. Alert confidence is high with near-zero expected false positive rate in production environments.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.008: Disable or Modify Cloud Logs",
+        "url": "https://attack.mitre.org/techniques/T1562/008/"
+      },
+      {
+        "title": "GCP Cloud Storage Bucket Lock",
+        "url": "https://cloud.google.com/storage/docs/bucket-lock"
+      },
+      {
+        "title": "GCP Cloud Storage Compliance",
+        "url": "https://cloud.google.com/storage/docs/compliance"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "storage",
+      "retention",
+      "worm",
+      "compliance",
+      "defense-evasion",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

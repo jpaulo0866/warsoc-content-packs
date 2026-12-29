@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-scp-weakened",
+  "name": "AWS organization policy removed",
+  "spec": {
+    "title": "AWS organization policy removed",
+    "description": "A service control policy was detached, deleted, changed or its type disabled. These policies are the outer limit on what every account can do.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"organizations\" and event_name in (\"DetachPolicy\", \"DeletePolicy\", \"UpdatePolicy\", \"DisablePolicyType\", \"LeaveOrganization\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1484"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

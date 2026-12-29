@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-named-pipe-impersonation",
+  "name": "Token theft through a named pipe",
+  "spec": {
+    "title": "Token theft through a named pipe",
+    "description": "A command that writes to its own named pipe through a service or uses a known potato exploit, the way post-exploitation tools become SYSTEM.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(cmd([.]exe)?[ ]+/c[ ]+echo[ ]+[a-z0-9]+[ ]*>[ ]*.{2,4}[.].pipe|(juicy|rogue|sweet|god|rotten|bad|print|efs)potato|printspoofer|incognito.*(list|impersonate)_token|Invoke-TokenManipulation)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1134"
+    ],
+    "tags": [
+      "endpoint",
+      "windows",
+      "privilege-escalation"
+    ],
+    "falsePositives": [
+      "Penetration tests"
+    ],
+    "status": "disabled"
+  }
+}

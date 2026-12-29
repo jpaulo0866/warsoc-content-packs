@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-egw-006",
+  "name": "Email Containing Password-Protected Archive with Executable Content",
+  "spec": {
+    "title": "Email Containing Password-Protected Archive with Executable Content",
+    "goal": "Password-protected archive files (ZIP, RAR, 7-Zip) containing executable content are commonly used to bypass email gateway sandbox analysis, as most sandboxes cannot decrypt the archive without the password (which is typically provided in the email body or in a separate message). This technique is used to deliver ransomware (Emotet, TrickBot, Qakbot loaders), RATs, and other malware. This use case detects emails containing password-protected archives where: the archive password is embedded in the email body (detected via pattern matching on common password instruction phrases), the archive contains executable extensions (.exe, .dll, .js, .vbs, .bat, .ps1, .lnk) based on archive header inspection without decryption, or the email originates from a sender with no prior communication history with the recipient and contains both a password hint and an archive attachment. Proofpoint TAP, Mimecast, and Cisco ESA can inspect archive headers.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1566.001",
+      "T1027.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network email gateway"
+    ],
+    "falsePositives": "IT teams legitimately send password-protected archives with software installers or configuration files, often for security reasons (preventing gateway scanning of test malware samples or proprietary software). Legal and HR departments may send password-protected documents containing sensitive information as an intentional data protection practice. The combination of password-protected archive + executable content + unknown sender is the highest-confidence indicator. Suppress alerts for known senders in existing communication relationships. Consider blocking password-protected archives containing executable extensions at the gateway level for inbound email from external senders not in the approved vendor list.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Phishing: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Obfuscated Files or Information",
+        "url": "https://attack.mitre.org/techniques/T1027/"
+      },
+      {
+        "title": "Proofpoint: State of Phish Annual Report",
+        "url": "https://www.proofpoint.com/us/resources/threat-reports/state-of-phish"
+      },
+      {
+        "title": "Mimecast: Threat Research - Password-Protected Archives",
+        "url": "https://www.mimecast.com/resources/case-studies/threat-research/"
+      },
+      {
+        "title": "CISA: Password-Protected Archive Email Delivery Techniques",
+        "url": "https://www.cisa.gov/uscert/ncas/alerts/aa21-116a"
+      }
+    ],
+    "tags": [
+      "password-protected-archive",
+      "executable-content",
+      "malware-delivery",
+      "sandbox-evasion",
+      "email-gateway",
+      "emotet",
+      "qakbot",
+      "t1566",
+      "t1027",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-EGW-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

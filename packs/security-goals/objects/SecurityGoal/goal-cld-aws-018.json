@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-018",
+  "name": "ECS Task Definition with Sensitive Capability or Host Volume Mount",
+  "spec": {
+    "title": "ECS Task Definition with Sensitive Capability or Host Volume Mount",
+    "goal": "An IAM principal registered an Amazon ECS task definition that includes a container definition with elevated Linux capabilities (SYS_ADMIN, SYS_PTRACE, NET_ADMIN), privilege=true, or a host volume mount pointing to sensitive host paths (/var/run/docker.sock, /proc, /sys, /etc). ECS tasks with these configurations can escape the container boundary to compromise the underlying EC2 host, laterally move to other containers, or steal IAM credentials from the host's IMDS endpoint. Detection monitors CloudTrail RegisterTaskDefinition events and parses the task definition JSON for high-risk container settings.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1611"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-ecs-privileged-task"
+    ],
+    "falsePositives": "Container security agents (Falco, Datadog, Aqua) deployed as ECS tasks may require SYS_PTRACE or /proc mounts for host-level monitoring. Docker socket mounts are used by some CI/CD systems (DinD patterns). Maintain an allowlist of approved task definition families that are permitted to use these configurations and suppress alerts for approved families. Any task definition in a production cluster with docker socket mounts is a high-risk finding regardless of intent.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1611: Escape to Host",
+        "url": "https://attack.mitre.org/techniques/T1611/"
+      },
+      {
+        "title": "Amazon ECS Task Definition Parameters",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html"
+      },
+      {
+        "title": "Amazon ECS Security Best Practices for Tasks",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/security-tasks-containers.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "ecs",
+      "container",
+      "container-escape",
+      "privilege-escalation",
+      "host-mount"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-018",
+      "license": "Apache-2.0"
+    }
+  }
+}

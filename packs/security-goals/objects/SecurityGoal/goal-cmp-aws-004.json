@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-aws-004",
+  "name": "PCI-DSS Control Failure: Cardholder Data Environment Security Group Violation",
+  "spec": {
+    "title": "PCI-DSS Control Failure: Cardholder Data Environment Security Group Violation",
+    "goal": "Detects when AWS Security Group rules in the designated Cardholder Data Environment (CDE) VPC are modified to allow inbound traffic from outside the approved CDE source IP range, violating PCI-DSS Requirement 1.3 (Prohibit direct public access between the internet and any component in the cardholder data environment). The detection monitors CloudTrail events for AuthorizeSecurityGroupIngress and ModifySecurityGroupRules API calls in CDE-tagged VPCs, and flags any rules that add source IP ranges beyond the approved CDE communication matrix. PCI-DSS Requirement 1.3 violations in the CDE represent a direct control failure that may require notification to QSA and payment card brands under PCI-DSS assessment requirements.",
+    "domain": "compliance",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS Config",
+      "AWS Security Hub"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-security-group-open"
+    ],
+    "falsePositives": "Authorized changes to CDE security groups as part of approved architecture changes may legitimately modify ingress rules. Verify whether the change corresponds to an approved network architecture change management ticket reviewed by the PCI QSA. Any change to CDE security groups should require dual approval and documentation as evidence for PCI-DSS assessments. Automated infrastructure deployments via IaC that target CDE resources should be reviewed for PCI compliance before deployment. Immediately revert unauthorized CDE security group changes and investigate the source of the unauthorized change.",
+    "references": [
+      {
+        "title": "PCI-DSS Requirement 1: Install and Maintain Network Security Controls",
+        "url": "https://www.pcisecuritystandards.org/document_library/"
+      },
+      {
+        "title": "PCI DSS Scoping on AWS",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/pci-dss-scoping-on-aws/pci-dss-scoping-on-aws.html"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "pci-dss",
+      "aws",
+      "cde",
+      "security-group",
+      "network-security",
+      "cardholder-data"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-AWS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

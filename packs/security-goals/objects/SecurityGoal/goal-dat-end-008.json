@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-end-008",
+  "name": "Sensitive Data Staged in Temporary or Recycle Bin Before Exfiltration",
+  "spec": {
+    "title": "Sensitive Data Staged in Temporary or Recycle Bin Before Exfiltration",
+    "goal": "Detects when sensitive files classified as Confidential or Restricted are moved to temporary directories (C:\\Temp, /tmp, %APPDATA%\\Local\\Temp), the Recycle Bin, or compressed into archives in user-writable locations prior to suspected exfiltration, a common staging technique used by insiders preparing bulk data theft. The detection combines endpoint file system events (Windows Security 4663, Sysmon Event 11) with DLP file classification to track classified files moved to staging paths, and correlates with subsequent removable media insertion (Event 6416) or cloud upload events within a 2-hour window. File staging followed by removable media or cloud upload is a strong indicator of intentional data exfiltration.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1074.001",
+      "T1052.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Endpoint file events",
+      "Endpoint process events",
+      "Endpoint USB events"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-2015de95-fe91-413d-9d62-2fe011b67e82",
+      "escu-cb56a1ea-e0b1-46d5-913f-e024cba40cbe",
+      "escu-32e0baea-b3f1-11eb-a2ce-acde48001122",
+      "sigma-34986307-b7f4-49be-92f3-e7a4d01ac5db",
+      "sigma-9fbf5927-5261-4284-a71d-f681029ea574",
+      "sigma-e2e80da2-8c66-4e00-ae3c-2eebd29f6b6d"
+    ],
+    "falsePositives": "Users may legitimately move classified files to temp directories as part of normal application workflows (e.g., email attachments saved to Temp before opening). File compression for archiving purposes and backup tools that stage files temporarily before uploading to approved cloud storage are also common false positive sources. Focus on correlating the staging event with a subsequent removable media event or upload to a non-approved destination within a short time window. Correlate with HR status of the user to prioritize offboarding or recently resigned employees.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data Staged: Local Data Staging (T1074.001)",
+        "url": "https://attack.mitre.org/techniques/T1074/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Physical Medium: Exfiltration over USB (T1052.001)",
+        "url": "https://attack.mitre.org/techniques/T1052/001/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "data-staging",
+      "insider-threat",
+      "usb",
+      "exfiltration",
+      "endpoint",
+      "dlp"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-END-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

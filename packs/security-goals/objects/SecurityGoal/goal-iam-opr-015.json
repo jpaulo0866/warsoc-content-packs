@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-015",
+  "name": "Active Directory Certificate Services (ADCS) ESC1 Template Abuse",
+  "spec": {
+    "title": "Active Directory Certificate Services (ADCS) ESC1 Template Abuse",
+    "goal": "Detects exploitation of misconfigured Active Directory Certificate Services (ADCS) certificate templates that allow low-privileged users to request certificates with arbitrary Subject Alternative Names (SANs), enabling them to impersonate any domain user including administrators (ESC1 vulnerability class). Windows Security Event ID 4886 (Certificate Services received a certificate request) on the ADCS server is logged; the detection flags certificate enrollments where the requester is not an administrator but the requested Subject or SAN contains a user principal name belonging to a different, privileged user. ESC1 abuse allows full Active Directory domain compromise without requiring a password if certificate-based authentication is enabled.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1649"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "falsePositives": "Certificate auto-enrollment for machine accounts and standard user certificate requests are expected but should not contain SAN values for other users. Audit all ADCS certificate templates using tools like Certify or PSPKIAudit to identify and remediate misconfigured templates. After remediation, false positives should be near zero as standard certificate requests will not contain cross-user SANs.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Steal or Forge Authentication Certificates (T1649)",
+        "url": "https://attack.mitre.org/techniques/T1649/"
+      },
+      {
+        "title": "SpecterOps: Certified Pre-Owned - ADCS Attack Techniques",
+        "url": "https://specterops.io/assets/resources/Certified_Pre-Owned.pdf"
+      },
+      {
+        "title": "Microsoft: Certificate Services Received a Certificate Request (Event 4886)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4886"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1649",
+      "active-directory",
+      "adcs",
+      "certificate-services",
+      "esc1",
+      "san-abuse",
+      "pki"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

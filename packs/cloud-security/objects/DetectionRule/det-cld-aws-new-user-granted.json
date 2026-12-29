@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-new-user-granted",
+  "name": "New AWS user given permissions within an hour",
+  "spec": {
+    "title": "New AWS user given permissions within an hour",
+    "description": "The same caller created an IAM user and then attached or wrote a policy for one: the shape of a backdoor account.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | sequence by user_identity within 1h [where event_source == \"iam\" and event_name == \"CreateUser\" and result == \"SUCCESS\"] then [where event_source == \"iam\" and event_name in (\"AttachUserPolicy\", \"PutUserPolicy\", \"AddUserToGroup\") and result == \"SUCCESS\"]",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "6h",
+    "mitre": [
+      "T1136",
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Account creation by an administrator or an onboarding tool"
+    ],
+    "status": "disabled"
+  }
+}

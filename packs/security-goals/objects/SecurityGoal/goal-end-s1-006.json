@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-006",
+  "name": "SentinelOne: MSBuild or InstallUtil LOLBin Code Execution",
+  "spec": {
+    "title": "SentinelOne: MSBuild or InstallUtil LOLBin Code Execution",
+    "goal": "MSBuild.exe and InstallUtil.exe are legitimate .NET build and installation tools that can execute arbitrary C# or VB.NET code embedded in project files or assembly attributes, bypassing application control solutions. MSBuild can execute inline C# code via <UsingTask> tasks in .xml project files, while InstallUtil.exe executes the Install() and Uninstall() methods of .NET assemblies, allowing code execution without deploying the assembly to the GAC. SentinelOne detects these by monitoring both binaries for network connections, child process spawning, and file writes inconsistent with legitimate build or installation operations, correlated with the input file originating from temporary or user-writable paths.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1218.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "car-2020-11-008",
+      "escu-28e06670-43df-11ec-a569-acde48001122",
+      "escu-a115fba6-5514-11eb-ae93-0242ac130002",
+      "escu-dcf74b22-7933-11ec-857c-acde48001122",
+      "escu-f5198224-551c-11eb-ae93-0242ac130002"
+    ],
+    "falsePositives": "MSBuild.exe is used extensively in developer environments during software builds. On developer workstations, MSBuild network connections during build processes may be legitimate (NuGet package downloads). Focus on MSBuild or InstallUtil execution on non-developer endpoints (servers, standard user workstations) or execution of these tools with project files in temporary directories. Any network connection from InstallUtil is inherently suspicious outside of a CI/CD pipeline.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution: InstallUtil",
+        "url": "https://attack.mitre.org/techniques/T1218/004/"
+      },
+      {
+        "title": "LOLBAS Project: MSBuild",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Msbuild/"
+      },
+      {
+        "title": "LOLBAS Project: InstallUtil",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Installutil/"
+      },
+      {
+        "title": "SentinelOne: MSBuild LOLBin",
+        "url": "https://www.sentinelone.com/blog/msbuild-lolbin-detection/"
+      },
+      {
+        "title": "Sigma Rule: MSBuild Code Execution",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_msbuild_code_execution.yml"
+      }
+    ],
+    "tags": [
+      "msbuild",
+      "installutil",
+      "lolbin",
+      "applocker-bypass",
+      "sentinelone",
+      "t1218",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

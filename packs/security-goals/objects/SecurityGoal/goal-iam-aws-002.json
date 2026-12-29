@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-002",
+  "name": "AWS IAM Privilege Escalation via Role and Policy Manipulation",
+  "spec": {
+    "title": "AWS IAM Privilege Escalation via Role and Policy Manipulation",
+    "goal": "Detects a privilege escalation attack chain in which an adversary creates a new IAM role (CreateRole), attaches a permissive managed policy (AttachRolePolicy or AttachUserPolicy), or inlines a policy granting elevated permissions (PutUserPolicy / PutRolePolicy) — all within a short time window for the same principal. This sequence indicates an attacker who has gained initial IAM access and is attempting to elevate privileges to AdministratorAccess or equivalent. The detection correlates CloudTrail management events: `index=aws sourcetype=aws:cloudtrail (eventName=CreateRole OR eventName=AttachRolePolicy OR eventName=PutUserPolicy OR eventName=PutRolePolicy OR eventName=AttachUserPolicy) | stats count by userIdentity.arn, userIdentity.userName | where count >= 2` Successful escalation can grant full administrative control over the AWS account, enabling lateral movement, data exfiltration, and persistent backdoor access.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-admin-policy-grant"
+    ],
+    "falsePositives": "Infrastructure-as-code (IaC) pipelines (Terraform, CloudFormation) legitimately perform role and policy operations during planned deployments. Correlate the triggering principal's ARN with known CI/CD service roles and check for a corresponding deployment pipeline execution at the same time. Suppress alerts from known automation roles by maintaining an allowlist of IAM role ARNs used exclusively by IaC tooling. Human users or unknown role ARNs performing this sequence should always be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Rhino Security Labs: AWS IAM Privilege Escalation Methods and Mitigation",
+        "url": "https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/"
+      },
+      {
+        "title": "AWS IAM Policies and Permissions",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html"
+      },
+      {
+        "title": "AWS CloudTrail Event Record Contents",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1078",
+      "T1078.004",
+      "aws",
+      "cloudtrail",
+      "iam-abuse",
+      "role-creation",
+      "policy-attachment"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

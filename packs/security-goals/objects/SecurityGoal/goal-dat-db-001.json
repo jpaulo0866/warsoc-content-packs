@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-db-001",
+  "name": "Database Column-Level Access to PII Fields by Unauthorized User",
+  "spec": {
+    "title": "Database Column-Level Access to PII Fields by Unauthorized User",
+    "goal": "Detects when a database user or application account queries columns containing personally identifiable information (PII) such as SSN, date_of_birth, credit_card_number, or passport_number on a production database, and the requesting principal does not have an approved role granting column-level access to those fields. The detection parses database audit logs (Oracle Audit Vault, SQL Server Audit, PostgreSQL pgaudit) for SELECT statements targeting PII-designated columns and correlates the executing user against an approved PII-accessor role list maintained in the CMDB. Unauthorized column-level access to PII may indicate insider data harvesting, compromised application account abuse, or SQL injection that has bypassed row-level security.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1213",
+      "T1005"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Database audit logs",
+      "Database query logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "rules": [
+      "det-data-bulk-read"
+    ],
+    "falsePositives": "Application service accounts that legitimately access PII columns as part of their business function (e.g., CRM application reading customer names) will trigger this alert if not properly allowlisted. Database administrators performing routine schema maintenance may also query PII columns. Maintain an updated allowlist of approved application service account and DBA accounts with justification documentation. Tune alerts to focus on direct user queries (not application service account queries) and time-of-day anomalies (e.g., queries outside business hours).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "SQL Server Audit (Database Engine)",
+        "url": "https://docs.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine"
+      },
+      {
+        "title": "pgaudit: PostgreSQL Audit Extension",
+        "url": "https://www.pgaudit.org/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "database",
+      "pii",
+      "column-level-access",
+      "insider-threat",
+      "sql-audit",
+      "compliance",
+      "gdpr"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-DB-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

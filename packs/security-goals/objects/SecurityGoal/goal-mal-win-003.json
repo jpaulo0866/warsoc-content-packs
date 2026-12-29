@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-003",
+  "name": "Shadow Copy and Backup Deletion Prior to Ransomware Detonation",
+  "spec": {
+    "title": "Shadow Copy and Backup Deletion Prior to Ransomware Detonation",
+    "goal": "Detects adversary commands that delete Volume Shadow Copies (VSS) and backup catalogs, a pre-detonation step performed by virtually all ransomware families to prevent recovery. Common commands include 'vssadmin delete shadows /all /quiet', 'wmic shadowcopy delete', 'bcdedit /set {default} recoveryenabled No', 'wbadmin delete catalog', and 'Get-WmiObject Win32_Shadowcopy | .Delete()' (PowerShell). Detection fires on Sysmon EventID 1 (Process Create) or Windows Security 4688 events where the process command line contains any of these patterns. Because shadow copy deletion is an extremely rare legitimate operation, this rule operates at critical severity with near-zero false-positive rate in production environments outside of explicit backup software maintenance windows.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1490",
+      "T1070.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-b89919ed-ee5f-492c-b139-95dbb162039e",
+      "sigma-21ff4ca9-f13a-41ad-b828-0077b2af2e40",
+      "sigma-c947b146-0abc-4c87-9c64-b17e9d7274a2",
+      "escu-809b31d2-5462-11eb-ae93-0242ac130002",
+      "escu-cd5aed7e-5cea-11eb-ae93-0242ac130002",
+      "sigma-639c9081-f482-47d3-a0bd-ddee3d4ecd76"
+    ],
+    "falsePositives": "Enterprise backup solutions (Veeam, Commvault, NetBackup) occasionally interact with VSS as part of snapshot management workflows; these will originate from known backup agent service account processes running from the backup software's installation directory. Any VSS deletion command initiated from a user context, from a process running from TEMP, AppData, or an unusual path, or outside a scheduled maintenance window should be treated as a critical incident. Establish a maintenance window allowlist and verify backup software process paths.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Inhibit System Recovery (T1490)",
+        "url": "https://attack.mitre.org/techniques/T1490/"
+      },
+      {
+        "title": "CISA: Ransomware Guide",
+        "url": "https://www.cisa.gov/stopransomware/ransomware-guide"
+      },
+      {
+        "title": "Sigma: VSS Shadow Copy Deletion",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_vssadmin_delete_shadows.yml"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "shadow-copy",
+      "vss",
+      "backup-deletion",
+      "inhibit-recovery",
+      "critical",
+      "windows",
+      "pre-detonation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

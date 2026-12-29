@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-024",
+  "name": "Credential Dumping via SAM Registry Hive Access",
+  "spec": {
+    "title": "Credential Dumping via SAM Registry Hive Access",
+    "goal": "The Security Account Manager (SAM) hive stores local account password hashes on Windows systems. Attackers access the SAM to extract local account credentials for pass-the-hash attacks, offline cracking, or lateral movement to other systems sharing the same local administrator password. Access methods include: reg save HKLM\\SAM to a file, volume shadow copy extraction of SAM and SYSTEM hives, Mimikatz lsadump::sam, and Impacket secretsdump. This use case detects Sysmon EventID 1 for reg.exe saving HKLM\\SAM or HKLM\\SYSTEM hives, Windows Security EventID 4656/4663 for handle/access to the SAM object by non-SYSTEM processes, and volume shadow copy creation by non-backup processes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1003.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-5aaff29d-0cce-405b-9ee8-5d06b49d045e",
+      "escu-d372f928-ce4f-11eb-a762-acde48001122",
+      "sigma-1af57a4b-460a-4738-9034-db68b880c665",
+      "sigma-4e87b8e2-2ee9-4b2a-a715-4727d297ece0",
+      "sigma-fd877b94-9bb5-4191-bb25-d79cbd93c167"
+    ],
+    "falsePositives": "Authorized backup software may access the SAM hive as part of system state backup. Windows Server Backup and third-party backup agents (Veeam, Acronis) operate via VSS and may copy registry hives. These operations should be performed by dedicated service accounts. Tune by allowing backup service account access while alerting on interactive user accounts or unexpected processes accessing the SAM. Any reg.exe invocation saving HKLM\\SAM to a local or network share by a non-backup account is high fidelity for credential theft.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: OS Credential Dumping: SAM",
+        "url": "https://attack.mitre.org/techniques/T1003/002/"
+      },
+      {
+        "title": "Mimikatz: lsadump::sam",
+        "url": "https://github.com/gentilkiwi/mimikatz/wiki/module-~-lsadump#sam"
+      },
+      {
+        "title": "Impacket: secretsdump.py",
+        "url": "https://github.com/fortra/impacket/blob/master/impacket/examples/secretsdump.py"
+      },
+      {
+        "title": "Sigma Rule: SAM Registry Hive Access",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_reg_sam_hive_copy.yml"
+      },
+      {
+        "title": "Red Team Notes: SAM Database Dump",
+        "url": "https://www.ired.team/offensive-security/credential-access-and-credential-dumping/sam-database-dump"
+      }
+    ],
+    "tags": [
+      "sam-dumping",
+      "credential-dumping",
+      "registry-hive",
+      "mimikatz",
+      "windows",
+      "t1003",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

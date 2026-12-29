@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-ransom-extension",
+  "name": "Many files with a ransomware ending",
+  "spec": {
+    "title": "Many files with a ransomware ending",
+    "description": "Twenty or more files with an ending that ransomware adds, or a ransom note, appeared on one host in five minutes.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_file_events | where file_name matches \"(?i)([.](locked|encrypted|enc|crypt|crypted|lockbit|lockbit3|blackcat|alphv|cl0p|clop|royal|basta|akira|play|conti|ryuk|locky|wncry|medusa|rhysida)$|(readme|restore|recover|decrypt|how[_ -]?to)[^/]*(files|decrypt|restore|unlock|locked)?[^/]*[.](txt|html|hta)$)\" | summarize files = count(), names = dcount(file_name) by endpoint_id over 5m | where files >= 20",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "schedule": "5m",
+    "lookback": "5m",
+    "mitre": [
+      "T1486"
+    ],
+    "tags": [
+      "endpoint",
+      "impact"
+    ],
+    "falsePositives": [
+      "Encryption tools and backups that use the same ending"
+    ],
+    "status": "disabled"
+  }
+}

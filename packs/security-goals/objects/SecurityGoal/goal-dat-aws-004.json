@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-aws-004",
+  "name": "Data Lake Misconfiguration: Overly Permissive Lake Formation Access",
+  "spec": {
+    "title": "Data Lake Misconfiguration: Overly Permissive Lake Formation Access",
+    "goal": "Detects misconfiguration in AWS Lake Formation where data lake permissions are granted using the IAMAllowedPrincipals super group or wildcard grants that bypass column-level and row-level security controls, effectively exposing all data lake tables to any IAM principal with S3 read access. The detection monitors AWS CloudTrail events (GrantPermissions, PutDataLakeSettings) for configurations that revert to the super-permissive IAM-only access model or grant table-level access to wildcard principals. Misconfigured Lake Formation permissions can expose petabytes of sensitive business data, analytics datasets, and PII to any authenticated IAM user in the account.",
+    "domain": "data",
+    "severity": "critical",
+    "mitre": [
+      "T1530",
+      "T1548"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS Lake Formation"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-lake-formation-open"
+    ],
+    "falsePositives": "Initial Lake Formation setup and migration from legacy S3-bucket-policy-based access may require temporary use of IAMAllowedPrincipals during transition periods. Authorized platform engineers configuring Lake Formation as part of a planned data platform migration may trigger this alert. Verify whether the change was part of an approved infrastructure as code deployment with a matching change ticket. Alert on any manual console changes or API calls outside CI/CD pipeline service account principals.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      },
+      {
+        "title": "AWS Lake Formation: Security Best Practices",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/getting-started-setup.html"
+      },
+      {
+        "title": "AWS: Best Practices for Using AWS Lake Formation",
+        "url": "https://aws.amazon.com/blogs/big-data/best-practices-for-using-aws-lake-formation/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "aws",
+      "lake-formation",
+      "data-lake",
+      "misconfiguration",
+      "cloud-security",
+      "permissions"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AWS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

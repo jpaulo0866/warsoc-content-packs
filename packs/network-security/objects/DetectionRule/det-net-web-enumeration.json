@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-enumeration",
+  "name": "One address probing many pages of a site",
+  "spec": {
+    "title": "One address probing many pages of a site",
+    "description": "One address got 100 or more refusals or missing pages in ten minutes across 50 or more addresses: a search for hidden pages, old API versions or other people's records.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where response_code in (401, 403, 404) | summarize refused = count(), pages = dcount(uri) by src_ip, host over 10m | where refused >= 100 and pages >= 50",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.55,
+    "schedule": "15m",
+    "lookback": "15m",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites",
+      "Search engines on a site that moved"
+    ],
+    "status": "disabled"
+  }
+}

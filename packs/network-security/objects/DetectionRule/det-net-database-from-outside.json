@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-database-from-outside",
+  "name": "Database port reached from the internet",
+  "spec": {
+    "title": "Database port reached from the internet",
+    "description": "A connection from outside was accepted on a database port. Databases such as MongoDB, Redis and Elasticsearch often run without a password.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where dst_port in (1433, 1521, 3306, 5432, 6379, 9042, 9200, 11211, 27017) and action == \"ACCEPT\" and (traffic_scope == \"INTERNET_INBOUND\" or (traffic_scope isnull and not src_ip cidr \"10.0.0.0/8\" and not src_ip cidr \"172.16.0.0/12\" and not src_ip cidr \"192.168.0.0/16\")) | project src_ip, dst_ip, dst_port, bytes",
+    "entity": {
+      "type": "ip",
+      "field": "dst_ip"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "tags": [
+      "network",
+      "data",
+      "exposure"
+    ],
+    "falsePositives": [
+      "Partners who connect from a fixed address"
+    ],
+    "status": "disabled"
+  }
+}

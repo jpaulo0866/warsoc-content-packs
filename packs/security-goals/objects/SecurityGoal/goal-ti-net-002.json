@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-002",
+  "name": "IOC Match: Known Malicious IP Address in Network Traffic",
+  "spec": {
+    "title": "IOC Match: Known Malicious IP Address in Network Traffic",
+    "goal": "Detects network connections to or from IP addresses listed as malicious in threat intelligence feeds (MISP, OpenCTI, STIX/TAXII, Commercial TI platforms) with a confidence score above 70 and a last-seen date within the past 30 days, correlating firewall/proxy logs, DNS logs, and NetFlow data against enriched IOC feeds. The detection enriches each match with the associated threat actor, campaign, and malware family from the TI feed to provide context for analyst triage. Network connections to threat-intelligence-confirmed malicious infrastructure provide high-confidence indicators of compromise, as these IPs are known command-and-control, phishing, or distribution infrastructure used by tracked threat actors.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1071",
+      "T1041"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network proxy logs",
+      "Network DNS",
+      "Threat intelligence IOC feeds"
+    ],
+    "tables": [
+      "network_security.ns_firewall_events"
+    ],
+    "rules": [
+      "det-net-firewall-threat"
+    ],
+    "falsePositives": "Threat intelligence IP feeds can include shared hosting IPs, CDN nodes, and Tor exit nodes that may be used by both malicious actors and legitimate services. Validate the IOC quality by checking the confidence score, the number of TI sources corroborating the indicator, and the last-seen date. Consider suppressing low-confidence or stale indicators (more than 30 days old without re-sighting). Cross-reference with DNS resolution to identify if the IP hosts known legitimate services alongside malicious content. Prioritize high-confidence indicators from reputable sources over bulk feed matches.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol (T1071)",
+        "url": "https://attack.mitre.org/techniques/T1071/"
+      },
+      {
+        "title": "MISP: Open Source Threat Intelligence Platform",
+        "url": "https://www.misp-project.org/"
+      },
+      {
+        "title": "CISA: Shields Ready",
+        "url": "https://www.cisa.gov/shields-ready"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ioc",
+      "malicious-ip",
+      "network",
+      "c2",
+      "misp",
+      "opencti"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

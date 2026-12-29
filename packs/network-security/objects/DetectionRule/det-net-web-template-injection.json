@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-template-injection",
+  "name": "Template or expression injection in a web request",
+  "spec": {
+    "title": "Template or expression injection in a web request",
+    "description": "A request that carries an expression for a template engine, or the ${jndi:} lookup of Log4Shell.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)([$]|%24)([{]|%7b)(jndi|(lower|upper|env|sys)(:|%3a)|[^}]{0,20}(T[(]|Runtime))|([{]|%7b){2}[^}]{0,40}([0-9]+[*][0-9]+|config|self[.]|request[.]|__class__)\" or query_string matches \"(?i)([$]|%24)([{]|%7b)(jndi|(lower|upper|env|sys)(:|%3a)|[^}]{0,20}(T[(]|Runtime))|([{]|%7b){2}[^}]{0,40}([0-9]+[*][0-9]+|config|self[.]|request[.]|__class__)\" or user_agent matches \"(?i)([$]|%24)([{]|%7b)(jndi|(lower|upper|env|sys)(:|%3a)|[^}]{0,20}(T[(]|Runtime))|([{]|%7b){2}[^}]{0,40}([0-9]+[*][0-9]+|config|self[.]|request[.]|__class__)\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites",
+      "Front ends that send unrendered templates by mistake"
+    ],
+    "status": "disabled"
+  }
+}

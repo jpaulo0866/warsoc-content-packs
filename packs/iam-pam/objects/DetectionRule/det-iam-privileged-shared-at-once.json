@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-privileged-shared-at-once",
+  "name": "Privileged account used by several people at once",
+  "spec": {
+    "title": "Privileged account used by several people at once",
+    "description": "Two or more people opened sessions on the same privileged account in an hour.",
+    "kind": "threat",
+    "query": "from iam.pam_sessions | summarize people = dcount(identity_id), sessions = count(), systems = dcount(target_system) by privileged_account_id over 1h | where people >= 2",
+    "entity": {
+      "type": "account",
+      "field": "privileged_account_id"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "identity",
+      "privileged-access"
+    ],
+    "falsePositives": [
+      "Handover between shifts",
+      "Pools of shared accounts checked out in turn"
+    ],
+    "status": "disabled"
+  }
+}

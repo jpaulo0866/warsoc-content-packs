@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-005",
+  "name": "Apache Cassandra Cluster Accessed Without Authentication",
+  "spec": {
+    "title": "Apache Cassandra Cluster Accessed Without Authentication",
+    "goal": "Detects unauthorized access to Apache Cassandra clusters where authentication has not been enabled (authenticator: AllowAllAuthenticator) or where the default cassandra/cassandra superuser credentials have not been changed, allowing any client to connect and access all data. The detection monitors Cassandra system log events for anonymous connections, default credential logins (cassandra/cassandra), and connections from IP addresses outside the application subnet. Cassandra clusters without authentication enable attackers to read or write any keyspace and table, perform cluster-wide data destruction, and extract sensitive application data.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1078.001"
+    ],
+    "platforms": [
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database connection logs",
+      "Database authentication logs",
+      "Network firewall logs"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-database-from-outside"
+    ],
+    "falsePositives": "Development and test Cassandra clusters may intentionally use AllowAllAuthenticator. Apply this detection to production clusters only. Any production cluster showing connections with default credentials (cassandra/cassandra) should be treated as a critical incident regardless of source IP, as the default credentials are publicly known. Enable PasswordAuthenticator and immediately change default superuser credentials on all production Cassandra clusters.",
+    "references": [
+      {
+        "title": "Apache Cassandra: Security Documentation",
+        "url": "https://cassandra.apache.org/doc/latest/cassandra/operating/security.html"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "cassandra",
+      "default-credentials",
+      "unauthenticated-access",
+      "T1190",
+      "T1078",
+      "database",
+      "misconfiguration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

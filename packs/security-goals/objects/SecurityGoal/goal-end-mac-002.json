@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-002",
+  "name": "macOS Login Item Persistence via LaunchServices",
+  "spec": {
+    "title": "macOS Login Item Persistence via LaunchServices",
+    "goal": "macOS Login Items execute when a user logs in and can be added programmatically via the LSSharedFileList API or by modifying the login items database. Attackers use this mechanism to establish per-user persistence that is less visible than LaunchDaemons. Items can be added via osascript (tell application \"System Events\" to make login item), SMLoginItemSetEnabled framework API, or directly modifying BackgroundItems-v*.btm files (macOS Ventura+). This use case detects macOS Unified Log events from the BackgroundTaskManagement framework for new item registrations, ESF events for modifications to login item databases, and processes invoking LSSharedFileListInsertItemURL outside of authorized software installation contexts.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1547.015"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-login-item"
+    ],
+    "falsePositives": "Legitimate applications register login items during installation (1Password, Dropbox, Zoom, Slack). macOS Ventura and later shows users their login items and background app processes in System Settings > General > Login Items. Tune by checking the signing certificate and Team ID of the binary being registered. Unsigned or ad-hoc signed binaries registered as login items outside of a software installation are suspicious. Correlate with the parent process performing the registration for context.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Login Items",
+        "url": "https://attack.mitre.org/techniques/T1547/015/"
+      },
+      {
+        "title": "Apple Developer: ServiceManagement Framework",
+        "url": "https://developer.apple.com/documentation/servicemanagement"
+      },
+      {
+        "title": "SentinelOne: Malware Persistence on macOS",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "Objective-See: macOS Security Research",
+        "url": "https://objective-see.org/blog.html"
+      },
+      {
+        "title": "Elastic Security: macOS Login Item Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-login-item-persistence.html"
+      }
+    ],
+    "tags": [
+      "login-item",
+      "persistence",
+      "macos",
+      "launchservices",
+      "t1547",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

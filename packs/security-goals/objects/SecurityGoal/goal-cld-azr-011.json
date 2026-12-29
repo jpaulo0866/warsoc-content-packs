@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-011",
+  "name": "Azure NSG Flow Logs: Lateral Movement via SMB or RDP to Internal Subnets",
+  "spec": {
+    "title": "Azure NSG Flow Logs: Lateral Movement via SMB or RDP to Internal Subnets",
+    "goal": "Azure NSG Flow Logs recorded multiple accepted TCP connections on port 445 (SMB) or 3389 (RDP) from a single source VM to multiple destination VMs across different internal subnets within a 10-minute window, indicating lateral movement via credential reuse, pass-the-hash, or remote service exploitation. This pattern is consistent with ransomware staging, worm propagation, and post-compromise network spreading. Detection uses NSG Flow Log data ingested into Log Analytics via Traffic Analytics or direct flow log parsing to identify internal lateral movement fan-out patterns.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1021.001",
+      "T1021.002"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure NSG flow logs"
+    ],
+    "tables": [
+      "azure_vnet_flow_logs.vnet_flow_logs"
+    ],
+    "rules": [
+      "det-net-azure-lateral-admin"
+    ],
+    "falsePositives": "IT management servers (SCCM, Ansible control nodes, backup agents) legitimately connect to multiple hosts on SMB for inventory, patch deployment, and backup operations. Build a baseline of known management server IP addresses and their expected subnet fan-out patterns. The detection threshold (multiple destinations within 10 minutes) should be tuned based on observed management traffic patterns. SMB traffic from workstation IPs to server subnets that are outside of normal business hours is a higher-confidence indicator.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1021.002: SMB/Windows Admin Shares",
+        "url": "https://attack.mitre.org/techniques/T1021/002/"
+      },
+      {
+        "title": "Azure NSG Flow Logging Overview",
+        "url": "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-nsg-flow-logging-overview"
+      },
+      {
+        "title": "Azure Traffic Analytics",
+        "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "nsg",
+      "lateral-movement",
+      "smb",
+      "rdp",
+      "ransomware",
+      "network"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-007",
+  "name": "Supply Chain Backdoor in Container Base Image",
+  "spec": {
+    "title": "Supply Chain Backdoor in Container Base Image",
+    "goal": "Detects when a container image pulled from a public registry (Docker Hub, GitHub Container Registry) or used as a base image in a Dockerfile contains known malicious layers, embedded cryptominers, reverse shells, or sensitive data-harvesting code, as identified by container image scanning tools comparing image layers against threat intelligence databases. The detection integrates Trivy, Grype, Snyk Container, or Aqua Security scan results with the CI/CD pipeline to flag images with critical malware findings before they are deployed to production. Malicious base images propagate backdoors to all containers built on them, potentially compromising entire Kubernetes clusters or container workloads.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1610",
+      "T1195.002"
+    ],
+    "platforms": [
+      "Containers",
+      "Linux",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Container image scan",
+      "CI/CD pipeline logs",
+      "Container registry events"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-critical-container"
+    ],
+    "falsePositives": "Container scanning tools may flag security research tools, debugging utilities, or penetration testing tools embedded in development base images as malicious. Review findings from scanning tools in the context of the image's intended use. Distinguish between vulnerability findings (CVEs in installed packages) and malware findings (detected malicious code or backdoors). Implement mandatory image signing with Cosign and only permit images from approved registries and publishers in production environments.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Deploy Container (T1610)",
+        "url": "https://attack.mitre.org/techniques/T1610/"
+      },
+      {
+        "title": "Docker Scout: Container Security Scanning",
+        "url": "https://docs.docker.com/scout/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "container",
+      "docker",
+      "base-image",
+      "backdoor",
+      "kubernetes",
+      "image-scanning"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

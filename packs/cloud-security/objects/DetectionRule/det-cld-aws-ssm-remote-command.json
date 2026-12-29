@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-ssm-remote-command",
+  "name": "Remote command or session through AWS Systems Manager",
+  "spec": {
+    "title": "Remote command or session through AWS Systems Manager",
+    "description": "A shell session or command was sent to a host through Systems Manager, which needs no open port and no SSH key.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"ssm\" and event_name in (\"StartSession\", \"SendCommand\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.35,
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "lateral-movement"
+    ],
+    "falsePositives": [
+      "Operations teams that use Session Manager instead of SSH",
+      "Patch jobs"
+    ],
+    "status": "disabled"
+  }
+}

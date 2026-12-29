@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-024",
+  "name": "Prototype Pollution Attack in JavaScript Application Detected",
+  "spec": {
+    "title": "Prototype Pollution Attack in JavaScript Application Detected",
+    "goal": "Detects prototype pollution attacks targeting server-side JavaScript (Node.js) applications where an attacker injects properties into Object.prototype by supplying JSON payloads with __proto__, constructor, or prototype keys that propagate malicious properties to all objects globally. The detection analyzes web access logs and application error logs for POST/PUT requests containing JSON bodies with __proto__ or constructor.prototype keys, combined with anomalous application behavior such as unexpected property values in subsequent requests. Server-side prototype pollution can lead to remote code execution, authentication bypass, and denial of service in affected Node.js applications.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Application error logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-prototype-pollution"
+    ],
+    "falsePositives": "Some GraphQL and NoSQL query APIs use double-underscore prefixes (__typename) legitimately. Focus specifically on __proto__ and constructor.prototype key patterns in JSON request bodies rather than any double-underscore pattern. Merge libraries and deep-clone utilities in legitimate applications should use Object.create(null) rather than modifying Object.prototype. Review the specific endpoint and application runtime (Node.js vs other) before escalating.",
+    "references": [
+      {
+        "title": "PortSwigger: Prototype Pollution",
+        "url": "https://portswigger.net/web-security/prototype-pollution"
+      },
+      {
+        "title": "OWASP: JavaScript Security",
+        "url": "https://github.com/nicolo-ribaudo/tc39-proposal-iterator-helpers"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "prototype-pollution",
+      "javascript",
+      "nodejs",
+      "T1190",
+      "web-application",
+      "json-injection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

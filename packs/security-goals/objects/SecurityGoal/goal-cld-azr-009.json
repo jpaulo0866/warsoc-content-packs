@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-009",
+  "name": "Azure SQL Database Firewall Rule Opened to 0.0.0.0/0",
+  "spec": {
+    "title": "Azure SQL Database Firewall Rule Opened to 0.0.0.0/0",
+    "goal": "An Azure principal created or updated an Azure SQL Server firewall rule that sets the start IP address to 0.0.0.0 and the end IP address to 255.255.255.255 (effectively allowing all internet IPs), or enabled the Azure SQL server-level option AllowAllWindowsAzureIps. Exposing Azure SQL Server to unrestricted network access removes a critical network-level security control and enables brute-force attacks, SQL injection via direct database connections, and exploitation of database engine vulnerabilities from any source on the internet.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure activity log"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-azure-sql-firewall"
+    ],
+    "falsePositives": "Development and staging environments may intentionally allow broad access for testing. The AllowAllWindowsAzureIps option is commonly enabled but still restricts access to Azure IP ranges; treat this differently from a full 0.0.0.0-255.255.255.255 rule. Alert specifically on rules that allow access from non-Azure public IPs. Production databases should use Private Endpoints or VNet service endpoints, eliminating the need for public firewall rules.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1190: Exploit Public-Facing Application",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "Azure SQL Server Firewall Configuration",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure"
+      },
+      {
+        "title": "Azure SQL Private Endpoint",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "sql",
+      "firewall",
+      "network-exposure",
+      "misconfiguration",
+      "initial-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

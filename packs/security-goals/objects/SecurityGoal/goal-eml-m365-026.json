@@ -1,0 +1,50 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-026",
+  "name": "Spoofed Sender - Display Name Match Without Domain Alignment",
+  "spec": {
+    "title": "Spoofed Sender - Display Name Match Without Domain Alignment",
+    "goal": "Detects emails where the From header display name exactly matches a known internal user's display name but the actual sending email address belongs to a different, external domain. This technique exploits the fact that many email clients (Outlook, mobile clients) display only the display name by default, hiding the underlying email address. BEC actors and phishing groups register new domains and send with the display name set to 'CEO FirstName LastName' or 'IT Security Team' to impersonate trusted senders. The detection maintains a lookup table of internal display names from the Microsoft 365 directory and matches inbound emails from external senders against that list, triggering when the display name matches but the domain is external and not in the authorised sender list.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1656",
+      "T1566.002"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft 365 Exchange Online"
+    ],
+    "falsePositives": "Users who set up personal email accounts with their professional display name, former employees emailing from new employers with the same name, or recruiters sharing a contact's name as their own display name may produce false positives. The rule is best run as an enrichment step for emails that also fail DMARC or contain financial-request keywords. Consider integrating with Microsoft 365 Defender's User Impersonation Protection feature which uses ML-based lookalike detection specifically tuned to the organisation's directory.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Phishing (T1566)",
+        "url": "https://attack.mitre.org/techniques/T1566/"
+      },
+      {
+        "title": "Microsoft: Anti-phishing policies - User Impersonation",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/anti-phishing-policies-about"
+      },
+      {
+        "title": "CISA: BEC Guidance",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "display-name-spoofing",
+      "impersonation",
+      "bec",
+      "microsoft-365",
+      "exchange-online"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-026",
+      "license": "Apache-2.0"
+    }
+  }
+}

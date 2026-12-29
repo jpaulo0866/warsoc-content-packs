@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-two-countries",
+  "name": "Successful sign-ins from two countries within an hour",
+  "spec": {
+    "title": "Successful sign-ins from two countries within an hour",
+    "description": "One account signed in from two or more countries in an hour, faster than anyone can travel.",
+    "kind": "threat",
+    "query": "from iam.iam_authentication_events | where result == \"success\" and source_country exists | summarize countries = dcount(source_country), addresses = dcount(source_ip) by account_id over 1h | where countries >= 2",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "identity",
+      "initial-access"
+    ],
+    "falsePositives": [
+      "Company VPN exits in another country",
+      "Mobile roaming"
+    ],
+    "status": "disabled"
+  }
+}

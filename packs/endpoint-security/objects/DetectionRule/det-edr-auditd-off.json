@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-auditd-off",
+  "name": "Linux audit logging switched off",
+  "spec": {
+    "title": "Linux audit logging switched off",
+    "description": "The audit service was stopped, disabled or its rules were removed.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)((systemctl|service)[ ].*(stop|disable|mask).*(auditd|rsyslog|syslog-ng)|service[ ]+(auditd|rsyslog)[ ]+stop|auditctl[ ]+(-D|-e[ ]*0)|(rm|truncate|tee|sed|vi|nano)[ ].*/etc/audit/)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.75,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Administrators who do this by hand during maintenance",
+      "Configuration management"
+    ],
+    "status": "disabled"
+  }
+}

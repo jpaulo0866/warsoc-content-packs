@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-019",
+  "name": "Supply Chain Compromise Detection - Tampered Software Update or Build Artifact",
+  "spec": {
+    "title": "Supply Chain Compromise Detection - Tampered Software Update or Build Artifact",
+    "goal": "Detects supply chain compromise indicators where a software update, build artifact, or third-party library has been tampered with to include malicious code. This covers scenarios similar to SolarWinds SUNBURST, 3CX, and XZ Utils. Detection indicators include: (1) a digitally signed binary executing behavior inconsistent with its stated function (command execution, network connections to unusual domains from a trusted vendor process); (2) a software update hash not matching the vendor's published hash in threat intelligence feeds; (3) a trusted process (SolarWinds.BusinessLayerHost.exe, 3CXDesktopApp.exe) making DNS queries to DGA-pattern or newly registered domains; (4) a trusted vendor process spawning cmd.exe, PowerShell, or rundll32 with unusual arguments; (5) an NPM/PyPI package executing OS commands during installation (detected by build pipeline telemetry).",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1554",
+      "T1195.002",
+      "T1195.003"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network DNS",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Trusted vendor processes that perform software updates, telemetry reporting, or cloud sync make network connections as part of their legitimate function; allowlist known update domains and telemetry endpoints per vendor. The differentiating factor for supply chain compromise is a trusted process making connections to domains unrelated to its vendor infrastructure, spawning command interpreters, or exhibiting DGA-like DNS patterns. Correlate vendor process behaviour against the vendor's publicly documented network connection requirements.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise - Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "CISA: Advanced Persistent Threat Compromise of Government Agencies - SolarWinds",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a"
+      },
+      {
+        "title": "Mandiant: SUNBURST Backdoor",
+        "url": "https://www.mandiant.com/resources/blog/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "solarwinds",
+      "sunburst",
+      "3cx",
+      "trusted-process",
+      "initial-access",
+      "critical",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-019",
+      "license": "Apache-2.0"
+    }
+  }
+}

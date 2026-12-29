@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-privileged-without-mfa",
+  "name": "Privileged account without MFA",
+  "spec": {
+    "title": "Privileged account without MFA",
+    "description": "An active privileged account with no second factor registered.",
+    "kind": "posture",
+    "query": "from iam.accounts | where is_privileged == \"true\" and mfa_registered == \"false\" and status ==~ \"active\" | project account_name, account_type, identity_id, source_system, last_login_at",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "critical",
+    "confidence": 0.85,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 6.5",
+      "NIST SP 800-53 IA-2(1)"
+    ],
+    "tags": [
+      "identity",
+      "mfa"
+    ],
+    "falsePositives": [
+      "Break-glass accounts that are sealed and watched"
+    ],
+    "status": "disabled"
+  }
+}

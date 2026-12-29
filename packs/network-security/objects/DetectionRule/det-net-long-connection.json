@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-long-connection",
+  "name": "Outside connection that stays open for hours",
+  "spec": {
+    "title": "Outside connection that stays open for hours",
+    "description": "A connection to an outside address stayed open for eight hours or more. Remote-control tools and tunnels do.",
+    "kind": "threat",
+    "query": "from warsoc_mock_net.logserv_netflow | where dst_zone == \"EXTERNAL\" and action == \"ALLOW\" and duration_ms >= 28800000 | project dst_ip, dst_port, protocol, duration_ms, bytes_total",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "suppression": "1d",
+    "mitre": [
+      "T1573"
+    ],
+    "tags": [
+      "network",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Site-to-site VPNs, replication and monitoring agents"
+    ],
+    "status": "disabled"
+  }
+}

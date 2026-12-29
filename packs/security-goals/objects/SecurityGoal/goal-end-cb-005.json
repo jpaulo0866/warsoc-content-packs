@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-005",
+  "name": "Carbon Black: Network Port Scanning and Internal Discovery",
+  "spec": {
+    "title": "Carbon Black: Network Port Scanning and Internal Discovery",
+    "goal": "After gaining initial access, adversaries perform network discovery to map the internal network, identify additional targets, and locate high-value services. Network scanning tools (nmap, masscan, Angry IP Scanner) and built-in OS tools (arp, ping, net scan, Test-NetConnection) generate characteristic patterns of rapid connection attempts to sequential IP addresses or specific ports. Carbon Black detects this via network event analysis: high connection failure rates, connections to multiple hosts within the same subnet in a short time window, or execution of known scanning binaries. The source process context from Carbon Black's process tree confirms whether scanning originated from an authorized scanner or a potentially compromised system.",
+    "domain": "endpoint",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1018"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-net-host-sweep",
+      "escu-9a4e50c7-5b62-4d52-93b4-f2b61332e9a5",
+      "sigma-54773c5f-f1cc-4703-9126-2f797d96a69d",
+      "sigma-bef37fa2-f205-4a7b-b484-0759bfd5f86f",
+      "sigma-f6ecd1cf-19b8-4488-97f6-00f0924991a3"
+    ],
+    "falsePositives": "Authorized vulnerability scanners (Nessus, Qualys, Rapid7) perform network scanning as part of their operation. These should be identified by their source IP addresses and service accounts. Network monitoring agents (Zabbix, Nagios, PRTG) perform regular connectivity checks. Alert suppression should be based on authorized scanning tool process names and their source hosts. Alert on scanning initiated by workstations, user processes, or tools not matching the authorized scanner profile.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Carbon Black: Network Discovery Detection",
+        "url": "https://www.carbonblack.com/blog/network-discovery-detection/"
+      },
+      {
+        "title": "Nmap Network Scanner",
+        "url": "https://nmap.org/"
+      },
+      {
+        "title": "Sigma Rule: Network Port Scanning",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_network_scan.yml"
+      },
+      {
+        "title": "Elastic Security: Network Port Scan",
+        "url": "https://www.elastic.co/guide/en/security/current/network-port-scan.html"
+      }
+    ],
+    "tags": [
+      "network-scanning",
+      "discovery",
+      "lateral-movement-prep",
+      "nmap",
+      "carbon-black",
+      "t1046",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-021",
+  "name": "Account Compromise via Password Reset Email Interception",
+  "spec": {
+    "title": "Account Compromise via Password Reset Email Interception",
+    "goal": "Detects the sequence of events indicating that a threat actor initiated a password reset for a victim account and intercepted the reset email, possibly via a forwarding rule or prior mailbox access. Indicators include: a self-service password reset (SSPR) request from an unusual IP or user-agent, followed within minutes by a successful sign-in from a different IP than where the reset was initiated, and a new MFA method registration in the same session. This pattern indicates the attacker had access to the victim's mailbox to retrieve the reset link, completed the reset, and immediately registered a new authenticator to establish persistence. Entra ID SSPR logs and sign-in logs are the primary data sources.",
+    "domain": "email",
+    "severity": "critical",
+    "mitre": [
+      "T1078.004",
+      "T1098.005"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Microsoft 365 unified audit log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Users who reset their own password via the SSPR portal and then immediately sign in are legitimate; this is expected behaviour. The differentiator is the IP discrepancy between the SSPR request origin and the subsequent sign-in, which indicates the reset email was retrieved from a different location than where the new session was started. Users accessing email via VPN may show apparent IP discrepancies; validate VPN subnet ranges before escalating.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Account Manipulation - Device Registration (T1098.005)",
+        "url": "https://attack.mitre.org/techniques/T1098/005/"
+      },
+      {
+        "title": "Microsoft: How SSPR works",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+      }
+    ],
+    "tags": [
+      "account-takeover",
+      "password-reset",
+      "sspr",
+      "mfa-registration",
+      "credential-access",
+      "microsoft-365",
+      "entra-id"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

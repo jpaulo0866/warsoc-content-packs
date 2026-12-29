@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-005",
+  "name": "C2 Beaconing Detection via Periodic Outbound Connection Pattern",
+  "spec": {
+    "title": "C2 Beaconing Detection via Periodic Outbound Connection Pattern",
+    "goal": "Command-and-control (C2) beaconing is a technique where compromised hosts establish periodic outbound connections to attacker-controlled infrastructure to receive instructions or exfiltrate data. This use case detects periodic low-and-slow beaconing patterns by analyzing the statistical regularity of outbound firewall-allowed connections from a single internal IP to the same external destination. Detection uses jitter-aware beacon scoring: connections with inter-arrival time coefficient of variation (CV) below 0.3 over at least 20 connection events within a 24-hour window are flagged. Palo Alto NGFW, Cisco ASA, and Fortinet FortiGate traffic logs are the primary data sources. The use case complements signature-based C2 detection by catching novel or encrypted beaconing channels that evade threat intelligence IOC matching.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1102",
+      "T1071.001",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-beacon"
+    ],
+    "falsePositives": "Legitimate applications with heartbeat or keepalive mechanisms — monitoring agents (Datadog, Splunk UF, CrowdStrike Falcon), cloud synchronization clients (OneDrive, Google Drive, Dropbox), NTP polling, and SNMP polling — exhibit regular periodic connection patterns. Establish a baseline allowlist of known-good beaconing applications and their typical destination IP/FQDN pairs. Suppress entries where the destination domain resolves to a known CDN or SaaS provider with high Alexa/Cisco Umbrella rank. Focus investigation on connections to low-reputation domains, recently registered domains, or IP addresses without reverse DNS resolution. Correlate with endpoint telemetry to identify the initiating process.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "AC-Hunter: Beacon Detection Methodology",
+        "url": "https://www.activecountermeasures.com/ac-hunter-community-edition/"
+      },
+      {
+        "title": "RITA: Real Intelligence Threat Analytics - Beacon Detection",
+        "url": "https://github.com/activecm/rita"
+      },
+      {
+        "title": "Palo Alto Networks: Traffic Log Fields",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/monitoring/view-and-manage-logs"
+      },
+      {
+        "title": "SANS: Finding Beacons in the Dark",
+        "url": "https://www.sans.org/white-papers/finding-beacons-in-the-dark/"
+      }
+    ],
+    "tags": [
+      "c2",
+      "beaconing",
+      "periodic",
+      "low-and-slow",
+      "command-and-control",
+      "firewall",
+      "t1071",
+      "t1573",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-004",
+  "name": "Ransomware Precursor: PsExec and WMI Lateral Movement Before Detonation",
+  "spec": {
+    "title": "Ransomware Precursor: PsExec and WMI Lateral Movement Before Detonation",
+    "goal": "Detects the use of PsExec (Sysinternals) or WMI (wmic.exe, Invoke-WmiMethod) for lateral movement across multiple hosts, a hallmark activity in the pre-encryption phase of enterprise ransomware attacks. Threat actors use PsExec to push and execute the ransomware binary simultaneously across dozens of systems from a single compromised host, maximising the blast radius before defenders can respond. Detection fires on Sysmon EventID 1 showing PSEXESVC.exe, PsExec64.exe, or wmic.exe with /node: arguments targeting more than 3 unique remote IPs within a 30-minute window, or on Windows Security 4624 (Logon Type 3) events from the same source IP to multiple destinations in rapid succession indicating network propagation.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1047",
+      "T1570",
+      "T1021.002",
+      "T1021.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-net-windows-admin-fanout",
+      "escu-27c3a83d-cada-47c6-9042-67baf19d2574",
+      "sigma-259e5a6a-b8d2-4c38-86e2-26c5e651361d",
+      "sigma-730fc21b-eaff-474b-ad23-90fd265d4988",
+      "sigma-8834e2f7-6b4b-4f09-8906-d2276470ee23",
+      "sigma-ea011323-7045-460b-b2d7-0f7442ea6b38"
+    ],
+    "falsePositives": "IT administrators legitimately use PsExec and WMI for remote system management, software deployment, and troubleshooting. The suspicious indicator is lateral movement to a large number of unique destinations in a short window, particularly from hosts that are not known IT management servers or admin jump boxes. Establish a baseline of approved admin hosts and exclude PsExec activity from those hosts within approved maintenance windows.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services - SMB/Windows Admin Shares (T1021.002)",
+        "url": "https://attack.mitre.org/techniques/T1021/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Windows Management Instrumentation (T1047)",
+        "url": "https://attack.mitre.org/techniques/T1047/"
+      },
+      {
+        "title": "Microsoft Sysinternals: PsExec",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/psexec"
+      }
+    ],
+    "tags": [
+      "ransomware-precursor",
+      "psexec",
+      "wmi",
+      "lateral-movement",
+      "windows",
+      "critical",
+      "sysmon"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

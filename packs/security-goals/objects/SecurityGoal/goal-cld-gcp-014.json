@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-014",
+  "name": "GCP Compute Engine: Persistent Disk Snapshot Shared with External Project",
+  "spec": {
+    "title": "GCP Compute Engine: Persistent Disk Snapshot Shared with External Project",
+    "goal": "A GCP principal updated the IAM policy of a Compute Engine disk snapshot to add a member from an external GCP project (projects/external-project-id) or set the snapshot as publicly accessible. Persistent disk snapshots contain full copies of the attached disk contents, including application data, database files, and potentially credentials cached on the filesystem. Sharing snapshots cross-project is an analogous technique to AWS's RDS snapshot sharing for data exfiltration without direct data transfer.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1537"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-snapshot-shared"
+    ],
+    "falsePositives": "Cross-project snapshot sharing is used in GCP for disk migration, DR failover testing, and providing data snapshots to development teams. Maintain a lookup of approved destination project IDs for each production project. Any snapshot sharing with a project not in the approved list should be treated as a data exfiltration incident. Snapshots made public (allUsers) should be treated as critical with zero tolerance regardless of change management records.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "GCP Compute Engine Persistent Disk Snapshots",
+        "url": "https://cloud.google.com/compute/docs/disks/create-snapshots"
+      },
+      {
+        "title": "GCP Compute Resource Policies",
+        "url": "https://cloud.google.com/compute/docs/access/resource-policies"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "compute-engine",
+      "snapshot",
+      "data-exfiltration",
+      "cross-project",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

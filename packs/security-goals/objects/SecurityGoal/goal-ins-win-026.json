@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-026",
+  "name": "Excessive Privileged Role Assignments by IT Admin - IAM Backdoor Creation",
+  "spec": {
+    "title": "Excessive Privileged Role Assignments by IT Admin - IAM Backdoor Creation",
+    "goal": "Detects an IT administrator creating multiple privileged role assignments in quick succession, potentially creating backdoor accounts or establishing persistence by promoting their own account or a dormant account to Global Administrator, Domain Admin, or other high-privilege roles outside of a change management window. Detection fires when: (1) a single admin account grants privileged roles to 3 or more accounts within 1 hour (Entra ID AuditLogs for 'Add member to role' events); (2) an admin grants Global Administrator role to an account that has never previously held that role; (3) an admin adds their own account to additional high-privilege groups; (4) a dormant account (no sign-in in > 90 days) is suddenly granted a privileged role. Correlate with the initiating admin's departure watchlist status to assess sabotage risk.",
+    "domain": "insider",
+    "severity": "critical",
+    "mitre": [
+      "T1136",
+      "T1098.003"
+    ],
+    "platforms": [
+      "Microsoft 365",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "iam.iam_assignments"
+    ],
+    "rules": [
+      "det-cld-aws-admin-policy-grant",
+      "det-iam-unapproved-assignment"
+    ],
+    "falsePositives": "Legitimate IAM governance activities, new administrator onboarding, and IT restructuring require bulk role assignments; these should be performed via IGA platform service accounts or under approved change management tickets. Any Global Admin role grant to a new account should require dual approval and be tied to a change request. Privileged Identity Management (PIM) in Entra ID enforces time-bound role activation and approval workflows that greatly reduce the risk of unauthorised role elevation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "Microsoft: Privileged Identity Management",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "privilege-escalation",
+      "role-assignment",
+      "backdoor",
+      "entra-id",
+      "active-directory",
+      "critical",
+      "it-admin"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-026",
+      "license": "Apache-2.0"
+    }
+  }
+}

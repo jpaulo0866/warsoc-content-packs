@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-007",
+  "name": "VPN User Accessing Unusual Volume of Internal Resources Post-Login",
+  "spec": {
+    "title": "VPN User Accessing Unusual Volume of Internal Resources Post-Login",
+    "goal": "After establishing a VPN connection, attackers who have compromised credentials rapidly enumerate and access internal resources to gather intelligence or stage data for exfiltration. This behavior differs from legitimate user patterns, which tend to access a consistent set of internal resources relevant to their job function. This use case detects post-VPN-login access anomalies by analyzing internal connection patterns within the first 60 minutes of a VPN session. Specifically, it alerts when a VPN user establishes connections to more than 20 distinct internal IP addresses within the first 15 minutes of VPN session establishment, or when a user accesses internal hosts in network segments outside their historical usage pattern (e.g., finance workstation user accessing server infrastructure subnets). Cisco AnyConnect session logs correlated with internal firewall east-west traffic logs are required.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1046",
+      "T1021.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "Network firewall logs",
+      "Network NetFlow"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events",
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "IT administrators, security operations staff, and network engineers legitimately access many internal systems via VPN in short timeframes during troubleshooting, deployments, and routine maintenance. Establish per-role baselines for acceptable internal connection counts within the first 15 minutes of VPN login. Suppress alerts for users whose roles involve broad internal access (network admins, sysadmins, service desk). Focus alerts on users whose job function does not require broad internal access (marketing, finance, individual contributors) suddenly traversing server subnets or accessing infrastructure devices. Correlate with the user's last normal VPN session to compare access patterns.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1021/"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Session Monitoring",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide/monitor-globalprotect"
+      },
+      {
+        "title": "Cisco Stealthwatch: Post-VPN Behavior Analytics",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "CISA: CVE-2021-22893 Pulse Connect Secure Exploitation",
+        "url": "https://www.cisa.gov/uscert/ncas/alerts/aa21-116a"
+      }
+    ],
+    "tags": [
+      "vpn",
+      "post-login",
+      "internal-reconnaissance",
+      "lateral-movement",
+      "discovery",
+      "t1046",
+      "t1021",
+      "ta0007",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

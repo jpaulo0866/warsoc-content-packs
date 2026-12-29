@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-005",
+  "name": "NetFlow Detection of Potential Cryptomining Pool Communication",
+  "spec": {
+    "title": "NetFlow Detection of Potential Cryptomining Pool Communication",
+    "goal": "Unauthorized cryptocurrency mining (cryptojacking) consumes organizational compute and network resources and may indicate a compromised host or insider threat. Cryptomining pool communication uses the Stratum protocol over TCP (typically ports 3333, 4444, 8333, 9999, 14444, or custom ports) or SSL-wrapped variants (port 443 or 3334). These connections generate distinctive NetFlow patterns: persistent long-duration TCP sessions to external IPs in cryptocurrency mining pool AS ranges, regular periodic data exchanges with low-but-consistent byte volumes, and connections to known mining pool hostnames (pool.minexmr.com, pool.supportxmr.com, mining.nanopool.org, etc.). This use case detects potential cryptomining by identifying persistent connections on known Stratum ports or connections to known mining pool IP/domain ranges observed in NetFlow data. Cisco Stealthwatch and AWS VPC Flow Logs are data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1496"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network NetFlow",
+      "Threat intelligence IP feed"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-mining-ports"
+    ],
+    "falsePositives": "Authorized blockchain development and testing environments may legitimately communicate with mining pools or cryptocurrency node networks. Organizations in blockchain, fintech, or cryptocurrency industries may have approved cryptomining activities. Verify organizational policy on cryptocurrency usage on corporate assets. For general enterprises, cryptomining connections are almost always unauthorized. Correlate the NetFlow alert with endpoint telemetry showing high CPU usage on the source host to confirm active mining rather than a dormant connection. Known cryptocurrency pool IP ranges and domains should be maintained as a custom TI feed for correlation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Resource Hijacking",
+        "url": "https://attack.mitre.org/techniques/T1496/"
+      },
+      {
+        "title": "CISA: Cryptomining on Government Networks",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-320a"
+      },
+      {
+        "title": "Palo Alto Unit 42: Cryptocurrency Mining Detection",
+        "url": "https://unit42.paloaltonetworks.com/cryptocurrency-mining-detection/"
+      },
+      {
+        "title": "NiceHash: Mining Pool Communication Reference",
+        "url": "https://github.com/nicehash/NiceHashQuickMiner"
+      },
+      {
+        "title": "Cisco Stealthwatch: Cryptomining Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      }
+    ],
+    "tags": [
+      "cryptomining",
+      "cryptojacking",
+      "stratum",
+      "resource-hijacking",
+      "netflow",
+      "stealthwatch",
+      "t1496",
+      "ta0040"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-review-overdue",
+  "name": "Access review past its due date",
+  "spec": {
+    "title": "Access review past its due date",
+    "description": "An access review that is still pending after its due date.",
+    "kind": "posture",
+    "query": "from iam.iam_access_reviews | where review_status ==~ \"pending\" and campaign_due_at < ago(1d) | project campaign_name, account_id, reviewer_id, risk_level, campaign_due_at",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "medium",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "ISO 27001 A.5.18",
+      "NIST SP 800-53 AC-2(j)"
+    ],
+    "tags": [
+      "identity",
+      "governance"
+    ],
+    "falsePositives": [
+      "Campaigns with an agreed extension"
+    ],
+    "status": "disabled"
+  }
+}

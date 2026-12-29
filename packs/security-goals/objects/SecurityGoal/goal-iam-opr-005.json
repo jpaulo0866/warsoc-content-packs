@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-005",
+  "name": "Active Directory AdminSDHolder Container Modification",
+  "spec": {
+    "title": "Active Directory AdminSDHolder Container Modification",
+    "goal": "Detects modifications to the Active Directory AdminSDHolder container (CN=AdminSDHolder,CN=System,DC=domain,DC=com) via Windows Security Event ID 5136 (A directory service object was modified), which could indicate an adversary planting a backdoor DACL that the SDProp process will propagate to all protected groups and their members every 60 minutes. The AdminSDHolder mechanism is designed to protect highly privileged AD objects by periodically overwriting their ACLs with the AdminSDHolder template; abusing this gives an attacker persistent, invisible administrative delegation across all protected accounts. The SPL pattern is: `index=wineventlog sourcetype=\"WinEventLog:Security\" EventCode=5136 | where like(Object_DN, \"%AdminSDHolder%\") | table _time, SubjectUserName, SubjectDomainName, Object_DN, AttributeLDAPDisplayName, AttributeValue` Successful AdminSDHolder abuse grants an attacker escalated, self-healing persistence over all Tier 0 AD objects including Domain Admins and Enterprise Admins, persisting even through password resets and ACL remediation efforts.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Active Directory"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "falsePositives": "Authorised changes to AdminSDHolder are extremely rare and should only be performed by senior Active Directory administrators during planned, ticketed change windows. Any modification to this object should be treated as a critical security event unless a corresponding approved change request (with the same timestamp and administrator account) exists. There are virtually no routine processes that need to modify AdminSDHolder; therefore the false-positive rate is expected to be very low. Alert every occurrence and require a manual review of the change to verify it is authorised.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Account Manipulation - Additional Cloud Credentials (T1098.001)",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 5136 - A Directory Service Object Was Modified",
+        "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+      },
+      {
+        "title": "ADSecurity: Domain Persistence - AdminSDHolder and SDProp",
+        "url": "https://adsecurity.org/?p=1906"
+      },
+      {
+        "title": "Semperis: AdminSDHolder Attack - Detection and Defense",
+        "url": "https://www.semperis.com/blog/adminsdholder-attack-detection-defense/"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1098",
+      "T1098.001",
+      "windows",
+      "active-directory",
+      "adminsdholder",
+      "sdprop",
+      "event-5136",
+      "on-prem"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

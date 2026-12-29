@@ -119,7 +119,7 @@ Marschall Plans resolve each step against the newest matching telemetry in your 
 
 ## A detection rule doesn't raise alerts
 
-Open the rule in **Detection Engineering** and check, in order:
+Open the rule in **Detection Rules** and check, in order:
 
 - **Status.** Only an **Enabled** rule runs. If you changed what an enabled rule finds (its query, kind, entity, schedule, look back or alert window), saving it stopped the rule: run a new backtest on the **Backtest** tab and select **Enable** again.
 - **Runs tab.** Each run shows the window it read, its hits and any error. No runs at all means the rule hasn't been enabled long enough: the first run starts within a minute of enabling. A run reads data up to two minutes before it starts, so a very recent event is picked up by the next run.
@@ -132,12 +132,12 @@ A rule marked **Degraded** failed three runs in a row; whoever enabled it was no
 
 A posture rule never raises alerts: its results are on **Alert Center → Findings**. A finding is only resolved by a complete run, so a failed run, a cut-short run or a table without data leaves findings open.
 
-See [Detection Engineering](26-Detection%20Engineering.md).
+See [Detection Rules](26-Detection%20Rules.md).
 
-## A Security Intent doesn't start or stops
+## A Security Goal doesn't start or stops
 
-- **Security Intents** needs detection rules and Waryn enabled for your organization. Everyone who can read detections can open intents; only detection engineers can start one, answer its questions and create a draft rule from it.
-- If the intent is marked **Needs data**, none of your data records the activity yet. **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. Select **Reopen** once the data arrives.
+- **Security Goals** needs detection rules and Waryn enabled for your organization. Everyone who can read detections can open goals; only detection engineers can start one, answer its questions and create a draft rule from it.
+- If the goal is marked **Needs data**, none of your data records the activity yet. **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. Select **Reopen** once the data arrives.
 - While Waryn is writing, identifying values can appear masked (for example `user:1a2b3c4d`). The saved conversation, shown once the turn ends, has the real values.
 - A draft can be valid and still catch the wrong thing. Read its preview and the **Changes since revision** view, and ask Waryn for a fix before you select **Create draft rule**. The draft rule still needs a backtest before you can enable it.
 

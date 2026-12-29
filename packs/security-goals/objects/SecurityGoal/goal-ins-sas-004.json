@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-sas-004",
+  "name": "Cloud Sync Exfiltration - Syncing Corporate Files to Personal Cloud Storage",
+  "spec": {
+    "title": "Cloud Sync Exfiltration - Syncing Corporate Files to Personal Cloud Storage",
+    "goal": "Detects when a user installs or uses a personal cloud storage client (Dropbox, Google Drive personal, iCloud Drive, Box personal) on a corporate endpoint to sync corporate files to their personal cloud storage, bypassing network DLP controls that may not inspect encrypted sync traffic at the byte level. Indicators include: (1) installation or execution of personal cloud sync clients from non-approved vendors on corporate endpoints; (2) Microsoft Purview DLP alerts for file upload to personal cloud storage domains; (3) network proxy logs showing large HTTPS uploads to consumer cloud storage endpoints (dropbox.com, drive.google.com, icloud.com) from corporate devices; (4) DLP policy match for sensitive file types uploaded to these endpoints. Correlate with offboarding status for elevated severity.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1567.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Purview DLP",
+      "Network proxy",
+      "Endpoint DLP"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-personal-storage"
+    ],
+    "falsePositives": "Some employees have approved business accounts with personal cloud storage providers for legitimate file sharing with external partners. All approved cloud storage services should be catalogued in the network proxy allowlist with upload limits. Detect specifically on consumer-tier cloud storage accounts as opposed to approved business accounts by domain distinction (dropboxusercontent.com vs. corporate Dropbox Business domain). Block personal cloud sync clients via endpoint policy where possible.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration to Cloud Storage (T1567.002)",
+        "url": "https://attack.mitre.org/techniques/T1567/002/"
+      },
+      {
+        "title": "Microsoft Purview: Data Loss Prevention",
+        "url": "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "cloud-sync",
+      "exfiltration",
+      "dropbox",
+      "google-drive",
+      "icloud",
+      "dlp",
+      "offboarding"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-SAS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

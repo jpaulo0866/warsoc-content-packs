@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-api-001",
+  "name": "Insider Data Theft via API Bulk Data Export",
+  "spec": {
+    "title": "Insider Data Theft via API Bulk Data Export",
+    "goal": "Detects unusual API call patterns by authenticated users or service accounts that result in bulk extraction of customer or employee data through REST/GraphQL API endpoints, indicative of insider-driven data theft or compromised credential abuse. The detection monitors API gateway logs (AWS API Gateway, Azure APIM, Kong) for authenticated endpoints that return large payloads (>10,000 records or >50 MB per request) or for unusually high request rates to data-retrieval endpoints from a single identity outside business hours. API-driven bulk export bypasses traditional DLP controls and is frequently used by departing employees or compromised service accounts to exfiltrate customer databases.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1530",
+      "T1119"
+    ],
+    "platforms": [
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "AWS API Gateway",
+      "Azure API Management",
+      "Google Cloud Logging"
+    ],
+    "tables": [
+      "iam.iam_resource_access_events"
+    ],
+    "rules": [
+      "det-iam-bulk-access"
+    ],
+    "falsePositives": "Authorized data export features used by customers to download their own data (GDPR right of portability) and scheduled ETL pipelines that extract data via API will generate high-volume API calls. Distinguish between authorized export feature endpoints and general data retrieval endpoints. Correlate with HR departure dates to prioritize investigations on recently resigned or terminated employees. Establish per-endpoint rate limit baselines and use statistical anomaly detection rather than fixed thresholds.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Automated Collection (T1119)",
+        "url": "https://attack.mitre.org/techniques/T1119/"
+      },
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "api",
+      "bulk-export",
+      "insider-threat",
+      "exfiltration",
+      "api-gateway",
+      "customer-data"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-API-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

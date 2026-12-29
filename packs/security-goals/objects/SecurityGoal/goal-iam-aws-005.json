@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-005",
+  "name": "Suspicious AWS IAM Access Key Created for Human User",
+  "spec": {
+    "title": "Suspicious AWS IAM Access Key Created for Human User",
+    "goal": "Detects CloudTrail CreateAccessKey events where the target user is a human (interactive) IAM account rather than a service account, which may indicate an adversary creating a persistent, MFA-bypass credential pair for long-term access. Access keys grant programmatic API access and do not require MFA, making them attractive for adversaries seeking persistence after gaining temporary console access. The detection flags cases where the creating principal and the target user differ (self-service key creation) or where the target user does not follow a known service-account naming convention: `index=aws sourcetype=aws:cloudtrail eventName=CreateAccessKey | eval self_created=if(userIdentity.userName=requestParameters.userName,\"yes\",\"no\") | table _time, userIdentity.userName, requestParameters.userName, self_created, sourceIPAddress, awsRegion` Persistent access keys that evade detection can be used indefinitely for credential access and data exfiltration.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1552.004"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-access-key-created"
+    ],
+    "falsePositives": "Developers legitimately create access keys for local CLI tooling or SDK-based integrations. Reduce noise by maintaining a named allowlist of IAM users permitted to hold programmatic keys and suppressing alerts when both the creator and target are on that allowlist. Any key created by a user outside the allowlist, or by an administrative principal on behalf of another human user, warrants investigation. Additionally, check whether the new key is immediately used from an unexpected IP or region, which significantly raises the alert's confidence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials - Private Keys (T1552.004)",
+        "url": "https://attack.mitre.org/techniques/T1552/004/"
+      },
+      {
+        "title": "AWS IAM: Managing Access Keys",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      },
+      {
+        "title": "AWS IAM API: CreateAccessKey",
+        "url": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateAccessKey.html"
+      },
+      {
+        "title": "CISA Advisory AA23-144A: APT Actors Exploiting CVEs",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-144a"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "persistence",
+      "T1552",
+      "T1552.004",
+      "aws",
+      "cloudtrail",
+      "access-key",
+      "programmatic-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

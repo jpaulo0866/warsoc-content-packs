@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-orc-001",
+  "name": "Oracle Cloud IAM Policy Modified to Grant Administrator Rights",
+  "spec": {
+    "title": "Oracle Cloud IAM Policy Modified to Grant Administrator Rights",
+    "goal": "Detects modifications to Oracle Cloud Infrastructure (OCI) IAM policies that grant Administrator or tenancy-level manage-all-resources permissions to users or groups that did not previously have them, enabling unauthorized privilege escalation. OCI Audit logs record CreatePolicy and UpdatePolicy events with the full policy statement text; the detection parses policy statements for the pattern \"allow * to manage all-resources in tenancy\" or similar wildcard grants in a tenancy or high-level compartment context. Attackers who compromise an OCI user with iam.policy.create or iam.policy.update permissions can silently grant themselves administrative access to all OCI services.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1548.005"
+    ],
+    "platforms": [
+      "Oracle Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Oracle Cloud audit"
+    ],
+    "falsePositives": "Authorized cloud architects creating or updating IAM policies during infrastructure buildouts will modify policies legitimately. Implement a GitOps model for OCI IAM policies where all changes are made through Terraform with pull-request review; then alert on any policy change not originating from the Terraform service account. Review all tenancy-level policies on a weekly basis.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Temporary Elevated Cloud Access (T1548.005)",
+        "url": "https://attack.mitre.org/techniques/T1548/005/"
+      },
+      {
+        "title": "Oracle Cloud: Getting Started with IAM Policies",
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/policiesgs/get-started-with-policies.htm"
+      },
+      {
+        "title": "Oracle Cloud Audit Service Overview",
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Audit/Concepts/auditoverview.htm"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1548",
+      "oracle-cloud",
+      "iam",
+      "policy-modification",
+      "admin-grant",
+      "tenancy"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-ORC-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

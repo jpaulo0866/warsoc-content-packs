@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-006",
+  "name": "Active Directory Kerberoasting Attack via SPN Discovery and TGS Request",
+  "spec": {
+    "title": "Active Directory Kerberoasting Attack via SPN Discovery and TGS Request",
+    "goal": "Detects Kerberoasting attacks where an authenticated domain user requests Kerberos TGS tickets for service principal names (SPNs) associated with service accounts, with the intent of offline brute-forcing the RC4-encrypted tickets to recover service account passwords. Windows Security Event ID 4769 (Kerberos Service Ticket Request) with TicketEncryptionType 0x17 (RC4-HMAC) for accounts other than the requesting user's machine account is a strong indicator; the detection fires when a single user requests TGS tickets for more than 5 distinct SPNs with RC4 encryption within a 5-minute window. Kerberoasting frequently targets service accounts with high privileges such as SQL Server service accounts or backup agent accounts, enabling lateral movement.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1558.003"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "escu-cca37478-8377-11ec-b59a-acde48001122",
+      "sigma-1eeed653-dbc8-4187-ad0c-eeebb20e6599",
+      "sigma-7ec2c172-dceb-4c10-92c9-87c1881b7e18"
+    ],
+    "falsePositives": "Penetration test activity and vulnerability scanners may generate Kerberoasting patterns. Coordinate with the security team during authorized assessments. Legitimate applications requesting tickets for the same set of SPNs repeatedly will show consistent patterns over days to weeks, while attacks show a sudden burst. Enforce AES-only encryption for service accounts using the msDS-SupportedEncryptionTypes attribute to eliminate RC4 ticket requests.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Kerberoasting (T1558.003)",
+        "url": "https://attack.mitre.org/techniques/T1558/003/"
+      },
+      {
+        "title": "Red Team Notes: Kerberoasting",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/t1208-kerberoasting"
+      },
+      {
+        "title": "Microsoft: Audit Kerberos Service Ticket Operations (Event 4769)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1558",
+      "T1558.003",
+      "active-directory",
+      "kerberos",
+      "kerberoasting",
+      "spn",
+      "tgs",
+      "rc4"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

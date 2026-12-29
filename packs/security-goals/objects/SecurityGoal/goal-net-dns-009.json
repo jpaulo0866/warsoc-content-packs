@@ -1,0 +1,71 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-009",
+  "name": "DNS-over-HTTPS (DoH) Bypass Detection",
+  "spec": {
+    "title": "DNS-over-HTTPS (DoH) Bypass Detection",
+    "goal": "DNS-over-HTTPS (DoH) encrypts DNS queries within HTTPS, preventing network-level DNS monitoring and filtering by security controls such as Cisco Umbrella, Palo Alto DNS Security, and Infoblox. When endpoints use DoH to public resolvers (Cloudflare 1.1.1.1 DoH at cloudflare-dns.com, Google 8.8.8.8 at dns.google, Quad9 at dns.quad9.net), organizational DNS visibility is lost. This use case detects DoH bypass by identifying HTTPS connections to known DoH provider endpoints (by domain or destination IP), connections on port 443 to known DoH provider IP addresses without an accompanying legitimate application profile, and application-layer identification of DoH traffic using HTTP/2 patterns in proxy or NGFW logs. Organizations should block DoH provider endpoints at the DNS level (preventing resolution of DoH provider domains) and at the firewall level to enforce DNS policy compliance.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1071.004",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "macOS"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network proxy logs",
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-over-https"
+    ],
+    "falsePositives": "Modern browsers (Chrome 83+, Firefox 60+) support DoH and may enable it by default or via user preference settings. Some enterprise configurations explicitly permit DoH to known providers for user privacy. Coordinate with browser policy management (via GPO/MDM) to control DoH settings enterprise-wide before treating all DoH as a bypass attempt. If DoH is explicitly disabled via policy, any DoH traffic is a policy violation worth investigating. Distinguish between browser-initiated DoH (acceptable if policy permits) and non-browser process DoH usage (higher risk, may indicate malware or deliberate bypass).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "RFC 8484: DNS Queries over HTTPS (DoH)",
+        "url": "https://tools.ietf.org/html/rfc8484"
+      },
+      {
+        "title": "Cisco Umbrella: Blocking DNS-over-HTTPS",
+        "url": "https://umbrella.cisco.com/blog/blocking-dns-over-https"
+      },
+      {
+        "title": "Cloudflare 1.1.1.1 DoH Endpoint Reference",
+        "url": "https://1.1.1.1/dns/"
+      },
+      {
+        "title": "Palo Alto Networks: DNS-over-HTTPS Detection",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/threat-prevention/dns-security/dns-over-https-detection"
+      }
+    ],
+    "tags": [
+      "dns-over-https",
+      "doh",
+      "dns-bypass",
+      "defense-evasion",
+      "cloudflare",
+      "google-dns",
+      "t1071",
+      "t1562",
+      "ta0005",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-011",
+  "name": "API Secret Scanning Alert - Credential Found in API Response Body",
+  "spec": {
+    "title": "API Secret Scanning Alert - Credential Found in API Response Body",
+    "goal": "Detects cases where an API endpoint inadvertently returns sensitive credentials or secrets in its response body, including internal API keys, database connection strings, cloud provider credentials, private keys, or JWT signing secrets. The detection uses DLP inspection on API response bodies for high-entropy strings matching credential patterns (AWS access key IDs, RSA private key headers, database URI formats with embedded passwords). APIs exposing secrets in responses may do so through debug endpoints left enabled, verbose error messages, or unintentional field inclusion in serialized response objects.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "APIs"
+    ],
+    "dataSources": [
+      "API response inspection",
+      "Network DLP",
+      "API access logs"
+    ],
+    "falsePositives": "Documentation and sandbox API endpoints may intentionally return example credential formats. Token refresh endpoints return new access tokens which may match high-entropy string patterns. Apply detection specifically to production API endpoints and exclude known token exchange endpoints. When a credential pattern is detected, immediately validate whether the detected value matches a real credential format for the relevant service before initiating incident response. Any confirmed credential exposure requires immediate rotation regardless of whether exploitation is confirmed.",
+    "references": [
+      {
+        "title": "OWASP API Security 2023: API8 Security Misconfiguration",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+      },
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "secret-exposure",
+      "api-response",
+      "credential-leak",
+      "T1552",
+      "api-security",
+      "dlp"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

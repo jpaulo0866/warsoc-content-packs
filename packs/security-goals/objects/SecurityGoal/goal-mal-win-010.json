@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-010",
+  "name": "Fileless Malware: PowerShell In-Memory Payload Execution (AMSI Bypass)",
+  "spec": {
+    "title": "Fileless Malware: PowerShell In-Memory Payload Execution (AMSI Bypass)",
+    "goal": "Detects fileless malware execution where the payload is loaded entirely in PowerShell memory without being written to disk, bypassing file-based antivirus detection. Common techniques include: (1) AMSI (Antimalware Scan Interface) bypass via memory patching of amsi.dll (reflection-based bypass, SetErrorMode, or string obfuscation to evade AMSI signatures); (2) IEX (Invoke-Expression) or &([scriptblock]) to execute downloaded payloads; (3) Net.WebClient.DownloadString or Invoke-WebRequest piped to IEX fetching remote payloads; (4) base64-encoded PowerShell commands (-EncodedCommand flag) that decode to stage-2 loaders; (5) PowerShell spawning from unusual parent processes (Office applications, wscript, mshta). Detection uses PowerShell Script Block Logging (EventID 4104) and Process Create events correlated with known AMSI bypass strings and encoded command patterns.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1620",
+      "T1059.001",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows PowerShell",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-amsi-etw-bypass",
+      "det-edr-powershell-download"
+    ],
+    "falsePositives": "Enterprise management platforms (Ansible, Chef, Puppet, MECM/SCCM), security tooling, and DevOps pipelines use PowerShell remoting and encoded commands legitimately. The key differentiators for malicious fileless execution are: unusual parent process (Office app, wscript), AMSI bypass strings in script blocks, IEX of a remotely downloaded payload, and execution from non-approved management hosts. Enable PowerShell Script Block Logging and AMSI integration with the SIEM to maximise detection coverage.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: PowerShell (T1059.001)",
+        "url": "https://attack.mitre.org/techniques/T1059/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Reflective Code Loading (T1620)",
+        "url": "https://attack.mitre.org/techniques/T1620/"
+      },
+      {
+        "title": "Microsoft: Antimalware Scan Interface (AMSI)",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal"
+      }
+    ],
+    "tags": [
+      "fileless",
+      "powershell",
+      "amsi-bypass",
+      "in-memory",
+      "defense-evasion",
+      "execution",
+      "windows",
+      "encoded-command"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

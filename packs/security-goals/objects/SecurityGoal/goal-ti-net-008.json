@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-008",
+  "name": "IOC Match: Malicious Certificate Thumbprint Detected in TLS Traffic",
+  "spec": {
+    "title": "IOC Match: Malicious Certificate Thumbprint Detected in TLS Traffic",
+    "goal": "Detects TLS connections using certificates whose thumbprints (SHA-1 or SHA-256 fingerprints) match known malicious certificates from threat intelligence feeds, indicating connections to C2 servers using self-signed certificates, certificates with characteristics matching known threat actor certificate patterns (specific subject attributes, key size, validity period), or certificates whose serial numbers appear in threat intelligence revocation feeds. The detection uses TLS metadata inspection by network security tools (Zeek, Palo Alto NGFW, Darktrace) to extract certificate thumbprints and correlate against TI feeds without decrypting the traffic content. Certificate-based detection catches C2 traffic that changes domains but reuses certificates.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1573.001",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network TLS metadata",
+      "Network traffic",
+      "Threat intelligence IOC feeds"
+    ],
+    "tables": [
+      "warsoc_mock_net.logserv_tls_telemetry",
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "Certificate thumbprint matching is high-fidelity when based on exact thumbprint matches from verified threat intelligence. Pattern-based certificate matching (e.g., matching on certificate subject attributes or key characteristics) produces more false positives as these attributes may be shared by legitimate certificates. Validate the certificate details including the issuer, subject, and the destination IP/domain before treating as confirmed C2 activity. Focus on certificate patterns associated with specific threat actors using self-signed certificates with unusual attributes.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel (T1573)",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol (T1071)",
+        "url": "https://attack.mitre.org/techniques/T1071/"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ioc",
+      "certificate",
+      "tls",
+      "c2",
+      "network",
+      "threat-actor"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

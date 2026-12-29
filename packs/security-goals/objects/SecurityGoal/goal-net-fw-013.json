@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-013",
+  "name": "Protocol Anomaly - Non-HTTP Traffic on Port 80 or 443",
+  "spec": {
+    "title": "Protocol Anomaly - Non-HTTP Traffic on Port 80 or 443",
+    "goal": "Attackers frequently use well-known web ports (TCP/80 and TCP/443) to tunnel non-HTTP protocols or custom binary protocols through firewalls that permit web traffic. Common abuse cases include SSH tunneling on port 443, DNS-over-HTTPS used as a covert channel, custom C2 protocols that lack HTTP structure, and reverse shells wrapped in TLS on port 443. This use case detects connections on TCP/80 or TCP/443 where application-layer deep packet inspection (DPI) identifies the protocol as something other than HTTP, HTTPS, or expected variants (HTTP/2, SPDY, QUIC). Palo Alto NGFW App-ID, Fortinet FortiGate application identification, and Cisco Firepower with NGIPS application detection are required to perform layer-7 protocol identification. Alert when the identified application deviates from HTTP/HTTPS on these standard web ports.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1571",
+      "T1572"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network application layer"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "Some applications use TLS on port 443 without following standard HTTP semantics, such as VPN clients, proprietary backup solutions, and certain IoT device management protocols. QUIC protocol traffic may be misidentified by older DPI engines. Build an application-to-port mapping baseline for your environment and suppress known legitimate applications. The highest priority alerts are those where the application is identified as SSH, raw TCP, or an unknown protocol on port 443, particularly from workstations rather than servers. DPI accuracy depends on the firewall engine version and signature database currency; keep threat prevention databases current.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Non-Standard Port",
+        "url": "https://attack.mitre.org/techniques/T1571/"
+      },
+      {
+        "title": "MITRE ATT&CK: Protocol Tunneling",
+        "url": "https://attack.mitre.org/techniques/T1572/"
+      },
+      {
+        "title": "Palo Alto Networks: App-ID Overview",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/app-id/app-id-overview"
+      },
+      {
+        "title": "Fortinet: Application Control",
+        "url": "https://docs.fortinet.com/document/fortigate/7.0.0/administration-guide/301376/application-control"
+      },
+      {
+        "title": "Cisco Firepower NGFW: Application Visibility",
+        "url": "https://www.cisco.com/c/en/us/products/security/firepower-ngfw/index.html"
+      }
+    ],
+    "tags": [
+      "protocol-anomaly",
+      "non-standard-port",
+      "port-80",
+      "port-443",
+      "tunneling",
+      "app-id",
+      "dpi",
+      "t1571",
+      "t1572",
+      "ta0011",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

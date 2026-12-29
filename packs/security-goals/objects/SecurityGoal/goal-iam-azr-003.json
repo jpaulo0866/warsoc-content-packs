@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-003",
+  "name": "Entra ID Conditional Access Policy Bypass Detected",
+  "spec": {
+    "title": "Entra ID Conditional Access Policy Bypass Detected",
+    "goal": "Detects sign-in events where a Conditional Access (CA) policy that should have blocked or challenged the sign-in succeeded without the expected control (e.g., MFA, compliant device, approved location), indicating a potential policy bypass via misconfiguration, exclusion group abuse, or token theft. The detection correlates SigninLogs entries where `ConditionalAccessStatus` is `success` but associated CA policy detail records show `notApplied` or `disabled` for a policy that covers the target user's group membership: `SigninLogs | where ConditionalAccessStatus == \"success\" | mv-expand ConditionalAccessPolicies | where ConditionalAccessPolicies.result == \"notApplied\" and ConditionalAccessPolicies.enforcedGrantControls has \"mfa\" | project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ConditionalAccessPolicies` Bypassing CA policies can allow an adversary with stolen credentials to authenticate without MFA, device compliance checks, or location restrictions, significantly expanding the attack surface.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1562.001"
+    ],
+    "platforms": [
+      "Azure",
+      "Microsoft 365",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-password-only"
+    ],
+    "falsePositives": "CA policies with exclusion groups (e.g., break-glass accounts, service accounts, or helpdesk exclusions) will produce `notApplied` results for legitimate members of those groups. Document all CA policy exclusion groups and suppress alerts where the signing user is a known member of an approved exclusion group. Misconfigured policies in report-only mode will also produce `notApplied` results and should not be treated as bypasses. Review the CA policy report-only audit log to distinguish live enforcement from monitoring mode. Any unexpected `notApplied` result for users not in an exclusion group should be escalated immediately.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses - Disable or Modify Tools (T1562.001)",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "Microsoft Entra: What is Conditional Access?",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"
+      },
+      {
+        "title": "Microsoft Entra: Troubleshoot Conditional Access",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access"
+      },
+      {
+        "title": "Microsoft Security Blog: Evolved Phishing - Device Registration and CA Bypass",
+        "url": "https://www.microsoft.com/en-us/security/blog/2022/01/26/evolved-phishing-device-registration-trick-adds-to-phishers-toolbox-for-victims-without-mfa/"
+      }
+    ],
+    "tags": [
+      "defense-evasion",
+      "T1562",
+      "T1562.001",
+      "azure",
+      "entra-id",
+      "conditional-access",
+      "mfa-bypass",
+      "policy-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-001",
+  "name": "CI/CD Pipeline Injection via Malicious Pull Request",
+  "spec": {
+    "title": "CI/CD Pipeline Injection via Malicious Pull Request",
+    "goal": "Detects when a pull request from an external contributor or fork modifies CI/CD pipeline configuration files (GitHub Actions workflows, Jenkinsfile, .gitlab-ci.yml, Bitbucket Pipelines) to inject malicious steps that could exfiltrate secrets, execute arbitrary code in the pipeline environment, or modify build artifacts. The detection monitors SCM webhook events for pull requests that modify pipeline configuration files from non-organization member accounts and correlates with subsequent pipeline execution events, flagging runs triggered by the modified pipeline. CI/CD pipeline injection is a primary vector for supply chain attacks, as pipeline secrets (cloud credentials, signing keys, registry tokens) are accessible to pipeline steps.",
+    "domain": "supply-chain",
+    "severity": "high",
+    "mitre": [
+      "T1072",
+      "T1195.002"
+    ],
+    "platforms": [
+      "SaaS",
+      "Linux"
+    ],
+    "dataSources": [
+      "GitHub audit log",
+      "GitHub webhooks",
+      "CI/CD pipeline logs"
+    ],
+    "falsePositives": "External contributors legitimately modify pipeline configuration as part of feature contributions or build system improvements. Review the specific changes made to the pipeline file for suspicious patterns such as additions of curl/wget commands, base64 decode operations, new environment variable echoes, or external script downloads. Require code owner approval from internal team members for any pipeline file modification before allowing CI execution. Use GitHub Actions pinning (commit SHA) rather than mutable tags for external actions to reduce injection surface.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "GitHub: Security Hardening for GitHub Actions",
+        "url": "https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions"
+      },
+      {
+        "title": "Cider Security: Top 10 CI/CD Security Risks",
+        "url": "https://www.cidersecurity.io/blog/research/top-10-cicd-security-risks/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "cicd",
+      "pipeline-injection",
+      "github-actions",
+      "jenkins",
+      "pull-request",
+      "build-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-001",
+  "name": "Connection to Known Threat Actor Infrastructure (IOC Match)",
+  "spec": {
+    "title": "Connection to Known Threat Actor Infrastructure (IOC Match)",
+    "goal": "Detects when a host makes or receives a network connection to an IP address or domain that matches an indicator of compromise (IOC) in a threat intelligence feed such as MISP, a STIX/TAXII-sourced feed, or a commercial TIP (Recorded Future, ThreatConnect, MISP). IOC matches in firewall logs, DNS query logs, or web proxy logs provide evidence of potential C2 communication, malware callback, or reconnaissance from a known threat actor IP range. The detection severity should be dynamically adjusted based on the IOC confidence score, the number of feed sources corroborating the indicator, and the indicator type (IP address matches are generally lower confidence than domain or URL matches due to IP reuse).",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1071.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS",
+      "AWS",
+      "Azure",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network DNS logs",
+      "Network web proxy",
+      "Threat intelligence IOC feed"
+    ],
+    "tables": [
+      "network_security.ns_firewall_events"
+    ],
+    "rules": [
+      "det-net-firewall-threat"
+    ],
+    "falsePositives": "IP addresses are frequently recycled by ISPs and cloud providers; a previously malicious IP may now host legitimate services. CDN providers, shared hosting, and cloud service IPs can appear in threat feeds if they were used to host malicious content, even after the malicious content has been removed. Cross-reference the IOC against multiple threat intelligence sources and check the last-seen date of the indicator. DNS lookup of the IP may reveal if it currently resolves to a known legitimate service. High-confidence IOC matches (hash, URL, certificate thumbprint) warrant immediate response; IP-only matches should be correlated with other suspicious behavior before escalating.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol - Web Protocols (T1071.001)",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "MISP: Malware Information Sharing Platform",
+        "url": "https://www.misp-project.org/"
+      },
+      {
+        "title": "OASIS: STIX 2.1 Introduction",
+        "url": "https://oasis-open.github.io/cti-documentation/stix/intro"
+      },
+      {
+        "title": "OASIS: TAXII 2.1 Introduction",
+        "url": "https://oasis-open.github.io/cti-documentation/taxii/intro"
+      },
+      {
+        "title": "CISA: Cyber Threat Information Sharing",
+        "url": "https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ioc",
+      "c2",
+      "command-and-control",
+      "network",
+      "misp",
+      "stix-taxii",
+      "indicator-match"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

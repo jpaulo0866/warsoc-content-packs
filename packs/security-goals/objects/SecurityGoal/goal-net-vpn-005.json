@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-005",
+  "name": "Concurrent VPN Sessions from Same User Account - Multiple Active Sessions",
+  "spec": {
+    "title": "Concurrent VPN Sessions from Same User Account - Multiple Active Sessions",
+    "goal": "A single user account maintaining multiple simultaneous VPN sessions from different source IPs is a strong indicator of credential compromise — the legitimate user has an active session while an attacker concurrently accesses the network with the same credentials. Some VPN solutions limit concurrent sessions per account, but misconfigurations or legacy systems may permit multiple simultaneous connections. This use case detects concurrent VPN sessions by monitoring for two or more active VPN sessions for the same username with different source IPs that are simultaneously established (session start/stop events indicating overlapping active periods). Cisco AnyConnect RAVPN session logs, Palo Alto GlobalProtect hip reports, and Azure VPN connection logs provide session duration data. Alert when session overlap exceeds 5 minutes (ruling out rapid reconnects and session handoffs).",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1133",
+      "T1078.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "VPN sign-ins"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "VPN load balancing or failover configurations may create multiple session records for a single user connection. Shared service accounts used by multiple automated processes may legitimately generate concurrent sessions. Exclude known service accounts and load balancer source IPs from this detection. For user accounts, any concurrent session from geographically distinct source IPs (detected via GeoIP) is a very high-confidence compromise indicator. Concurrent sessions from the same geographic region or ISP (suggesting multiple devices on the same household connection) have higher false positive potential. Prioritize concurrent sessions where the two source IPs are in different countries.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Session Monitoring",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide/monitor-globalprotect"
+      },
+      {
+        "title": "Cisco ASA: RAVPN Session Log Reference",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/asa-ravpn-logging.html"
+      },
+      {
+        "title": "Azure VPN Gateway: Point-to-Site Connection Logs",
+        "url": "https://docs.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-howto-point-to-site-resource-manager-portal"
+      }
+    ],
+    "tags": [
+      "concurrent-sessions",
+      "vpn",
+      "credential-compromise",
+      "session-anomaly",
+      "t1133",
+      "t1078",
+      "ta0001",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

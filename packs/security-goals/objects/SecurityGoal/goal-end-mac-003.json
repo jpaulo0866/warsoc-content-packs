@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-003",
+  "name": "macOS Gatekeeper or Quarantine Bypass via xattr Removal",
+  "spec": {
+    "title": "macOS Gatekeeper or Quarantine Bypass via xattr Removal",
+    "goal": "macOS Gatekeeper enforces code signing verification and notarization checks. Downloaded files receive the com.apple.quarantine extended attribute, which triggers Gatekeeper evaluation on execution. Attackers bypass Gatekeeper by stripping the quarantine xattr using xattr -d com.apple.quarantine or xattr -rc to allow unsigned or malicious applications to execute without warnings. This use case detects macOS Unified Log events and ESF process execution events where xattr is invoked with the -d or -rc flags on executables or application bundles, particularly when the target is in the Downloads folder or a temporary directory, and when the executing process or application lacks a valid Apple notarization.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1553.001"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-2c9346f3-bbeb-48ce-8411-fc13d09d83a5",
+      "sigma-f5141b6d-9f42-41c6-a7bf-2a780678b29b"
+    ],
+    "falsePositives": "Developers routinely use xattr -d to test applications in development without going through Gatekeeper. IT administrators may strip quarantine from enterprise software distributed through non-standard channels. Tune by focusing on xattr removal from executables in user Downloads or temporary directories by non-administrative users. MDM-distributed software and enterprise app stores should be excluded. Correlate with subsequent execution of the target file within a short time window for high-confidence alerts.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Gatekeeper Bypass",
+        "url": "https://attack.mitre.org/techniques/T1553/001/"
+      },
+      {
+        "title": "Apple Security: Gatekeeper and Runtime Protection",
+        "url": "https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web"
+      },
+      {
+        "title": "SentinelOne: Gatekeeper Bypass Techniques",
+        "url": "https://www.sentinelone.com/blog/gatekeeper-bypass-techniques-macos/"
+      },
+      {
+        "title": "Objective-See: Gatekeeper Bypass Analysis",
+        "url": "https://objective-see.org/blog/blog_0x68.html"
+      },
+      {
+        "title": "Elastic Security: macOS Gatekeeper Bypass",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-gatekeeper-bypass.html"
+      }
+    ],
+    "tags": [
+      "gatekeeper-bypass",
+      "quarantine-removal",
+      "xattr",
+      "defense-evasion",
+      "macos",
+      "t1553",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-proxy-direct-ip",
+  "name": "Web request to a bare address",
+  "spec": {
+    "title": "Web request to a bare address",
+    "description": "A web request to an IP address on the internet instead of a name, which skips name-based filtering.",
+    "kind": "threat",
+    "query": "from azure_proxy_logs.proxy_logs | where url_domain matches \"^[0-9]{1,3}([.][0-9]{1,3}){3}$\" and not url_domain cidr \"10.0.0.0/8\" and not url_domain cidr \"172.16.0.0/12\" and not url_domain cidr \"192.168.0.0/16\" | summarize requests = count(), sent = sum(bytes_out) by src_ip, url_domain over 1h",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1071"
+    ],
+    "tags": [
+      "network",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Devices and old software with a fixed address inside"
+    ],
+    "status": "disabled"
+  }
+}

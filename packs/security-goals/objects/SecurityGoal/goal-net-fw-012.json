@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-012",
+  "name": "Lateral Movement via SMB Over Non-Standard Port",
+  "spec": {
+    "title": "Lateral Movement via SMB Over Non-Standard Port",
+    "goal": "SMB (Server Message Block) is a protocol used for file sharing, printer sharing, and remote administration in Windows environments. Attackers use SMB for lateral movement techniques including pass-the-hash, pass-the-ticket, and remote service execution. Legitimate SMB traffic operates on TCP/445 and historically TCP/139. This use case detects SMB protocol traffic identified on non-standard ports (not 445 or 139), which may indicate an attacker tunneling SMB through an alternate port to evade firewall rules, or lateral movement tools configured to use custom ports. Additionally, this rule detects east-west firewall traversal on TCP/445 from unexpected source hosts, particularly from workstations directly accessing server subnets or from IP addresses that have no historical SMB communication baseline. Palo Alto NGFW application identification and Cisco ASA traffic logs are primary sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1570",
+      "T1021.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "SMB on non-standard ports is rare in legitimate enterprise environments. Authorized file server migrations or penetration testing may use alternative SMB ports temporarily. For east-west SMB traversal, establish a baseline of authorized server-to-server and workstation-to-server SMB flows using historical firewall data, then alert on deviations. Correlate with endpoint telemetry (Windows Security Event 4648, 4624 logon events) to confirm whether the SMB connection resulted in authenticated access. Prioritize alerts where the source IP is an endpoint workstation accessing multiple server targets in rapid succession (indicative of automated lateral movement).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services: SMB/Windows Admin Shares",
+        "url": "https://attack.mitre.org/techniques/T1021/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Lateral Tool Transfer",
+        "url": "https://attack.mitre.org/techniques/T1570/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4648",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4648"
+      },
+      {
+        "title": "CISA: Lateral Movement via SMB",
+        "url": "https://www.cisa.gov/sites/default/files/publications/AA20-245A_Technical_Approaches.pdf"
+      },
+      {
+        "title": "Impacket: SMB Lateral Movement Tools",
+        "url": "https://github.com/SecureAuthCorp/impacket"
+      }
+    ],
+    "tags": [
+      "lateral-movement",
+      "smb",
+      "non-standard-port",
+      "pass-the-hash",
+      "admin-shares",
+      "east-west",
+      "t1021",
+      "t1570",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

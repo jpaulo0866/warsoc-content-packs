@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-014",
+  "name": "Database Stored Procedure or Trigger Modified by Non-DBA Account",
+  "spec": {
+    "title": "Database Stored Procedure or Trigger Modified by Non-DBA Account",
+    "goal": "Detects unauthorized modifications to database stored procedures, functions, triggers, or views by accounts outside the authorized DBA group, which may indicate SQL injection escalation to stored procedure modification, insider threat data manipulation, or persistence establishment through malicious trigger implantation. The detection monitors database DDL audit logs for CREATE OR REPLACE PROCEDURE, ALTER PROCEDURE, CREATE TRIGGER, and DROP TRIGGER statements executed by non-DBA application accounts, automated service accounts, or accounts with no documented change management authorization. Malicious stored procedures and triggers can persist SQL backdoors, exfiltrate data on INSERT events, and execute OS commands.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1505.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database DDL audit logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "falsePositives": "Authorized DBA deployment scripts and database migration tools (Flyway, Liquibase) execute DDL statements as part of normal CI/CD deployments. Database deployment service accounts used by CI/CD pipelines require DDL execution privileges during deployment windows. Suppress alerts for authorized deployment service accounts during scheduled maintenance windows documented in change management. Focus on DDL changes from application runtime accounts, interactive user accounts without DBA role, and changes occurring outside deployment windows.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Server Software Component (T1505)",
+        "url": "https://attack.mitre.org/techniques/T1505/"
+      },
+      {
+        "title": "MITRE ATT&CK: SQL Stored Procedures (T1505.001)",
+        "url": "https://attack.mitre.org/techniques/T1505/001/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "database",
+      "stored-procedure",
+      "trigger",
+      "T1505",
+      "persistence",
+      "ddl-modification",
+      "unauthorized-change"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

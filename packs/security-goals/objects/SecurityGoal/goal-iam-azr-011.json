@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-011",
+  "name": "Azure Entra ID Global Administrator Role Assigned Outside PIM",
+  "spec": {
+    "title": "Azure Entra ID Global Administrator Role Assigned Outside PIM",
+    "goal": "Detects the direct assignment of the Global Administrator or Privileged Role Administrator role in Entra ID without going through the Privileged Identity Management (PIM) eligible assignment workflow, bypassing all approval, justification, and time-bound access controls. Entra ID audit logs record \"Add member to role\" events; the detection flags any permanent (non-eligible) Global Administrator or Privileged Role Administrator assignment where the operation did not originate from the PIM service principal. Permanent role assignments outside PIM persist indefinitely and are frequently used as persistence backdoors by attackers who have achieved temporary admin access.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "iam.iam_assignments"
+    ],
+    "rules": [
+      "det-iam-unapproved-assignment"
+    ],
+    "falsePositives": "Initial tenant setup and emergency break-glass account provisioning may require permanent Global Administrator assignments. Document all legitimate permanent Global Administrator accounts as named exceptions; alert on any assignment not matching the exception list. Entra ID tenants should have no more than 2-5 permanent Global Administrators per Microsoft guidance.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "Microsoft Entra: Role Best Practices",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices"
+      },
+      {
+        "title": "Microsoft Entra PIM: Assign Roles",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1098",
+      "T1098.003",
+      "azure",
+      "entra-id",
+      "global-admin",
+      "pim-bypass",
+      "role-assignment"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

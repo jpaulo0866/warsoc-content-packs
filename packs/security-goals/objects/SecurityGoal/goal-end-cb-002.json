@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-002",
+  "name": "Carbon Black: NTDS.dit Credential Dumping via Volume Shadow Copy",
+  "spec": {
+    "title": "Carbon Black: NTDS.dit Credential Dumping via Volume Shadow Copy",
+    "goal": "The NTDS.dit file is the Active Directory database containing all domain account hashes. Since it is locked by the AD DS service while running, attackers use Volume Shadow Copy Service to access a snapshot copy. The sequence is: vssadmin create shadow /for=C:, followed by copying \\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy<n>\\Windows\\NTDS\\NTDS.dit and the SYSTEM registry hive for the boot key needed to decrypt hashes. This use case correlates Carbon Black process tree events showing vssadmin.exe or wmic shadowcopy create followed by file copy operations targeting VSS mount points containing NTDS.dit, executed on systems identified as Domain Controllers.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1003.003"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-5672819c-be09-11eb-bbfb-acde48001122",
+      "escu-da63bc76-61ae-11eb-ae93-0242ac130002",
+      "sigma-0b8baa3f-575c-46ee-8715-d6f28cc7d33c",
+      "sigma-2afafd61-6aae-4df4-baed-139fa1f4c345",
+      "sigma-3a8da4e0-36c1-40d2-8b29-b3e890d5172a",
+      "sigma-a58353df-af43-4753-bad0-cd83ef35eef5"
+    ],
+    "falsePositives": "Authorized backup software (Veeam, Veritas) accesses NTDS.dit via VSS for domain controller backup. These operations should be performed by dedicated backup service accounts and software. Carbon Black's reputation service can identify known backup software binaries. The key differentiator is unauthorized processes (PowerShell, cmd.exe, ntdsutil) accessing NTDS.dit rather than known backup agents. Alert on any access to NTDS.dit or its VSS copies outside of backup service account context.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: NTDS",
+        "url": "https://attack.mitre.org/techniques/T1003/003/"
+      },
+      {
+        "title": "Carbon Black: NTDS Credential Dumping",
+        "url": "https://www.carbonblack.com/blog/ntds-credential-dumping-detection/"
+      },
+      {
+        "title": "Impacket: secretsdump.py NTDS Extraction",
+        "url": "https://github.com/fortra/impacket/blob/master/impacket/examples/secretsdump.py"
+      },
+      {
+        "title": "Mimikatz: NTDS Dumping",
+        "url": "https://github.com/gentilkiwi/mimikatz/wiki/module-~-lsadump#dcsync"
+      },
+      {
+        "title": "Red Team Notes: NTDS.dit Enumeration",
+        "url": "https://www.ired.team/offensive-security/credential-access-and-credential-dumping/ntds.dit-enumeration"
+      }
+    ],
+    "tags": [
+      "ntds-dit",
+      "credential-dumping",
+      "active-directory",
+      "shadow-copy",
+      "carbon-black",
+      "t1003",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

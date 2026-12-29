@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-016",
+  "name": "Infostealer Malware: Credential and Browser Data Theft",
+  "spec": {
+    "title": "Infostealer Malware: Credential and Browser Data Theft",
+    "goal": "Detects infostealer malware (Redline, Raccoon, Vidar, Mars, META, Lumma) that targets browser credential stores, cryptocurrency wallets, session cookies, and application secrets. Infostealers commonly access: (1) Chrome/Edge SQLite credential database (Login Data) and Cookies file from %LOCALAPPDATA%\\Google\\Chrome\\User Data\\ or equivalent; (2) Firefox logins.json and key4.db; (3) Windows Credential Manager (vaultcmd /listcreds); (4) stored SSH private keys; (5) cryptocurrency wallet files. Detection fires on Sysmon EventID 11 (FileCreate) or EventID 7 (ImageLoad) showing access to browser credential file paths from non-browser processes, combined with outbound network connections to known infostealer exfiltration infrastructure or Telegram Bot API endpoints commonly used for data delivery.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1539",
+      "T1555.003",
+      "T1555.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-browser-credential-file"
+    ],
+    "falsePositives": "Password manager applications (1Password, Bitwarden, KeePass) may legitimately access browser credential stores for auto-fill integration; allowlist these by their signed binary paths. Browser sync processes may also read credential files. The key infostealer indicator is a non-browser, non-password-manager process reading browser credential files, combined with subsequent network connections to external IPs or Telegram API endpoints.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Credentials from Web Browsers (T1555.003)",
+        "url": "https://attack.mitre.org/techniques/T1555/003/"
+      },
+      {
+        "title": "Palo Alto Unit 42: Information Stealer Malware",
+        "url": "https://unit42.paloaltonetworks.com/information-stealer-malware/"
+      },
+      {
+        "title": "BleepingComputer: Redline Stealer",
+        "url": "https://www.bleepingcomputer.com/news/security/redline-stealer-malware/"
+      }
+    ],
+    "tags": [
+      "infostealer",
+      "redline",
+      "raccoon",
+      "vidar",
+      "browser-credentials",
+      "credential-theft",
+      "windows",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

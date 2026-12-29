@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-role-at-subscription",
+  "name": "Azure role assigned at subscription level",
+  "spec": {
+    "title": "Azure role assigned at subscription level",
+    "description": "A role assignment whose scope is a whole subscription or management group rather than one resource group.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name ==~ \"Microsoft.Authorization/roleAssignments/write\" and result == \"SUCCESS\" and not resource_id contains~ \"/resourcegroups/\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Privileged Identity Management activations"
+    ],
+    "status": "disabled"
+  }
+}

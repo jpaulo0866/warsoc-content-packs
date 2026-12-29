@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-005",
+  "name": "macOS Dylib Injection via DYLD_INSERT_LIBRARIES",
+  "spec": {
+    "title": "macOS Dylib Injection via DYLD_INSERT_LIBRARIES",
+    "goal": "DYLD_INSERT_LIBRARIES is the macOS equivalent of Linux's LD_PRELOAD, allowing arbitrary dynamic libraries to be injected into processes at load time by setting this environment variable. Attackers use this to intercept function calls for credential harvesting, persistence, or defense evasion. macOS's System Integrity Protection (SIP) blocks this for protected processes, but non-SIP processes remain vulnerable. This use case detects ESF process execution events where DYLD_INSERT_LIBRARIES is set in the process environment, Unified Log entries for dyld refusing to inject into SIP-protected processes, and anomalous shared library loads in authentication-related processes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1574.006"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-injected-library"
+    ],
+    "falsePositives": "DYLD_INSERT_LIBRARIES is used by developers for testing and profiling, but its use in production is unusual. Focus on processes where the injected library is not signed by Apple or a known enterprise certificate, originates from user-writable paths, or targets authentication-related processes. The Endpoint Security Framework can enumerate environment variables at process creation, making this detection feasible without relying on command-line logging alone.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Dynamic Linker Hijacking",
+        "url": "https://attack.mitre.org/techniques/T1574/006/"
+      },
+      {
+        "title": "Apple: Using Dynamic Libraries",
+        "url": "https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/UsingDynamicLibraries.html"
+      },
+      {
+        "title": "SentinelOne: macOS Persistence via DYLD",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "theevilbit: DYLD_INSERT_LIBRARIES macOS Persistence",
+        "url": "https://theevilbit.github.io/beyond/beyond_0012/"
+      },
+      {
+        "title": "Objective-See: macOS Dylib Injection",
+        "url": "https://objective-see.org/blog/blog_0x44.html"
+      }
+    ],
+    "tags": [
+      "dyld-insert-libraries",
+      "dylib-injection",
+      "dynamic-linker-hijacking",
+      "persistence",
+      "macos",
+      "t1574",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

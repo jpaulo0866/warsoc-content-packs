@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-014",
+  "name": "Azure AD Legacy Authentication Protocol Sign-In Bypassing Conditional Access",
+  "spec": {
+    "title": "Azure AD Legacy Authentication Protocol Sign-In Bypassing Conditional Access",
+    "goal": "Detects successful sign-ins to Microsoft 365 or Azure resources using legacy authentication protocols (Basic Authentication, IMAP, POP3, SMTP AUTH, EWS) that do not support modern authentication and therefore bypass Conditional Access policies including MFA requirements. Entra ID sign-in logs record the clientAppUsed field indicating the protocol; the detection flags any successful authentication where clientAppUsed contains legacy protocol identifiers and the account has MFA enabled, indicating the MFA policy was circumvented. Legacy authentication remains one of the most common initial access vectors in Microsoft 365 compromise campaigns.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1110",
+      "T1078.004"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-password-only"
+    ],
+    "falsePositives": "Printers, scanners, and legacy line-of-business applications may require SMTP AUTH or Basic Authentication. Document all approved legacy auth clients and create named location exceptions or service account exclusions in Conditional Access. The goal is to reach zero legacy authentication events from human user accounts; legacy auth from named service accounts should still be monitored for credential compromise.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Microsoft Entra: Block Legacy Authentication",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/block-legacy-authentication"
+      },
+      {
+        "title": "Microsoft: New Tools to Block Legacy Authentication",
+        "url": "https://techcommunity.microsoft.com/blog/identity/new-tools-to-block-legacy-authentication-in-your-organization/4087120"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "credential-access",
+      "T1078",
+      "T1110",
+      "azure",
+      "entra-id",
+      "legacy-auth",
+      "basic-auth",
+      "mfa-bypass",
+      "conditional-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

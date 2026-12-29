@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-002",
+  "name": "CrowdStrike Falcon: Credential Access via Browser Password Store",
+  "spec": {
+    "title": "CrowdStrike Falcon: Credential Access via Browser Password Store",
+    "goal": "Post-compromise credential harvesting from browser password stores is a high-value target for attackers seeking to pivot to other systems or cloud services. Tools like LaZagne, HackBrowserData, Vidar, Raccoon, and Redline stealer access Chrome (Login Data SQLite), Firefox (logins.json + key4.db), and Edge (Login Data) to extract plaintext credentials after decrypting DPAPI-protected entries. CrowdStrike Falcon detects this via its credential access analytics that monitor cross-process reads from browser profile directories, DPAPI decryption (CryptUnprotectData) calls from non-browser processes for browser-encrypted blobs, and behavioral indicators matching known stealer toolkits.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1555.003"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-browser-credential-file"
+    ],
+    "falsePositives": "Password manager applications (1Password, Bitwarden, Dashlane) may scan browser profile directories for import functionality. Backup software will access all user files. Focus on the DPAPI decryption pattern (CryptUnprotectData called with browser-master-key-associated entropy from non-browser processes) as the definitive indicator. CrowdStrike's ML engine already filters many known-benign patterns; residual alerts should be investigated for the initiating process and any subsequent network connections.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Credentials from Web Browsers",
+        "url": "https://attack.mitre.org/techniques/T1555/003/"
+      },
+      {
+        "title": "CrowdStrike: Adversary Tradecraft",
+        "url": "https://www.crowdstrike.com/blog/adversary-tradecraft-intelligence/"
+      },
+      {
+        "title": "GitHub: LaZagne",
+        "url": "https://github.com/AlessandroZ/LaZagne"
+      },
+      {
+        "title": "GitHub: HackBrowserData",
+        "url": "https://github.com/moonD4rk/HackBrowserData"
+      },
+      {
+        "title": "Elastic Security: Browser Credential Access",
+        "url": "https://www.elastic.co/guide/en/security/current/browser-credential-access.html"
+      }
+    ],
+    "tags": [
+      "browser-credentials",
+      "credential-access",
+      "dpapi",
+      "lazagne",
+      "crowdstrike",
+      "t1555",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-ecs-privileged-task",
+  "name": "AWS ECS task with host access",
+  "spec": {
+    "title": "AWS ECS task with host access",
+    "description": "A task definition that asks for privileged mode, a sensitive kernel capability, the host network or a folder of the host, any of which lets a container reach the machine it runs on.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"ecs\" and event_name == \"RegisterTaskDefinition\" and result == \"SUCCESS\" and request_parameters matches \"(privileged[^a-zA-Z0-9]+true|SYS_ADMIN|SYS_PTRACE|sourcePath[^a-zA-Z0-9]+/|networkMode[^a-zA-Z0-9]+host|pidMode[^a-zA-Z0-9]+host)\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1611"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "containers"
+    ],
+    "falsePositives": [
+      "Monitoring and security agents that need the host"
+    ],
+    "status": "disabled"
+  }
+}

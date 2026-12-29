@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-001",
+  "name": "Carbon Black: AppInit DLL Persistence for Global DLL Injection",
+  "spec": {
+    "title": "Carbon Black: AppInit DLL Persistence for Global DLL Injection",
+    "goal": "AppInit_DLLs is a Windows registry value that specifies DLLs to load into every process that loads User32.dll (essentially every GUI application). Attackers abuse this for global DLL injection, achieving persistence across all user-mode processes without writing any additional files or services. Registry paths: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\ CurrentVersion\\Windows\\AppInit_DLLs and the equivalent Wow6432Node path for 32-bit. VMware Carbon Black detects AppInit DLL abuse via process tree analysis showing suspicious DLL loads in explorer.exe and other GUI processes, registry write events to AppInit_DLLs, and the subsequent behavioral impact of the loaded DLL (network connections, process creation).",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.010"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_registry_events"
+    ],
+    "rules": [
+      "det-edr-app-init-dll",
+      "det-edr-persistence-registry"
+    ],
+    "falsePositives": "AppInit_DLLs is used by some older accessibility software and specialized enterprise applications. Modern software rarely uses this mechanism. The registry key should be empty or contain only known-good, signed DLLs on managed systems. Carbon Black's reputation service can verify DLL signatures and prevalence. Any modification to AppInit_DLLs outside of authorized software installation should be investigated. Note that LoadAppInit_DLLs must be set to 1 for the DLLs to load; check this value as well.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: AppInit DLLs",
+        "url": "https://attack.mitre.org/techniques/T1546/010/"
+      },
+      {
+        "title": "Microsoft: AppInit DLLs",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/win7appqual/appinit-dlls-in-windows-7-and-windows-server-2008-r2"
+      },
+      {
+        "title": "Carbon Black: AppInit DLL Detection",
+        "url": "https://www.carbonblack.com/blog/appinit-dll-persistence/"
+      },
+      {
+        "title": "Sigma Rule: AppInit DLL Registry",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_appinit_dlls.yml"
+      },
+      {
+        "title": "Red Team Notes: AppInit DLL Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1131-appinit-dlls"
+      }
+    ],
+    "tags": [
+      "appinit-dll",
+      "global-injection",
+      "persistence",
+      "registry",
+      "carbon-black",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

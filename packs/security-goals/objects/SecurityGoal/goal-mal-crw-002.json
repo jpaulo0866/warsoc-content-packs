@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-crw-002",
+  "name": "CrowdStrike Falcon: Cobalt Strike Beacon Detection via In-Memory Shellcode Injection",
+  "spec": {
+    "title": "CrowdStrike Falcon: Cobalt Strike Beacon Detection via In-Memory Shellcode Injection",
+    "goal": "Detects Cobalt Strike beacon implants identified by CrowdStrike Falcon through in-memory shellcode injection patterns, reflective DLL loading into processes, and network connectivity to known Cobalt Strike C2 infrastructure. Cobalt Strike beacons are the most prevalent post-exploitation tool used by ransomware affiliates, APT groups, and red teams. CrowdStrike Falcon's behaviour-based prevention engine generates 'malware/cobalt_strike' detection events when it identifies characteristic beacon staging patterns (XOR-obfuscated shellcode, Sleep() API misuse for jitter, named pipe communication for SMB beacons). This detection aggregates Falcon alerts of type NGAV or ML with technique 'CobaltStrike' and correlates with process injection indicators (parent-child process anomalies, executable in non-standard path executing network connections).",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1055.001",
+      "T1071.001",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_detections",
+      "warsoc_endpoint_security.edr_process_events",
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-edr-vendor-critical",
+      "sigma-15619216-e993-4721-b590-4c520615a67d",
+      "sigma-2975af79-28c4-4d2f-a951-9095f229df29",
+      "sigma-4f154fb6-27d1-4813-a759-78b93e0b9c48",
+      "sigma-647c7b9e-d784-4fda-b9a0-45c565a7b729",
+      "sigma-ae9c6a7c-9521-42a6-915e-5aaa8689d529"
+    ],
+    "falsePositives": "Authorised red team engagements use Cobalt Strike legitimately; ensure active red team operations are pre-registered with the SOC and that test beacons are deployed from known test hosts within approved windows. CrowdStrike Falcon's ML detection may occasionally flag custom in-house security tooling that uses similar injection techniques; validate by reviewing the process tree and network connections. Any Cobalt Strike beacon identified outside an approved red team window must be treated as a critical active threat.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Process Injection (T1055)",
+        "url": "https://attack.mitre.org/techniques/T1055/"
+      },
+      {
+        "title": "MITRE ATT&CK: Cobalt Strike (S0154)",
+        "url": "https://attack.mitre.org/software/S0154/"
+      },
+      {
+        "title": "Cobalt Strike - Adversary Simulation and Red Team Operations",
+        "url": "https://www.cobaltstrike.com/"
+      },
+      {
+        "title": "CrowdStrike Falcon Platform",
+        "url": "https://falcon.crowdstrike.com/"
+      }
+    ],
+    "tags": [
+      "cobalt-strike",
+      "beacon",
+      "process-injection",
+      "c2",
+      "crowdstrike",
+      "ransomware-precursor",
+      "critical",
+      "in-memory"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-CRW-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-029",
+  "name": "Dormant Account Activation and Immediate Sensitive Data Access",
+  "spec": {
+    "title": "Dormant Account Activation and Immediate Sensitive Data Access",
+    "goal": "Detects when a dormant user account (no sign-in in > 90 days) is suddenly reactivated and immediately accesses sensitive data or performs privileged actions, suggesting either an ex-employee reusing a retained account, a threat actor who obtained credentials to a dormant account, or an insider deliberately using a forgotten secondary account to avoid detection under their primary identity. Detection fires when an account with no authentication events in the past 90 days (per Entra ID or AD sign-in history) successfully authenticates and within the same session accesses sensitive data repositories, downloads files, or creates inbox rules. Dormant admin accounts that reactivate and perform privileged operations are escalated to critical severity automatically.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1078.002",
+      "T1078.004"
+    ],
+    "platforms": [
+      "Microsoft 365",
+      "On-premises",
+      "Windows"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Windows security"
+    ],
+    "tables": [
+      "iam.accounts"
+    ],
+    "rules": [
+      "det-iam-dormant-account"
+    ],
+    "falsePositives": "Employees returning from extended leave (parental leave, sabbatical, medical leave) will have dormant accounts that reactivate; these should be pre-notified to the SOC by HR with the expected return date. Seasonal workers and contractors who return after a break may also trigger this rule. The sensitive data access within the same session as reactivation is the high-confidence differentiator; account access alone on return from leave is benign.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Microsoft: Revoke user access in Microsoft Entra ID",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "dormant-account",
+      "account-reactivation",
+      "valid-accounts",
+      "entra-id",
+      "active-directory",
+      "ueba"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-029",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-win-001",
+  "name": "Windows: System Audit Policy Modified",
+  "spec": {
+    "title": "Windows: System Audit Policy Modified",
+    "goal": "Detects changes to the Windows system audit policy via Security EventID 4719 (System audit policy changed) or EventID 4817 (Auditing settings on object changed), which may indicate an attacker attempting to disable audit logging to cover their tracks. Disabling or narrowing audit policy categories such as Account Logon, Logon/Logoff, Object Access, or Privilege Use removes the SIEM's visibility into attacker activity and is a recognized defense evasion technique. This detection is a critical compliance control because audit policy integrity is a requirement under PCI DSS 10.2, NIST 800-53 AU-9, and CIS Control 8.5.",
+    "domain": "compliance",
+    "severity": "high",
+    "mitre": [
+      "T1562.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-083708d4-d763-4ba2-87ac-105b526de81a",
+      "escu-14e008e5-6723-4298-b0d4-e95b24e10c18",
+      "escu-663a7a50-b752-4c84-975b-8325ca3f6f9e",
+      "escu-f067f7cf-f41b-4a60-985e-c23e268a13cb",
+      "sigma-0a13e132-651d-11eb-ae93-0242ac130002",
+      "sigma-c6c56ada-612b-42d1-9a29-adad3c5c2c1e"
+    ],
+    "falsePositives": "Domain Group Policy refreshes (gpupdate) will trigger EventID 4719 when audit policy settings are enforced or re-applied by policy, which is expected behavior. System administrators performing authorized audit policy tuning (e.g., adding additional auditing for a specific object) may also generate these events. Correlate the event with the user account making the change and confirm it was an administrative account performing an approved change. Changes made by SYSTEM or machine accounts as part of GPO enforcement can generally be suppressed; changes by interactive user sessions warrant investigation. Cross-reference with the change management system to confirm whether an approved change was scheduled.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses - Disable Windows Event Logging (T1562.002)",
+        "url": "https://attack.mitre.org/techniques/T1562/002/"
+      },
+      {
+        "title": "Microsoft: Security Audit Event 4719 - System audit policy was changed",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719"
+      },
+      {
+        "title": "Microsoft: Security Audit Event 4817 - Auditing settings on object were changed",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4817"
+      },
+      {
+        "title": "CIS Control 8: Audit Log Management",
+        "url": "https://www.cisecurity.org/controls/audit-log-management"
+      },
+      {
+        "title": "NIST SP 800-53 Rev 5: AU-9 Protection of Audit Information",
+        "url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "audit-policy",
+      "windows",
+      "defense-evasion",
+      "event-log",
+      "pci-dss",
+      "nist-800-53",
+      "cis-control-8",
+      "4719"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-WIN-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

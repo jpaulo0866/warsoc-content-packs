@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-005",
+  "name": "Scheduled Task Persistence Creation",
+  "spec": {
+    "title": "Scheduled Task Persistence Creation",
+    "goal": "Adversaries create scheduled tasks to maintain persistence, escalate privileges, or execute malicious payloads at regular intervals or on specific triggers (e.g., user logon, system startup). This use case correlates two independent signals: Sysmon EventID 11 (FileCreate) detecting files written into the Windows Task Scheduler store directories (%SystemRoot%\\System32\\Tasks\\ and %SystemRoot%\\SysWOW64\\Tasks\\), and Windows Security EventID 4698 (A scheduled task was created) which captures the task XML definition including the action command. Correlating both events provides high-fidelity detection while the task XML content enables inspection of the executable or script being scheduled.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-schtasks",
+      "car-2013-08-001",
+      "escu-1297fb80-f42a-4b4a-9c8a-88c066237cf6",
+      "escu-1297fb80-f42a-4b4a-9c8a-88c066437cf6",
+      "escu-2f15e1a4-0fc2-49dd-919e-cbbe60699218",
+      "escu-41a0e58e-884c-11ec-9976-acde48001122",
+      "escu-7feb7972-7ac3-11eb-bac8-acde48001122"
+    ],
+    "falsePositives": "Software installers, Windows Update, Group Policy, and system management agents (SCCM, Intune) legitimately create scheduled tasks during deployment and configuration. Establish a baseline of known-good task names and creating user accounts. Alert on tasks created by interactive user accounts outside of business hours, tasks created by processes other than svchost.exe or legitimate management agents, and tasks whose action points to paths in TEMP, AppData, or ProgramData. Inspect the XML TaskBody in EventID 4698 for suspicious command-line arguments or encoded payloads.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Scheduled Task/Job: Scheduled Task",
+        "url": "https://attack.mitre.org/techniques/T1053/005/"
+      },
+      {
+        "title": "Microsoft Docs: Windows Security Event 4698",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698"
+      },
+      {
+        "title": "Sigma Rule: Scheduled Task Creation",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_schtasks_creation.yml"
+      },
+      {
+        "title": "Red Team Notes: Scheduled Task Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1053-schtask"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "scheduled-task",
+      "schtasks",
+      "privilege-escalation",
+      "windows",
+      "t1053",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

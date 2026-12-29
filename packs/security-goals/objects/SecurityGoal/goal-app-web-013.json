@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-013",
+  "name": "Local File Inclusion (LFI) / Remote File Inclusion (RFI) Attack Detected",
+  "spec": {
+    "title": "Local File Inclusion (LFI) / Remote File Inclusion (RFI) Attack Detected",
+    "goal": "Detects LFI and RFI attacks where an attacker manipulates file path parameters in PHP or other interpreted language applications to include local system files (LFI) or remote URLs (RFI) for execution. LFI patterns include references to system files (/proc/self/environ, /var/log/apache2/access.log) or null byte injection (%00). RFI patterns include http:// or ftp:// URLs in include/require function parameters. The detection correlates WAF logs and PHP error logs for file inclusion payloads. RFI allows arbitrary remote code execution; LFI can lead to code execution through log poisoning techniques.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Application error logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-path-traversal"
+    ],
+    "falsePositives": "Legacy PHP applications using dynamic include paths for theme or plugin loading may generate false positives when theme names contain special characters. URL-based include patterns in legitimate application code should be inventoried and excluded. Focus on RFI attempts pointing to attacker-controlled hosts and LFI patterns targeting sensitive system files rather than application-relative includes. Null byte injection attempts (%00) are rarely legitimate.",
+    "references": [
+      {
+        "title": "OWASP WSTG: Testing for Local File Inclusion",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/07-Input_Validation_Testing/11.1-Testing_for_Local_File_Inclusion"
+      },
+      {
+        "title": "PortSwigger: File Path Traversal",
+        "url": "https://portswigger.net/web-security/file-path-traversal"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "lfi",
+      "rfi",
+      "file-inclusion",
+      "T1190",
+      "web-application",
+      "php"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

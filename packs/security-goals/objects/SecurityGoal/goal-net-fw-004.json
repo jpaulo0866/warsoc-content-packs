@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-004",
+  "name": "Data Exfiltration via DNS TXT Records and Encoded Subdomains",
+  "spec": {
+    "title": "Data Exfiltration via DNS TXT Records and Encoded Subdomains",
+    "goal": "DNS-based data exfiltration leverages the DNS protocol to covertly transmit sensitive data out of the network by encoding stolen information in DNS query names or receiving it in TXT record responses. This technique is favored because DNS traffic is rarely blocked at the perimeter and may bypass DLP controls. This use case detects exfiltration patterns through two signals: anomalous volumes of DNS TXT record queries (>50 TXT queries per hour per host, which is unusual for legitimate browsing), and DNS query names containing long subdomains (>30 characters) composed of base64 or base32 character sets (A-Z, a-z, 0-9, +, /, =, 2-7). Correlate with the data classification of the source host to prioritize high-risk alerts.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1048.001",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS logs",
+      "Network firewall logs"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-tunnel-labels",
+      "det-net-dns-txt-volume"
+    ],
+    "falsePositives": "DKIM public key DNS TXT record lookups are common during email delivery validation and may appear as TXT queries; these can be excluded by filtering for _domainkey subdomains. SPF record checks (TXT queries for root domains) are normal mail flow. Some cloud providers use TXT records for domain ownership verification (AWS, GCP, Azure AD) resulting in occasional TXT lookups. Focus investigation on TXT queries to unknown or low-reputation domains, particularly where the same destination domain receives both high query volumes and anomalous subdomain patterns. Cross-reference source host against DLP and data classification systems to assess exfiltration risk.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "DNScat2: Exfiltration and C2 via DNS",
+        "url": "https://github.com/iagox86/dnscat2"
+      },
+      {
+        "title": "SANS: Detecting DNS Tunneling",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/detecting-dns-tunneling-34152"
+      },
+      {
+        "title": "Palo Alto Unit 42: DNS Tunneling — How DNS Can Be Abused",
+        "url": "https://unit42.paloaltonetworks.com/dns-tunneling-how-dns-can-be-abused-by-malicious-actors/"
+      }
+    ],
+    "tags": [
+      "dns-exfiltration",
+      "dns-txt",
+      "base64",
+      "exfiltration",
+      "dns-tunneling",
+      "t1048",
+      "t1071",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

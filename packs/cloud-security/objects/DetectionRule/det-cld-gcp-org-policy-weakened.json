@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-org-policy-weakened",
+  "name": "Google Cloud organization policy changed",
+  "spec": {
+    "title": "Google Cloud organization policy changed",
+    "description": "An organization policy constraint was deleted, cleared or changed. These constraints stop public buckets, outside members and service account keys.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"(OrgPolicy.(DeletePolicy|UpdatePolicy)|ClearOrgPolicy|SetOrgPolicy)\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1484"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

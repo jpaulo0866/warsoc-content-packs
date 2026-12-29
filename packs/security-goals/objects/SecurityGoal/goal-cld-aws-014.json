@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-014",
+  "name": "KMS Customer-Managed Key Scheduled for Deletion",
+  "spec": {
+    "title": "KMS Customer-Managed Key Scheduled for Deletion",
+    "goal": "An IAM principal invoked ScheduleKeyDeletion on a KMS customer-managed key (CMK), initiating a countdown to permanent key destruction. KMS CMKs protect EBS volumes, S3 objects, RDS databases, Secrets Manager secrets, and other encrypted resources; deletion of a CMK renders all encrypted data permanently inaccessible (cryptographic shredding). While sometimes used for legitimate data destruction, this action when performed by an unauthorised principal constitutes a ransomware-equivalent attack on cloud data. Detection fires on any ScheduleKeyDeletion event and enriches with key metadata including which AWS services use the key as a default encryption key.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1485",
+      "T1486"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-kms-key-deletion"
+    ],
+    "falsePositives": "Legitimate key deletion occurs when decommissioning applications, cleaning up test environments, and completing data retention-compliant secure deletion workflows. ScheduleKeyDeletion has a mandatory waiting period (7-30 days) during which the deletion can be cancelled using CancelKeyDeletion. Any ScheduleKeyDeletion event should trigger immediate confirmation with the key owner and resource owner via out-of-band communication. CancelKeyDeletion should be executed as an automated response action while the investigation proceeds to prevent irreversible data loss.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1485: Data Destruction",
+        "url": "https://attack.mitre.org/techniques/T1485/"
+      },
+      {
+        "title": "MITRE ATT&CK T1486: Data Encrypted for Impact",
+        "url": "https://attack.mitre.org/techniques/T1486/"
+      },
+      {
+        "title": "AWS KMS Deleting Customer Master Keys",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+      },
+      {
+        "title": "AWS KMS CloudTrail ScheduleKeyDeletion",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/ct-schedule-key-deletion.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "kms",
+      "data-destruction",
+      "ransomware",
+      "impact",
+      "encryption-key",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

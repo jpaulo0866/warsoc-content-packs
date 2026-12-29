@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-k8s-cluster-binding",
+  "name": "Cluster-wide role binding created in Google Kubernetes Engine",
+  "spec": {
+    "title": "Cluster-wide role binding created in Google Kubernetes Engine",
+    "description": "A ClusterRoleBinding was created or changed. Bound to cluster-admin, it gives full control of the cluster.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"rbac.*clusterrolebindings.(create|update|patch)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "containers"
+    ],
+    "falsePositives": [
+      "Operators and add-ons installed with Helm"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-account-file-change",
+  "name": "Linux account or privilege file changed",
+  "spec": {
+    "title": "Linux account or privilege file changed",
+    "description": "The file of accounts, password hashes or sudo rules was changed.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_file_events | where action in~ (\"created\", \"modified\", \"renamed\") and file_path matches \"^/etc/(passwd|shadow|group|gshadow|sudoers|sudoers[.]d/.+)$\" | project file_path, sha256, action",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "mitre": [
+      "T1136",
+      "T1098"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "persistence"
+    ],
+    "falsePositives": [
+      "Package updates and configuration management"
+    ],
+    "status": "disabled"
+  }
+}

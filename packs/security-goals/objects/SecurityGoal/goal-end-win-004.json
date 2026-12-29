@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-004",
+  "name": "Lateral Movement via PsExec Remote Execution",
+  "spec": {
+    "title": "Lateral Movement via PsExec Remote Execution",
+    "goal": "PsExec is a Sysinternals utility that enables remote command execution by deploying a service binary (PSEXESVC.exe) on the target host over SMB and communicating via a named pipe. Threat actors frequently use PsExec and its variants (PAExec, RemCom) for lateral movement after obtaining valid credentials or hashes. This use case detects PsExec activity through Sysmon EventID 1 (process creation of PSEXESVC.exe), Sysmon EventID 17/18 (named pipe \\\\PSEXESVC creation/connection), and Windows Security EventID 7045 (new service installed) with service names matching PSEXESVC or randomized single-use service patterns.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1021.002",
+      "T1569.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log",
+      "Windows system event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-27c3a83d-cada-47c6-9042-67baf19d2574",
+      "sigma-259e5a6a-b8d2-4c38-86e2-26c5e651361d",
+      "sigma-730fc21b-eaff-474b-ad23-90fd265d4988",
+      "sigma-8834e2f7-6b4b-4f09-8906-d2276470ee23",
+      "sigma-ea011323-7045-460b-b2d7-0f7442ea6b38"
+    ],
+    "falsePositives": "IT administrators may legitimately use PsExec for remote management tasks such as software deployment, patch management, or troubleshooting. Establish a baseline of authorized source hosts (jump servers, admin workstations) and service account identities that use PsExec, then suppress alerts from those known-good sources. Alert on PsExec usage originating from workstations (non-server, non-admin hosts) or service accounts that do not normally perform remote administration. Any lateral movement from a compromised workstation to a server should be investigated even if PsExec is an approved tool.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Services: SMB/Windows Admin Shares",
+        "url": "https://attack.mitre.org/techniques/T1021/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: System Services: Service Execution",
+        "url": "https://attack.mitre.org/techniques/T1569/002/"
+      },
+      {
+        "title": "Microsoft Sysinternals: PsExec",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/psexec"
+      },
+      {
+        "title": "Cybereason: PsExec and Lateral Movement",
+        "url": "https://www.cybereason.com/blog/research/psexec-lateral-movement"
+      },
+      {
+        "title": "Sigma Rule: PsExec Process Creation",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_sysinternals_psexec.yml"
+      }
+    ],
+    "tags": [
+      "psexec",
+      "lateral-movement",
+      "smb",
+      "named-pipe",
+      "service-execution",
+      "windows",
+      "t1021",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-beacon",
+  "name": "Steady small connections to one outside address",
+  "spec": {
+    "title": "Steady small connections to one outside address",
+    "description": "One host opened 200 or more connections in a day to the same outside address and port, none larger than 4 KB. Malware checks in like this; so do some agents.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where traffic_scope == \"INTERNET_OUTBOUND\" and action == \"ACCEPT\" and dst_port != 53 and dst_port != 123 | summarize connections = count(), largest = max(bytes), sent = sum(bytes) by src_ip, dst_ip, dst_port over 1d | where connections >= 200 and largest <= 4096",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.45,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1071",
+      "T1573"
+    ],
+    "tags": [
+      "network",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Monitoring, update and licence agents that check in often: add an exception for each"
+    ],
+    "status": "disabled"
+  }
+}

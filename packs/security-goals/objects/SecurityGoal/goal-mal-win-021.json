@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-021",
+  "name": "Ransomware Precursor: net commands for Domain and Share Enumeration",
+  "spec": {
+    "title": "Ransomware Precursor: net commands for Domain and Share Enumeration",
+    "goal": "Detects the use of Windows built-in net.exe commands for Active Directory and network share enumeration, a common pre-lateral-movement and pre-ransomware discovery step. Adversaries run net commands to map the environment before deploying ransomware across file shares. Detection fires on rapid sequential execution of multiple net commands from the same host within a short window: net user /domain, net group 'Domain Admins' /domain, net localgroup administrators, net view, net share, net session, and net use. The trigger threshold is 5 or more distinct net enumeration commands from the same non-admin host within 2 minutes. Correlate with other pre-ransomware indicators (BloodHound, Mimikatz, shadow copy deletion) on the same host to escalate confidence.",
+    "domain": "malware",
+    "severity": "medium",
+    "mitre": [
+      "T1135",
+      "T1069.002",
+      "T1087.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-a87736a6-95cd-4728-8689-3c64d5026b3e",
+      "escu-f0c9d62f-a232-4edd-b17e-bc409fb133d4",
+      "escu-d9eb7cda-5622-4722-bc88-7f2442f4b5af",
+      "escu-e51fbdb0-0be0-474f-92ea-d289f71a695e",
+      "sigma-d95de845-b83c-4a9a-8a6a-4fc802ebf6c0"
+    ],
+    "falsePositives": "IT helpdesk staff, sysadmins, and AD administrators routinely use net commands for legitimate troubleshooting. Establish a baseline of which hosts (admin workstations, jump servers) regularly execute net enumeration commands and exclude these from alerts. The key signal is enumeration from non-admin user workstations or from a host that has recently received a suspicious attachment or connection. Combine with UEBA peer-group deviation analysis to reduce false positive rate on admin hosts.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Permission Groups Discovery - Domain Groups (T1069.002)",
+        "url": "https://attack.mitre.org/techniques/T1069/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Share Discovery (T1135)",
+        "url": "https://attack.mitre.org/techniques/T1135/"
+      },
+      {
+        "title": "Sigma: Net.exe Recon Activity",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_net_enum.yml"
+      }
+    ],
+    "tags": [
+      "ransomware-precursor",
+      "net-commands",
+      "domain-enum",
+      "discovery",
+      "windows",
+      "ad-recon"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

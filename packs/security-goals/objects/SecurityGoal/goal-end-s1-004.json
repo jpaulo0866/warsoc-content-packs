@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-004",
+  "name": "SentinelOne: DLL Search Order Hijacking via Side-Loading",
+  "spec": {
+    "title": "SentinelOne: DLL Search Order Hijacking via Side-Loading",
+    "goal": "DLL side-loading exploits the Windows DLL search order by placing a malicious DLL with the same name as a dependency alongside a legitimate, often digitally signed, executable. When the executable loads, it loads the malicious DLL from its own directory (which has search priority) instead of System32. Common targets include executables from security vendors, Microsoft Office helper applications, and applications with known side-loading vectors. SentinelOne detects side-loading by monitoring DLL loads where the loaded module path differs from the standard location for that DLL name, particularly when the loading process is a signed application loading an unsigned DLL from a user-writable directory.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1574.001",
+      "T1574.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-295ca9ed-e97b-4520-90f7-dfb6469902e1",
+      "escu-f39ee679-3b1e-4f47-841c-5c3c580acda2",
+      "sigma-7002aa10-b8d4-47ae-b5ba-51ab07e228b9",
+      "sigma-b6f91281-20aa-446a-b986-38a92813a18f",
+      "sigma-e173ad47-4388-4012-ae62-bd13f71c18a8"
+    ],
+    "falsePositives": "Some legitimate software bundles DLLs in application directories that override system versions intentionally (e.g., vcruntime DLLs). Focus on cases where: (1) the DLL is unsigned or signed by an unexpected publisher; (2) the loading application is signed by a known vendor but the DLL is in a user-writable path; (3) the DLL name matches a known side-loading target (e.g., WINHTTP.dll, VERSION.dll) in a non-system path. SentinelOne's threat intelligence integration can identify known side-loading target applications by their hash.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: DLL Side-Loading",
+        "url": "https://attack.mitre.org/techniques/T1574/002/"
+      },
+      {
+        "title": "SentinelOne: DLL Side-Loading",
+        "url": "https://www.sentinelone.com/blog/dll-sideloading-another-sneaky-malware-loading-trick/"
+      },
+      {
+        "title": "HijackLibs: DLL Hijacking Reference",
+        "url": "https://hijacklibs.net/"
+      },
+      {
+        "title": "GitHub: HijackLibs Database",
+        "url": "https://github.com/wietze/HijackLibs"
+      },
+      {
+        "title": "Red Team Notes: DLL Side-Loading",
+        "url": "https://www.ired.team/offensive-security/defense-evasion/dll-sideloading"
+      }
+    ],
+    "tags": [
+      "dll-sideloading",
+      "dll-hijacking",
+      "search-order-hijacking",
+      "defense-evasion",
+      "sentinelone",
+      "t1574",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

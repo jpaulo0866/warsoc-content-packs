@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-012",
+  "name": "Helm Chart Deployed with Excessive Container Permissions (Privileged Mode)",
+  "spec": {
+    "title": "Helm Chart Deployed with Excessive Container Permissions (Privileged Mode)",
+    "goal": "Detects Helm chart deployments that configure containers with excessive permissions including privileged mode (securityContext.privileged: true), host namespace sharing (hostPID, hostNetwork, hostIPC), broad Linux capabilities (SYS_ADMIN, NET_ADMIN, ALL capabilities), or running as root (runAsUser: 0) which allow container escape and host system access. The detection integrates with Kubernetes admission controllers (OPA Gatekeeper, Kyverno) and Helm release audit logs to flag deployments violating security policies. Privileged containers can mount host file systems, access Docker socket, modify kernel parameters, and escape to the underlying Kubernetes node.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1611",
+      "T1610"
+    ],
+    "platforms": [
+      "Containers",
+      "DevOps",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Container Kubernetes audit logs",
+      "DevOps helm deployment logs",
+      "Container admission controller logs"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-critical-iac"
+    ],
+    "falsePositives": "Some infrastructure services legitimately require elevated permissions—Docker-in-Docker CI/CD runners, monitoring agents with host metrics access, and eBPF-based security tools. Maintain an exceptions register for approved privileged workloads with documented justification. Focus on application-tier workloads (web servers, API services, databases) which should never require privileged mode. Alert on newly added privileged workloads and investigate whether the security context was added intentionally or inadvertently through Helm chart default values not overridden.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Escape to Host (T1611)",
+        "url": "https://attack.mitre.org/techniques/T1611/"
+      },
+      {
+        "title": "Kubernetes: Pod Security Standards",
+        "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+      },
+      {
+        "title": "Helm: Pod Best Practices",
+        "url": "https://helm.sh/docs/chart_best_practices/pods/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "helm",
+      "privileged-container",
+      "container-escape",
+      "T1611",
+      "T1610",
+      "devops",
+      "kubernetes",
+      "container-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

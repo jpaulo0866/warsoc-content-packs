@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-009",
+  "name": "CI/CD Pipeline Environment Variable Exfiltration Detected",
+  "spec": {
+    "title": "CI/CD Pipeline Environment Variable Exfiltration Detected",
+    "goal": "Detects exfiltration of CI/CD pipeline environment variables and secrets (injected as CI/CD secrets or environment variables) through malicious pipeline steps that echo, print, or transmit environment variable contents to external destinations. The detection monitors pipeline execution logs for commands dumping environment variables (env, printenv, Set in Windows) followed by outbound network calls, base64 encoding of environment content, or secrets appearing in pipeline log output where they should be masked. Pipeline secrets exfiltration exposes production credentials, API keys, signing certificates, and cloud provider access keys used by the CI/CD system.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1041",
+      "T1552.001"
+    ],
+    "platforms": [
+      "DevOps"
+    ],
+    "dataSources": [
+      "DevOps CI pipeline logs",
+      "Network egress logs"
+    ],
+    "falsePositives": "Debug pipeline steps that print environment variables for troubleshooting are common in development branches. CI/CD platforms typically mask known secrets in log output but can be bypassed through variable manipulation. Focus on production branch pipelines and network connections from CI/CD runners to non-approved external destinations during the build phase. Correlate environment variable dump commands with subsequent outbound connections as a compound signal. Implement network egress restrictions on CI/CD runners to only approved destinations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "OWASP Top 10 CI/CD Security Risks",
+        "url": "https://owasp.org/www-project-top-10-ci-cd-security-risks/"
+      },
+      {
+        "title": "GitHub: Security Hardening for GitHub Actions",
+        "url": "https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "cicd",
+      "env-variable-exfiltration",
+      "credential-theft",
+      "T1552",
+      "T1041",
+      "devops",
+      "pipeline-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

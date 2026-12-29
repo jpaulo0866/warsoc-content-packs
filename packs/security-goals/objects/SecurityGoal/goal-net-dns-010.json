@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-010",
+  "name": "DNS NXDOMAIN Flood - Potential DNS Reconnaissance or DGA Activity",
+  "spec": {
+    "title": "DNS NXDOMAIN Flood - Potential DNS Reconnaissance or DGA Activity",
+    "goal": "An abnormally high rate of NXDOMAIN (non-existent domain) responses from a single internal source can indicate: active DGA malware attempting to contact its C2 (generating many failed resolutions before finding a registered rotation), DNS brute-force reconnaissance of internal subdomains, misconfigured applications with incorrect DNS configurations, or a host infected by malware that repeatedly queries non-existent C2 domains. This use case detects hosts generating more than 100 NXDOMAIN responses within a 5-minute window, or hosts where the NXDOMAIN ratio exceeds 70% of total DNS queries for the same window. Cisco Umbrella DNS logs, Infoblox DNS logs, Windows DNS Server debug logs, and Zeek DNS logs record both NXDOMAIN responses and query metadata needed for this analysis. Alert with enrichment showing the specific parent domain patterns generating NXDOMAIN responses.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1568.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-nxdomain-burst"
+    ],
+    "falsePositives": "High NXDOMAIN rates can be caused by misconfigured applications, stale DNS configurations referencing decommissioned services, broken links in web applications causing cascading DNS lookups, and browser autocomplete triggering DNS resolution of incomplete URLs. Inspect the specific domains generating NXDOMAIN responses — if they follow a recognizable pattern (sequential enumeration or high-entropy random strings), the probability of malicious activity is higher. Misconfiguration-driven NXDOMAIN floods show repeated queries for the same incorrect domain names, while DGA activity shows many unique high-entropy names.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution: Domain Generation Algorithms",
+        "url": "https://attack.mitre.org/techniques/T1568/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Infoblox: NXDOMAIN Attack Reference",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/dns-nxdomain-attack/"
+      },
+      {
+        "title": "Cisco Umbrella: NXDOMAIN Analysis",
+        "url": "https://umbrella.cisco.com/blog/nxdomain-analysis"
+      },
+      {
+        "title": "SANS: NXDOMAIN Flood Detection",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/nxdomain-flood-detection-37544"
+      }
+    ],
+    "tags": [
+      "nxdomain",
+      "dns",
+      "dga",
+      "reconnaissance",
+      "malware",
+      "anomaly",
+      "t1568",
+      "t1046",
+      "ta0011",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

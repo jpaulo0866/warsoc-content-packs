@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-014",
+  "name": "Botnet C2 Communication via Domain Generation Algorithm (DGA)",
+  "spec": {
+    "title": "Botnet C2 Communication via Domain Generation Algorithm (DGA)",
+    "goal": "Detects botnet command-and-control traffic that uses Domain Generation Algorithms (DGA) to generate and query pseudo-random domain names for C2 resilience. DGA-generated domains are characterised by high entropy, random character sequences, unusual TLDs, and short domain lifetimes (registered and activated same day). Detection combines: (1) DNS query logs showing high-entropy domain names (DGA entropy score > 3.5) queried by an endpoint that subsequently receives NXDOMAIN for most queries but successfully resolves a small subset; (2) UEBA-based DNS beaconing pattern detection (periodic queries at regular intervals); (3) passive DNS reputation indicating the domain was registered within the past 24 hours. This covers families including Emotet, Dridex, QakBot, TrickBot, and their derivatives.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1568.002",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-nxdomain-burst"
+    ],
+    "falsePositives": "Some legitimate applications use random-looking domain names for CDN, cloud services, or load-balancing infrastructure. Cloud provider hostnames (AWS, Azure, GCP auto-generated hostnames) may have high entropy but are well-known and should be excluded by TLD and registrar. The key DGA indicator is a high NXDOMAIN ratio (> 70% of queries failing) combined with a small number of successful resolutions, all from the same client host. Tune the entropy threshold per organisation; some internal naming conventions may produce high-entropy but legitimate domain names.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Domain Generation Algorithms (T1568.002)",
+        "url": "https://attack.mitre.org/techniques/T1568/002/"
+      },
+      {
+        "title": "Palo Alto Unit 42: DGA Domains",
+        "url": "https://unit42.paloaltonetworks.com/dga-domains/"
+      },
+      {
+        "title": "GitHub: DGA Family Implementations",
+        "url": "https://github.com/baderj/domain_generation_algorithms"
+      }
+    ],
+    "tags": [
+      "botnet",
+      "dga",
+      "c2",
+      "dns",
+      "emotet",
+      "trickbot",
+      "command-and-control",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

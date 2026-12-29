@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-007",
+  "name": "Proxy Bypass Attempt via Direct IP Connection",
+  "spec": {
+    "title": "Proxy Bypass Attempt via Direct IP Connection",
+    "goal": "Enterprise web proxy deployments require all HTTP/HTTPS traffic to traverse the proxy for inspection and policy enforcement. Attackers and malware authors attempt to bypass proxy controls by connecting directly to destination IP addresses rather than resolving a hostname through the proxy's DNS, or by using CONNECT tunnel requests to non-standard ports that the proxy permits without inspection. This use case detects HTTP requests in proxy logs where the destination is specified as a raw IP address rather than a hostname (indicating the client resolved the IP independently or hardcoded it), proxy CONNECT requests to ports other than 443, 8443, and other approved tunnel ports, and connections to external IPs that return non-HTTP responses over HTTP ports. Blue Coat ProxySG, Zscaler ZIA explicit proxy mode, and Squid proxy logs provide the necessary URL-with-IP-destination events.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1090",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-direct-ip"
+    ],
+    "falsePositives": "Some applications perform DNS resolution independently and pass IP addresses in HTTP requests as a design choice; this is more common in legacy software. Network management utilities and monitoring agents may use IP-based connections. Direct IP connections to known cloud provider IP ranges (AWS, Azure, GCP) where hostname-based routing is impractical may be acceptable. Focus on direct-IP connections to external IPs that do not belong to known cloud, CDN, or SaaS provider address spaces, particularly those in low-reputation ASNs or geographies. Any direct-IP connection bypassing proxy inspection should require explicit business justification.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Proxy",
+        "url": "https://attack.mitre.org/techniques/T1090/"
+      },
+      {
+        "title": "MITRE ATT&CK: Impair Defenses",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      },
+      {
+        "title": "Blue Coat ProxySG: Access Logging Configuration",
+        "url": "https://docs.broadcom.com/doc/proxysg-configuration-access-logging"
+      },
+      {
+        "title": "Zscaler: Cloud Proxy Behavior and Bypass Detection",
+        "url": "https://help.zscaler.com/zia/understanding-cloud-proxy-behavior"
+      },
+      {
+        "title": "SANS: Bypassing Network Access Controls",
+        "url": "https://www.sans.org/reading-room/whitepapers/covert/bypassing-network-access-controls-37879"
+      }
+    ],
+    "tags": [
+      "proxy-bypass",
+      "direct-ip",
+      "defense-evasion",
+      "proxy",
+      "connect-tunnel",
+      "t1090",
+      "t1562",
+      "ta0005",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-024",
+  "name": "CloudFormation Stack Deployment with Hardcoded Secrets in Template",
+  "spec": {
+    "title": "CloudFormation Stack Deployment with Hardcoded Secrets in Template",
+    "goal": "An IAM principal deployed a CloudFormation stack with a template containing hardcoded credentials, plaintext passwords, or API keys in parameter default values, resource properties (e.g., RDS MasterUserPassword, Lambda environment variables), or UserData scripts. Hardcoded secrets in CloudFormation templates are stored in the CloudFormation service and may be accessible to any IAM principal with cloudformation:GetTemplate permissions, constituting a persistent credential exposure risk. Detection uses AWS Security Hub SAST findings or parses CloudTrail CreateStack/UpdateStack requestParameters for regex patterns matching common credential formats.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-credential-in-template"
+    ],
+    "falsePositives": "Development and testing templates may contain placeholder credentials that look like real secrets. The detection confidence is medium because regex-based secret detection generates false positives on example values, passwords in documentation strings, and encoded data that resembles key formats. Focus on templates that reference production database hostnames, known account IDs in RDS endpoints, or contain values matching the AKIA/ASIA access key ID prefix. The remediation action should be to redeploy with Secrets Manager dynamic references and invalidate any exposed credentials.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552.001: Credentials In Files",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "AWS CloudFormation Dynamic References to Secrets Manager",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
+      },
+      {
+        "title": "AWS CloudFormation Security Best Practices",
+        "url": "https://docs.aws.amazon.com/cloudformation-cli/latest/userguide/security-best-practices.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "cloudformation",
+      "hardcoded-secrets",
+      "credential-access",
+      "iac-security",
+      "template-injection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

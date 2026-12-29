@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-006",
+  "name": "macOS TCC Database Modification for Privacy Bypass",
+  "spec": {
+    "title": "macOS TCC Database Modification for Privacy Bypass",
+    "goal": "Transparency, Consent, and Control (TCC) is the macOS privacy framework controlling access to sensitive resources (camera, microphone, location, contacts, full disk access). Attackers modify the TCC SQLite databases (~/Library/Application Support/com.apple.TCC/TCC.db and /Library/Application Support/com.apple.TCC/TCC.db) to grant unauthorized applications access to sensitive resources without user consent. This requires bypassing SIP or exploiting TCC vulnerabilities (CVE-2020-9771, CVE-2021-30713). This use case detects ESF file write events to TCC.db files, Unified Log entries for TCC policy changes, and SQLite write operations on TCC databases by processes other than the TCC daemon (tccd).",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1056",
+      "T1548.004"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-privacy-database"
+    ],
+    "falsePositives": "TCC.db modifications are exclusively performed by the tccd daemon under normal operation. Any process other than tccd writing to TCC databases is highly suspicious and indicative of a TCC bypass attack or SIP violation. MDM solutions (Jamf, Mosyle) configure TCC policies via privacy preferences profiles rather than direct database modification. This detection should have an extremely low false positive rate when properly scoped to non-tccd writers.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Abuse Elevation Control Mechanism",
+        "url": "https://attack.mitre.org/techniques/T1548/"
+      },
+      {
+        "title": "RainforestQA: macOS TCC.db Deep Dive",
+        "url": "https://www.rainforestqa.com/blog/macos-tcc-db-deep-dive"
+      },
+      {
+        "title": "SentinelOne: macOS TCC Bypass Techniques",
+        "url": "https://www.sentinelone.com/blog/macos-tcc-bypass-techniques/"
+      },
+      {
+        "title": "Wojciech Regula: Playing with TCC",
+        "url": "https://wojciechregula.blog/post/play-with-tcc/"
+      },
+      {
+        "title": "Elastic Security: macOS TCC Bypass",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-tcc-bypass.html"
+      }
+    ],
+    "tags": [
+      "tcc",
+      "privacy-bypass",
+      "sip-bypass",
+      "defense-evasion",
+      "macos",
+      "t1548",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

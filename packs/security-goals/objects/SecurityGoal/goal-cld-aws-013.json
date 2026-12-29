@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-013",
+  "name": "RDS Snapshot Made Public or Shared with Unknown Account",
+  "spec": {
+    "title": "RDS Snapshot Made Public or Shared with Unknown Account",
+    "goal": "An IAM principal invoked ModifyDBSnapshotAttribute to set the restore attribute to \"all\" (making the snapshot publicly restorable) or added an AWS account ID not in the approved sharing list. RDS snapshots contain full copies of database data including encrypted fields stored in plaintext; a publicly shared snapshot allows any AWS account to restore the database and access its contents. This is a known data exfiltration technique used by attackers who lack the ability to export data directly but can share snapshots cross-account. Detection monitors CloudTrail for ModifyDBSnapshotAttribute with valuesToAdd containing \"all\" or unknown account IDs.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1537"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-snapshot-shared"
+    ],
+    "falsePositives": "Legitimate cross-account snapshot sharing occurs during database migrations, multi-account DR configurations, and when providing data snapshots to auditors or development teams. Maintain a lookup of approved destination account IDs for each RDS instance and alert only when the target account is not in the approved list. Any snapshot modification setting the restore attribute to \"all\" (public) in a production account should be treated as a critical security incident with zero tolerance — there is no legitimate operational reason to make RDS snapshots publicly restorable.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "AWS RDS Sharing a DB Snapshot",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
+      },
+      {
+        "title": "AWS Data Exfiltration via Snapshot Sharing",
+        "url": "https://rhinosecuritylabs.com/aws/aws-s3-attack-scenarios/"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "rds",
+      "snapshot",
+      "data-exfiltration",
+      "public-access",
+      "cross-account",
+      "defense-evasion"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

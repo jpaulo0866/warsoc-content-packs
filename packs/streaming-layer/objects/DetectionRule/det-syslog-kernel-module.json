@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-syslog-kernel-module",
+  "name": "Unsigned or outside kernel module loaded",
+  "spec": {
+    "title": "Unsigned or outside kernel module loaded",
+    "description": "The kernel reported a module from outside its own build or without a valid signature. Rootkits load this way, and so do some drivers.",
+    "kind": "threat",
+    "query": "from warsoc_streaming.syslog_events | where app_name == \"kernel\" and message matches \"(module verification failed|loading out-of-tree module|tainting kernel)\" | project app_name, message, source_host",
+    "entity": {
+      "type": "host",
+      "field": "hostname"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "mitre": [
+      "T1547",
+      "T1014"
+    ],
+    "tags": [
+      "syslog",
+      "linux",
+      "persistence"
+    ],
+    "falsePositives": [
+      "Graphics, storage and security drivers"
+    ],
+    "status": "disabled"
+  }
+}

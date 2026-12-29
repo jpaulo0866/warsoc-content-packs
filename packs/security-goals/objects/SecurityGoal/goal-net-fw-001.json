@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-001",
+  "name": "Port Scan Detection from Single Source IP",
+  "spec": {
+    "title": "Port Scan Detection from Single Source IP",
+    "goal": "Port scanning is a reconnaissance technique used to discover open services and potential attack surfaces across a network. This use case detects horizontal port scans by identifying source IPs that generate connection attempts to more than 100 distinct destination ports within a 60-second window, as observed in firewall deny/reject logs and VPC flow logs. Both SYN scans (half-open) and full TCP connect scans are detected through connection state analysis. High port-count thresholds reduce noise from legitimate application behavior while still catching common scanner tools such as Nmap, Masscan, and ZMap.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1046"
+    ],
+    "platforms": [
+      "Network",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network VPC flow logs"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-port-fanout"
+    ],
+    "falsePositives": "Authorized vulnerability scanners (Tenable Nessus, Qualys, Rapid7 InsightVM) and network inventory tools (Nmap run by IT operations) will trigger this detection. Maintain an allowlist of scanner IP addresses or dedicated scanning subnets and suppress alerts from those sources during approved scanning windows. Load balancer health checks hitting many backend ports simultaneously and distributed application frameworks performing service discovery may also cause elevated port counts; baseline these by application subnet before alerting. Investigate any external IP or unknown internal host that triggers this rule.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Nmap Reference Guide",
+        "url": "https://nmap.org/book/man.html"
+      },
+      {
+        "title": "AWS VPC Flow Logs Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+      },
+      {
+        "title": "Palo Alto Networks: Syslog Monitoring",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/monitoring/use-syslog-for-monitoring"
+      },
+      {
+        "title": "CISA: Technical Approaches to Uncovering Malicious Activity",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_AA20-245A_Technical_Approaches_to_Uncovering_and_Remediating_Malicious_Activity.pdf"
+      }
+    ],
+    "tags": [
+      "port-scan",
+      "reconnaissance",
+      "discovery",
+      "firewall",
+      "vpc-flow",
+      "nmap",
+      "t1046",
+      "ta0007"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

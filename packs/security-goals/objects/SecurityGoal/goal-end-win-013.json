@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-013",
+  "name": "Reflective DLL Injection via Anomalous Module Load",
+  "spec": {
+    "title": "Reflective DLL Injection via Anomalous Module Load",
+    "goal": "Reflective DLL injection allows an attacker to load a DLL from memory without writing it to disk, bypassing load-time DLL scanning. The injected DLL contains a reflective loader function that maps itself into memory, resolves imports, and executes. This technique is widely used by Cobalt Strike (beacon), Metasploit Meterpreter, and custom implants. Detection focuses on Sysmon EventID 7 (image loaded) where the loaded module has no corresponding file on disk (the FileVersion field is blank or the path is empty), combined with anomalous module loads from unexpected memory regions in processes like explorer.exe or svchost.exe. ETW-based detection of private memory regions with RWX permissions is a complementary signal.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Sysmon EventID 7 is noisy due to the high volume of DLL loads on Windows. Focus on unsigned modules loading into high-value processes (lsass.exe, svchost.exe, services.exe) or modules with empty ImageLoaded path fields (which suggests in-memory load). Some .NET just-in-time (JIT) compiled assemblies may also appear as memory-only loads. Correlate with CreateRemoteThread events and network connections made shortly after the image load event for confirmation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: DLL Injection",
+        "url": "https://attack.mitre.org/techniques/T1055/001/"
+      },
+      {
+        "title": "GitHub: ReflectiveDLLInjection",
+        "url": "https://github.com/stephenfewer/ReflectiveDLLInjection"
+      },
+      {
+        "title": "Cobalt Strike: Reflective DLL Injection",
+        "url": "https://www.cobaltstrike.com/blog/reflective-dll-injection-with-cobalt-strike/"
+      },
+      {
+        "title": "Elastic Security: Hunting for Process Injection",
+        "url": "https://www.elastic.co/blog/hunting-for-process-injection-using-elastic-security"
+      },
+      {
+        "title": "ETW-based Memory Injection Detection",
+        "url": "https://github.com/jdu2600/Etw4J"
+      }
+    ],
+    "tags": [
+      "reflective-dll-injection",
+      "process-injection",
+      "in-memory",
+      "cobalt-strike",
+      "sysmon",
+      "windows",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

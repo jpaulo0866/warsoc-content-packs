@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-004",
+  "name": "Compromised Code Signing Certificate Used for Malicious Binary",
+  "spec": {
+    "title": "Compromised Code Signing Certificate Used for Malicious Binary",
+    "goal": "Detects when executables, DLLs, or packages signed with the organization's code signing certificate are submitted to threat intelligence platforms (VirusTotal) or detected by endpoint security tools with malicious verdicts, or when the code signing certificate is used to sign binaries not matching the expected software catalog, indicating possible certificate theft and misuse. The detection integrates certificate transparency log monitoring and EDR telemetry for processes loading or executing binaries signed with the organization's EV code signing certificate that do not match the approved binary inventory hash list. Stolen code signing certificates allow attackers to distribute malware that bypasses signature-based controls and appears as trusted software.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1553.002",
+      "T1195.002"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Threat intelligence VirusTotal",
+      "PKI certificate logs"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Legacy or test builds signed with the production certificate before proper build segregation was enforced may appear in threat intelligence feeds. Cross-reference the binary hash against the approved software release history before triggering emergency certificate revocation. Confirm that the malicious verdict is not a false positive from AV vendors by checking multiple intelligence sources. If certificate misuse is confirmed, immediately initiate certificate revocation with the CA and re-sign all current releases with a new certificate.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Subvert Trust Controls: Code Signing (T1553.002)",
+        "url": "https://attack.mitre.org/techniques/T1553/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "code-signing",
+      "certificate",
+      "pki",
+      "trusted-binary",
+      "defense-evasion"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

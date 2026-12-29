@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-syslog-vpn-guessing",
+  "name": "VPN password guessing on a firewall",
+  "spec": {
+    "title": "VPN password guessing on a firewall",
+    "description": "Twenty or more refused VPN or administrator sign-ins on one firewall in ten minutes (Cisco ASA, FortiGate and Palo Alto messages).",
+    "kind": "threat",
+    "query": "from warsoc_streaming.syslog_events | where message matches \"(%ASA-[0-9]-(113005|113015|716039)|ssl-login-fail|sslvpn_login_permission_denied|(GlobalProtect|globalprotect).*(auth-fail|failed)|AAA user authentication Rejected)\" | summarize failures = count() by hostname over 10m | where failures >= 20",
+    "entity": {
+      "type": "host",
+      "field": "hostname"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "schedule": "15m",
+    "lookback": "15m",
+    "mitre": [
+      "T1110",
+      "T1133"
+    ],
+    "tags": [
+      "syslog",
+      "network",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "An identity server outage that fails every sign-in"
+    ],
+    "status": "disabled"
+  }
+}

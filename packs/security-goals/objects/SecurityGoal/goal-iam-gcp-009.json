@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-009",
+  "name": "GCP Dormant Service Account Reactivated and Used",
+  "spec": {
+    "title": "GCP Dormant Service Account Reactivated and Used",
+    "goal": "Detects service accounts in Google Cloud that have had no API activity for more than 90 days (dormant) which are suddenly used to make API calls, suggesting either unauthorized reactivation by an insider or the discovery and use of forgotten credentials by an external attacker. Cloud Audit Logs record all API calls with the serviceAccountEmail as the caller principal; the detection compares current-day callers against a 90-day activity baseline derived from Cloud Asset Inventory and flags first-use events for accounts with no prior activity. Dormant service accounts often retain historical permissions that may be overly permissive relative to current least-privilege standards.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs",
+      "Google Cloud asset inventory"
+    ],
+    "tables": [
+      "iam.accounts"
+    ],
+    "rules": [
+      "det-iam-dormant-account"
+    ],
+    "falsePositives": "Seasonal workloads, disaster recovery runbooks, and periodic compliance scanning tools may legitimately be dormant for extended periods between runs. Maintain an inventory of approved dormant service accounts with expected activation schedules; suppress alerts for accounts that activate within their documented scheduled window. All other dormant activations should be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "GCP: Monitoring Service Account Usage",
+        "url": "https://cloud.google.com/iam/docs/service-account-monitoring"
+      },
+      {
+        "title": "GCP: IAM Recommender",
+        "url": "https://cloud.google.com/recommender/docs/recommenders"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "persistence",
+      "T1078",
+      "gcp",
+      "iam",
+      "service-account",
+      "dormant-account",
+      "reactivation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

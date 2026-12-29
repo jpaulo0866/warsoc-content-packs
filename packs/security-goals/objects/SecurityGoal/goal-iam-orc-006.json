@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-orc-006",
+  "name": "Oracle IDCS Administrator Account Password Reset by Non-Admin User",
+  "spec": {
+    "title": "Oracle IDCS Administrator Account Password Reset by Non-Admin User",
+    "goal": "Detects unauthorized password reset operations targeting Oracle IDCS administrator accounts initiated by users without the User Administrator or Identity Domain Administrator role, potentially indicating a privilege escalation attempt via IDCS password reset API abuse or a misconfigured IDCS policy allowing non-administrators to reset admin passwords. Oracle IDCS audit logs record UserPasswordReset events with the initiating user and target user; the detection flags resets where the target account is a member of the Administrators group and the initiating user is not in an approved administrator group. Successful admin password reset enables immediate account takeover without credentials.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Oracle Cloud",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Oracle Identity Cloud audit"
+    ],
+    "falsePositives": "Helpdesk administrators with the User Administrator role legitimately reset user passwords including admin user passwords in some organizations. Validate that the initiating user has the proper IDCS role for the operation. Alert specifically when the initiating user has no administrator role in IDCS and the operation succeeds; this indicates a misconfiguration or policy bypass.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Oracle IDCS: Reset User Password",
+        "url": "https://docs.oracle.com/en/cloud/paas/identity-cloud/uaids/reset-another-user-password.html"
+      },
+      {
+        "title": "Oracle IDCS: Administrator Roles",
+        "url": "https://docs.oracle.com/en/cloud/paas/identity-cloud/uaids/idcs-administrator-roles.html"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "initial-access",
+      "T1078",
+      "oracle-cloud",
+      "idcs",
+      "password-reset",
+      "admin-account",
+      "unauthorized-action"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-ORC-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

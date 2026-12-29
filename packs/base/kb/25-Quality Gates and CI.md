@@ -10,7 +10,7 @@ Every project that component belongs to is checked against its own gate, and the
 
 ## Quality Gates
 
-Open **DevSecOps → Quality Gates** to see the company's gates and their conditions. A gate can ask for:
+Open **DevSecOps → Quality Gates** to see the company's gates. Each card shows what a gate asks for, which projects it applies to and who changed it last; the default comes first. A gate can ask for:
 
 - **At most N open findings** of a severity (Critical or High), for example no open Critical findings and at most five High.
 - **At most N overdue findings**: findings of a severity open longer than a number of days, for example no High finding older than 30 days.
@@ -22,9 +22,9 @@ One gate is the **company default**: every project without an assigned gate uses
 
 Select **Preview** on a gate and pick a project to see the comment a pull request would get right now. Nothing is stored.
 
-Gates marked **Built-in** come with your content packs, for example **No open Critical findings**. Assign them or make one the default like your own. **Customize** changes a built-in gate for your company everywhere it is used; **Revert** brings back the shipped version. Platform administrators can copy one of your own gates into a content pack with **Add to pack**.
+Gates marked **Built-in** come with your content packs, for example **No open Critical findings**. Assign them or make one the default like your own. In the gate's **⋮** menu, **Customize** changes a built-in gate for your company everywhere it is used, and **Revert to built-in** brings back the shipped version. Platform administrators can copy one of your own gates into a content pack with **Add to content pack**.
 
-DevOps Managers and organization administrators create, change and delete gates and choose the default. Everyone else sees them read-only. The default gate and gates assigned to projects can't be deleted.
+DevOps Managers and organization administrators create gates, and change, delete or make one the default from its **⋮** menu. Everyone else sees them read-only. The default gate and gates assigned to projects can't be deleted.
 
 ## A project's gate
 
@@ -32,7 +32,7 @@ The **Quality Gate** tab on a project shows the gate its pull requests are check
 
 ## Setting up a pipeline
 
-Open **DevSecOps → CI Integrations → Setup**, pick GitHub Actions, GitLab CI or Azure Pipelines, and copy the step. It already contains your WarSOC address. You need:
+Open **DevSecOps → CI Integrations → Setup**, pick GitHub Actions, GitLab CI or Azure Pipelines, and follow the steps: bind the repository, create a CI token, store it in your CI system, add the check to the pipeline, and block merging if you want to. The page ticks the token step once you have an active token, and the last step once WarSOC has evaluated a pull request. The code to copy already contains your WarSOC address; choose **Fail the job** or **Report only** and replace the values in angle brackets. You need:
 
 1. A **CI token** from the **Tokens** tab, stored as a secret in your CI system (`WARSOC_CI_TOKEN`). Tokens belong to the organization, can only ask for evaluations, and are shown once. Limit a token to some repositories with patterns such as `github.com/acme/*` or `github.com/acme/payments-*` (`*` matches any characters within one part of the address, never a `/`), and revoke it when it's no longer used.
 2. The `warsoc-gate` image your organization makes available to its pipelines.

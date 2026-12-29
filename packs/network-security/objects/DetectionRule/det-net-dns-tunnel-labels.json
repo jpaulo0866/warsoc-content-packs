@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-dns-tunnel-labels",
+  "name": "DNS tunnelling: long encoded names",
+  "spec": {
+    "title": "DNS tunnelling: long encoded names",
+    "description": "One host asked for 20 or more names in an hour whose first label is 40 characters or longer. Tools such as iodine and dnscat2 carry data that way.",
+    "kind": "threat",
+    "query": "from network_security.ns_dns_events | where query_name matches \"^[^.]{40,}[.]\" | summarize queries = count(), names = dcount(query_name) by src_ip over 1h | where names >= 20",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1048",
+      "T1071"
+    ],
+    "tags": [
+      "network",
+      "dns",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Content networks and antivirus lookups with hashed names: exclude their domains"
+    ],
+    "status": "disabled"
+  }
+}

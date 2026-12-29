@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-004",
+  "name": "GCP Workload Identity Federation Misconfiguration Exploitation",
+  "spec": {
+    "title": "GCP Workload Identity Federation Misconfiguration Exploitation",
+    "goal": "Detects exploitation of overly permissive Workload Identity Federation pool conditions in Google Cloud, where an external workload (GitHub Actions, AWS Lambda, Azure service principal) is granted access to GCP service accounts beyond the intended scope due to missing or weak attribute conditions on the identity pool. Cloud Audit Logs record sts.googleapis.com/exchangeToken calls and the associated subject and audience claims; the detection flags token exchanges where the external subject matches a broad pattern (e.g., any GitHub repository in an organization) rather than a specific repository and branch combination. Misconfigured Workload Identity pools can allow any attacker with access to any repository in a GitHub organization to impersonate GCP service accounts.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1550.001"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-workload-identity-pool"
+    ],
+    "falsePositives": "Intentionally broad Workload Identity pools used for multi-repository CI/CD platforms may show token exchanges from many different external subjects. Review pool attribute conditions quarterly; alert when the token exchange subject attribute does not match the documented pattern for the specific pool. Pools with attribute.repository not set should be flagged for immediate review.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Access Token (T1550.001)",
+        "url": "https://attack.mitre.org/techniques/T1550/001/"
+      },
+      {
+        "title": "GCP: Workload Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation"
+      },
+      {
+        "title": "GCP: Workload Identity Federation with Deployment Pipelines",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "privilege-escalation",
+      "T1550",
+      "gcp",
+      "workload-identity",
+      "federation",
+      "misconfiguration",
+      "github-actions"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-008",
+  "name": "macOS Emond (Event Monitor Daemon) Persistence",
+  "spec": {
+    "title": "macOS Emond (Event Monitor Daemon) Persistence",
+    "goal": "emond (Event Monitor Daemon) is a macOS legacy daemon that executes actions based on system events defined in rules files at /etc/emond.d/rules/. By adding a rule file, an attacker can execute arbitrary commands when system events occur (login, logout, network events). Although emond is deprecated in later macOS versions, it remains present and exploitable. This use case detects ESF and Unified Log file creation events in /etc/emond.d/ directories, process execution of emond, and any process modifying emond rule files. The low-volume nature of emond activity makes this detection high-fidelity with minimal tuning required in most environments.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.014"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-login-item"
+    ],
+    "falsePositives": "emond is rarely used by modern macOS software. Any modification to /etc/emond.d/ by software outside of initial OS installation is unusual. The detection can be broadly alerting without significant false positive concerns in most enterprise environments. Verify that the emond LaunchDaemon is not expected to be enabled on managed systems; if unused, consider using an MDM configuration profile to restrict /etc/emond.d/ access.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Emond",
+        "url": "https://attack.mitre.org/techniques/T1546/014/"
+      },
+      {
+        "title": "theevilbit: Emond Persistence on macOS",
+        "url": "https://theevilbit.github.io/beyond/beyond_0023/"
+      },
+      {
+        "title": "SentinelOne: macOS Persistence Mechanisms",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "Objective-See: Persistent Malware Techniques on macOS",
+        "url": "https://objective-see.org/blog/blog_0x62.html"
+      },
+      {
+        "title": "Elastic Security: macOS Emond Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-emond-persistence.html"
+      }
+    ],
+    "tags": [
+      "emond",
+      "persistence",
+      "event-monitor",
+      "macos",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-010",
+  "name": "Adversary-in-the-Middle (AiTM) Phishing - Session Cookie Theft via Reverse Proxy",
+  "spec": {
+    "title": "Adversary-in-the-Middle (AiTM) Phishing - Session Cookie Theft via Reverse Proxy",
+    "goal": "Detects adversary-in-the-middle (AiTM) phishing attacks where the threat actor deploys a reverse proxy (EvilProxy, Modlishka, Muraena) between the victim and a legitimate identity provider to relay credentials and capture valid session cookies, thereby bypassing MFA. Post-capture indicators include: sign-in from a new IP within minutes of a phishing URL click, session token re-use from an IP geographically distant from the original authentication, and rapid administrative activity (inbox rule creation, MFA registration, OAuth app consent) from the new session. This rule correlates Entra ID sign-in logs with Safe Links click telemetry and Defender for Cloud Apps session anomaly signals.",
+    "domain": "email",
+    "severity": "critical",
+    "mitre": [
+      "T1557",
+      "T1539",
+      "T1566.002"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft 365 Defender for Cloud Apps"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "VPN users who switch exit nodes or employees travelling internationally may show geographic token discrepancies without being compromised. Cross-reference the new IP against the user's registered VPN subnets and travel calendar. The key differentiator for AiTM is the combination of a phishing URL click event immediately preceding the new authentication, plus rapid post-login administrative action. Single-factor anomalies without these correlating signals should not be escalated as AiTM.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle (T1557)",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "MITRE ATT&CK: Steal Web Session Cookie (T1539)",
+        "url": "https://attack.mitre.org/techniques/T1539/"
+      },
+      {
+        "title": "Microsoft: From cookie theft to BEC - AiTM phishing",
+        "url": "https://www.microsoft.com/security/blog/2022/07/12/from-cookie-theft-to-bec-attackers-use-aitm-phishing-sites-as-entry-point-to-further-financial-fraud/"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "aitm",
+      "evilproxy",
+      "session-hijacking",
+      "mfa-bypass",
+      "microsoft-365",
+      "credential-access",
+      "initial-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-003",
+  "name": "Blind SQL Injection Detected via Boolean-Based Inference",
+  "spec": {
+    "title": "Blind SQL Injection Detected via Boolean-Based Inference",
+    "goal": "Detects blind SQL injection attacks where the application returns different HTTP responses (200 vs 404, different content lengths) depending on the truth value of an injected SQL condition. The detection identifies sequential requests to the same endpoint with systematically varying SQL boolean payloads (AND 1=1, AND 1=2, AND SUBSTRING) and statistically significant response body size or status code variation. Blind SQL injection allows attackers to extract the entire database without error messages, using binary search techniques to infer data character-by-character.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Network HTTP traffic"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "Web application scanners performing automated testing will generate high-volume sequential requests that match this pattern. A/B testing frameworks and feature flag systems may also cause different response sizes for the same endpoint. Tune the threshold for sequential requests and validate that the varying payload pattern matches known SQLi syntax before escalating. Cross-reference with authorized pentest schedules and scanner IP allowlists.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "OWASP: Blind SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/Blind_SQL_Injection"
+      },
+      {
+        "title": "PortSwigger: Blind SQL Injection",
+        "url": "https://portswigger.net/web-security/sql-injection/blind"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "sql-injection",
+      "blind-sqli",
+      "boolean-based",
+      "injection",
+      "T1190",
+      "web-application"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-011",
+  "name": "Suricata Detection of Network Traffic Volume Anomaly",
+  "spec": {
+    "title": "Suricata Detection of Network Traffic Volume Anomaly",
+    "goal": "Sudden spikes in network traffic volume can indicate data exfiltration, DDoS amplification attacks, cryptomining pool communication, or lateral movement spread campaigns. Suricata's flow statistics and Zeek's conn.log byte counters provide per-flow traffic volume data that can be aggregated to detect volume anomalies at the host, subnet, or interface level. This use case detects traffic volume anomalies where a single internal host's total outbound bytes in a one-hour window exceed 3 standard deviations above that host's 30-day rolling average hourly outbound volume. It also fires when the aggregate outbound traffic from any /24 subnet exceeds 150% of its historical peak within a one-hour window. These thresholds are designed to catch unusual bulk transfer or exfiltration events while accommodating normal business variability. Suricata flow logging and Zeek conn.log are the data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1030",
+      "T1048"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network traffic",
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-large-egress"
+    ],
+    "falsePositives": "Scheduled backup jobs, software update distribution (WSUS, patch management servers), large file transfers for legitimate business workflows (video production, database migration), and software deployment can cause significant traffic volume spikes. Correlate the spike with change management records and known scheduled jobs. Alert outside of approved maintenance windows or for hosts not associated with known large-data roles. Build host-specific profiles for servers involved in backup, software distribution, and content delivery, and tune their thresholds separately from workstations. Focus immediate investigation on spikes from workstation hosts or unexpected server types.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Data Transfer Size Limits",
+        "url": "https://attack.mitre.org/techniques/T1030/"
+      },
+      {
+        "title": "Suricata: Flow Statistics Output",
+        "url": "https://suricata.readthedocs.io/en/latest/output/stats.html"
+      },
+      {
+        "title": "Zeek: Connection Log - Bytes Fields",
+        "url": "https://docs.zeek.org/en/master/logs/conn.html"
+      },
+      {
+        "title": "SANS: Anomaly Detection with Network Traffic Volume",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/anomaly-detection-network-traffic-volume-37791"
+      }
+    ],
+    "tags": [
+      "traffic-volume",
+      "anomaly",
+      "data-exfiltration",
+      "suricata",
+      "zeek",
+      "baseline",
+      "statistical-detection",
+      "t1030",
+      "t1048",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

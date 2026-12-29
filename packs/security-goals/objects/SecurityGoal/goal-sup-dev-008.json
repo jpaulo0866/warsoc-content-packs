@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-008",
+  "name": "Compromised CDN: Script Integrity Failure (SRI Mismatch)",
+  "spec": {
+    "title": "Compromised CDN: Script Integrity Failure (SRI Mismatch)",
+    "goal": "Detects when a third-party JavaScript library or CSS file loaded from a Content Delivery Network (CDN) fails Subresource Integrity (SRI) hash verification, indicating the CDN-served file content has changed since the SRI hash was set, potentially due to CDN compromise or content injection (Magecart-style attack). The detection monitors web application logs and Content Security Policy violation reports for SRI integrity check failures and correlates with the specific CDN domain and resource path. CDN compromise enabling JavaScript injection has been used extensively for payment card skimming (Magecart) and credential harvesting targeting thousands of websites simultaneously through a single CDN compromise.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1189",
+      "T1195.002"
+    ],
+    "platforms": [
+      "SaaS",
+      "Linux"
+    ],
+    "dataSources": [
+      "Web access logs",
+      "Browser CSP reports",
+      "Network HTTP"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "CDN providers may update cached file content after legitimate library version updates by the library maintainer, causing SRI hash mismatches if the SRI hash was not updated in the HTML. Legitimate library updates by the upstream author should trigger a planned SRI hash update in the application codebase. Distinguish between expected update-driven mismatches (coinciding with library release dates) and unexpected mismatches with no corresponding upstream release. Any SRI failure on a production payment page should be treated as critical regardless of apparent cause.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "MDN: Subresource Integrity",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+      },
+      {
+        "title": "RiskIQ: Magecart Group Threat Research",
+        "url": "https://www.riskiq.com/blog/labs/magecart/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "cdn",
+      "sri",
+      "magecart",
+      "javascript-injection",
+      "payment-skimming",
+      "web-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

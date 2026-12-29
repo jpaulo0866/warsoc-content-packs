@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-010",
+  "name": "Concurrent Login from Two Different Geographic Locations (Impossible Travel)",
+  "spec": {
+    "title": "Concurrent Login from Two Different Geographic Locations (Impossible Travel)",
+    "goal": "Detects when a user account authenticates successfully from two geographically distant locations within a time window that makes physical travel impossible (e.g., authentication from New York and then Tokyo 30 minutes later). This is an indicator of either credential sharing (a policy violation), account compromise, or VPN/proxy use to mask true location. Microsoft Entra ID Identity Protection's 'Atypical travel' risk detection natively covers this; this SIEM rule provides additional coverage for on-premises systems, VPN authentication, and third-party SaaS applications. The impossible travel calculation uses the time delta between consecutive authentications divided by the minimum flight time between the two geolocated cities, flagging cases where travel speed exceeds 900 km/h.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1078.004",
+      "T1078.002"
+    ],
+    "platforms": [
+      "Microsoft 365",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Network VPN"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-two-countries"
+    ],
+    "falsePositives": "VPN users may appear to sign in from multiple locations simultaneously if they switch VPN exit nodes or use split-tunnelling. Users with both personal and corporate devices may authenticate independently from different locations (home and office during same period). Entra ID Identity Protection already accounts for VPN exit nodes via known IP address enrichment. The key investigative question is whether the impossible travel involves two interactive human sessions (both requiring MFA) or one automated/app-based session.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Microsoft: Risk detections in Microsoft Entra ID Protection",
+        "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "impossible-travel",
+      "credential-sharing",
+      "account-compromise",
+      "entra-id",
+      "ueba",
+      "anomaly-detection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

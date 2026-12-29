@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-end-004",
+  "name": "Production Data Copied to Development Environment",
+  "spec": {
+    "title": "Production Data Copied to Development Environment",
+    "goal": "Detects when production database dumps, backup files, or data exports containing sensitive information are copied to development, staging, or test environments that have weaker access controls and are not subject to production-level compliance requirements. The detection monitors file transfer events (SCP, SFTP, rsync, AWS S3 copy) for files matching production backup naming conventions or containing Macie/DLP-identified sensitive content being written to known non-production storage locations or development server hostnames. Storing production data in development environments violates data minimization principles under GDPR and expands the scope of PCI-DSS and HIPAA compliance requirements.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1005",
+      "T1560"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "Endpoint file events",
+      "Network traffic"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_endpoint_security.edr_file_events",
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "Authorized data migration projects may require temporarily moving production data to new environments with appropriate security controls in place. Data engineering teams may copy anonymized subsets of production data for performance testing. Verify whether a data masking or anonymization process was applied to the data before it was transferred to the non-production environment. Require a change management ticket for any production-to-non-production data transfer and suppress alerts for transfers with an approved ticket that documents anonymization steps performed.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Local System (T1005)",
+        "url": "https://attack.mitre.org/techniques/T1005/"
+      },
+      {
+        "title": "GDPR Article 5: Data Minimization Principle",
+        "url": "https://gdpr.eu/article-5-how-to-process-personal-data/"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "production-data",
+      "dev-environment",
+      "data-minimization",
+      "gdpr",
+      "compliance",
+      "backup",
+      "insider-threat"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-END-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

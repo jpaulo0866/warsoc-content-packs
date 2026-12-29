@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-account-guessing",
+  "name": "Many failed sign-ins for one account",
+  "spec": {
+    "title": "Many failed sign-ins for one account",
+    "description": "Ten or more failed sign-ins for the same account in an hour.",
+    "kind": "threat",
+    "query": "from iam.iam_authentication_events | where result == \"failure\" | summarize failures = count(), addresses = dcount(source_ip) by account_id over 1h | where failures >= 10",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1110"
+    ],
+    "tags": [
+      "identity",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "A phone or service that keeps an old password"
+    ],
+    "status": "disabled"
+  }
+}

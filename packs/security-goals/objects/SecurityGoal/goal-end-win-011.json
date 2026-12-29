@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-011",
+  "name": "UAC Bypass via Event Viewer or CMSTP",
+  "spec": {
+    "title": "UAC Bypass via Event Viewer or CMSTP",
+    "goal": "User Account Control (UAC) bypass techniques allow attackers to elevate from a standard or medium-integrity process to high-integrity without triggering the UAC prompt. This use case covers two common techniques: (1) Event Viewer bypass - eventvwr.exe auto-elevates and reads HKCU\\Software\\Classes\\mscfile\\shell\\open\\command, allowing registry hijacking to execute arbitrary code at high integrity; (2) CMSTP bypass - cmstp.exe accepts malicious .inf files and spawns child processes at high integrity. Detection uses Sysmon EventID 1 to identify eventvwr.exe or cmstp.exe spawning unexpected child processes, correlated with registry modification events (EventID 12/13) in HKCU\\Software\\Classes for mscfile or msi paths immediately prior to the event viewer spawn.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1548.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-909f8fd8-7ac8-11eb-a1f3-acde48001122",
+      "sigma-7d4cdc5a-0076-40ca-aac8-f7e714570e47",
+      "sigma-7f741dcf-fc22-4759-87b4-9ae8376676a2",
+      "sigma-be344333-921d-4c4d-8bb8-e584cf584780",
+      "sigma-e66779cc-383e-4224-a3a4-267eeb585c40"
+    ],
+    "falsePositives": "Event Viewer spawning child processes is not expected during normal use. CMSTP.exe used outside of legitimate VPN or connection manager installation is unusual. Some enterprise software installation scripts may invoke cmstp.exe legitimately. Tune by focusing on the child process spawned by these parents: cmd.exe, powershell.exe, wscript.exe, or mshta.exe as children of eventvwr.exe or cmstp.exe should always be investigated. Correlate with the integrity level of the spawned process (should be high) using Token Elevation fields.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Bypass User Account Control",
+        "url": "https://attack.mitre.org/techniques/T1548/002/"
+      },
+      {
+        "title": "Enigma0x3: Fileless UAC Bypass via Event Viewer",
+        "url": "https://enigma0x3.net/2016/08/15/fileless-uac-bypass-using-eventvwr-exe-and-registry-hijacking/"
+      },
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution: CMSTP",
+        "url": "https://attack.mitre.org/techniques/T1218/003/"
+      },
+      {
+        "title": "GitHub: UACMe - UAC Bypass Techniques",
+        "url": "https://github.com/hfiref0x/UACME"
+      },
+      {
+        "title": "Microsoft: How UAC Works",
+        "url": "https://docs.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works"
+      }
+    ],
+    "tags": [
+      "uac-bypass",
+      "privilege-escalation",
+      "eventvwr",
+      "cmstp",
+      "registry-hijack",
+      "sysmon",
+      "windows",
+      "t1548",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

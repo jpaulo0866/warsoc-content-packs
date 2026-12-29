@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-data-bulk-read",
+  "name": "Bulk read, download or export of data",
+  "spec": {
+    "title": "Bulk read, download or export of data",
+    "description": "One identity bulk-read, downloaded or exported data objects in a way the data security source marked as bulk, or moved 1 GB or more in a day.",
+    "kind": "threat",
+    "query": "from warsoc_data_security.ds_activity_event | where activity_type matches \"(?i)(bulk|download|export|dump|copy|backup)\" | summarize moved = sum(bytes_transferred), objects = dcount(object_id), events = count() by identity_id over 1d | where moved >= 1000000000 or objects >= 50 or events >= 100",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1213",
+      "T1005"
+    ],
+    "tags": [
+      "data",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Backup, reporting and migration accounts"
+    ],
+    "status": "disabled"
+  }
+}

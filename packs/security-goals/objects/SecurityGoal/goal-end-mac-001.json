@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-001",
+  "name": "LaunchDaemon or LaunchAgent Persistence on macOS",
+  "spec": {
+    "title": "LaunchDaemon or LaunchAgent Persistence on macOS",
+    "goal": "On macOS, adversaries establish persistence by installing property list (plist) files in LaunchDaemons (/Library/LaunchDaemons/, run as root at boot) or LaunchAgents (/Library/LaunchAgents/, /Users/<user>/Library/LaunchAgents/, run at user login) directories. These mechanisms are used by legitimate software but are also exploited by malware, adware, and advanced threat actors. This use case detects file creation or modification events in these directories using macOS Unified Logging and the Endpoint Security Framework, correlating with the creating process to identify unsigned or unknown binaries writing persistence plist files outside of expected software installation workflows.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1543.001",
+      "T1543.004"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-autostart-file",
+      "sigma-65d506d3-fcfe-4071-b4b2-bcefe721bbbb",
+      "sigma-ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e"
+    ],
+    "falsePositives": "Software installations and updates legitimately write plist files to LaunchDaemons and LaunchAgents directories. macOS system components, Apple-signed packages, and enterprise MDM-pushed software (Jamf, Mosyle, Kandji) are common sources of benign matches. Tune by requiring the creating process to be unsigned, have an unknown Team ID, or originate from a user-writable path (~/Downloads, /tmp). Correlate with Gatekeeper and notarization check events in Unified Log to identify non-Apple-notarized binaries writing persistence. Alert on plist files whose ProgramArguments key points to non-standard binary locations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Create or Modify System Process: Launch Daemon",
+        "url": "https://attack.mitre.org/techniques/T1543/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Create or Modify System Process: Launch Agent",
+        "url": "https://attack.mitre.org/techniques/T1543/001/"
+      },
+      {
+        "title": "Apple Developer: Endpoint Security Framework",
+        "url": "https://developer.apple.com/documentation/endpointsecurity"
+      },
+      {
+        "title": "SentinelOne: How Malware Persists on macOS",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "Objective-See: Persistent Malware Techniques on macOS",
+        "url": "https://objective-see.org/blog/blog_0x62.html"
+      }
+    ],
+    "tags": [
+      "launchdaemon",
+      "launchagent",
+      "persistence",
+      "macos",
+      "plist",
+      "t1543",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

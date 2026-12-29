@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-011",
+  "name": "macOS Screen Capture and Microphone Access by Unauthorized Process",
+  "spec": {
+    "title": "macOS Screen Capture and Microphone Access by Unauthorized Process",
+    "goal": "macOS spyware and RATs capture screenshots, record audio/video, and log keystrokes to collect sensitive information. The CGWindowListCreateImage, AVCaptureSession, and AVAudioEngine APIs enable this programmatically. macOS TCC protections require user consent for microphone, camera, and screen recording access, but can be bypassed via process injection into already-authorized processes or via TCC database tampering. This use case detects Unified Log entries for TCC consent prompts or denials for screen recording and microphone access, ESF events for suspicious processes requesting these entitlements, and processes accessing /dev/avfoundation or the screen capture subsystem without expected TCC authorization.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1113",
+      "T1123"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "sigma-0877ed01-da46-4c49-8476-d49cdd80dfa7",
+      "sigma-2158f96f-43c2-43cb-952a-ab4580f32382",
+      "sigma-83865853-59aa-449e-9600-74b9d89a6d6e",
+      "sigma-932fb0d8-692b-4b0f-a26e-5643a50fe7d6",
+      "escu-00524d1f-a032-46f5-9108-e7d9f01bfb3c"
+    ],
+    "falsePositives": "Video conferencing tools (Zoom, Teams, Meet), screen sharing software, and authorized security monitoring tools legitimately access the microphone, camera, and screen recording. Focus on processes requesting these permissions that are not known enterprise applications, unsigned binaries, or tools from unexpected locations (~/Downloads, /tmp). Any TCC denial followed by process injection attempts into an authorized process (e.g., Zoom) is a strong indicator of an attempted bypass.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Screen Capture",
+        "url": "https://attack.mitre.org/techniques/T1113/"
+      },
+      {
+        "title": "MITRE ATT&CK: Audio Capture",
+        "url": "https://attack.mitre.org/techniques/T1123/"
+      },
+      {
+        "title": "Apple Developer: AVFoundation Framework",
+        "url": "https://developer.apple.com/documentation/avfoundation"
+      },
+      {
+        "title": "SentinelOne: macOS Spyware Collection",
+        "url": "https://www.sentinelone.com/blog/macos-spyware-collection-techniques/"
+      },
+      {
+        "title": "Objective-See: macOS Malware Analysis",
+        "url": "https://objective-see.org/blog/blog_0x62.html"
+      }
+    ],
+    "tags": [
+      "screen-capture",
+      "audio-capture",
+      "collection",
+      "tcc",
+      "spyware",
+      "macos",
+      "t1113",
+      "t1123",
+      "ta0009"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

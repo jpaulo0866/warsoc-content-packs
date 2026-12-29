@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-024",
+  "name": "Lateral Movement via RDP to Systems Not in Normal Work Scope",
+  "spec": {
+    "title": "Lateral Movement via RDP to Systems Not in Normal Work Scope",
+    "goal": "Detects an employee using Remote Desktop Protocol (RDP) to access servers, workstations, or systems that are outside their normal work scope and that they have not historically accessed, particularly servers containing sensitive data (database servers, file servers, build servers, HR systems) that do not require interactive remote desktop access for the user's job function. Detection fires when a non-IT user authenticates to more than 3 unique servers via RDP (Windows Security EventID 4624 Logon Type 10 from their workstation IP) within a 24-hour period, or when any user RDP-accesses a server classified as containing sensitive data and the access is outside their peer group norm. Correlate with their departure watchlist status to increase severity.",
+    "domain": "insider",
+    "severity": "medium",
+    "mitre": [
+      "T1021.001"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_identity_events"
+    ],
+    "rules": [
+      "det-edr-remote-logon-spread"
+    ],
+    "falsePositives": "IT administrators, developers, and DevOps engineers regularly use RDP for server management; their expected RDP destinations should be established as a baseline or allowlisted by role. New employees or those who have recently changed roles will show initially elevated RDP scope; allow a 30-day onboarding period before alerting. Helpdesk staff may RDP to user workstations for support; track these by their helpdesk role designation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Desktop Protocol (T1021.001)",
+        "url": "https://attack.mitre.org/techniques/T1021/001/"
+      },
+      {
+        "title": "Microsoft: Event 4624 - An account was successfully logged on",
+        "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "rdp",
+      "lateral-movement",
+      "unauthorized-access",
+      "windows",
+      "ueba"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

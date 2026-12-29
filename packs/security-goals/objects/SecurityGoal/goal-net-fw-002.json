@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-002",
+  "name": "Command and Control Beaconing Detection",
+  "spec": {
+    "title": "Command and Control Beaconing Detection",
+    "goal": "Malware implants maintain persistent contact with C2 infrastructure through periodic beaconing — outbound connections made at regular intervals with low timing variance (jitter). This use case detects beaconing behavior by analyzing outbound connections from internal hosts to external IP addresses, calculating the coefficient of variation (standard deviation / mean) of inter-connection intervals and flagging hosts where the interval jitter is below 10% over a minimum of 10 connection attempts. Encrypted C2 channels (HTTPS, DNS-over-HTTPS, custom TLS) are detected through connection metadata alone without requiring payload inspection, making this effective against tools such as Cobalt Strike, Sliver, and Metasploit Meterpreter.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1071.001",
+      "T1573.001",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network VPC flow logs",
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-beacon"
+    ],
+    "falsePositives": "Legitimate applications with heartbeat or telemetry mechanisms can produce beacon-like patterns. Common false positive sources include endpoint agents (antivirus, EDR, monitoring tools), NTP clients, chat application keep-alives, and cloud synchronization services. Build a baseline of known-good beaconing destinations by application owner and suppress confirmed CDN/cloud provider IP ranges used by enterprise software. Increase the minimum connection count threshold and tighten the jitter threshold to reduce noise while still catching true C2 activity. Correlate with threat intelligence reputation checks on the destination IP to prioritize investigation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "Active Countermeasures: AC-Hunter C2 Beaconing Detection",
+        "url": "https://www.activecountermeasures.com/ac-hunter-community-edition/"
+      },
+      {
+        "title": "RITA: Real Intelligence Threat Analytics (Beacon Detection)",
+        "url": "https://github.com/activecm/rita"
+      },
+      {
+        "title": "Palo Alto Unit 42: Cobalt Strike Beacon Decoder",
+        "url": "https://unit42.paloaltonetworks.com/cobalt-strike-decoder/"
+      }
+    ],
+    "tags": [
+      "beaconing",
+      "c2",
+      "cobalt-strike",
+      "encrypted-channel",
+      "network",
+      "t1071",
+      "t1573",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

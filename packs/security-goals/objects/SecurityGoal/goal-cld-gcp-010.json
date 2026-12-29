@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-010",
+  "name": "GCP VPC Flow Logs: Data Exfiltration via Large Outbound Transfer",
+  "spec": {
+    "title": "GCP VPC Flow Logs: Data Exfiltration via Large Outbound Transfer",
+    "goal": "GCP VPC Flow Logs recorded a sustained large-volume outbound data transfer from a GCE instance to an external IP address not associated with approved cloud service CIDRs (Google services, CDN egress, partner networks). Data exfiltration over VPC directly — transferring bulk data to attacker-controlled infrastructure — is detected by monitoring for outbound bytes far exceeding the established baseline for the source instance, particularly targeting non-categorised external IPs during off-peak hours.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1048.003"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud VPC flow logs",
+      "Google Cloud Logging"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-large-egress"
+    ],
+    "falsePositives": "Large outbound transfers are common for backup applications, media streaming services, software distribution, and analytics pipelines that export results to external systems. Establish a per-instance baseline of maximum hourly egress and alert on deviations greater than 3 standard deviations. Correlate with application purpose from CMDB tags. Transfers to known approved cloud destinations (AWS S3 endpoints, CDN IPs) can be suppressed. Focus on transfers to uncategorised IPs on non-standard ports.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1048: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "GCP VPC Flow Logs Documentation",
+        "url": "https://cloud.google.com/vpc/docs/flow-logs"
+      },
+      {
+        "title": "GCP Event Threat Detection",
+        "url": "https://cloud.google.com/security-command-center/docs/concepts-event-threat-detection-overview"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "vpc",
+      "data-exfiltration",
+      "flow-logs",
+      "network",
+      "large-transfer"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-004",
+  "name": "Okta Account Takeover via Session Cookie Hijacking (AiTM Phishing)",
+  "spec": {
+    "title": "Okta Account Takeover via Session Cookie Hijacking (AiTM Phishing)",
+    "goal": "Detects adversary-in-the-middle (AiTM) phishing attacks against Okta where an attacker steals a valid post-MFA session cookie by proxying the authentication flow, then replays that cookie from a different IP address or device fingerprint to access the victim's applications. Okta System Log events include session creation, authentication success, and app access events; the detection identifies cases where an Okta session is used from two different IP addresses (or device fingerprints) within a short window where the IP difference is not attributable to a known proxy. This attack bypasses MFA entirely because the attacker steals the post-authentication session, making MFA enforcement insufficient without phishing-resistant authentication.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1539"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-browser-credential-file"
+    ],
+    "falsePositives": "Users connecting through split-tunnel VPNs, switching from WiFi to cellular, or accessing Okta through corporate proxies may show IP changes within a session. Correlate with Okta ThreatInsight risk scores and device fingerprint changes; an IP change with no change in device fingerprint and low risk score is likely benign. Session replays from known hosting provider ASNs without a matching device are highest confidence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Steal Web Session Cookie (T1539)",
+        "url": "https://attack.mitre.org/techniques/T1539/"
+      },
+      {
+        "title": "Okta Security: Cross-Tenant Impersonation",
+        "url": "https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection"
+      },
+      {
+        "title": "CISA: Guide to Preventing and Detecting AiTM Phishing",
+        "url": "https://www.cisa.gov/sites/default/files/2023-08/guide-to-preventing-and-detecting-aitm-phishing-attacks.pdf"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1539",
+      "okta",
+      "session-hijacking",
+      "aitm",
+      "phishing",
+      "cookie-theft",
+      "mfa-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-sentinel-rule-off",
+  "name": "Microsoft Sentinel rule changed or deleted",
+  "spec": {
+    "title": "Microsoft Sentinel rule changed or deleted",
+    "description": "An analytics rule or data connector of Microsoft Sentinel was deleted, or a rule was changed and may be off.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name matches \"(?i)^microsoft.securityinsights/(alertrules/(write|delete)|dataconnectors/delete)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Rule tuning by the detection team"
+    ],
+    "status": "disabled"
+  }
+}

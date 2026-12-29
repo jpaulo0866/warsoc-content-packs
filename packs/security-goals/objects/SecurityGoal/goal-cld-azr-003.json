@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-003",
+  "name": "Azure Storage Account Made Public",
+  "spec": {
+    "title": "Azure Storage Account Made Public",
+    "goal": "An administrator or service principal modified an Azure Storage Account to enable anonymous public access, either by setting allowBlobPublicAccess=true on the account or by configuring a container with public access level set to Blob or Container. This configuration change exposes stored data — which may include application data, backups, or logs — to unauthenticated internet access and is a frequent source of inadvertent data exposure incidents. Detection monitors Azure Activity Logs for write operations on blobServices/default or storageAccounts that set anonymous access properties to an enabled state.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1537",
+      "T1562.007"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure activity log",
+      "Azure diagnostics logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.orca_storage_posture",
+      "warsoc_cspm.cspm_exposures"
+    ],
+    "rules": [
+      "det-cld-public-storage",
+      "det-cspm-public-storage"
+    ],
+    "falsePositives": "Intentional static website hosting on Azure Blob Storage requires enabling anonymous read access on the $web container. Validate whether the storage account is tagged for static web hosting purposes. Data analytics platforms may also expose specific containers publicly for partner data sharing workflows; these should be documented and suppressed at the resource ID level. Any storage account not explicitly tagged as a public-access resource should trigger full investigation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "Prevent Anonymous Public Read Access to Azure Blob Storage",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
+      },
+      {
+        "title": "Manage Anonymous Read Access to Azure Storage Containers",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-manage-access-to-resources"
+      },
+      {
+        "title": "Azure Security Benchmark: Data Protection",
+        "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/security-controls-v3-data-protection"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "storage",
+      "public-access",
+      "data-exfiltration",
+      "blob",
+      "anonymous-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

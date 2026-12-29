@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-009",
+  "name": "Anomalous VPN Session Duration - Persistent All-Day Connection",
+  "spec": {
+    "title": "Anomalous VPN Session Duration - Persistent All-Day Connection",
+    "goal": "While remote users working from home routinely maintain long VPN sessions during business hours, sessions lasting beyond 24 hours without disconnect may indicate an automated process maintaining a persistent connection, a compromised endpoint left connected, or an attacker maintaining persistent access to avoid re-authentication that might require MFA. This use case detects VPN sessions active for more than 24 hours continuously for user accounts (not service accounts or site-to-site VPN tunnels). It cross-references session duration with endpoint telemetry — if the user's device has been offline (screen locked, sleep mode) while the VPN session remains active, this indicates the session is being maintained by an external process rather than user activity. Cisco AnyConnect RAVPN session logs, Palo Alto GlobalProtect session duration data, and endpoint HIP check status provide the required event data.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1133",
+      "T1078.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "Endpoint telemetry"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Some organizations configure VPN clients to reconnect automatically and maintain persistent sessions for seamless remote work experiences. Users who leave their VPN-connected workstations running overnight or over weekends generate legitimate long-duration sessions. Distinguish between idle long-duration sessions (no data transfer for extended periods) and active long-duration sessions with continuous data flow. Alert primarily on sessions exceeding 48 hours with no reconnect event, or on sessions that continue during periods when the endpoint health check indicates the device is in a dormant state. Service accounts and always-on VPN configurations should be excluded from this rule.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Session Duration Monitoring",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide/monitor-globalprotect/monitor-globalprotect-logs"
+      },
+      {
+        "title": "Cisco ASA: RAVPN Session Timeout Configuration",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/asa-ravpn-logging.html"
+      },
+      {
+        "title": "SANS: Long-Duration VPN Session Analysis",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/long-duration-vpn-session-37901"
+      }
+    ],
+    "tags": [
+      "vpn",
+      "session-duration",
+      "persistent-access",
+      "anomaly",
+      "t1133",
+      "t1078",
+      "ta0003",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

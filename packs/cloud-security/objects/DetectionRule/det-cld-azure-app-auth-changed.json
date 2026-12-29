@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-app-auth-changed",
+  "name": "Azure App Service sign-in settings changed",
+  "spec": {
+    "title": "Azure App Service sign-in settings changed",
+    "description": "The built-in authentication settings of a web app were changed. Turning them off opens the app to anyone.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name matches \"(?i)^microsoft.web/sites/(slots/)?config/write$\" and resource_id contains~ \"authsettings\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "mitre": [
+      "T1190",
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "azure"
+    ],
+    "falsePositives": [
+      "Application teams that set up or change sign-in"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-002",
+  "name": "Cron Job Persistence by Non-Root User",
+  "spec": {
+    "title": "Cron Job Persistence by Non-Root User",
+    "goal": "Adversaries with a foothold on a Linux system may install cron jobs to maintain persistence across reboots or execute payloads at scheduled intervals. This use case detects when a non-root user (UID > 0) writes to system-wide cron directories (/etc/cron.d/, /etc/cron.daily/, /etc/cron.hourly/, /etc/cron.monthly/, /etc/cron.weekly/) or the per-user cron spool (/var/spool/cron/crontabs/) using auditd file write syscall monitoring. Writing to these locations by non-privileged accounts is unusual and may indicate privilege escalation, sudo abuse, or a web shell exploiting a misconfigured permission. Correlate with the initiating process name and UID chain to identify the attack vector.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1053.003"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-autostart-file",
+      "escu-023f3452-5f27-11ec-bf00-acde48001122",
+      "escu-0d370304-5f26-11ec-a4bb-acde48001122",
+      "escu-b5b91200-5f27-11ec-bb4e-acde48001122",
+      "escu-dcc89bde-5f24-11ec-87ca-acde48001122",
+      "sigma-6b14bac8-3e3a-4324-8109-42f0546a347f"
+    ],
+    "falsePositives": "Configuration management tools running as non-root (Ansible, Puppet, Chef) may write cron job files as part of authorized automation. If these tools use a dedicated service account, add the UID to a suppression list after verification. The crontab command run interactively by administrators to manage their own user crontab (which writes to /var/spool/cron/crontabs/) is legitimate behavior and can be excluded when the UID matches the target crontab filename. Any write to system-wide /etc/cron* by a non-service, non-root UID should be investigated regardless of context.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Scheduled Task/Job: Cron",
+        "url": "https://attack.mitre.org/techniques/T1053/003/"
+      },
+      {
+        "title": "Linux man page: crontab(5)",
+        "url": "https://linux.die.net/man/5/crontab"
+      },
+      {
+        "title": "Red Hat: Introduction to the Linux Audit System",
+        "url": "https://www.redhat.com/sysadmin/linux-audit-system"
+      },
+      {
+        "title": "Linux Audit: EXECVE Argument Encoding",
+        "url": "https://github.com/linux-audit/audit-documentation/blob/main/specs/execve-argument-encoding.md"
+      },
+      {
+        "title": "Elastic Security: Potential Persistence via Cron Job",
+        "url": "https://www.elastic.co/guide/en/security/current/potential-persistence-via-cron-job.html"
+      }
+    ],
+    "tags": [
+      "cron",
+      "persistence",
+      "linux",
+      "auditd",
+      "non-root",
+      "t1053",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

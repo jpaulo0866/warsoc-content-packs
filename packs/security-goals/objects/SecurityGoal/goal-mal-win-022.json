@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-022",
+  "name": "Black Basta Ransomware - Qakbot Delivery and Rapid Encryption Timeline",
+  "spec": {
+    "title": "Black Basta Ransomware - Qakbot Delivery and Rapid Encryption Timeline",
+    "goal": "Detects Black Basta ransomware activity, which frequently uses Qakbot (QBot) as an initial access broker before deploying Cobalt Strike and then Black Basta ransomware within 48 hours. The detection chain covers: (1) Qakbot initial delivery via email (Office macro or reply-chain phishing); (2) Qakbot C2 communication patterns (HTTP POST to compromised websites, specific URI patterns); (3) Cobalt Strike beacon deployment via Qakbot; (4) domain controller compromise via Mimikatz or Rubeus; (5) Black Basta ransomware binary execution (vssadmin delete, wmic shadowcopy delete, ransom note 'readme.txt' or 'instructions_read_me.txt' creation in multiple directories simultaneously). Black Basta uses ChaCha20 encryption and targets NFS and VMware ESXi hosts in addition to Windows.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1486",
+      "T1566.001",
+      "T1021.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-ransom-extension"
+    ],
+    "falsePositives": "Qakbot C2 communication patterns may overlap with legitimate compromised websites; validate against threat intelligence feeds. Black Basta ransom note filenames (readme.txt) are generic; the high-confidence indicator is mass creation of readme.txt files in multiple directories simultaneously, combined with vssadmin shadow deletion. Correlate with the full attack chain indicators to reduce false positives from isolated events.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Black Basta (S1070)",
+        "url": "https://attack.mitre.org/software/S1070/"
+      },
+      {
+        "title": "CISA: #StopRansomware: Black Basta",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-321a"
+      },
+      {
+        "title": "BleepingComputer: Black Basta Ransomware",
+        "url": "https://www.bleepingcomputer.com/news/security/black-basta-ransomware/"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "black-basta",
+      "qakbot",
+      "cobalt-strike",
+      "critical",
+      "windows",
+      "raas",
+      "attack-chain"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-022",
+      "license": "Apache-2.0"
+    }
+  }
+}

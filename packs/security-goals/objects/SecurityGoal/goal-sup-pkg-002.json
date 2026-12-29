@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-pkg-002",
+  "name": "Dependency Confusion Attack: Internal Package Name Resolved Externally",
+  "spec": {
+    "title": "Dependency Confusion Attack: Internal Package Name Resolved Externally",
+    "goal": "Detects when a package manager (npm, pip, Maven, NuGet) resolves an internal or private package name from a public registry (npmjs.com, pypi.org) instead of the organization's internal registry, indicating a potential dependency confusion attack where an attacker has published a malicious package with the same name as an internal package but a higher version number on the public registry. The detection monitors package manager installation logs and network proxy logs for outbound requests to public registry APIs for package names matching the organization's internal namespace prefixes. Dependency confusion attacks have been used to execute malicious code on developer workstations and in CI/CD pipelines.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1195.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Network proxy logs",
+      "CI/CD pipeline logs"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Development teams transitioning from private to public open-source release of internal packages may legitimately publish internal package names to public registries. Verify whether the package at the public registry is owned by the organization's official account. Configure package managers with scoped registries and block public registry resolution for internal namespace prefixes at the network level. Suppress alerts for packages where the public registry publisher matches the organization's official registry account.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Software Dependencies (T1195.001)",
+        "url": "https://attack.mitre.org/techniques/T1195/001/"
+      },
+      {
+        "title": "Alex Birsan: Dependency Confusion",
+        "url": "https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610"
+      },
+      {
+        "title": "Azure Artifacts: Upstream Sources",
+        "url": "https://docs.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "dependency-confusion",
+      "npm",
+      "pypi",
+      "nuget",
+      "package-manager",
+      "internal-package"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-PKG-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

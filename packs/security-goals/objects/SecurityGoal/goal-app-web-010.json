@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-010",
+  "name": "Server-Side Request Forgery (SSRF) Attack Detected",
+  "spec": {
+    "title": "Server-Side Request Forgery (SSRF) Attack Detected",
+    "goal": "Detects SSRF attacks where an attacker manipulates a web application into making HTTP requests to internal services, cloud metadata endpoints, or other backend systems not accessible from the internet. The detection identifies requests containing internal IP ranges (169.254.169.254, 10.x.x.x, 172.16.x.x, 192.168.x.x), localhost references, or cloud metadata service URLs in parameters that accept URLs or hostnames. SSRF is particularly severe in cloud environments where it can be used to retrieve instance metadata credentials (AWS IMDSv1), pivot to internal services, and achieve remote code execution through secondary service exploitation.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1082"
+    ],
+    "platforms": [
+      "Web applications",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Network HTTP traffic"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-server-side-request"
+    ],
+    "falsePositives": "URL preview or link unfurling features in collaboration tools legitimately resolve user- submitted URLs, which may include internal addresses during testing. Webhook configuration pages where users register callback URLs may show internal addresses from misconfigured integrations. Focus on automated exploitation patterns—sequential requests probing multiple internal addresses or cloud metadata endpoints. Ensure IMDSv2 (token-required) is enforced on all cloud instances to reduce SSRF impact even if the vulnerability exists.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "OWASP Top 10 2021: Server-Side Request Forgery",
+        "url": "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/"
+      },
+      {
+        "title": "PortSwigger: SSRF",
+        "url": "https://portswigger.net/web-security/ssrf"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "ssrf",
+      "server-side-request-forgery",
+      "cloud-metadata",
+      "imds",
+      "T1190",
+      "web-application",
+      "owasp-top10"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

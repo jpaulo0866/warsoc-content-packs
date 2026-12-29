@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-sso-permission-set",
+  "name": "AWS IAM Identity Center permission set widened",
+  "spec": {
+    "title": "AWS IAM Identity Center permission set widened",
+    "description": "A permission set received the AdministratorAccess policy or a new inline policy. Everyone assigned to the set gets the new rights.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source in (\"sso\", \"sso-admin\") and result == \"SUCCESS\" and (event_name == \"PutInlinePolicyToPermissionSet\" or (event_name == \"AttachManagedPolicyToPermissionSet\" and request_parameters contains \"AdministratorAccess\")) | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

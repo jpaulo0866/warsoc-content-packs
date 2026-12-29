@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-009",
+  "name": "Linux /proc/mem and ptrace-based Process Injection",
+  "spec": {
+    "title": "Linux /proc/mem and ptrace-based Process Injection",
+    "goal": "On Linux, process injection can be performed by writing to /proc/<pid>/mem (bypassing memory protections using ptrace to pause the target) or directly via ptrace PTRACE_POKETEXT. Attackers inject shellcode or shared library load calls into running processes such as sshd, apache, or nginx to establish persistent backdoors without writing files to disk. This use case detects auditd SYSCALL records for ptrace calls with PTRACE_POKETEXT or PTRACE_SETREGS against processes owned by different users, file open events on /proc/*/mem with write permissions, and eBPF-based detection of ptrace usage outside debugger contexts (non-gdb, non-strace parent processes attaching to unrelated processes).",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.008"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-proc-memory-write"
+    ],
+    "falsePositives": "ptrace is used by debuggers (gdb, lldb, strace) and security tools (Frida, PIN). In production environments, debuggers should rarely be used outside of designated debugging sessions. Alert on ptrace calls from non-debugger processes or ptrace of a process owned by a different user (cross-user injection). Kubernetes and container environments may restrict ptrace via seccomp profiles, reducing the attack surface. Correlate with network connections established by the target process after injection for confirmation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Ptrace System Calls",
+        "url": "https://attack.mitre.org/techniques/T1055/008/"
+      },
+      {
+        "title": "Linux ptrace man page",
+        "url": "https://linux.die.net/man/2/ptrace"
+      },
+      {
+        "title": "GitHub: linux-inject Library",
+        "url": "https://github.com/gaffe23/linux-inject"
+      },
+      {
+        "title": "Intezer: Linux Process Injection Techniques",
+        "url": "https://www.intezer.com/blog/malware-analysis/linux-process-injection/"
+      },
+      {
+        "title": "Elastic Security: Ptrace Process Injection",
+        "url": "https://www.elastic.co/guide/en/security/current/ptrace-process-injection.html"
+      }
+    ],
+    "tags": [
+      "ptrace",
+      "process-injection",
+      "proc-mem",
+      "linux",
+      "auditd",
+      "ebpf",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

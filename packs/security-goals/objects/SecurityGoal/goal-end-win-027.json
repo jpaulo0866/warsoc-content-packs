@@ -1,0 +1,71 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-027",
+  "name": "RDP Lateral Movement via Session Hijacking or Pass-the-Hash",
+  "spec": {
+    "title": "RDP Lateral Movement via Session Hijacking or Pass-the-Hash",
+    "goal": "Remote Desktop Protocol (RDP) is frequently abused for lateral movement. Beyond brute-force and credential-based RDP logins, attackers use: (1) RDP session hijacking via tscon.exe to take over disconnected sessions without credentials when running as SYSTEM; (2) pass-the-hash via Restricted Admin mode (mstsc.exe /restrictedadmin); (3) SharpRDP for programmatic RDP without an interactive GUI. This use case detects Windows Security EventID 4624 (Type 10 RemoteInteractive logon) from unusual source hosts, EventID 4778 (session reconnected) for session hijacking patterns, Sysmon EventID 1 for tscon.exe invocations, and mstsc.exe launched with /restrictedadmin flag from non-administrative workstations. Correlates source-to-destination RDP connections with lateral movement timeline analysis.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1021.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_identity_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-remote-logon-spread",
+      "escu-3718549b-867e-4084-b770-790e8dab6ab8",
+      "escu-c13b3d74-6b63-4db5-a841-4206f0370077",
+      "sigma-6ba5a05f-b095-4f0a-8654-b825f4f16334",
+      "sigma-9847f263-4a81-424f-970c-875dab15b79b",
+      "sigma-f72aa3e8-49f9-4c7d-bd74-f8ab84ff9bbb"
+    ],
+    "falsePositives": "RDP is widely used for legitimate remote administration. Establish baselines of normal RDP source hosts (jump servers, administrator workstations) and destination systems. Alert on RDP connections from workstations to servers (non-jump-server lateral movement), RDP during unusual hours, tscon.exe invocations outside of authorized session management, and /restrictedadmin mode usage from non-authorized hosts. Correlate with other post- compromise indicators to reduce false positives from legitimate IT operations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Remote Desktop Protocol",
+        "url": "https://attack.mitre.org/techniques/T1021/001/"
+      },
+      {
+        "title": "Microsoft Docs: Audit Event 4624",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624"
+      },
+      {
+        "title": "GitHub: SharpRDP",
+        "url": "https://github.com/0xthirteen/SharpRDP"
+      },
+      {
+        "title": "Red Team Notes: RDP Session Hijacking",
+        "url": "https://www.ired.team/offensive-security/lateral-movement/t1076-rdp-hijacking-for-lateral-movement"
+      },
+      {
+        "title": "Elastic Security: RDP Lateral Movement",
+        "url": "https://www.elastic.co/guide/en/security/current/rdp-lateral-movement.html"
+      }
+    ],
+    "tags": [
+      "rdp",
+      "lateral-movement",
+      "session-hijacking",
+      "tscon",
+      "pass-the-hash",
+      "windows",
+      "t1021",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-027",
+      "license": "Apache-2.0"
+    }
+  }
+}

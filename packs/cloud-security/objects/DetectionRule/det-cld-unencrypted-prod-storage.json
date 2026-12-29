@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-unencrypted-prod-storage",
+  "name": "Production cloud storage without encryption, by account",
+  "spec": {
+    "title": "Production cloud storage without encryption, by account",
+    "description": "Accounts that hold production storage without encryption at rest.",
+    "kind": "posture",
+    "query": "from warsoc_mock_cld.orca_storage_posture | where encryption_status == \"NOT_ENCRYPTED\" and environment == \"PRD\" | summarize stores = dcount(asset_id) by account_id | where stores >= 1",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "high",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 3.11",
+      "NIST SP 800-53 SC-28"
+    ],
+    "tags": [
+      "cloud",
+      "storage"
+    ],
+    "falsePositives": [
+      "Storage that holds only public files"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-api-recon",
+  "name": "Broad AWS reconnaissance by one identity",
+  "spec": {
+    "title": "Broad AWS reconnaissance by one identity",
+    "description": "One identity made 30 or more different kinds of read call in an hour. Someone holding new credentials finds out what they can reach this way.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_name matches \"^(List|Describe|Get)\" | summarize kinds = dcount(event_name), calls = count() by user_identity over 1h | where kinds >= 30",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1526",
+      "T1087"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Inventory, cost and posture tools",
+      "WarSOC data source discovery"
+    ],
+    "status": "disabled"
+  }
+}

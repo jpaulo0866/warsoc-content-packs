@@ -1,6 +1,6 @@
 # Splunk ESCU Rules
 
-The Splunk ESCU Rules pack brings detections from Splunk's [ES Content Update](https://github.com/splunk/security_content) repository into Detection Engineering. WarSOC converted each one to its own rule language, so it runs on your endpoint, network and web data like any other rule.
+The Splunk ESCU Rules pack brings detections from Splunk's [ES Content Update](https://github.com/splunk/security_content) repository into Detection Rules. WarSOC converted each one to its own rule language, so it runs on your endpoint, network and web data like any other rule.
 
 ## What you get
 

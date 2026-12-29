@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-001",
+  "name": "VPN Login from Impossible Travel - Geographic Velocity Anomaly",
+  "spec": {
+    "title": "VPN Login from Impossible Travel - Geographic Velocity Anomaly",
+    "goal": "Impossible travel detection identifies authentication events where the same user account connects to the VPN from two geographically distant locations within a time window too short to have traveled between them. For example, a successful VPN login from New York followed by a successful VPN login from London 30 minutes later is physically impossible. This indicates either account compromise (credential theft used by an attacker in a different location), use of a VPN or proxy by an attacker to mask their true location, or shared credential usage. This use case calculates the implied travel speed between consecutive VPN authentication events for the same user account. When the computed speed exceeds 800 km/h (commercial aircraft maximum), an alert is raised. Cisco AnyConnect, Palo Alto GlobalProtect, Fortinet FortiClient, and Azure VPN authentication logs are primary data sources. GeoIP enrichment of source IPs is required.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1133",
+      "T1078.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "VPN sign-ins"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "Users employing personal VPN services before connecting to the corporate VPN may appear to originate from unexpected geographic locations. CDN or ISP-based IP assignment may cause GeoIP mislocations for the same user's IP address. CGNAT (Carrier-Grade NAT) can place many users behind the same IP, making sequential logins from the same IP appear geographically inconsistent. Airline Wi-Fi, roaming international users, and travelers may trigger this rule legitimately. Confirm impossible travel by checking flight schedule feasibility between the locations and contacting the user. Adjust the velocity threshold based on acceptable business travel patterns in your organization (e.g., allow 1200 km/h if supersonic corporate travel is conceivable in context).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Administration Guide",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide"
+      },
+      {
+        "title": "Cisco AnyConnect Documentation",
+        "url": "https://www.cisco.com/c/en/us/products/security/anyconnect-secure-mobility-client/index.html"
+      },
+      {
+        "title": "CISA: VPN Security Guidance",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_AA21-048A_BadPractices_VPN.pdf"
+      }
+    ],
+    "tags": [
+      "impossible-travel",
+      "vpn",
+      "geographic-anomaly",
+      "credential-compromise",
+      "t1133",
+      "t1078",
+      "ta0001",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

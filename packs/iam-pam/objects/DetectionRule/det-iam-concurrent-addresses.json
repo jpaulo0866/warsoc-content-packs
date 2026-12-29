@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-concurrent-addresses",
+  "name": "One account in use from many addresses",
+  "spec": {
+    "title": "One account in use from many addresses",
+    "description": "One account signed in from four or more addresses in an hour: a shared or stolen account.",
+    "kind": "threat",
+    "query": "from iam.iam_authentication_events | where result == \"success\" | summarize addresses = dcount(source_ip), devices = dcount(device_id) by account_id over 1h | where addresses >= 4",
+    "entity": {
+      "type": "account",
+      "field": "account_id"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "identity",
+      "initial-access"
+    ],
+    "falsePositives": [
+      "Service accounts that run on many hosts",
+      "Users on mobile networks"
+    ],
+    "status": "disabled"
+  }
+}

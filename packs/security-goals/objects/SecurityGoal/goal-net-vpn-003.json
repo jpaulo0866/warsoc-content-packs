@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-003",
+  "name": "VPN Credential Brute-Force - Multiple Failed Authentication Attempts",
+  "spec": {
+    "title": "VPN Credential Brute-Force - Multiple Failed Authentication Attempts",
+    "goal": "Internet-exposed VPN endpoints (Cisco AnyConnect, Palo Alto GlobalProtect, Fortinet FortiClient, Pulse Secure, Citrix Gateway) are frequent targets for credential brute-force attacks as they provide direct access to internal networks. Attackers use credential stuffing (leaked username/password pairs), password spraying, and dictionary attacks against VPN authentication endpoints. This use case detects brute-force patterns by alerting when a single source IP generates more than 10 failed VPN authentication attempts within a 5-minute window (brute- force), or when more than 5 distinct usernames receive failed authentication attempts from the same source IP within 10 minutes (spray). VPN authentication logs from Cisco ASA RAVPN, Palo Alto GlobalProtect, FortiGate SSL-VPN, and Citrix ADC are primary sources. Enrich the source IP with threat intelligence to prioritize response.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1133",
+      "T1110.001",
+      "T1110.003",
+      "T1110.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "VPN sign-ins"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-syslog-vpn-guessing"
+    ],
+    "falsePositives": "Users who forget their passwords or mistype credentials may generate a small number of failed attempts followed by a successful login. MFA token failures are common during token rotation periods. The 10-failures-in-5-minutes threshold should minimize false positives from genuine user error while catching automated attacks. Automated credential stuffing tools typically operate at rates of 100+ attempts per minute. Prioritize alerts where the source IP is in a known threat intelligence feed or high-risk ASN. Any brute-force attempt followed within 30 minutes by a successful authentication is a critical escalation indicator.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "CISA: 2021 Trends Show Increased Globalized Threat of Ransomware - VPN Brute-Force",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-040a"
+      },
+      {
+        "title": "Palo Alto Networks: Monitoring GlobalProtect Logs",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide/monitor-globalprotect"
+      },
+      {
+        "title": "Cisco ASA: RA-VPN Logging Reference",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/asa-ravpn-logging.html"
+      }
+    ],
+    "tags": [
+      "vpn-brute-force",
+      "credential-stuffing",
+      "password-spray",
+      "vpn",
+      "authentication-failure",
+      "t1110",
+      "t1133",
+      "ta0001",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

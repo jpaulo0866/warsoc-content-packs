@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-001",
+  "name": "Active Directory Brute Force Attack Detected",
+  "spec": {
+    "title": "Active Directory Brute Force Attack Detected",
+    "goal": "Detects a brute-force or password-spray attack against Active Directory authentication by identifying a spike of more than 20 failed logon events (Windows Security Event ID 4625) originating from the same source IP address or workstation within a 5-minute window. Event ID 4625 records include the Failure Reason, Logon Type, Sub Status code, and Source Network Address fields which help distinguish lockout-based brute force (Sub Status 0xC0000234) from bad password attempts (Sub Status 0xC000006A). The SPL detection pattern is: `index=wineventlog sourcetype=\"WinEventLog:Security\" EventCode=4625 | bucket _time span=5m | stats count by _time, Source_Network_Address, ComputerName | where count > 20` Successful credential guessing can lead to domain account compromise, lateral movement, and potentially domain-wide ransomware deployment.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1110.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Active Directory"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_identity_events"
+    ],
+    "rules": [
+      "det-edr-logon-guessing"
+    ],
+    "falsePositives": "Legacy applications, misconfigured service accounts with expired passwords, and scheduled tasks using stale credentials can generate a sustained stream of Event ID 4625 events that mimic brute-force patterns. Correlate the source IP with CMDB asset data to identify whether it is a known application server and check whether the targeted account name is a service account. Alert on workstations or unknown IPs generating high failure counts. Consider excluding domain controller IP addresses themselves (which relay failures from other systems) and tuning the threshold based on your environment's normal failure rate.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force - Password Guessing (T1110.001)",
+        "url": "https://attack.mitre.org/techniques/T1110/001/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4625 - An Account Failed to Log On",
+        "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625"
+      },
+      {
+        "title": "CISA Advisory AA21-321A: Iranian Government-Sponsored APT Actors Brute Forcing",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-321a"
+      },
+      {
+        "title": "CIS Controls v8",
+        "url": "https://www.cisecurity.org/controls/cis-controls-list"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1110",
+      "T1110.001",
+      "windows",
+      "active-directory",
+      "brute-force",
+      "event-4625",
+      "on-prem"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-012",
+  "name": "Active Directory Skeleton Key Implant Detection via LSASS Modification",
+  "spec": {
+    "title": "Active Directory Skeleton Key Implant Detection via LSASS Modification",
+    "goal": "Detects the installation of a skeleton key on a domain controller, where malware (notably Mimikatz's misc::skeleton command) patches the LSASS process to accept a universal \"master\" password for all domain accounts while also accepting the real password, creating a persistent authentication backdoor. Indicators include Windows Security Event ID 4611 (LSA authentication package changes), Sysmon Event ID 10 (LSASS process access by non-system processes), and Windows Defender alerts for Mimikatz variants. The detection correlates unusual LSASS memory access patterns from non-credential manager processes on domain controllers with subsequent successful logons from historically failed accounts.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1556.001"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-app-init-dll"
+    ],
+    "falsePositives": "Legitimate security products may access LSASS memory for credential monitoring purposes. The key differentiator is that skeleton key implantation happens on domain controller systems specifically and results in a change to the authentication package list. Any unexpected authentication package addition on a domain controller (Event 4611) should be treated as a critical incident with no false positive tolerance.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Domain Controller Authentication (T1556.001)",
+        "url": "https://attack.mitre.org/techniques/T1556/001/"
+      },
+      {
+        "title": "Red Team Notes: Skeleton Key Attack",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/skeleton-key-attack-using-mimikatz"
+      },
+      {
+        "title": "Microsoft: A Trusted Logon Process Has Been Registered (Event 4611)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4611"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "credential-access",
+      "T1556",
+      "T1556.001",
+      "active-directory",
+      "skeleton-key",
+      "lsass",
+      "mimikatz",
+      "domain-controller"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-access-key-created",
+  "name": "AWS access key created",
+  "spec": {
+    "title": "AWS access key created",
+    "description": "A new long-lived access key. Keys outlive passwords and sessions, so attackers create one to keep their access.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"iam\" and event_name == \"CreateAccessKey\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.4,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Key rotation by the owner",
+      "Setup of a system that can only use keys"
+    ],
+    "status": "disabled"
+  }
+}

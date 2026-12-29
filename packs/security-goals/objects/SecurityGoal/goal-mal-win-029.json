@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-029",
+  "name": "Ransomware Precursor: Firewall Disable and RDP Enable for Lateral Movement",
+  "spec": {
+    "title": "Ransomware Precursor: Firewall Disable and RDP Enable for Lateral Movement",
+    "goal": "Detects adversary commands that disable the Windows Firewall and enable Remote Desktop Protocol (RDP) as preparation for lateral movement during the pre-encryption phase of a ransomware attack. These actions ensure that the ransomware can spread freely across the network without firewall interference and that the attacker maintains remote access. Detection fires on: (1) netsh advfirewall set allprofiles state off (Sysmon EventID 1); (2) registry modification of HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server fDenyTSConnections=0 (Sysmon EventID 13); (3) sc.exe config TermService start= auto combined with net start TermService; (4) firewall rule creation allowing inbound TCP/3389; (5) Windows Firewall EventID 2003 (Firewall setting changed). Any RDP enable action on a system where it was previously disabled is a high-confidence indicator.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1562.004",
+      "T1021.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-9170cb54-ea15-41e1-9dfc-9f3363ce9b02",
+      "sigma-12f6b752-042d-483e-bf9c-915a6d06ad75",
+      "sigma-57c4bf16-227f-4394-8ec7-1b745ee061c3"
+    ],
+    "falsePositives": "IT administrators may enable RDP for remote support in controlled scenarios, but this should be done via approved remote management platforms (MECM, SCCM, approved RMM tools) rather than manually via registry or netsh commands. Firewall disable during troubleshooting is an IT policy violation in most organisations and should trigger review regardless of intent. Correlate with concurrent suspicious activity (BloodHound, Mimikatz, net commands) on the same host to assess ransomware context.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Disable or Modify System Firewall (T1562.004)",
+        "url": "https://attack.mitre.org/techniques/T1562/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Desktop Protocol (T1021.001)",
+        "url": "https://attack.mitre.org/techniques/T1021/001/"
+      },
+      {
+        "title": "CISA: Ransomware Guide",
+        "url": "https://www.cisa.gov/stopransomware/ransomware-guide"
+      }
+    ],
+    "tags": [
+      "ransomware-precursor",
+      "firewall-disable",
+      "rdp",
+      "lateral-movement",
+      "defense-evasion",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-029",
+      "license": "Apache-2.0"
+    }
+  }
+}

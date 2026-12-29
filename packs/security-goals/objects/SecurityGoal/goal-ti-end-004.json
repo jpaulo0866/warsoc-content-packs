@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-end-004",
+  "name": "Threat Hunting Pivot: Process Ancestry Chain Matching Known Attack Pattern",
+  "spec": {
+    "title": "Threat Hunting Pivot: Process Ancestry Chain Matching Known Attack Pattern",
+    "goal": "Detects process ancestry chains on endpoints that match known malware execution patterns from threat intelligence playbooks, such as Office applications spawning scripting engines (mshta.exe, wscript.exe, powershell.exe), web servers spawning command shells, or backup agents spawning lateral movement tools, using ATT&CK sub-technique mappings and threat hunting pivot indicators from published threat actor playbooks. The detection correlates parent-child process relationships from EDR telemetry against a library of known-bad process ancestry patterns, triggering for high-confidence patterns associated with specific threat actor TTPs. Process ancestry analysis provides behavioral detection that remains effective even when specific file hashes or network IOCs change between campaigns.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1059.001",
+      "T1566.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Endpoint process events",
+      "Threat intelligence TTP profiles"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Legitimate administrative scripts, software installation processes, and developer tools can generate parent-child process chains that match known bad patterns. For example, an IT administrator manually running PowerShell from an Office document for legitimate automation can match the Office->PowerShell pattern. Review the specific command line arguments, the user context, and the endpoint's role (admin workstation vs standard user) before escalating. Establish endpoint-level baselines for expected process ancestry chains for different host roles.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Command and Scripting Interpreter (T1059)",
+        "url": "https://attack.mitre.org/techniques/T1059/"
+      },
+      {
+        "title": "MITRE ATT&CK: Phishing (T1566)",
+        "url": "https://attack.mitre.org/techniques/T1566/"
+      },
+      {
+        "title": "Sigma: Generic Signature Format for SIEM",
+        "url": "https://github.com/SigmaHQ/sigma"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "threat-hunting",
+      "process-ancestry",
+      "ttp",
+      "edr",
+      "behavioral-detection",
+      "powershell"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-END-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

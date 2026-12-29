@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-009",
+  "name": "macOS Browser Credential and Extension Theft",
+  "spec": {
+    "title": "macOS Browser Credential and Extension Theft",
+    "goal": "macOS browser credential stores (Chrome's Login Data SQLite database, Safari's Keychain integration) and browser extensions contain sensitive authentication tokens and passwords. Attackers copy these databases directly (Chrome: ~/Library/Application Support/Google/Chrome/ Default/Login Data) or use browser debugging APIs to extract stored credentials. Malicious browser extensions installed via developer mode can exfiltrate browsing data and credentials. This use case detects ESF file open events on browser credential database files by processes other than the browser itself, Unified Log events for suspicious browser extension installation, and macOS defaults/plist reads accessing browser profile directories from scripting processes.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1555.003"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-browser-credential-file"
+    ],
+    "falsePositives": "Password managers (1Password, Bitwarden, Dashlane) may access browser profile directories for data import. Backup solutions (Time Machine, Backblaze) will access all user files including browser profiles. Focus on scripting environments (python, bash, osascript) or unusual binaries reading Login Data or cookies databases. Access patterns indicating direct SQLite queries to these files from non-browser processes are strong indicators of credential theft.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Credentials from Web Browsers",
+        "url": "https://attack.mitre.org/techniques/T1555/003/"
+      },
+      {
+        "title": "SentinelOne: macOS Browser Credential Theft",
+        "url": "https://www.sentinelone.com/blog/macos-adware-browser-credential-theft/"
+      },
+      {
+        "title": "GitHub: LaZagne - Browser Credential Extraction",
+        "url": "https://github.com/AlessandroZ/LaZagne"
+      },
+      {
+        "title": "Elastic Security: macOS Browser Credential Theft",
+        "url": "https://www.elastic.co/guide/en/security/current/browser-credential-theft-macos.html"
+      },
+      {
+        "title": "Objective-See: macOS Info Stealer Analysis",
+        "url": "https://objective-see.org/blog/blog_0x60.html"
+      }
+    ],
+    "tags": [
+      "browser-credential-theft",
+      "credential-access",
+      "chrome",
+      "safari",
+      "macos",
+      "t1555",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

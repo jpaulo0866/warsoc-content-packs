@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-006",
+  "name": "CrowdStrike Falcon: Timestomping via NTFS Attribute Modification",
+  "spec": {
+    "title": "CrowdStrike Falcon: Timestomping via NTFS Attribute Modification",
+    "goal": "Timestomping is an anti-forensics technique where attackers modify file timestamps (Created, Modified, Accessed, MFT Modified) to make malicious files blend in with surrounding legitimate files or appear to predate the investigation period. Tools include Metasploit timestomp module, BulkFileChanger, and custom implementations via SetFileTime or NtSetInformationFile APIs. CrowdStrike Falcon detects timestomping via kernel-level timestamp change notifications, detecting when a process modifies $STANDARD_INFORMATION timestamps but not $FILE_NAME timestamps (the typical forensic artifact of timestomping), or when timestamps are set to implausibly old dates (before the executable was created according to compile time metadata).",
+    "domain": "endpoint",
+    "severity": "medium",
+    "mitre": [
+      "T1070.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-timestomp"
+    ],
+    "falsePositives": "Backup restoration software routinely modifies timestamps to match the original backup. File synchronization tools (Robocopy, rsync, cloud sync agents) preserve timestamps when copying files. File format converters and certain development tools may modify timestamps. The definitive indicator of malicious timestomping is the $SI/$FN mismatch (STANDARD_INFORMATION modified but FILE_NAME unchanged) which Falcon's kernel sensor can detect. Focus on timestamp modifications immediately following file creation of executables or scripts.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Timestomp",
+        "url": "https://attack.mitre.org/techniques/T1070/006/"
+      },
+      {
+        "title": "CrowdStrike: Anti-Forensics Detection",
+        "url": "https://www.crowdstrike.com/blog/anti-forensics-techniques/"
+      },
+      {
+        "title": "Microsoft Docs: SetFileTime",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfiletime"
+      },
+      {
+        "title": "SANS: NTFS Timestomping",
+        "url": "https://www.sans.org/digital-forensics-incident-response/whitepapers/forensics/ntfs-timestomping-186"
+      },
+      {
+        "title": "GitHub: TimeStomp Tool",
+        "url": "https://github.com/jschicht/TimeStomp"
+      }
+    ],
+    "tags": [
+      "timestomping",
+      "anti-forensics",
+      "ntfs",
+      "indicator-removal",
+      "crowdstrike",
+      "t1070",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-007",
+  "name": "Process Injection via CreateRemoteThread",
+  "spec": {
+    "title": "Process Injection via CreateRemoteThread",
+    "goal": "CreateRemoteThread is the most common Windows API used for classic DLL injection, allowing one process to create a thread in the address space of another process. Adversaries use this to inject malicious code into trusted processes (svchost.exe, explorer.exe, lsass.exe) to evade process-based defenses. This use case detects Sysmon EventID 8 (CreateRemoteThread) events where the source process is not a known system component injecting into another process. High-risk target processes (lsass.exe, winlogon.exe, csrss.exe) are always alerted regardless of the source. Correlation with Sysmon EventID 7 (image load) can confirm DLL staging.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Security software, debuggers (WinDbg, Visual Studio), and virtualization platforms (VMware, VirtualBox) legitimately create remote threads. .NET runtime components and some game anti-cheat engines also use this API. Tune by maintaining an allowlist of known-good source-target process pairs and their signed binary hashes. Cross-reference with Sysmon EventID 7 for unsigned DLLs loaded into the target process around the same time. Debugger processes (devenv.exe, dbghost.exe) can be broadly suppressed if development hosts are segmented from production.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Process Injection: DLL Injection",
+        "url": "https://attack.mitre.org/techniques/T1055/001/"
+      },
+      {
+        "title": "Microsoft Docs: CreateRemoteThread function",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createremotethread"
+      },
+      {
+        "title": "Elastic Security: Remote Thread Creation via Unusual Access",
+        "url": "https://www.elastic.co/guide/en/security/current/remote-thread-creation-via-unusual-access.html"
+      },
+      {
+        "title": "Sigma Rule: CreateRemoteThread Injection",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/create_remote_thread/create_remote_thread_win_injection.yml"
+      },
+      {
+        "title": "Red Team Notes: DLL Injection via CreateRemoteThread",
+        "url": "https://www.ired.team/offensive-security/code-injection-process-injection/dll-injection"
+      }
+    ],
+    "tags": [
+      "process-injection",
+      "dll-injection",
+      "create-remote-thread",
+      "sysmon",
+      "defense-evasion",
+      "windows",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

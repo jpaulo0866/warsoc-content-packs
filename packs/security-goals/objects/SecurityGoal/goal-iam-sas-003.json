@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-003",
+  "name": "Okta Account Lockout Spike Indicating Password Spray Attack",
+  "spec": {
+    "title": "Okta Account Lockout Spike Indicating Password Spray Attack",
+    "goal": "Detects a password spray attack targeting Okta user accounts by identifying a spike of more than 10 `user.account.lock` events across different user accounts within a 5-minute window, which is characteristic of low-and-slow spraying designed to stay below per-account lockout thresholds by targeting many accounts with a single common password. Unlike a brute force attack (many failures against one account), password spraying distributes attempts across many accounts: `index=okta sourcetype=\"OktaIM2:log\" eventType=user.account.lock | bucket _time span=5m | stats dc(actor.alternateId) as locked_users, values(client.ipAddress) as src_ips by _time | where locked_users > 10` Password spray attacks are frequently used by nation-state actors and financially motivated threat actors to gain initial access to organisations using common or seasonally predictable passwords, particularly targeting Okta as the central identity provider for all downstream SaaS applications.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1110.003"
+    ],
+    "platforms": [
+      "SaaS",
+      "Identity provider"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-password-spray"
+    ],
+    "falsePositives": "A mass password expiration event (e.g., after a forced domain-wide password reset) or a misconfigured SSO integration that repeatedly presents expired credentials can produce a large number of lockouts in a short window without adversarial intent. Correlate the lockout spike with any pending password policy changes, SSO configuration changes, or helpdesk tickets about widespread lockout complaints. Check whether the source IPs involved cluster around known corporate network egress points or whether they are geographically distributed (the latter is a stronger indicator of an attack). Tune the threshold based on your observed peak legitimate lockout rate.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force - Password Spraying (T1110.003)",
+        "url": "https://attack.mitre.org/techniques/T1110/003/"
+      },
+      {
+        "title": "Okta API: System Log Event Types Reference",
+        "url": "https://developer.okta.com/docs/reference/api/event-types/"
+      },
+      {
+        "title": "Okta Security: How to Detect Okta Credential Stuffing Attacks",
+        "url": "https://sec.okta.com/articles/2023/01/how-detect-okta-credential-stuffing-attacks"
+      },
+      {
+        "title": "CISA Advisory AA23-025A: #StopRansomware - Hive Ransomware",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1110",
+      "T1110.003",
+      "okta",
+      "password-spray",
+      "account-lockout",
+      "saas"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

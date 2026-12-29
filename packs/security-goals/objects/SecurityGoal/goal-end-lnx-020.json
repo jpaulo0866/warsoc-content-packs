@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-020",
+  "name": "Falco Runtime Anomaly: Unexpected Outbound Network Connection from System Process",
+  "spec": {
+    "title": "Falco Runtime Anomaly: Unexpected Outbound Network Connection from System Process",
+    "goal": "Web servers, databases, and other daemon processes have well-defined network communication profiles. Anomalous outbound connections from these processes indicate compromise, as an attacker may inject a reverse shell or C2 beacon. Using Falco's container-aware process network visibility, this use case detects outbound connections from system daemons (nginx, apache2, mysqld, postgres, sshd) to non-standard destination ports or unexpected external IP ranges. eBPF-based network connection tracking provides syscall-level visibility into connect() calls, with Falco correlating the initiating process, namespace, and container identity to distinguish legitimate service communication from post-compromise C2 activity.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1105",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux Falco",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Establish and maintain a network communication baseline for each service type. Web server processes may legitimately connect to upstream services (databases, caches, external APIs). Focus on connections from system daemons to external internet IPs on unusual ports (4444, 5555, 8080 from a database process) or connection patterns inconsistent with the service's expected behavior. Correlate with file execution events preceding the connection to identify whether the connection was initiated by injected code.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol",
+        "url": "https://attack.mitre.org/techniques/T1071/"
+      },
+      {
+        "title": "Falco: Cloud-Native Runtime Security",
+        "url": "https://github.com/falcosecurity/falco"
+      },
+      {
+        "title": "Falco Rules Documentation",
+        "url": "https://falco.org/docs/rules/"
+      },
+      {
+        "title": "Sysdig: Reverse Shell Detection with Falco",
+        "url": "https://sysdig.com/blog/reverse-shell-detection-with-falco/"
+      },
+      {
+        "title": "Intezer: Detecting Linux Backdoors with eBPF",
+        "url": "https://www.intezer.com/blog/cloud-security/detecting-linux-backdoors-using-ebpf/"
+      }
+    ],
+    "tags": [
+      "falco",
+      "ebpf",
+      "c2-detection",
+      "anomalous-network",
+      "linux",
+      "runtime-security",
+      "t1071",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-020",
+      "license": "Apache-2.0"
+    }
+  }
+}

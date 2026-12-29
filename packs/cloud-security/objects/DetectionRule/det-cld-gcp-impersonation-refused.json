@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-impersonation-refused",
+  "name": "Repeated refused service account impersonation in Google Cloud",
+  "spec": {
+    "title": "Repeated refused service account impersonation in Google Cloud",
+    "description": "One identity was refused ten or more tokens for service accounts in an hour.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$\" and result == \"FAILURE\" | summarize attempts = count(), accounts = dcount(resource_id) by user_identity over 1h | where attempts >= 10",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1548"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "identity"
+    ],
+    "falsePositives": [
+      "A deployment that lost its permission and retries"
+    ],
+    "status": "disabled"
+  }
+}

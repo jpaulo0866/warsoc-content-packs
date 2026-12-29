@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-proxy-personal-storage",
+  "name": "Upload to personal storage or a paste site",
+  "spec": {
+    "title": "Upload to personal storage or a paste site",
+    "description": "One host sent 10 MB or more in a day to consumer file sharing, a paste site or a one-time transfer service.",
+    "kind": "threat",
+    "query": "from azure_proxy_logs.proxy_logs | where url_domain matches \"(?i)(^|[.])(dropbox[.]com|dropboxapi[.]com|mega[.](nz|io)|wetransfer[.]com|transfer[.]sh|file[.]io|gofile[.]io|anonfiles[.]com|mediafire[.]com|pastebin[.]com|sendspace[.]com|drive[.]google[.]com|icloud[.]com|box[.]com|pcloud[.]com|temp[.]sh|catbox[.]moe)$\" | summarize sent = sum(bytes_out), requests = count() by src_ip, url_domain over 1d | where sent >= 10000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1567"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Teams that are allowed to use one of these services"
+    ],
+    "status": "disabled"
+  }
+}

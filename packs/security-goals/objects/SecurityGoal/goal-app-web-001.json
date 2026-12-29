@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-001",
+  "name": "SQL Injection Attempt Detected in WAF Logs",
+  "spec": {
+    "title": "SQL Injection Attempt Detected in WAF Logs",
+    "goal": "Detects SQL injection attack patterns in web application firewall (WAF) logs, including classic payloads such as UNION SELECT, OR 1=1, comment sequences (-- and /**/), system stored procedure calls (xp_cmdshell, sp_executesql), and information schema queries used to enumerate database structure. WAF detections represent the network perimeter layer; a single high-confidence SQL injection pattern should be investigated to determine if the payload bypassed the WAF through encoding or fragmentation, whether the application returned database error messages (indicating a potentially vulnerable parameter), and whether repeated attempts suggest automated scanning or targeted exploitation.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "AWS",
+      "Azure",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Network WAF logs",
+      "AWS WAF",
+      "Azure WAF"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection",
+      "det-net-web-attacks"
+    ],
+    "falsePositives": "Security scanners (Burp Suite, OWASP ZAP, Nessus) used by internal penetration testers or bug bounty programs may generate SQL injection patterns. Some legitimate applications pass complex query parameters that superficially match SQL injection patterns (e.g., reporting tools with dynamic filter syntax). Allowlist source IPs associated with approved scanning tools and penetration testing engagements. For recurring false positives from specific URL paths, review whether WAF rule tuning or application-layer input sanitization is more appropriate.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "OWASP: SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/SQL_Injection"
+      },
+      {
+        "title": "AWS WAF: Logging web ACL traffic information",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/logging.html"
+      },
+      {
+        "title": "Azure: Troubleshoot Web Application Firewall (WAF)",
+        "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-troubleshoot"
+      },
+      {
+        "title": "OWASP ModSecurity Core Rule Set (CRS)",
+        "url": "https://github.com/coreruleset/coreruleset"
+      }
+    ],
+    "tags": [
+      "sql-injection",
+      "waf",
+      "web-application",
+      "appsec",
+      "exploit",
+      "public-facing",
+      "owasp"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

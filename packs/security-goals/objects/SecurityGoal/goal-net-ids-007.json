@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-007",
+  "name": "Suricata Detection of ARP Spoofing and Man-in-the-Middle Attack",
+  "spec": {
+    "title": "Suricata Detection of ARP Spoofing and Man-in-the-Middle Attack",
+    "goal": "ARP spoofing (ARP poisoning) is a layer-2 attack where an attacker sends gratuitous ARP replies to associate their MAC address with the IP address of a legitimate host (e.g., the default gateway), redirecting network traffic through the attacker's machine for interception or modification. This enables man-in-the-middle (MitM) attacks, SSL stripping, credential interception, and session hijacking. Suricata and Snort can detect ARP anomalies by monitoring for: gratuitous ARP replies to broadcast addresses, ARP replies where the MAC address changes for a previously stable IP-to-MAC binding, ARP floods (more than 10 ARP replies per second from a single MAC), and ARP responses to unicast probes not matching the expected MAC. Network switch port security logs and 802.1X authentication events supplement IDS-based detection for high-confidence alerting.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1557.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network ARP"
+    ],
+    "tables": [
+      "warsoc_mock_net.logserv_arp"
+    ],
+    "rules": [
+      "det-net-arp-spoofing"
+    ],
+    "falsePositives": "Network virtualization environments (VMware vSwitch, Hyper-V virtual switches) and load balancers performing IP mobility may generate gratuitous ARP events as VMs migrate between hosts. High-availability firewall pairs using VRRP or HSRP may generate ARP changes during failover events. DHCP lease renewals can also trigger ARP table updates. Correlate ARP anomaly events with the DHCP server logs and virtualization platform events to distinguish benign network operations from attacks. Any ARP MAC change on the default gateway IP address warrants immediate investigation, as gateway ARP spoofing affects all hosts on the segment.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle: ARP Cache Poisoning",
+        "url": "https://attack.mitre.org/techniques/T1557/002/"
+      },
+      {
+        "title": "Suricata: ARP Detection Keywords",
+        "url": "https://suricata.readthedocs.io/en/latest/rules/arp-keywords.html"
+      },
+      {
+        "title": "ARP Spoof Detection Tool Reference",
+        "url": "https://github.com/EmreOvunc/ARP-Spoof-Detection"
+      },
+      {
+        "title": "RFC 826: An Ethernet Address Resolution Protocol",
+        "url": "https://tools.ietf.org/html/rfc826"
+      },
+      {
+        "title": "SANS: Detecting ARP Cache Poisoning",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/detecting-arp-cache-poisoning-with-siem-37548"
+      }
+    ],
+    "tags": [
+      "arp-spoofing",
+      "man-in-the-middle",
+      "mitm",
+      "arp-poisoning",
+      "layer2",
+      "suricata",
+      "snort",
+      "t1557",
+      "ta0009",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

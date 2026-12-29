@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-syslog-ssh-guessing",
+  "name": "SSH password guessing in the system log",
+  "spec": {
+    "title": "SSH password guessing in the system log",
+    "description": "Twenty or more failed SSH sign-ins on one host in ten minutes.",
+    "kind": "threat",
+    "query": "from warsoc_streaming.syslog_events | where app_name startswith \"sshd\" and message matches \"(Failed (password|publickey)|Invalid user|authentication failure|maximum authentication attempts)\" | summarize failures = count() by hostname over 10m | where failures >= 20",
+    "entity": {
+      "type": "host",
+      "field": "hostname"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "schedule": "15m",
+    "lookback": "15m",
+    "mitre": [
+      "T1110"
+    ],
+    "tags": [
+      "syslog",
+      "linux",
+      "credential-access"
+    ],
+    "falsePositives": [
+      "A script with an old key"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-027",
+  "name": "Subdomain Takeover via Dangling DNS Records Detected",
+  "spec": {
+    "title": "Subdomain Takeover via Dangling DNS Records Detected",
+    "goal": "Detects subdomain takeover attacks where an attacker registers a cloud service (GitHub Pages, Azure App Service, Heroku, AWS S3, Netlify) previously pointed to by a dangling DNS CNAME record after the original resource was decommissioned without removing the DNS entry. The detection correlates DNS monitoring for CNAME targets returning NXDOMAIN or service-specific unclaimed status pages with organization-owned subdomain records. Subdomain takeovers allow attackers to serve malicious content under a trusted organizational domain, conduct phishing, steal cookies set on parent domains, and bypass CSP policies.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1584.001"
+    ],
+    "platforms": [
+      "Web applications",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Network DNS logs",
+      "Cloud DNS monitoring"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Temporarily decommissioned services may have DNS entries pointing to unclaimed resources during migration windows. CNAME targets returning NXDOMAIN for internal DNS zones may reflect intentional internal routing. Prioritize external-facing subdomains with CNAME records pointing to major cloud provider domains (azurewebsites.net, s3.amazonaws.com, github.io, herokuapp.com) that are unclaimed. Automate periodic DNS hygiene scanning to detect dangling records before attackers find them.",
+    "references": [
+      {
+        "title": "OWASP WSTG: Testing for Subdomain Takeover",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/10-Test_for_Subdomain_Takeover"
+      },
+      {
+        "title": "can-i-take-over-xyz: Subdomain Takeover Service List",
+        "url": "https://github.com/EdOverflow/can-i-take-over-xyz"
+      },
+      {
+        "title": "MITRE ATT&CK: Compromise Infrastructure (T1584)",
+        "url": "https://attack.mitre.org/techniques/T1584/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "subdomain-takeover",
+      "dns",
+      "dangling-dns",
+      "T1584",
+      "web-application",
+      "infrastructure"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-027",
+      "license": "Apache-2.0"
+    }
+  }
+}

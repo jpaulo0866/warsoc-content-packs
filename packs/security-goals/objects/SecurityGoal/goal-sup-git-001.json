@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-git-001",
+  "name": "Dependency Confusion Attack: Unexpected Package Downloaded from Public Registry",
+  "spec": {
+    "title": "Dependency Confusion Attack: Unexpected Package Downloaded from Public Registry",
+    "goal": "Detects when a package manager (pip, npm, gem, cargo, NuGet) downloads a package whose name matches an internal or private namespace from a public registry (PyPI, npmjs.com, RubyGems.org) rather than the organization's internal Artifactory, Nexus, or private registry. Dependency confusion attacks exploit the fact that most package managers prefer higher-versioned packages; an attacker publishes a malicious public package with a higher version number than the internal package of the same name, causing developers and CI/CD pipelines to silently pull and execute the malicious package. Detection relies on web proxy logs showing package manager user agents downloading from public registry domains for packages that should only be sourced internally.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1195.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Endpoint package managers"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Developers evaluating new open-source packages that coincidentally share names with internal packages may trigger this detection. CI/CD pipelines misconfigured to reference the wrong registry for internal packages during initial setup can also produce false positives. Maintain an authoritative list of internal package names and their approved registries to improve accuracy. Developers should use namespace reservation on public registries (npm Org scopes, PyPI namespace reservation) and configure package managers to use --index-url or .npmrc registry pinning to prevent public registry fallback for internal package names.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise - Compromise Software Dependencies (T1195.001)",
+        "url": "https://attack.mitre.org/techniques/T1195/001/"
+      },
+      {
+        "title": "Alex Birsan: Dependency Confusion - How I Hacked Into Apple, Microsoft and Dozens of Other Companies",
+        "url": "https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610"
+      },
+      {
+        "title": "CISA: Weak Security Controls and Practices Routinely Exploited for Initial Access",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-137a"
+      },
+      {
+        "title": "Azure Artifacts: Upstream sources overview",
+        "url": "https://docs.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources"
+      }
+    ],
+    "tags": [
+      "dependency-confusion",
+      "supply-chain",
+      "package-manager",
+      "npm",
+      "pip",
+      "public-registry",
+      "ci-cd",
+      "initial-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-GIT-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

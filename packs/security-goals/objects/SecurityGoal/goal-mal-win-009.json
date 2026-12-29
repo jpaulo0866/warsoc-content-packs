@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-009",
+  "name": "Cl0p Ransomware - MOVEit-Style Exploitation and Staged Encryption",
+  "spec": {
+    "title": "Cl0p Ransomware - MOVEit-Style Exploitation and Staged Encryption",
+    "goal": "Detects Cl0p ransomware activity with a focus on its characteristic exploitation of managed file transfer software vulnerabilities (MOVEit Transfer, GoAnywhere MFT, Accellion FTA) for initial access, followed by data exfiltration before encryption. Cl0p's attack pattern includes: (1) exploitation of SQL injection or authentication bypass in MFT software (web application attack logs); (2) deployment of web shells in the MFT application directory; (3) bulk data exfiltration via HTTPS before any encryption occurs (data-before-ransom double-extortion model); (4) ransom note creation matching Cl0p naming (!!! READ ME !!!.TXT, CL0P^_- README.TXT); (5) termination of backup services and batch deletion of logs. The detection must correlate network proxy logs showing large outbound data transfers from MFT servers with subsequent host-based encryption indicators.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1048",
+      "T1486"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy",
+      "Application web logs"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "azure_proxy_logs.proxy_logs",
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Large file transfers from MFT servers are expected during normal operations; the suspicious indicator is a volume spike (e.g., > 10 GB in one hour) combined with unusual destination IPs or domains not matching known business partners. Web shell creation in the MFT web application directory is never legitimate and should be treated as a critical indicator. The ransom note filenames are unique to Cl0p operations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Cl0p (S0611)",
+        "url": "https://attack.mitre.org/software/S0611/"
+      },
+      {
+        "title": "CISA: #StopRansomware: CL0P Ransomware Gang Exploits CVE-2023-34362",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a"
+      },
+      {
+        "title": "BleepingComputer: Cl0p Ransomware Gang",
+        "url": "https://www.bleepingcomputer.com/news/security/clop-ransomware-gang/"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "cl0p",
+      "clop",
+      "moveit",
+      "mft",
+      "web-shell",
+      "double-extortion",
+      "critical",
+      "exfiltration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

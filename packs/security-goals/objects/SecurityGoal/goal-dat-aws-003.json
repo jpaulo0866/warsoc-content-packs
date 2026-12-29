@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-aws-003",
+  "name": "AWS Macie: Bulk Export of Customer Data from S3",
+  "spec": {
+    "title": "AWS Macie: Bulk Export of Customer Data from S3",
+    "goal": "Detects abnormally large data retrieval operations from S3 buckets classified as containing customer PII or financial data, indicative of bulk data exfiltration by an insider or compromised account. The detection correlates AWS CloudTrail GetObject events with S3 access logs, flagging when a single IAM principal downloads more than a configurable threshold (e.g., 500 objects or 1 GB) within a 60-minute sliding window from Macie-classified sensitive buckets. This pattern matches insider data theft or credential-compromise scenarios targeting customer databases stored in S3.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1530",
+      "T1048"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS S3 access logs",
+      "AWS Macie"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-s3-bulk-download"
+    ],
+    "falsePositives": "Authorized batch processing jobs, data warehouse ETL pipelines, and backup processes can legitimately download large volumes of S3 objects. Correlate the principal's identity against known automation service accounts and scheduled job execution times. Check if the download originated from an expected IP range (e.g., internal ETL cluster) and verify the destination of the data. Establish baselines per principal for normal download volumes and use anomaly thresholds rather than fixed counts to reduce false positives.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "What is Amazon Macie?",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "aws",
+      "s3",
+      "bulk-export",
+      "exfiltration",
+      "insider-threat",
+      "macie",
+      "pii"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AWS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

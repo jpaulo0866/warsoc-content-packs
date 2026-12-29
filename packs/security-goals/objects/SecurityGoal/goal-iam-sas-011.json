@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-011",
+  "name": "Okta User Assigned to Super Admin Role Outside Automated Provisioning",
+  "spec": {
+    "title": "Okta User Assigned to Super Admin Role Outside Automated Provisioning",
+    "goal": "Detects manual assignment of Okta Super Administrator or Organization Administrator roles to user accounts that bypasses the organization's IaC-based role management, indicating either an insider threat or a compromised admin account attempting to create a persistent high-privilege backdoor account. Okta System Log records group.user.membership.add and user.account.update_profile events when role assignments occur; the detection flags any Super Admin or Organization Admin role grant where the acting user is not the designated Okta administrator service account used by the provisioning pipeline. Super Admin accounts in Okta can modify all authentication policies, disable MFA, and access all application credentials.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Initial onboarding of a new Okta administrator and emergency break-glass procedures may require manual role assignment. All Super Admin additions should require a matching change request; configure alerting on any Super Admin assignment with a 24/7 response SLA. Organizations with mature Okta governance should have fewer than 5 Super Admins total, making each addition high-signal.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "Okta: Administrator Roles Comparison",
+        "url": "https://help.okta.com/en-us/content/topics/security/administrators-admin-comparison.htm"
+      },
+      {
+        "title": "Okta Security: Hardening Your Okta Tenant",
+        "url": "https://sec.okta.com/hardeningyouroktatenant"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1098",
+      "okta",
+      "super-admin",
+      "role-grant",
+      "backdoor",
+      "admin-role"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-attack-allowed",
+  "name": "Web attack that was not blocked",
+  "spec": {
+    "title": "Web attack that was not blocked",
+    "description": "The web application firewall recognised an attack but let the request through, and the site answered normally.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where attack_type exists and not attack_type in (\"NONE\", \"RATE_LIMIT\", \"REPUTATION\", \"\") and action == \"ALLOW\" and (response_code isnull or response_code < 400) | summarize attacks = count(), kinds = dcount(attack_type), pages = dcount(uri) by src_ip, host over 1h",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Rules in count mode while you tune them"
+    ],
+    "status": "disabled"
+  }
+}

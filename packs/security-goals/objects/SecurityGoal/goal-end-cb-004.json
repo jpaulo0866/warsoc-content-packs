@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-004",
+  "name": "Carbon Black: Boot or Logon Autostart via Screensaver Replacement",
+  "spec": {
+    "title": "Carbon Black: Boot or Logon Autostart via Screensaver Replacement",
+    "goal": "Windows screensavers are executable files (.scr) that run after a period of user inactivity. The screensaver configuration is stored in HKCU\\Control Panel\\Desktop: SCRNSAVE.EXE (screensaver path), ScreenSaveActive, and ScreenSaverTimeout. By replacing the registered screensaver with a malicious executable or modifying the SCRNSAVE.EXE value to point to an attacker-controlled binary, persistence is achieved that triggers during idle time. Carbon Black detects screensaver persistence via registry modifications to the screensaver registry keys pointing to non-standard .scr paths or non-.scr executables, and anomalous .scr file creation outside %SystemRoot%\\System32\\.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_registry_events"
+    ],
+    "rules": [
+      "det-edr-persistence-registry"
+    ],
+    "falsePositives": "Users sometimes configure custom screensavers from non-system paths. Enterprise GPO settings often control screensaver configuration via policy, overriding user choices. Focus on SCRNSAVE.EXE pointing to executables in user-writable directories (Downloads, Temp, AppData), executable types that are not .scr files, or any screensaver configuration modified by processes other than the Windows Settings application. The combination of screensaver modification plus execution after a period of inactivity is the full attack chain.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Screensaver",
+        "url": "https://attack.mitre.org/techniques/T1546/002/"
+      },
+      {
+        "title": "Carbon Black: Screensaver Persistence",
+        "url": "https://www.carbonblack.com/blog/screensaver-persistence/"
+      },
+      {
+        "title": "Sigma Rule: Screensaver Persistence",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_screensaver_as_persistence.yml"
+      },
+      {
+        "title": "Red Team Notes: Screensaver Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1180-screensaver"
+      },
+      {
+        "title": "Elastic Security: Screensaver Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/screensaver-persistence.html"
+      }
+    ],
+    "tags": [
+      "screensaver",
+      "persistence",
+      "registry",
+      "autostart",
+      "carbon-black",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

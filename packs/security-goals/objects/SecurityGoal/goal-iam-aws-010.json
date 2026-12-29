@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-010",
+  "name": "AWS Organizations Service Control Policy Downgrade Attack",
+  "spec": {
+    "title": "AWS Organizations Service Control Policy Downgrade Attack",
+    "goal": "Detects modifications to AWS Organizations Service Control Policies (SCPs) that remove or weaken security guardrails, particularly those preventing root account usage, disabling CloudTrail, or restricting IAM policy modifications. An attacker who compromises a management account can use UpdatePolicy or DetachPolicy to remove protective SCPs from organizational units, effectively neutralizing security controls across all member accounts simultaneously. The detection monitors CloudTrail for SCP detachment or policy content changes that remove Deny statements on critical actions such as cloudtrail:StopLogging or iam:CreatePolicyVersion.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1484.001"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-scp-weakened"
+    ],
+    "falsePositives": "Authorized cloud governance teams perform SCP modifications during policy review cycles. Establish a strict change management process for SCP modifications with multi-party approval and correlate all changes against approved change records. Consider alerting on any management account CloudTrail activity from non-automation principals as an additional signal layer.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Group Policy Modification (T1484.001)",
+        "url": "https://attack.mitre.org/techniques/T1484/001/"
+      },
+      {
+        "title": "AWS Organizations: Service Control Policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      },
+      {
+        "title": "AWS Security Hub CloudTrail Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cloudtrail-controls.html"
+      }
+    ],
+    "tags": [
+      "defense-evasion",
+      "privilege-escalation",
+      "T1484",
+      "aws",
+      "organizations",
+      "scp",
+      "policy-modification",
+      "guardrails"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

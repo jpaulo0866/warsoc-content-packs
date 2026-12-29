@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-004",
+  "name": "Time-Based Blind SQL Injection Attack Detected",
+  "spec": {
+    "title": "Time-Based Blind SQL Injection Attack Detected",
+    "goal": "Detects time-based blind SQL injection where an attacker uses SQL sleep/benchmark functions (SLEEP(), WAITFOR DELAY, pg_sleep()) to infer database responses by measuring HTTP response latency. The detection correlates WAF logs and application performance metrics to identify requests to the same endpoint with anomalous response time spikes (greater than 5 seconds) alongside SQL timing function patterns in request parameters. Automated tools like SQLMap use this technique to extract database contents systematically without any visible application output, making it a stealthy and common attack vector.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Application performance metrics"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "Slow database queries under high load can cause legitimate response time spikes that mimic timing-based SQL injection. Monitor for the combination of timing patterns AND SQL keyword presence in request parameters rather than latency alone. Suppress alerts during known maintenance windows where database performance may be degraded. Verify the payload contains explicit timing functions before treating as confirmed attack.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "OWASP: Blind SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/Blind_SQL_Injection"
+      },
+      {
+        "title": "SQLMap: Automatic SQL Injection Tool",
+        "url": "https://github.com/sqlmapproject/sqlmap"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "sql-injection",
+      "time-based",
+      "blind-sqli",
+      "injection",
+      "T1190",
+      "web-application",
+      "sqlmap"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

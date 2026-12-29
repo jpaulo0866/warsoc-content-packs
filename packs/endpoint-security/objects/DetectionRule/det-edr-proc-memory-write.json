@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-proc-memory-write",
+  "name": "Linux process memory read or changed",
+  "spec": {
+    "title": "Linux process memory read or changed",
+    "description": "A command that attaches to another process or writes to its memory through /proc, to inject code or steal secrets.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(/proc/[0-9]+/mem|gdb[ ].*(-p|--pid|attach)|process_vm_writev|PTRACE_(ATTACH|POKE)|gcore[ ])\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "mitre": [
+      "T1055"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Developers who debug a running program"
+    ],
+    "status": "disabled"
+  }
+}

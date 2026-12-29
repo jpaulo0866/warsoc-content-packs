@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-005",
+  "name": "Account Access After Termination Date",
+  "spec": {
+    "title": "Account Access After Termination Date",
+    "goal": "Detects when a user account that should have been disabled (per HR offboarding records with a termination date in the past) is used to authenticate to any corporate system. This indicates either an offboarding process failure (account not disabled on schedule) or an active attempt by a terminated employee, or a threat actor who obtained the terminated user's credentials, to access systems post-termination. Detection correlates Entra ID and on-premises Active Directory sign-in logs with HR system termination date records ingested into the SIEM. Any successful or failed authentication by an account with a past termination date that remains enabled in AD or Entra ID fires at critical severity.",
+    "domain": "insider",
+    "severity": "critical",
+    "mitre": [
+      "T1078.002",
+      "T1078.004"
+    ],
+    "platforms": [
+      "Windows",
+      "Microsoft 365",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Windows security"
+    ],
+    "tables": [
+      "iam.iam_lifecycle_events"
+    ],
+    "rules": [
+      "det-iam-leaver-not-processed"
+    ],
+    "falsePositives": "HR system termination dates may not perfectly synchronise with the actual last working day due to notice periods, delayed processing, or rehires. Service accounts or shared accounts associated with a named employee may retain their name even after the individual departs. The remediation for this detection is primarily process-oriented (fix the offboarding procedure) rather than purely investigative; however, any authentication on a terminated account with a past termination date more than 48 hours old is an urgent finding.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      },
+      {
+        "title": "Microsoft: Revoke user access in Microsoft Entra ID",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "terminated-account",
+      "offboarding",
+      "access-after-termination",
+      "valid-accounts",
+      "critical",
+      "entra-id",
+      "active-directory"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

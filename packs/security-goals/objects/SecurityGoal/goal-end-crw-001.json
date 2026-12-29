@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-001",
+  "name": "CrowdStrike Falcon: APC Injection Detection via Kernel Telemetry",
+  "spec": {
+    "title": "CrowdStrike Falcon: APC Injection Detection via Kernel Telemetry",
+    "goal": "Asynchronous Procedure Call (APC) injection queues a function to execute in the context of another thread when that thread enters an alertable wait state. NtQueueApcThread and QueueUserAPC are the primary APIs used. This technique is commonly used by Cobalt Strike sleep masks, Metasploit, and custom implants to inject shellcode without spawning new threads. CrowdStrike Falcon's kernel sensor captures API call chains, memory allocation events (VirtualAllocEx + NtQueueApcThread sequences), and cross-process APC queue events. This use case correlates Falcon's ProcessInjection and CrossProcessOperation events to detect APC injection from non-elevated processes into elevated or system-level processes, with particular attention to APCs queued into early-bird contexts (process creation).",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_detections"
+    ],
+    "rules": [
+      "det-edr-vendor-critical"
+    ],
+    "falsePositives": "CrowdStrike Falcon's behavioral analytics already filter known-benign APC usage patterns. Remaining false positives may come from legitimate security software, game anti-cheat engines, and certain .NET runtime operations. The Falcon platform's process tree and parent-child context allow quick triage to distinguish injection by trusted processes from suspicious cross-process operations. Focus on APC injection into lsass.exe, winlogon.exe, or processes running as SYSTEM by non-system source processes.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Asynchronous Procedure Call Injection",
+        "url": "https://attack.mitre.org/techniques/T1055/004/"
+      },
+      {
+        "title": "CrowdStrike: Process Injection Detection",
+        "url": "https://www.crowdstrike.com/blog/process-injection-unmanaged-powershell/"
+      },
+      {
+        "title": "CrowdStrike Falcon Event Schema",
+        "url": "https://docs.crowdstrike.com/documentation/26/falcon-event-schema"
+      },
+      {
+        "title": "GitHub: Moneta - Live Memory Analysis",
+        "url": "https://github.com/forrest-orr/moneta"
+      },
+      {
+        "title": "Red Team Notes: APC Injection",
+        "url": "https://www.ired.team/offensive-security/code-injection-process-injection/apc-queue-code-injection"
+      }
+    ],
+    "tags": [
+      "apc-injection",
+      "process-injection",
+      "crowdstrike",
+      "cobalt-strike",
+      "defense-evasion",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

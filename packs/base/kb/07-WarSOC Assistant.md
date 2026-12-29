@@ -83,11 +83,11 @@ What Waryn can reach depends on your roles and on the features your organization
 | Inventory reader | List projects, explain a component, show a project's or component's open detections, findings and approvals, show connection telemetry, and say which project or component a host, address or ARN belongs to. |
 | Security approver | List the approvals waiting for you and propose an approval, a rejection, a revocation or a risk acceptance (see below). |
 | Detection reader | List detection rules and explain one: what it looks for, where it runs, its last runs and alerts. |
-| Detection engineer | Build a rule with you as a **Security Intent**: ask questions, look at the columns and values in your tables, draft the rule and preview it (see [Detection Engineering](26-Detection%20Engineering.md#build-a-rule-with-waryn-security-intents)). |
+| Detection engineer | Build a rule with you for a **Security Goal**: ask questions, look at the columns and values in your tables, draft the rule and preview it (see [Security Goals](41-Security%20Goals.md)). |
 | Data Studio reader | List pipelines and streams, explain a pipeline, a step or a stream, and describe known source formats. |
 | Data engineer | Draft a pipeline, change the draft on screen, and preview a step on the captured sample. Deploying stays with you. |
 
-Waryn knows the page you are on. On a dashboard it gets the time range, filters, region and the widget you asked about; in the pipeline editor, the pipeline and step; on an alert, case, project, component, detection rule, Security Intent or stream page, that record; on **Security Approvals**, the queue. Elsewhere, name what you mean.
+Waryn knows the page you are on. On a dashboard it gets the time range, filters, region and the widget you asked about; in the pipeline editor, the pipeline and step; on an alert, case, project, component, detection rule, Security Goal or stream page, that record; on **Security Approvals**, the queue. Elsewhere, name what you mean.
 
 ## What Waryn does by itself, and what you confirm
 
@@ -104,7 +104,7 @@ Waryn knows the page you are on. On a dashboard it gets the time range, filters,
 - **Case and executive summaries.** Select **Summarize with Waryn** on a case for a hand-off summary, or generate board-ready narratives in [Govern → Executive Reports](21-Governance%20and%20Compliance.md).
 - **Connections.** Ask what is connected to a host, address, user or account: Waryn lists its detections, the rules and techniques that fired, the cases that mention it, your notebooks about it and the components it belongs to.
 - **Projects and components.** On a project or component page, ask what is open on it; anywhere, ask which component or project a host or address belongs to (see [Projects and Components](24-Projects%20and%20Components.md#ask-waryn-about-a-project)).
-- **Detection rules.** Ask what a rule detects or why it fired. Ask Waryn to write a rule anywhere and it offers **Start the Security Intent**, which opens a new intent with your goal; or select **Start an intent** on an alert, a case, a hunt, an ATT&CK technique or a Search result to have Waryn help you write a new rule (see [Detection Engineering](26-Detection%20Engineering.md)).
+- **Detection rules.** Ask what a rule detects or why it fired. Ask Waryn to write a rule anywhere and it offers **Start the Security Goal**, which opens a new goal with your words; or select **Start a goal** or **Detect this next time** on an alert, a case, a hunt, an ATT&CK technique or a Search result to have Waryn help you write a new rule (see [Security Goals](41-Security%20Goals.md)).
 - **Data Studio pipelines and streams.** In the pipeline editor, **Ask Waryn** explains a pipeline or a step and helps fix errors (see [Data Studio](22-Data%20Studio.md#ask-waryn)); ask about a stream to see where its events land and which pipelines read them.
 
 ## Use WarSOC from other AI tools (MCP)
@@ -121,7 +121,7 @@ Desktop assistants and coding tools that speak the Model Context Protocol can us
 | `get_project_security`, `attribute_value` | Shows a project's security state and which component a value belongs to. |
 | Waryn's read tools | Detections Queue, Connections, cases, findings, alert rules, SAP Command Center, Threat Intel, ATT&CK, hunts, Marschall, Quality Gates, integrations, cloud discovery, pipeline status and governance: the same answers Waryn gives you, without masking. |
 
-Tools that change something (status changes, notes, dry runs, alert rules), approval and Security Intent tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
+Tools that change something (status changes, notes, dry runs, alert rules), approval and Security Goal tools are never available over MCP: those decisions stay in the portal. Every MCP call is recorded in **Waryn Activity**.
 
 ## Access and limitations
 

@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-finding-critical-open",
+  "name": "Critical finding from a cloud security service",
+  "spec": {
+    "title": "Critical finding from a cloud security service",
+    "description": "A cloud security service reported a critical finding that is still open.",
+    "kind": "threat",
+    "query": "from network_security.ns_findings | where severity == \"CRITICAL\" and not status in (\"ARCHIVED\", \"RESOLVED\", \"CLOSED\") | summarize findings = count(), kinds = dcount(finding_category) by resource_id, account_id over 1d | where findings >= 1",
+    "entity": {
+      "type": "resource",
+      "field": "resource_id"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "cloud"
+    ],
+    "falsePositives": [
+      "Findings already accepted in the source: archive them there"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-vm-end-002",
+  "name": "Unauthenticated Service Exposed: Critical Service Without Authentication",
+  "spec": {
+    "title": "Unauthenticated Service Exposed: Critical Service Without Authentication",
+    "goal": "Detects when vulnerability scans identify network services (databases, management interfaces, APIs, remote desktop) that accept connections without requiring authentication, including unauthenticated Redis, MongoDB, Elasticsearch, or Memcached instances, exposed management panels (Jenkins, Kubernetes dashboard, Docker API), or RDP/VNC without Network Level Authentication on internet-reachable assets. The detection correlates scan findings flagging missing authentication with asset classification and network exposure data to prioritize unauthenticated services on internet-facing or critical internal assets. Unauthenticated services are trivially exploitable by any network-accessible attacker and represent complete absence of access control rather than a misconfiguration or missing patch.",
+    "domain": "vulnerability",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS",
+      "Azure",
+      "Containers"
+    ],
+    "dataSources": [
+      "Vulnerability scan results",
+      "Asset inventory",
+      "Network attack surface data"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-database-from-outside"
+    ],
+    "falsePositives": "Services designed to be publicly accessible without authentication (e.g., public web servers, public APIs) are intentionally unauthenticated and should be excluded from this alert. Verify the service's intended access control model against the asset's business purpose. Development and test environments may intentionally disable authentication for convenience; ensure these are properly classified and isolated from production networks. For cloud environments, verify security group and network ACL configurations to confirm network-level exposure before treating a scan finding as a critical incident.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "Shodan: Internet Scanner",
+        "url": "https://shodan.io/"
+      }
+    ],
+    "tags": [
+      "vuln-mgmt",
+      "unauthenticated-service",
+      "exposed-service",
+      "attack-surface",
+      "critical",
+      "misconfiguration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-VM-END-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-002",
+  "name": "Entra ID PIM Role Activation Outside Business Hours",
+  "spec": {
+    "title": "Entra ID PIM Role Activation Outside Business Hours",
+    "goal": "Detects Microsoft Entra Privileged Identity Management (PIM) role activations that occur outside of defined business hours (e.g., weekdays 08:00–18:00 local time), which may indicate credential abuse, insider threat activity, or an automated attack leveraging compromised privileged credentials. PIM activations are captured in the Entra ID AuditLogs table under the operation `Add member to role in PIM completed (permanent)` or `Add eligible member to role in PIM requested (permanent)`: `AuditLogs | where OperationName has \"PIM\" | extend Hour = datetime_part(\"hour\", TimeGenerated) | where Hour < 8 or Hour > 18 | project TimeGenerated, InitiatedBy, TargetResources, Result, IPAddress` Privileged role activation by a compromised account outside business hours gives an adversary elevated access with reduced chance of detection by security staff.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Azure",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "iam.pam_sessions"
+    ],
+    "rules": [
+      "det-iam-privileged-unapproved"
+    ],
+    "falsePositives": "On-call engineers, incident responders, and global teams with users across multiple time zones may legitimately activate PIM roles outside business hours. Maintain a named allowlist of users authorised for after-hours activations and correlate activations with on-call rotation schedules or approved change requests. The PIM activation justification field should be reviewed for each alert; activations without a business justification or with generic reasons warrant escalation. Consider tuning the business-hours window to your organisation's local timezone to reduce noise.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Microsoft Entra PIM: Activate an Azure AD Role",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role"
+      },
+      {
+        "title": "Azure Monitor: AuditLogs Table Reference",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs"
+      },
+      {
+        "title": "Microsoft Entra PIM: Configure PIM",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "T1078",
+      "T1078.004",
+      "azure",
+      "entra-id",
+      "pim",
+      "privileged-access",
+      "after-hours"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

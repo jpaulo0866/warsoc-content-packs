@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-006",
+  "name": "Malicious Step Injected into CI/CD Pipeline Configuration Detected",
+  "spec": {
+    "title": "Malicious Step Injected into CI/CD Pipeline Configuration Detected",
+    "goal": "Detects unauthorized or malicious modifications to CI/CD pipeline configuration files (GitHub Actions workflows, GitLab CI YAML, Jenkinsfile, CircleCI config) that introduce new steps executing suspicious commands such as credential exfiltration, outbound network calls to attacker infrastructure, source code exfiltration, or use of unverified third-party actions from non-organization namespaces. The detection monitors pipeline configuration change events (git commits modifying .github/workflows/, .gitlab-ci.yml, Jenkinsfile) and flags new steps containing curl/wget calls to external domains, environment variable echoing, or actions pinned to floating tags rather than commit SHAs.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1059",
+      "T1195.002"
+    ],
+    "platforms": [
+      "DevOps"
+    ],
+    "dataSources": [
+      "DevOps git push events",
+      "DevOps CI pipeline logs",
+      "DevOps pipeline config changes"
+    ],
+    "falsePositives": "Legitimate pipeline updates add new build, test, and deployment steps that may include curl or wget for downloading tools. Developer tooling setup scripts commonly fetch packages from the internet. Focus on pipeline modifications from developers who do not typically modify pipeline configuration, pipeline changes without associated code changes, and new steps adding outbound connections to non-canonical domains. Require code review for all pipeline configuration changes and enforce branch protection on main branches.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise (T1195)",
+        "url": "https://attack.mitre.org/techniques/T1195/"
+      },
+      {
+        "title": "OWASP Top 10 CI/CD Security Risks",
+        "url": "https://owasp.org/www-project-top-10-ci-cd-security-risks/"
+      },
+      {
+        "title": "Step Security: GitHub Actions Harden Runner",
+        "url": "https://github.com/step-security/harden-runner"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "cicd",
+      "pipeline-injection",
+      "supply-chain",
+      "T1195",
+      "T1059",
+      "devops",
+      "github-actions"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

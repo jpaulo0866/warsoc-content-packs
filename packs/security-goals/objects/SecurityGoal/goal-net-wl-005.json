@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-wl-005",
+  "name": "Wireless Probe Request SSID Harvesting Detection",
+  "spec": {
+    "title": "Wireless Probe Request SSID Harvesting Detection",
+    "goal": "When a Wi-Fi client device has previously connected to a network, it may broadcast probe request frames advertising the SSIDs of remembered networks, attempting to reconnect automatically. Attackers use passive or active reconnaissance tools (Wireshark, Kismet, Airodump-ng) to capture these probe requests and collect corporate SSID names, which can then be used to configure evil twin APs. Additionally, tools like Karma and Hostapd-WPE respond to all probe requests to automatically capture connecting clients. This use case detects abnormal probe request patterns in WIPS data: more than 20 distinct SSID names probed from the same client MAC address within a 5-minute window (indicating SSID enumeration behavior or a device with many saved networks probing rapidly), or detection of a device responding to all probe requests (Karma attack detection in WIPS systems).",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1557",
+      "T1592.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network wireless",
+      "Network wireless IPS"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "Devices that have been used to connect to many Wi-Fi networks (personal smartphones, well-traveled laptops) may legitimately probe for many saved SSIDs. Modern iOS (14+) and Android (10+) devices use MAC address randomization for probe requests, reducing the ability to track specific devices. Focus on probe request anomalies from non-randomized MACs (which may be corporate devices or older personal devices) and on volume anomalies rather than the content of individual probes. Karma attack patterns (AP responding to all probes) have distinctive signatures in WIPS systems and should be treated as confirmed attacks when detected.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Gather Victim Host Information",
+        "url": "https://attack.mitre.org/techniques/T1592/"
+      },
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "hostapd-WPE: Wireless Pwnage Edition",
+        "url": "https://github.com/OpenSecurityResearch/hostapd-wpe"
+      },
+      {
+        "title": "Kismet: Wireless Network Detector and Intrusion Detection",
+        "url": "https://www.kismetwireless.net/"
+      },
+      {
+        "title": "Cisco Meraki: Probe Request Monitoring",
+        "url": "https://documentation.meraki.com/MR/Monitoring_and_Reporting/Rogue_APs"
+      }
+    ],
+    "tags": [
+      "probe-request",
+      "ssid-harvesting",
+      "wireless",
+      "reconnaissance",
+      "karma",
+      "wips",
+      "t1592",
+      "t1557",
+      "ta0043",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-WL-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

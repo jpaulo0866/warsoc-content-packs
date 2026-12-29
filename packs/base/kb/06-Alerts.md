@@ -2,7 +2,7 @@
 
 Alerts run automated queries on a schedule and notify you when their results cross a threshold you define. They allow you to turn any [Search](05-Search.md) query into continuous, unattended security monitoring.
 
-Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has five tabs: **Alert Rules**, **Detections Queue**, **Findings**, **Cases**, and **Notifications**. Alert rules are the quickest way to watch a Search query; for detections with ATT&CK techniques, tests and versions, write a detection rule in [Detection Engineering](26-Detection%20Engineering.md).
+Open **Detect & Respond → Alert Center** from the main menu. The Alert Center has five tabs: **Alert Rules**, **Detections Queue**, **Findings**, **Cases**, and **Notifications**. Alert rules are the quickest way to watch a Search query; for detections with ATT&CK techniques, tests and versions, write a detection rule in [Detection Rules](26-Detection%20Rules.md).
 
 An alert rule can watch any source Search can query: every time-stamped security data source in WarSOC, including every SAP security module and the identity (IAM and PAM) sources. See [What you can search](05-Search.md#what-you-can-search).
 
@@ -80,7 +80,7 @@ Noisy alert rules can be tuned safely before changes go live:
 
 ## Work the Detections Queue
 
-**Alert Center → Detections Queue** lists detections from every domain in one place: SAP logon anomalies, RFC lateral movement and sensitive data access, endpoint detections, AWS network findings, data exfiltration signals, identity findings, exposed cloud findings, and exploitable vulnerabilities. The **Alert Rules** tab is where you manage the saved-search alerts described above; the rules that fill it live in [Detection Engineering](26-Detection%20Engineering.md) (**Detection rules** at the top of the queue).
+**Alert Center → Detections Queue** lists detections from every domain in one place: SAP logon anomalies, RFC lateral movement and sensitive data access, endpoint detections, AWS network findings, data exfiltration signals, identity findings, exposed cloud findings, and exploitable vulnerabilities. The **Alert Rules** tab is where you manage the saved-search alerts described above; the rules that fill it live in [Detection Rules](26-Detection%20Rules.md) (**Detection rules** at the top of the queue).
 
 - The tiles at the top count new, investigating and contained alerts and the critical and high ones. Select a tile to filter by it, or filter by domain, severity, status or text.
 - Each row shows the severity, title, domain, entity, MITRE ATT&CK technique, when it was last seen, status, owner and linked case. Select the rule ID under the title to open its detection rule, or the entity to see everything connected to it.
@@ -88,7 +88,7 @@ Noisy alert rules can be tuned safely before changes go live:
 
 Open an alert to investigate it:
 
-- **Why it fired** explains the detection. Expand **Source evidence** to see the full record from the source. For an alert from one of your [detection rules](26-Detection%20Engineering.md), it also lists every hit with the fields the rule returned, and **Open the rule's data in Search** opens the rule's table for that entity, from the first hit until now. Every ATT&CK technique of the rule is shown beside the severity.
+- **Why it fired** explains the detection. Expand **Source evidence** to see the full record from the source. For an alert from one of your [detection rules](26-Detection%20Rules.md), it also lists every hit with the fields the rule returned, and **Open the rule's data in Search** opens the rule's table for that entity, from the first hit until now. Every ATT&CK technique of the rule is shown beside the severity.
 - **Investigate** takes you to the entity's page and behavioural baseline, an attack-path simulation from the affected asset, the MITRE technique's coverage, the module's detection page or the integration behind the alert, the **detection rule** that raised it, and its **source dashboard**.
 - **Connections** shows everything else about the entity: other detections, cases and notebooks.
 - **Respond** lists the recommended Marschall Actions with their targets filled in, and any responses already run for this alert.
@@ -115,7 +115,7 @@ Choose **Scope** in the queue's filter bar to list only the detections that belo
 
 ## See the detection rules
 
-The rules that fill the Detections Queue live in **Detect & Respond → Detection Engineering** (see [Detection Engineering](26-Detection%20Engineering.md)); select **Detection rules** at the top of the queue to get there. A detection's **Detection rule** step opens the rule: WarSOC's own rules open in Detection Engineering, and the rules a content pack's feed raises (for example the SAP modules' rules) open the queue filtered to the detections they raised. Old links to **Alert Center → Detection Rules** take you to the same places.
+The rules that fill the Detections Queue live in **Detect & Respond → Detection Rules** (see [Detection Rules](26-Detection%20Rules.md)); select **Detection rules** at the top of the queue to get there. A detection's **Detection rule** step opens the rule: WarSOC's own rules open in Detection Rules, and the rules a content pack's feed raises (for example the SAP modules' rules) open the queue filtered to the detections they raised. Old links to **Alert Center → Detection Rules** take you to the same places.
 
 ## Follow the connections
 
@@ -178,7 +178,7 @@ Open **Alert Center → Cases** to track cross-domain incidents from initial tri
 
 ## Review posture findings
 
-Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and organization administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Engineering.md#posture-findings).
+Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and organization administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Rules.md#posture-findings).
 
 Expand a finding and use **Work on it** to act on it: **Open case** opens a case with the finding's rule, entity, severity and evidence (or opens the finding's case if it already has an open one), the ticket panel opens a ticket in your ticketing system, and **Run** opens Marschall with the entity as the target, either with one of the rule's recommended actions or any action you choose. Cases and tickets opened this way appear in the finding's history. Open critical and high findings on a component also count against its findings gate and its project's Quality Gate.
 
@@ -198,6 +198,6 @@ Waryn's verdict is advice: it never closes a breach or changes the rule by itsel
 ## Where to go next
 
 - [Search](05-Search.md) and [Query Composer](19-Attack%20Simulation%20and%20Query%20Composer.md)
-- [Detection Engineering](26-Detection%20Engineering.md)
+- [Detection Rules](26-Detection%20Rules.md)
 - [Threat Intelligence and MITRE ATT&CK](18-Threat%20Intelligence%20and%20MITRE%20ATTACK.md)
 - [Home](02-Home%20Page.md) and [Troubleshooting](10-Troubleshooting.md)

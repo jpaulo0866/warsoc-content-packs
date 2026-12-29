@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-017",
+  "name": "Netfilter or iptables Rule Modification for Defense Evasion",
+  "spec": {
+    "title": "Netfilter or iptables Rule Modification for Defense Evasion",
+    "goal": "Attackers modify iptables or nftables firewall rules to allow inbound connections to backdoors, block security tool communications (AV signatures, SIEM forwarding), or redirect traffic. Specific techniques include: adding ACCEPT rules for unusual ports, blocking outbound connections to security tool update servers, adding REDIRECT rules to intercept network traffic. This use case detects auditd EXECVE records for iptables, ip6tables, nft, and ufw with rule modification flags (-A, -I, -D for iptables; add/delete for nft), particularly rules affecting ESTABLISHED connections, adding INPUT ACCEPT for high-numbered ports, or blocking connections to known security domains.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1562.004"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "sigma-3be619f4-d9ec-4ea8-a173-18fdd01996ab",
+      "sigma-84c9e83c-599a-458a-a0cb-0ecce44e807a"
+    ],
+    "falsePositives": "Firewall rule management is performed by infrastructure teams, cloud-init scripts, VPN clients (OpenVPN, WireGuard), and container orchestration platforms (Docker, Kubernetes CNI plugins). Establish an allowlist of authorized processes that modify firewall rules (dockerd, kubelet, openvpn) and suppress those. Alert on iptables/nft invocations by interactive users, web application processes, or any process spawned from an unexpected parent. Changes outside approved change windows should be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Disable or Modify System Firewall",
+        "url": "https://attack.mitre.org/techniques/T1562/004/"
+      },
+      {
+        "title": "Linux iptables man page",
+        "url": "https://linux.die.net/man/8/iptables"
+      },
+      {
+        "title": "Sigma Rule: iptables Modification",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/auditd/lnx_auditd_iptables_modification.yml"
+      },
+      {
+        "title": "Red Team Notes: Disable System Firewall",
+        "url": "https://www.ired.team/offensive-security/defense-evasion/t1562.004-disable-system-firewall"
+      },
+      {
+        "title": "Elastic Security: iptables Firewall Rule Modification",
+        "url": "https://www.elastic.co/guide/en/security/current/iptables-firewall-rule-modification.html"
+      }
+    ],
+    "tags": [
+      "iptables",
+      "firewall-modification",
+      "defense-evasion",
+      "linux",
+      "auditd",
+      "t1562",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

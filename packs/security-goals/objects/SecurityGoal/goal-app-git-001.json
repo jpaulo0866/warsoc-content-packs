@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-git-001",
+  "name": "Sensitive Secret Committed to GitHub Repository",
+  "spec": {
+    "title": "Sensitive Secret Committed to GitHub Repository",
+    "goal": "Detects when a push event to a GitHub repository contains a credential or secret pattern, including AWS_SECRET_ACCESS_KEY, AWS_ACCESS_KEY_ID, password= assignments, api_key or apikey patterns, PEM private key headers (-----BEGIN RSA PRIVATE KEY-----), OAuth tokens, or database connection strings. GitHub Advanced Security secret scanning or push protection generates an alert for these patterns before or after the commit lands in the repository. Secrets committed to source control must be treated as fully compromised regardless of whether the repository is public or private; immediate secret rotation and audit of any API activity using the exposed credential are required.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "GitHub audit log",
+      "GitHub webhooks"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "Test credentials, example configurations with clearly placeholder values (e.g., AKIAIOSFODNN7EXAMPLE, your-api-key-here), and documentation examples using fake secrets may trigger secret scanning alerts. GitHub Advanced Security maintains a list of known test credential patterns; review the alert's secret type and value before escalating. For secrets identified as test/example values, close the alert with the \"used in tests\" reason. Never dismiss an alert for a credential pattern without confirming the value is not a real, functional secret.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials - Credentials In Files (T1552.001)",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "GitHub: About secret scanning",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning"
+      },
+      {
+        "title": "GitHub: Push protection for repositories and organizations",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/push-protection-for-repositories-and-organizations"
+      },
+      {
+        "title": "GitHub: Webhook events - secret_scanning_alert",
+        "url": "https://docs.github.com/en/developers/webhooks-and-events/webhooks/webhook-events-and-payloads#secret_scanning_alert"
+      }
+    ],
+    "tags": [
+      "secret-exposure",
+      "github",
+      "credentials-in-code",
+      "appsec",
+      "devops",
+      "secret-scanning",
+      "push-protection",
+      "api-key"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-GIT-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

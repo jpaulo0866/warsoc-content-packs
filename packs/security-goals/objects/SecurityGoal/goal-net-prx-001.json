@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-001",
+  "name": "Access to Known Malicious URL or Domain via Web Proxy",
+  "spec": {
+    "title": "Access to Known Malicious URL or Domain via Web Proxy",
+    "goal": "This use case detects when internal hosts access URLs or domains flagged as malicious in threat intelligence feeds by correlating web proxy access logs against IOC reputation lists. Indicators may include domains used for C2 infrastructure, URLs hosting malware payloads, phishing sites, or domains associated with known threat actor campaigns. A match is a strong signal of either a compromised host calling home, a user clicking a malicious link in a phishing email, or successful drive-by download execution. The detection logic looks up each proxied domain and full URL against enriched IOC feeds and raises an alert on any match, including HTTP 200 responses (successful connection) and HTTP 3xx redirects that resolve to malicious destinations.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1071.001",
+      "T1566.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Threat intelligence IOC feeds"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Threat intelligence feeds may contain stale or incorrect IOCs that lead to false positives, particularly for domains that have been sinkholed, re-registered for legitimate use, or incorrectly categorized. Implement a minimum confidence score threshold (e.g., >70%) and require IOC matches from at least two independent intelligence sources before alerting at high severity. Allowlist known security research infrastructure and sinkhole IP ranges. Investigate whether the HTTP response code indicates an actual successful connection (2xx/3xx) versus a blocked or failed request (4xx/5xx) to assess whether the connection was completed or mitigated by existing controls.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/"
+      },
+      {
+        "title": "CISA Known Exploited Vulnerabilities Catalog",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      {
+        "title": "Broadcom: Blue Coat ProxySG Syslog Integration Guide",
+        "url": "https://docs.broadcom.com/doc/symantec-web-security-service-wss-syslog-integration"
+      },
+      {
+        "title": "Zscaler: NSS Log Output Formats",
+        "url": "https://help.zscaler.com/zia/about-nss-log-output-formats"
+      }
+    ],
+    "tags": [
+      "web-proxy",
+      "malicious-url",
+      "threat-intel",
+      "ioc",
+      "phishing",
+      "c2",
+      "t1071",
+      "t1566",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

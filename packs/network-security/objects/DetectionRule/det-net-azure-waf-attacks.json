@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-azure-waf-attacks",
+  "name": "Repeated web attacks seen by Azure WAF",
+  "spec": {
+    "title": "Repeated web attacks seen by Azure WAF",
+    "description": "One address set off injection, scripting, file or command rules of Azure Web Application Firewall ten or more times in an hour.",
+    "kind": "threat",
+    "query": "from azure_waf_logs.azure_waf_logs | where rule_group matches \"REQUEST-9(30|31|32|33|34|41|42|43|44)\" | summarize attacks = count(), rules = dcount(rule_id), sites = dcount(hostname) by client_ip over 1h | where attacks >= 10",
+    "entity": {
+      "type": "ip",
+      "field": "client_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web",
+      "azure"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites"
+    ],
+    "status": "disabled"
+  }
+}

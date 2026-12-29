@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-006",
+  "name": "AWS IAM Role Assumption Abuse via Cross-Account AssumeRole",
+  "spec": {
+    "title": "AWS IAM Role Assumption Abuse via Cross-Account AssumeRole",
+    "goal": "Detects abnormal cross-account AWS STS AssumeRole activity where a principal assumes roles in accounts it has no documented business relationship with, or assumes roles with unusually broad permissions such as AdministratorAccess. CloudTrail records AssumeRole events with the requesting principal ARN, target role ARN, and source account; the detection correlates these against a known-good baseline of approved cross-account trust relationships and flags deviations. Successful abuse can allow an attacker to pivot laterally across the entire AWS Organization, escalate privileges, and exfiltrate data from multiple accounts.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1550",
+      "T1548.005"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-assume-role-refused"
+    ],
+    "falsePositives": "Legitimate CI/CD pipelines, AWS Lambda functions, and cross-account backup solutions routinely perform AssumeRole across accounts. Maintain an approved cross-account trust matrix; suppress alerts where the source principal and target role combination appear in that matrix. Alert when the assumed role policy grants AdministratorAccess or IAMFullAccess regardless of trust.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Temporary Elevated Cloud Access (T1548.005)",
+        "url": "https://attack.mitre.org/techniques/T1548/005/"
+      },
+      {
+        "title": "AWS STS AssumeRole API Reference",
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+      },
+      {
+        "title": "AWS IAM Tutorial: Cross-Account Role Delegation",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "lateral-movement",
+      "T1548",
+      "T1550",
+      "aws",
+      "sts",
+      "assume-role",
+      "cross-account",
+      "organizations"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

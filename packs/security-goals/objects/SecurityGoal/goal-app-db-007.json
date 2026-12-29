@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-007",
+  "name": "Database Bulk Dump or Export Operation Detected",
+  "spec": {
+    "title": "Database Bulk Dump or Export Operation Detected",
+    "goal": "Detects unauthorized database bulk export operations including mysqldump, pg_dump, BCP, SSMS data export, SELECT INTO OUTFILE, and large-volume sequential SELECT statements on sensitive tables executed under application or non-administrative database credentials. The detection monitors database audit logs for bulk data export commands and query patterns reading significantly more records than the application's normal operational baseline (exceeding 10,000 rows from sensitive tables in a single session). Bulk database dumps represent a critical data exfiltration risk and are a common precursor to ransomware double-extortion attacks.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1005",
+      "T1048"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database query audit logs",
+      "Database session logs",
+      "Endpoint process events"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "rules": [
+      "det-data-bulk-read"
+    ],
+    "falsePositives": "Authorized database backups, ETL processes, and data warehouse loads involve bulk data extraction and are legitimate operations. DBA-scheduled backup jobs and authorized data migration projects should be baselined and excluded. Focus on application service accounts or interactive user sessions performing bulk extractions outside scheduled windows. Correlate with change management records for authorized data migration projects. Any bulk export of tables containing PII, financial, or health data should require an explicit data handling authorization regardless of account type.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Local System (T1005)",
+        "url": "https://attack.mitre.org/techniques/T1005/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "database-dump",
+      "data-exfiltration",
+      "T1005",
+      "T1048",
+      "database",
+      "bulk-export",
+      "data-breach"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

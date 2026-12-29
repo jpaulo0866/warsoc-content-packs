@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-015",
+  "name": "RAT/Backdoor Detection: Sliver C2 Framework Network and Process Indicators",
+  "spec": {
+    "title": "RAT/Backdoor Detection: Sliver C2 Framework Network and Process Indicators",
+    "goal": "Detects Sliver, an open-source cross-platform adversary emulation and red team framework increasingly used by threat actors as a Cobalt Strike alternative. Sliver generates implants (slivers) that communicate via mutual TLS (mTLS), WireGuard, HTTP/HTTPS, or DNS protocols. Detection indicators include: (1) process creation of Sliver-named binaries or Sliver default process name patterns (svchost-like names in non-system paths); (2) mTLS connections using self-signed certificates with Sliver-characteristic certificate fields (OU=sliver, CN matching Sliver default patterns); (3) execution of Sliver commands identified in PowerShell Script Block Logs (Invoke-Sliver patterns); (4) Sliver C2 traffic patterns in HTTP (specific URI patterns, HTTP headers unique to Sliver's default profile); (5) in-memory shellcode signatures from CrowdStrike or SentinelOne matching Sliver implant generation patterns.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1055",
+      "T1071.001",
+      "T1573.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "sigma-42333b2c-b425-441c-b70e-99404a17170f"
+    ],
+    "falsePositives": "Sliver is used by authorised red teams; ensure active engagements are registered with the SOC. mTLS with self-signed certificates is also used by some internal microservices and IoT devices; validate the certificate fields against Sliver-specific patterns rather than all self-signed certificates. Sliver's default HTTP profile can be customised, so this detection should be combined with endpoint behavioral indicators for higher confidence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Sliver (S1079)",
+        "url": "https://attack.mitre.org/software/S1079/"
+      },
+      {
+        "title": "BishopFox Sliver - GitHub Repository",
+        "url": "https://github.com/BishopFox/sliver"
+      },
+      {
+        "title": "CISA: Hunting Russian Intelligence Snake Malware",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-129a"
+      }
+    ],
+    "tags": [
+      "sliver",
+      "rat",
+      "backdoor",
+      "c2",
+      "mtls",
+      "red-team",
+      "adversary-emulation",
+      "windows",
+      "linux"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

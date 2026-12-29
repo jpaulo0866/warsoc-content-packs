@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-orc-005",
+  "name": "Oracle Cloud OCI Instance Principal Abuse via Metadata Service",
+  "spec": {
+    "title": "Oracle Cloud OCI Instance Principal Abuse via Metadata Service",
+    "goal": "Detects abuse of Oracle Cloud instance principal authentication where a compute instance uses its assigned dynamic group membership to call OCI APIs beyond the scope of its documented workload role. OCI Audit logs record all API calls with the principal type (instance) and the calling instance's OCID; the detection identifies compute instances making IAM management API calls (CreatePolicy, AddUserToGroup, UploadApiKey) that are not expected from their assigned workload. Attackers who compromise an OCI compute instance can exploit instance principal credentials obtained from the metadata service to perform lateral movement and privilege escalation within the OCI tenancy.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Oracle Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Oracle Cloud audit"
+    ],
+    "falsePositives": "Automation instances running infrastructure management workloads (Terraform, Ansible) may legitimately call IAM APIs as part of their function. Document all instances with IAM management permissions and their expected API call patterns. Alert when IAM management calls originate from instances in workload dynamic groups (application servers, database instances) that should never require IAM management access.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Oracle Cloud: Managing Dynamic Groups",
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/dynamicgroups/managingdynamicgroups.htm"
+      },
+      {
+        "title": "Oracle Cloud: Instance Principals",
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/instanceprincipals/instance-principals.htm"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "lateral-movement",
+      "T1078",
+      "oracle-cloud",
+      "iam",
+      "instance-principal",
+      "metadata-service",
+      "dynamic-group"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-ORC-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

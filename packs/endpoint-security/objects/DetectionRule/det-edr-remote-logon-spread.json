@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-remote-logon-spread",
+  "name": "One user signing in to many hosts",
+  "spec": {
+    "title": "One user signing in to many hosts",
+    "description": "One user signed in over the network or remote desktop to five or more hosts in an hour.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_identity_events | where logon_type in~ (\"network\", \"remote_interactive\", \"remoteinteractive\", \"rdp\", \"3\", \"10\") and authentication_result ==~ \"success\" | summarize hosts = dcount(endpoint_id), addresses = dcount(source_ip) by user_name over 1h | where hosts >= 5",
+    "entity": {
+      "type": "user",
+      "field": "user_name"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "endpoint",
+      "lateral-movement"
+    ],
+    "falsePositives": [
+      "Administrators, software deployment and scanners"
+    ],
+    "status": "disabled"
+  }
+}

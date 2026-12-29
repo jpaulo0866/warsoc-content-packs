@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-open-admin-port",
+  "name": "SSH or RDP open to the internet, by tenant",
+  "spec": {
+    "title": "SSH or RDP open to the internet, by tenant",
+    "description": "Tenants on AWS, Azure or Google Cloud with resources whose port 22 or 3389 is open to the internet.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_exposures | where exposure_type == \"OPEN_PORT\" and port in (22, 3389) and not exposure_status in~ (\"CLOSED\", \"RESOLVED\") | summarize resources = dcount(resource_id), accounts = dcount(cloud_account_id) by tenant_id",
+    "entity": {
+      "type": "tenant",
+      "field": "tenant_id"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 4.4",
+      "NIST SP 800-53 SC-7"
+    ],
+    "tags": [
+      "cloud",
+      "cspm"
+    ],
+    "falsePositives": [
+      "Bastion hosts limited in another way"
+    ],
+    "status": "disabled"
+  }
+}

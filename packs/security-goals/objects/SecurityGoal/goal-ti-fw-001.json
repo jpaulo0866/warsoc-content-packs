@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-fw-001",
+  "name": "IOC Match: Known Threat Actor Domain in Firewall/Proxy Logs",
+  "spec": {
+    "title": "IOC Match: Known Threat Actor Domain in Firewall/Proxy Logs",
+    "goal": "Detects when network proxy or next-generation firewall logs record HTTP/HTTPS requests to domain names confirmed as threat actor infrastructure in commercial or community threat intelligence feeds (MISP, Cisco Talos Intelligence API, Palo Alto AutoFocus, Recorded Future), including domains associated with specific APT command-and-control, phishing credential harvesting, and malware download distribution. The detection matches proxy logs against enriched domain IOC feeds with additional context including the threat category, associated threat actor, and malware family, and correlates with the source endpoint and user identity to identify the potentially compromised system. Proxy-level IOC matching provides coverage for threats that may bypass endpoint detection controls.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1041",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network proxy logs",
+      "Network firewall logs",
+      "Threat intelligence IOC feeds"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-blocked"
+    ],
+    "falsePositives": "Threat intelligence domain feeds vary significantly in quality and freshness. CDN hostnames, shared hosting domains, and previously malicious domains that have since been remediated can all produce false positives. Implement a minimum confidence threshold and recency filter (domains with last-seen date within 30 days) to reduce false positives from stale indicators. Enrich matches with the number of TI sources corroborating the indicator before treating as confirmed. Cross-reference with endpoint EDR data for the source host to determine if there are additional corroborating compromise indicators.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols (T1071.001)",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "Cisco Talos Intelligence",
+        "url": "https://talosintelligence.com/"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ioc",
+      "malicious-domain",
+      "firewall",
+      "proxy",
+      "c2",
+      "network"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-FW-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

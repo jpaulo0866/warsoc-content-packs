@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-010",
+  "name": "Terraform State File Exposed Containing Sensitive Infrastructure Data",
+  "spec": {
+    "title": "Terraform State File Exposed Containing Sensitive Infrastructure Data",
+    "goal": "Detects exposure of Terraform state files (terraform.tfstate) stored in publicly accessible locations (public S3 buckets, unsecured HTTP endpoints, public GitHub repositories) or accessed by unauthorized identities, as state files contain plaintext sensitive data including database passwords, API keys, private IP addresses, and resource configurations. The detection monitors S3 bucket policy changes enabling public access to state file paths, public access to object URLs matching tfstate patterns, and unauthorized cloud identity access to state file storage locations. Terraform state file exposure provides attackers with a complete map of infrastructure resources and embedded credentials.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1619",
+      "T1552.001"
+    ],
+    "platforms": [
+      "AWS",
+      "Azure",
+      "Google Cloud",
+      "DevOps"
+    ],
+    "dataSources": [
+      "Cloud storage access logs",
+      "Cloud audit logs",
+      "DevOps IaC scanning"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-critical-iac"
+    ],
+    "falsePositives": "Read access to state files by authorized Terraform runners and DevOps team members is expected. Alert on public access or access by identities outside the infrastructure engineering team. Some older Terraform setups store state locally and may commit to repositories during migration. Implement bucket policies blocking public access and enforce encryption with access logging on all state file storage locations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "HashiCorp: Sensitive Data in Terraform State",
+        "url": "https://developer.hashicorp.com/terraform/language/state/sensitive-data"
+      },
+      {
+        "title": "MITRE ATT&CK: Cloud Storage Object Discovery (T1619)",
+        "url": "https://attack.mitre.org/techniques/T1619/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "terraform",
+      "state-file-exposure",
+      "iac",
+      "T1552",
+      "T1619",
+      "devops",
+      "cloud-security"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

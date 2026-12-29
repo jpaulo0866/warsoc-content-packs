@@ -1,0 +1,74 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-006",
+  "name": "PowerShell Encoded Command Execution",
+  "spec": {
+    "title": "PowerShell Encoded Command Execution",
+    "goal": "Attackers frequently use PowerShell's -EncodedCommand (or its aliases -enc, -e, -ec) parameter to execute Base64-encoded scripts, bypassing command-line logging, script content filters, and simple string-based detections. This technique is a hallmark of malware droppers, post-exploitation frameworks (Cobalt Strike, Empire, Metasploit), and fileless malware. This use case monitors PowerShell Script Block Logging (EventID 4104) for decoded script content and Sysmon EventID 1 process creation events for the encoded command flag in the PowerShell command line. Detections are enriched with process parent-child relationships to identify suspicious spawn chains such as Office applications or browsers spawning PowerShell.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1059.001",
+      "T1027.010"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows PowerShell operational",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-powershell-download",
+      "sigma-6385697e-9f1b-40bd-8817-f4a91f40508e",
+      "sigma-88f680b8-070e-402c-ae11-d2914f2257f1",
+      "sigma-ca2092a1-c273-4878-9b4b-0d60115bf5ea",
+      "sigma-e32d4572-9826-4738-b651-95fa63747e8a",
+      "sigma-f26c6093-6f14-4b12-800f-0fcb46f5ffd0"
+    ],
+    "falsePositives": "Some legitimate software and enterprise management tools use encoded PowerShell commands to safely pass parameters containing special characters or to avoid shell interpretation issues. Common false positive sources include SCCM/ConfigMgr client actions, some versions of Azure Arc/Hybrid Runbook Worker, and third-party monitoring agents. Tune by establishing a whitelist of known-good parent processes and their associated encoded command hashes. Enrich alerts with the decoded Base64 payload (available from Script Block Logging) to determine intent before escalating. Correlate with subsequent network connections or file writes for stronger confirmation of malicious activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Command and Scripting Interpreter: PowerShell",
+        "url": "https://attack.mitre.org/techniques/T1059/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Obfuscated Files or Information",
+        "url": "https://attack.mitre.org/techniques/T1027/"
+      },
+      {
+        "title": "Microsoft Docs: PowerShell.exe Command-Line Options",
+        "url": "https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe"
+      },
+      {
+        "title": "FireEye: Greater Visibility Through PowerShell Logging",
+        "url": "https://www.fireeye.com/blog/threat-research/2016/02/greater_visibilityt.html"
+      },
+      {
+        "title": "Sigma Rule: PowerShell Encoded Command",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_encoded_param.yml"
+      }
+    ],
+    "tags": [
+      "powershell",
+      "encoded-command",
+      "obfuscation",
+      "defense-evasion",
+      "execution",
+      "fileless",
+      "windows",
+      "t1059",
+      "t1027",
+      "ta0002"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

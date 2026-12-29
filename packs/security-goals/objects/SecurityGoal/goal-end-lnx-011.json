@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-011",
+  "name": "Memory-Only Malware via /proc/fd and memfd_create",
+  "spec": {
+    "title": "Memory-Only Malware via /proc/fd and memfd_create",
+    "goal": "memfd_create() creates an anonymous file in RAM without any filesystem backing, returning a file descriptor. Attackers use this to write executable code entirely in memory, never touching disk, then execute it via /proc/self/fd/<fd> as the executable path. This technique defeats file-based AV and many integrity monitoring solutions. Variants include using shm_open() to create shared memory executables and writing to /dev/shm/. This use case detects auditd SYSCALL records for memfd_create with MFD_CLOEXEC flags, execve calls where the exe path matches /proc/self/fd/ or /dev/shm/, and eBPF probes on memfd_create syscall activity from non-JVM, non-Chrome processes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1620"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-memory-only-program"
+    ],
+    "falsePositives": "memfd_create is legitimately used by the Chrome/Chromium browser sandbox, some JVM implementations, and certain multimedia libraries. Focus on memfd_create followed by exec() of the resulting file descriptor, which is the malicious execution pattern. Allowlist known legitimate processes (chrome, java) and alert on unexpected processes using this combination. Any web server, database, or infrastructure process using memfd_create should be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Reflective Code Loading",
+        "url": "https://attack.mitre.org/techniques/T1620/"
+      },
+      {
+        "title": "Linux memfd_create man page",
+        "url": "https://linux.die.net/man/2/memfd_create"
+      },
+      {
+        "title": "In-memory ELF Execution via memfd_create",
+        "url": "https://magisterquis.github.io/2018/03/31/in-memory-only-elf-execution.html"
+      },
+      {
+        "title": "Metasploit: Linux In-Memory Payload",
+        "url": "https://github.com/rapid7/metasploit-framework/blob/master/modules/payloads/singles/linux/x64/exec.rb"
+      },
+      {
+        "title": "Elastic Security: Linux Fileless Execution",
+        "url": "https://www.elastic.co/guide/en/security/current/linux-restricted-commands.html"
+      }
+    ],
+    "tags": [
+      "memfd-create",
+      "fileless",
+      "in-memory-execution",
+      "defense-evasion",
+      "linux",
+      "ebpf",
+      "auditd",
+      "t1620",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-005",
+  "name": "SentinelOne: Office Macro-based Initial Execution and Dropper",
+  "spec": {
+    "title": "SentinelOne: Office Macro-based Initial Execution and Dropper",
+    "goal": "Malicious macros embedded in Office documents (Word, Excel, PowerPoint) remain one of the most common initial access vectors. VBA macros can execute shell commands via Shell(), WScript.Shell.Run(), CreateObject(\"MSXML2.XMLHTTP\"), or directly spawn PowerShell to download and execute second-stage payloads. SentinelOne monitors Office process behavior through its Deep Visibility telemetry, specifically WINWORD.EXE, EXCEL.EXE, and POWERPNT.EXE spawning child processes (cmd.exe, powershell.exe, wscript.exe, mshta.exe), making network connections, writing executable files to disk, or accessing credential stores. The detection triggers on the Office application performing actions inconsistent with document viewing.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1566.001",
+      "T1059.005"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-55d8741c-fa32-4692-8109-410304961eb8",
+      "escu-f02b64b8-cbea-4f75-bf77-7a05111566b1",
+      "sigma-438025f9-5856-4663-83f7-52f878a70a50",
+      "sigma-91174a41-dc8f-401b-be89-7bfc140612a0"
+    ],
+    "falsePositives": "Legitimate business macros may spawn helper processes for document workflows. Correlate with whether macros are expected to be used in the organization (macro policy via GPO). Focus on Office applications spawning shells that subsequently download files or establish network connections to external IPs. Environments with Attack Surface Reduction (ASR) rules enabled blocking Office from spawning child processes will see fewer false positives. SentinelOne's document classification can identify documents received via email as higher risk.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Spearphishing Attachment",
+        "url": "https://attack.mitre.org/techniques/T1566/001/"
+      },
+      {
+        "title": "SentinelOne: Office Macro Threat Landscape",
+        "url": "https://www.sentinelone.com/blog/office-macros-threat-landscape/"
+      },
+      {
+        "title": "GitHub: oletools - Office VBA Macro Analysis",
+        "url": "https://github.com/decalage2/oletools"
+      },
+      {
+        "title": "Microsoft: Attack Surface Reduction Rules",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/microsoft-defender-atp/attack-surface-reduction"
+      },
+      {
+        "title": "Elastic Security: Office Macro Execution",
+        "url": "https://www.elastic.co/guide/en/security/current/office-macro-execution.html"
+      }
+    ],
+    "tags": [
+      "office-macro",
+      "vba",
+      "phishing",
+      "initial-access",
+      "sentinelone",
+      "t1566",
+      "t1059",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

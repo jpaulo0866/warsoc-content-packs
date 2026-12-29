@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-dev-001",
+  "name": "Secret or Credential Committed to Git Repository Detected",
+  "spec": {
+    "title": "Secret or Credential Committed to Git Repository Detected",
+    "goal": "Detects hardcoded secrets, API keys, passwords, and credentials committed to git repositories through integration with secret scanning tools (GitHub Advanced Security, Gitleaks, Trufflehog) and git webhook event monitoring. The detection correlates push events containing commit diffs that match high-entropy string patterns or known credential formats (AWS AKIA keys, private key PEM headers, database connection strings, OAuth tokens) across both public and private repositories. Secrets committed to version control are accessible to all repository collaborators, may persist in git history after deletion, and are frequently indexed by attackers scanning public repositories.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "DevOps"
+    ],
+    "dataSources": [
+      "DevOps git push events",
+      "DevOps code scanning alerts"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "Test credential files, documentation examples with fake credentials, and test fixture files containing dummy values may trigger secret scanning. Secret scanner configuration should include an allow-list for known test patterns and documentation file paths (*.md, test/). Any detected credential that matches a real service format (AWS key ID format, PEM headers) should be treated as a true positive and rotated immediately. Invalidating the secret before confirming whether it was previously used is the safest approach.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "GitHub: About Secret Scanning",
+        "url": "https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning"
+      },
+      {
+        "title": "Trufflehog: Secret Scanning Tool",
+        "url": "https://github.com/trufflesecurity/trufflehog"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "secret-in-git",
+      "credential-exposure",
+      "T1552",
+      "devops",
+      "supply-chain",
+      "git"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DEV-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

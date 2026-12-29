@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-002",
+  "name": "Abnormal Large Data Upload Volume via HTTP/HTTPS Proxy",
+  "spec": {
+    "title": "Abnormal Large Data Upload Volume via HTTP/HTTPS Proxy",
+    "goal": "Data exfiltration over HTTP/HTTPS is a common technique used by both insider threats and external attackers because web traffic blends with normal business activity and is typically permitted through firewalls. This use case detects when a single internal host uploads more than 500 MB of data to an external destination within a one-hour window via HTTP or HTTPS POST, PUT, or PATCH requests as recorded in web proxy logs. The threshold-based detection flags both bulk exfiltration attempts to cloud storage services (S3, OneDrive, Google Drive, Dropbox) when the destination is atypical for the user, and exfiltration to attacker-controlled servers. Enrichment with user identity, data classification context, and destination domain reputation improves prioritization.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1041",
+      "T1048.002",
+      "T1567.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-large-upload"
+    ],
+    "falsePositives": "Large uploads are legitimate for backup software, video conferencing (screen sharing, file transfers), software development workflows (pushing large artifacts to CI/CD systems), and media production. Establish per-user and per-application baseline upload volumes and trigger alerts on deviations greater than 3 standard deviations from the user's historical baseline, rather than a fixed threshold. Suppress known-good destinations such as corporate-approved cloud storage services (by domain or IP range) for users who regularly use those services. Correlate upload spikes with recent HR events (resignation, PIP) or access to sensitive repositories for insider threat triage.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over C2 Channel",
+        "url": "https://attack.mitre.org/techniques/T1041/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+        "url": "https://attack.mitre.org/techniques/T1567/002/"
+      },
+      {
+        "title": "Broadcom: Blue Coat ProxySG DLP Integration",
+        "url": "https://docs.broadcom.com/doc/cas-data-loss-prevention-integration"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_508.pdf"
+      }
+    ],
+    "tags": [
+      "data-exfiltration",
+      "large-upload",
+      "http",
+      "https",
+      "insider-threat",
+      "cloud-storage",
+      "t1048",
+      "t1041",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

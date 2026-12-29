@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-002",
+  "name": "Okta Admin Role Assigned to User",
+  "spec": {
+    "title": "Okta Admin Role Assigned to User",
+    "goal": "Detects the assignment of an Okta administrator role to a user account via the `user.account.privilege.grant` event type in the Okta System Log, which could indicate privilege escalation by a compromised administrator account, insider threat activity, or an unauthorised configuration change. Okta admin roles range from Application Admin to Super Admin, with Super Admin granting full tenant control including the ability to modify authentication policies, bypass MFA, and export user directories. The detection query is: `index=okta sourcetype=\"OktaIM2:log\" eventType=\"user.account.privilege.grant\" target{}.displayName=*admin* | table _time, actor.displayName, actor.alternateId, target{}.displayName, target{}.alternateId, client.ipAddress` Unauthorised admin role assignment is a critical persistence mechanism that enables an adversary to maintain control over the Okta tenant even after the initial compromise vector is remediated.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "SaaS",
+      "Identity provider"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Authorised Okta admin role assignments are performed during IT onboarding, role changes, or delegated administration setup. Cross-reference each alert with the HR change management system or IAM provisioning workflow to verify the assignment was requested and approved. Suppress alerts where both the granting actor and target user are known to the IAM team and a corresponding access request ticket exists. Prioritise alerts where the granting actor is a recently compromised account, the grant occurs outside business hours, or the target is being granted Super Admin or Org Admin rights.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Account Manipulation - Additional Cloud Credentials (T1098.001)",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "Okta API: System Log Event Types Reference",
+        "url": "https://developer.okta.com/docs/reference/api/event-types/"
+      },
+      {
+        "title": "Okta: Comparison of Administrator Roles",
+        "url": "https://help.okta.com/en-us/content/topics/security/administrators-admin-comparison.htm"
+      },
+      {
+        "title": "Okta Security: Hardening Your Okta Environment",
+        "url": "https://sec.okta.com/hardeningyouroktaenvironment"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "T1098",
+      "T1098.001",
+      "okta",
+      "admin-role",
+      "privilege-grant",
+      "saas"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

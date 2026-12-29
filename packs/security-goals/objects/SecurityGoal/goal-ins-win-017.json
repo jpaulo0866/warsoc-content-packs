@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-017",
+  "name": "Insider Threat Indicator Aggregation - Risk Score Threshold Breach",
+  "spec": {
+    "title": "Insider Threat Indicator Aggregation - Risk Score Threshold Breach",
+    "goal": "Detects when a user's cumulative insider threat risk score crosses a defined threshold through the aggregation of multiple lower-severity insider threat indicators over a rolling 30-day window. Individual signals that are individually insufficient to trigger an alert (e.g., one after-hours access event, one slightly elevated download volume, one personal email send) become meaningful when occurring together. This detection implements a scoring model: after-hours access to sensitive data (+10 pts), personal email with attachment (+15 pts), USB connection (+20 pts), resignation notice (+30 pts), DLP violation (+15 pts), access outside normal role scope (+10 pts), accessing HR/Finance systems outside role (+10 pts). Alert fires when total score exceeds 50 within 30 days. This provides a behavioural risk score approach to insider threat detection without requiring a dedicated IRM platform.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1213",
+      "T1048"
+    ],
+    "platforms": [
+      "Microsoft 365",
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Microsoft 365 unified audit log",
+      "Microsoft 365 Purview DLP",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_dlp_incident",
+      "warsoc_data_security.ds_exfiltration_signal"
+    ],
+    "rules": [
+      "det-data-dlp-repeat",
+      "det-data-exfiltration-signal"
+    ],
+    "falsePositives": "The scoring model will produce false positives for users who legitimately perform multiple activities that individually score above the detection threshold (e.g., a user on a business trip who accesses data after hours, uses a USB drive for a presentation, and emails documents to a hotel printer email address). The scoring approach is designed to trigger a low- priority review workflow rather than an immediate incident response. Scores should be reviewed by an insider threat analyst who can contextualise the activities against the user's known business activities. Tune point values per organisational risk tolerance.",
+    "references": [
+      {
+        "title": "Microsoft Purview: Insider Risk Management",
+        "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      },
+      {
+        "title": "NCSC: Insider Threat Guide",
+        "url": "https://www.dni.gov/files/NCSC/documents/nittf/NITTF_Insider_Threat_Guide.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "risk-score",
+      "aggregation",
+      "ueba",
+      "behavioral-analytics",
+      "microsoft-365",
+      "purview"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

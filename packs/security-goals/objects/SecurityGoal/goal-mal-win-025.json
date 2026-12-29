@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-025",
+  "name": "Ransomware Precursor: Audit Log Clearing to Obstruct Forensic Investigation",
+  "spec": {
+    "title": "Ransomware Precursor: Audit Log Clearing to Obstruct Forensic Investigation",
+    "goal": "Detects adversary attempts to clear Windows event logs to obstruct forensic investigation and remove evidence of their pre-ransomware activities. Adversaries commonly clear Security, System, Application, and PowerShell logs immediately before or after ransomware deployment. Detection fires on: (1) Windows Security EventID 1102 (Audit Log Cleared); (2) Windows System EventID 104 (Log Cleared); (3) wevtutil.exe execution with cl or clear-log arguments (Sysmon EventID 1 or Security 4688); (4) PowerShell Clear-EventLog or Remove-WinEvent cmdlets in Script Block Logs; (5) bulk log file deletion from %SystemRoot%\\System32\\winevt\\Logs\\. Any log clearing outside an approved forensic preservation or log management procedure should trigger immediate investigation.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1070.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security",
+      "Windows system",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-236e7c8e-c9d9-11eb-a824-acde48001122",
+      "escu-2827c0fd-e1be-4868-ae25-59d28e0f9d4f",
+      "escu-23fb6787-255f-4d5b-9a66-9fd7504032b5"
+    ],
+    "falsePositives": "SIEM and log management platforms (Splunk Universal Forwarder, NXLog, Winlogbeat) do not require clearing Windows event logs to function. Legitimate log clearing is rare and should be performed only by approved log management scripts during authorised archival operations, not interactively by user accounts. Any event log clearing outside a documented maintenance window is high-confidence indicator removal.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Clear Windows Event Logs (T1070.001)",
+        "url": "https://attack.mitre.org/techniques/T1070/001/"
+      },
+      {
+        "title": "Sigma: Security Event Log Cleared",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_event_log_cleared.yml"
+      },
+      {
+        "title": "CISA: Ransomware Guide",
+        "url": "https://www.cisa.gov/stopransomware/ransomware-guide"
+      }
+    ],
+    "tags": [
+      "ransomware-precursor",
+      "log-clearing",
+      "indicator-removal",
+      "defense-evasion",
+      "wevtutil",
+      "windows",
+      "forensics"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-025",
+      "license": "Apache-2.0"
+    }
+  }
+}

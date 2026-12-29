@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-mass-deletion",
+  "name": "Many cloud resources deleted by one identity",
+  "spec": {
+    "title": "Many cloud resources deleted by one identity",
+    "description": "One identity deleted or terminated 20 or more resources in an hour, on any cloud.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where event_name matches \"(?i)(delete|terminate|purge)\" and result == \"SUCCESS\" | summarize deletions = count(), kinds = dcount(event_name) by user_identity over 1h | where deletions >= 20",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1485"
+    ],
+    "tags": [
+      "cloud",
+      "impact"
+    ],
+    "falsePositives": [
+      "Tear-down of test environments",
+      "Infrastructure-as-code pipelines that apply reviewed changes",
+      "Autoscaling, when the scaling service is the caller"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-020",
+  "name": "Windows Event Log Clearing or Service Tampering",
+  "spec": {
+    "title": "Windows Event Log Clearing or Service Tampering",
+    "goal": "Clearing Windows event logs is a common anti-forensics technique used by attackers to destroy evidence of their activity. EventID 1102 (Security log cleared) and EventID 104 (System log cleared) indicate direct log clearing. Attackers may also stop or disable the Windows Event Log service (wevtvutil cl, Stop-Service EventLog), or delete individual EVTX files. This use case detects EventID 1102 and 104, Sysmon EventID 1 for wevtutil.exe with cl/clear-log arguments, PowerShell EventID 4104 for Clear-EventLog cmdlet, and Windows Service Control EventID 7036/7045 for the Event Log service being stopped. Any combination of these events, especially outside maintenance windows, constitutes a high-confidence indicator.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1070.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log",
+      "Windows system event log",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-236e7c8e-c9d9-11eb-a824-acde48001122",
+      "escu-2827c0fd-e1be-4868-ae25-59d28e0f9d4f",
+      "escu-23fb6787-255f-4d5b-9a66-9fd7504032b5"
+    ],
+    "falsePositives": "Authorized log management operations (archiving, rotation scripts) may clear logs. Some enterprise monitoring products rotate or export event logs before clearing. Establish a change management process for authorized log clearing and suppress alerts associated with approved maintenance windows or specific privileged administrator accounts performing scheduled log archival. Any log clearing by a non-administrative account or outside approved windows should be treated as a critical incident.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Indicator Removal: Clear Windows Event Logs",
+        "url": "https://attack.mitre.org/techniques/T1070/001/"
+      },
+      {
+        "title": "Microsoft Docs: Audit Event 1102",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102"
+      },
+      {
+        "title": "Microsoft Docs: wevtutil",
+        "url": "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil"
+      },
+      {
+        "title": "Sigma Rule: Wevtutil Event Log Clearing",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wevtutil_logs.yml"
+      },
+      {
+        "title": "Elastic Security: Windows Event Logs Cleared",
+        "url": "https://www.elastic.co/guide/en/security/current/windows-event-logs-cleared.html"
+      }
+    ],
+    "tags": [
+      "log-clearing",
+      "anti-forensics",
+      "indicator-removal",
+      "wevtutil",
+      "defense-evasion",
+      "windows",
+      "t1070",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-020",
+      "license": "Apache-2.0"
+    }
+  }
+}

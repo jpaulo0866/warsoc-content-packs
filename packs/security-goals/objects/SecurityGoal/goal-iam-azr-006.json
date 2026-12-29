@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-006",
+  "name": "Azure Privileged Identity Management Just-In-Time Activation Abuse",
+  "spec": {
+    "title": "Azure Privileged Identity Management Just-In-Time Activation Abuse",
+    "goal": "Detects anomalous patterns in Azure Privileged Identity Management (PIM) role activations, specifically where a user activates a privileged role (Global Administrator, Privileged Role Administrator, Security Administrator) outside their normal working hours, from an unusual location, or immediately follows a series of failed activation attempts suggesting credential testing. Entra ID audit logs record RoleManagement events including eligibleRoleAssignment activate operations; the detection correlates activation time against user behavioral baselines and flags off-hours or geographically anomalous activations. Attackers who compromise an eligible administrator account can silently escalate privileges without triggering alerts if PIM activation anomalies are not monitored.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1548.005"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs",
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "iam.pam_sessions"
+    ],
+    "rules": [
+      "det-iam-privileged-unapproved"
+    ],
+    "falsePositives": "Administrators responding to after-hours incidents legitimately activate privileged roles outside normal hours. Correlate with ServiceNow or ITSM incident records; require a business justification ticket ID in the PIM activation reason field and validate it against the ITSM system automatically. Suppress alerts where a matching open incident ticket exists.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Temporary Elevated Cloud Access (T1548.005)",
+        "url": "https://attack.mitre.org/techniques/T1548/005/"
+      },
+      {
+        "title": "Microsoft Entra PIM: Activate Roles",
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-activate-role"
+      },
+      {
+        "title": "Microsoft Entra Audit Activity Reference",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "T1548",
+      "azure",
+      "entra-id",
+      "pim",
+      "jit-access",
+      "privileged-role",
+      "off-hours"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

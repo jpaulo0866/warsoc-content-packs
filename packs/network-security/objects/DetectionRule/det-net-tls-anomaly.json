@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-tls-anomaly",
+  "name": "TLS connection with a bad certificate or a broken cipher",
+  "spec": {
+    "title": "TLS connection with a bad certificate or a broken cipher",
+    "description": "A connection whose certificate is not valid, or that uses TLS 1.0, 1.1, 3DES, RC4 or no encryption.",
+    "kind": "threat",
+    "query": "from warsoc_mock_net.logserv_tls_telemetry | where certificate_valid == \"false\" or tls_version in (\"SSLv3\", \"TLSv1.0\", \"TLSv1.1\") or cipher_suite matches \"(3DES|RC4|NULL|EXPORT)\" | project dst_ip, dst_port, sni, tls_version, cipher_suite, certificate_issuer",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.6,
+    "suppression": "1d",
+    "mitre": [
+      "T1573",
+      "T1557"
+    ],
+    "tags": [
+      "network",
+      "encryption"
+    ],
+    "falsePositives": [
+      "Internal devices with a self-signed certificate",
+      "Old systems that cannot be updated"
+    ],
+    "status": "disabled"
+  }
+}

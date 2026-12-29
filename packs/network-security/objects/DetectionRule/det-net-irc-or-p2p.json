@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-irc-or-p2p",
+  "name": "Traffic to chat relay or file-sharing ports",
+  "spec": {
+    "title": "Traffic to chat relay or file-sharing ports",
+    "description": "A host connected to outside addresses on IRC or BitTorrent ports. Old botnets are steered over IRC, and peer-to-peer traffic can hide a data leak.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where traffic_scope == \"INTERNET_OUTBOUND\" and action == \"ACCEPT\" and (dst_port in (6660, 6661, 6662, 6663, 6664, 6665, 6666, 6667, 6668, 6669, 6697) or (dst_port >= 6881 and dst_port <= 6889)) | summarize peers = dcount(dst_ip), sent = sum(bytes) by src_ip over 1h",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1071",
+      "T1090"
+    ],
+    "tags": [
+      "network",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Developers in open-source chat rooms",
+      "Linux images downloaded over BitTorrent"
+    ],
+    "status": "disabled"
+  }
+}

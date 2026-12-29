@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-019",
+  "name": "Excessive IAM API Enumeration (Discovery Recon)",
+  "spec": {
+    "title": "Excessive IAM API Enumeration (Discovery Recon)",
+    "goal": "An IAM principal issued a high volume of read-only IAM and STS API calls within a short time window consistent with automated enumeration tooling (Pacu, Scout Suite, Prowler, CloudFox). Adversaries with initial access to AWS credentials routinely enumerate IAM policies, roles, users, groups, and attached policies to identify privilege escalation paths before attempting exploitation. Detection uses a sliding-window frequency count of IAM and STS List/Get/Describe read-only calls to identify anomalous bursts significantly above the established baseline for the calling identity.",
+    "domain": "cloud",
+    "severity": "medium",
+    "mitre": [
+      "T1526",
+      "T1087.004"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-api-recon"
+    ],
+    "falsePositives": "AWS security scanning tools (Access Analyzer, Security Hub, Prowler) run scheduled assessments that generate high volumes of IAM read calls. Terraform plan operations, CDK synth, and AWS CLI scripts used in deployment pipelines also enumerate IAM resources. Whitelist known scanner IAM role ARNs. Alert threshold should be tuned based on account baseline — typically > 50 unique IAM read events per minute from a single identity is anomalous for human users. Automated scanners operating outside of approved maintenance windows from unexpected source IPs warrant escalation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1526: Cloud Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1526/"
+      },
+      {
+        "title": "MITRE ATT&CK T1087.004: Cloud Account Discovery",
+        "url": "https://attack.mitre.org/techniques/T1087/004/"
+      },
+      {
+        "title": "Pacu AWS Exploitation Framework",
+        "url": "https://github.com/RhinoSecurityLabs/pacu"
+      },
+      {
+        "title": "CloudFox Cloud Enumeration Tool",
+        "url": "https://github.com/cloudfoxable/cloudfox"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "iam",
+      "enumeration",
+      "discovery",
+      "recon",
+      "cloudtrail"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-019",
+      "license": "Apache-2.0"
+    }
+  }
+}

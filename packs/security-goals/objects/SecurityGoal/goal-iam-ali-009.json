@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-ali-009",
+  "name": "Alibaba Cloud RAM STS Temporary Credentials Used Beyond Expected Duration",
+  "spec": {
+    "title": "Alibaba Cloud RAM STS Temporary Credentials Used Beyond Expected Duration",
+    "goal": "Detects abnormal patterns in Alibaba Cloud STS temporary credential usage where tokens are requested with the maximum allowed duration (43200 seconds) instead of the minimal duration required for the workload, or where the same temporary token is used repeatedly beyond expected single-use patterns, suggesting the credentials have been exfiltrated and are being reused. ActionTrail records AssumeRole events with the DurationSeconds parameter and subsequent API calls with the temporary access key; the detection flags maximum-duration STS tokens requested from compute instance metadata and subsequently used from external IP addresses. Long-duration STS tokens obtained from compromised instances extend the attacker's access window significantly.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1550.001"
+    ],
+    "platforms": [
+      "Alibaba Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Alibaba Cloud ActionTrail"
+    ],
+    "falsePositives": "Long-running batch jobs and machine learning training workloads may legitimately request long-duration STS tokens to avoid credential expiry mid-execution. The detection should focus on the subsequent external IP usage pattern rather than the duration alone. Alert on maximum-duration tokens used from non-ECS source IPs as the highest confidence variant.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Access Token (T1550.001)",
+        "url": "https://attack.mitre.org/techniques/T1550/001/"
+      },
+      {
+        "title": "Alibaba Cloud STS: AssumeRole API",
+        "url": "https://www.alibabacloud.com/help/en/sts/developer-reference/assumerole"
+      },
+      {
+        "title": "Alibaba Cloud: What is STS",
+        "url": "https://www.alibabacloud.com/help/en/sts/product-overview/what-is-sts"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1550",
+      "T1550.001",
+      "alibaba-cloud",
+      "sts",
+      "temporary-credentials",
+      "token-theft",
+      "exfiltration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-ALI-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

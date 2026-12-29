@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-018",
+  "name": "GCP Artifact Registry: Container Image Pushed with Critical CVE Layer",
+  "spec": {
+    "title": "GCP Artifact Registry: Container Image Pushed with Critical CVE Layer",
+    "goal": "Google Cloud's Container Analysis service (via Artifact Registry scanning or Vulnerability Advisor) detected a container image pushed to Artifact Registry containing a Critical or High severity CVE in a base layer or application dependency, with an exploitability assessment indicating remote code execution risk. Supply-chain contamination via vulnerable container images is a primary attack vector in cloud-native environments; images with known critical CVEs that reach production enable exploitation at container startup time. Detection correlates Artifact Registry push events with Container Analysis scan results.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1195.001"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs",
+      "Google Cloud Container Analysis"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-critical-container"
+    ],
+    "falsePositives": "Development and staging pipelines regularly push images with outdated dependencies before vulnerability remediation cycles complete. The key signal for escalation is images pushed to production registries (tagged as latest, v1.x.y) with CVEs scoring CVSS >= 9.0 or in the CISA KEV catalog. Images in development repositories with lower-severity findings should follow standard patching SLAs without immediate alerting. Binary Authorization policies can be configured to block deployment of unscanned images as a preventive control.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1195.001: Supply Chain Compromise",
+        "url": "https://attack.mitre.org/techniques/T1195/001/"
+      },
+      {
+        "title": "GCP Artifact Registry Vulnerability Scanning",
+        "url": "https://cloud.google.com/artifact-registry/docs/analysis"
+      },
+      {
+        "title": "GCP Binary Authorization",
+        "url": "https://cloud.google.com/binary-authorization/docs/overview"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "artifact-registry",
+      "container",
+      "supply-chain",
+      "vulnerability",
+      "cve",
+      "image-scanning"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-018",
+      "license": "Apache-2.0"
+    }
+  }
+}

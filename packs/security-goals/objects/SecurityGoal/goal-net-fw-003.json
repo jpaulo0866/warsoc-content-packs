@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-003",
+  "name": "DNS Tunneling Detection via High Entropy and Abnormal Query Patterns",
+  "spec": {
+    "title": "DNS Tunneling Detection via High Entropy and Abnormal Query Patterns",
+    "goal": "DNS tunneling encodes data or command-and-control traffic within DNS query and response payloads, exploiting the fact that DNS is typically permitted through firewalls and rarely inspected. Attackers use tools such as Iodine, DNScat2, and custom implants to exfiltrate data or receive commands via crafted subdomain labels containing base32/base64-encoded payloads. This use case detects DNS tunneling through three complementary signals: high Shannon entropy in DNS query names (entropy > 3.5 for a label), abnormally long query names exceeding 50 characters in a subdomain label, and high query volume to a single registered domain (>500 unique queries per hour) which is indicative of a tunneling session rather than normal web browsing.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1071.004",
+      "T1048.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS logs",
+      "Network firewall logs"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-tunnel-labels"
+    ],
+    "falsePositives": "High-entropy DNS labels are common in CDN providers (Akamai, Cloudflare, Fastly) and cloud services that use long random subdomains for load balancing or content delivery. Allowlist known CDN and cloud provider domains identified in your environment. Some software license validation systems and telemetry endpoints also generate long, opaque subdomains. DNSSEC DS records and TLSA records may appear high-entropy during zone validation. Tune entropy and length thresholds for your environment and require multiple signals (high entropy AND high volume) to trigger alerts. Inspect query type distribution: legitimate DNS traffic uses mostly A and AAAA records, while tunneling tools heavily use TXT, NULL, CNAME, or MX types.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/001/"
+      },
+      {
+        "title": "Iodine: DNS Tunnel Tool",
+        "url": "https://github.com/yarrick/iodine"
+      },
+      {
+        "title": "DNScat2: Command and Control via DNS",
+        "url": "https://github.com/iagox86/dnscat2"
+      },
+      {
+        "title": "SANS: Detecting DNS Tunneling",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/detecting-dns-tunneling-34152"
+      }
+    ],
+    "tags": [
+      "dns-tunneling",
+      "dns",
+      "high-entropy",
+      "c2",
+      "exfiltration",
+      "iodine",
+      "dnscat",
+      "t1071",
+      "t1048",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

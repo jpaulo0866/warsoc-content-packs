@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-public-storage",
+  "name": "Public storage, by tenant",
+  "spec": {
+    "title": "Public storage, by tenant",
+    "description": "Tenants on AWS, Azure or Google Cloud with storage that the public can reach.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_exposures | where exposure_type == \"PUBLIC_STORAGE\" and not exposure_status in~ (\"CLOSED\", \"RESOLVED\") | summarize resources = dcount(resource_id), accounts = dcount(cloud_account_id) by tenant_id",
+    "entity": {
+      "type": "tenant",
+      "field": "tenant_id"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 3.3",
+      "NIST SP 800-53 AC-3"
+    ],
+    "tags": [
+      "cloud",
+      "cspm"
+    ],
+    "falsePositives": [
+      "Storage that serves a public website on purpose"
+    ],
+    "status": "disabled"
+  }
+}

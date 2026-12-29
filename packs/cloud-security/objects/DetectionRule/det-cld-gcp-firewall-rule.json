@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-firewall-rule",
+  "name": "Google Cloud firewall rule added or changed",
+  "spec": {
+    "title": "Google Cloud firewall rule added or changed",
+    "description": "A VPC firewall rule was created or changed. Check its source range: 0.0.0.0/0 opens it to the internet.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"compute.firewalls.(insert|patch|update)$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.35,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "network"
+    ],
+    "falsePositives": [
+      "Google Kubernetes Engine, which manages its own rules",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

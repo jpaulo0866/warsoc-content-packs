@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-021",
+  "name": "JWT Algorithm Confusion Attack or None Algorithm Bypass Detected",
+  "spec": {
+    "title": "JWT Algorithm Confusion Attack or None Algorithm Bypass Detected",
+    "goal": "Detects JWT (JSON Web Token) forgery attacks including algorithm confusion (RS256 to HS256 using the public key as HMAC secret) and the none algorithm bypass (alg: none, removing signature requirement). The detection analyzes application authentication logs and API gateway logs for JWT tokens where the header alg field is set to none, HS256 on RSA-keyed services, or unexpected symmetric algorithms. Additionally, it correlates tokens with modified claim sets (elevated roles, different user IDs) that bypass signature verification. Successful JWT forgery grants complete authentication bypass and privilege escalation.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1550",
+      "T1078"
+    ],
+    "platforms": [
+      "Web applications",
+      "APIs"
+    ],
+    "dataSources": [
+      "Application authentication logs",
+      "Web API logs",
+      "WAF logs"
+    ],
+    "falsePositives": "Development environments may use tokens with simplified signature schemes for testing. Some internal microservices may pass unsigned tokens in trusted networks. Alert on production authentication services only and exclude tokens from development/staging environments. Tokens with alg:none should never appear in production environments— this finding should always be investigated. Algorithm confusion requires the attacker to know the public key; correlate with any recent public key disclosure events.",
+    "references": [
+      {
+        "title": "PortSwigger: JWT Algorithm Confusion",
+        "url": "https://portswigger.net/web-security/jwt/algorithm-confusion"
+      },
+      {
+        "title": "Auth0: Critical Vulnerabilities in JWT Libraries",
+        "url": "https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/"
+      },
+      {
+        "title": "MITRE ATT&CK: Use Alternate Authentication Material (T1550)",
+        "url": "https://attack.mitre.org/techniques/T1550/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "jwt",
+      "algorithm-confusion",
+      "none-algorithm",
+      "token-forgery",
+      "T1550",
+      "T1078",
+      "web-application",
+      "authentication-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

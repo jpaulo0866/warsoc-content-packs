@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-010",
+  "name": "Active Directory SID History Injection for Privilege Escalation",
+  "spec": {
+    "title": "Active Directory SID History Injection for Privilege Escalation",
+    "goal": "Detects the addition of SID history attributes to Active Directory user accounts, which can be used to inject the SID of a privileged group (such as Domain Admins) into a standard user account, granting that user the effective permissions of the injected SID whenever they authenticate. Windows Security Event ID 4765 and 4766 record SID history add operations; the detection flags any event where a non-domain controller computer account or non-administrative user modifies the sIDHistory attribute of a user object. SID history injection is a persistent privilege escalation technique that is difficult to detect without specific directory change auditing.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1134.005"
+    ],
+    "platforms": [
+      "Windows",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security"
+    ],
+    "falsePositives": "Domain migration and consolidation projects legitimately use SID history to preserve access across forest trusts. Such operations should be tracked in change management records with specific accounts and time windows documented. Alert on any SID history modification outside approved migration windows; SID history additions in production domains not undergoing migration should be treated as critical incidents.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: SID-History Injection (T1134.005)",
+        "url": "https://attack.mitre.org/techniques/T1134/005/"
+      },
+      {
+        "title": "Red Team Notes: SID History Injection",
+        "url": "https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/how-to-abuse-active-directory-sid-history-to-escalate-privileges"
+      },
+      {
+        "title": "Microsoft: SID History Added to Account (Event 4765)",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4765"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1134",
+      "T1134.005",
+      "active-directory",
+      "sid-history",
+      "token-manipulation",
+      "domain-escalation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

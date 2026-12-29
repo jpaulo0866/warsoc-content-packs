@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-008",
+  "name": "BlackCat/ALPHV Ransomware - Rust-Based Binary Execution and Encryption Indicators",
+  "spec": {
+    "title": "BlackCat/ALPHV Ransomware - Rust-Based Binary Execution and Encryption Indicators",
+    "goal": "Detects BlackCat/ALPHV ransomware activity, a Rust-based Ransomware-as-a-Service (RaaS) variant known for targeting critical infrastructure, healthcare, and financial services. BlackCat uses a JSON configuration file with encryption parameters and supports multiple encryption modes (full, fast, dotpattern). Detection indicators include: (1) execution of a Rust-compiled binary (PE header characteristics, PDB path patterns) with --access-token command-line argument matching BlackCat's deployment pattern; (2) modification or deletion of NTDS.dit or SAM database files; (3) ransom note creation matching BlackCat naming (RECOVER-[random]-FILES.txt); (4) network connectivity to I2P or Tor hidden services for the ALPHV negotiation portal; (5) event log clearing and service termination for backup, antivirus, and database services via sc.exe stop commands in a batch.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1486",
+      "T1490",
+      "T1489"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-ransom-extension"
+    ],
+    "falsePositives": "Rust-compiled security tooling (some EDR agents, vulnerability scanners) may produce false positives on binary characteristic-based detection. The --access-token argument pattern and ransom note naming are BlackCat-specific and should produce no false positives. Service termination via sc.exe may be seen during legitimate maintenance; the differentiator is the combination of service stopping and simultaneous shadow copy deletion and file encryption activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: BlackCat/ALPHV (S1068)",
+        "url": "https://attack.mitre.org/software/S1068/"
+      },
+      {
+        "title": "CISA: #StopRansomware: BlackCat/ALPHV",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-264a"
+      },
+      {
+        "title": "BleepingComputer: BlackCat/ALPHV Ransomware Explained",
+        "url": "https://www.bleepingcomputer.com/news/security/blackcat-alphv-ransomware-gang-explained/"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "blackcat",
+      "alphv",
+      "rust",
+      "raas",
+      "critical",
+      "windows",
+      "linux",
+      "service-stop"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

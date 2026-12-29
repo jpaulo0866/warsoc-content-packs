@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-command-injection",
+  "name": "Command injection in a web request",
+  "spec": {
+    "title": "Command injection in a web request",
+    "description": "A request that carries a shell separator followed by a system command.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)(;|[|]|%7c|%3b|`|[$][(]|%24%28|&&|%26%26)(%20|[+ ])*(cat|id|whoami|uname|curl|wget|nc|ncat|bash|sh|powershell|cmd|ping|nslookup|python[23]?)(%20|[+ ;|)&/]|$)\" or query_string matches \"(?i)(;|[|]|%7c|%3b|`|[$][(]|%24%28|&&|%26%26)(%20|[+ ])*(cat|id|whoami|uname|curl|wget|nc|ncat|bash|sh|powershell|cmd|ping|nslookup|python[23]?)(%20|[+ ;|)&/]|$)\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1190",
+      "T1059"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites"
+    ],
+    "status": "disabled"
+  }
+}

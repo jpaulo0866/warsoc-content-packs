@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-002",
+  "name": "Malware: Known Bad Hash Executed",
+  "spec": {
+    "title": "Malware: Known Bad Hash Executed",
+    "goal": "Detects the execution of a process whose SHA-256 hash matches a known malicious indicator from a threat intelligence feed, as captured in Sysmon EventID 1 (Process Create) or Windows Defender detection telemetry. A hash match against a confirmed-malicious indicator represents the highest confidence malware detection available from endpoint telemetry, as file hashes are immutable identifiers. The detection should trigger an immediate endpoint isolation, hash lookup across all endpoints in the environment, and threat intelligence enrichment to identify the malware family and associated campaign.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1204.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows Defender"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_detections"
+    ],
+    "rules": [
+      "det-edr-vendor-critical"
+    ],
+    "falsePositives": "False positives for hash-based detections are extremely rare because file hashes are cryptographically unique. The primary risk is stale threat intel feeds containing hashes for files later reclassified as benign (e.g., security tools, penetration testing utilities). Validate the hash against multiple threat intelligence sources (VirusTotal, MISP, internal TIP) before concluding it is a false positive. If the hash appears benign across all sources, investigate whether the threat intel feed entry should be removed.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: User Execution - Malicious File (T1204.002)",
+        "url": "https://attack.mitre.org/techniques/T1204/002/"
+      },
+      {
+        "title": "Microsoft Sysinternals: System Monitor (Sysmon)",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "Microsoft Defender Antivirus event IDs and error codes",
+        "url": "https://docs.microsoft.com/en-us/microsoft-365/security/defender-endpoint/event-error-codes"
+      },
+      {
+        "title": "VirusTotal: Hash Lookup",
+        "url": "https://www.virustotal.com/"
+      }
+    ],
+    "tags": [
+      "malware",
+      "hash-match",
+      "threat-intel",
+      "sysmon",
+      "defender",
+      "windows",
+      "process-execution",
+      "ioc"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

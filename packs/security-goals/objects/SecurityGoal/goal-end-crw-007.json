@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-007",
+  "name": "CrowdStrike Falcon: Kerberoasting Attack Detection",
+  "spec": {
+    "title": "CrowdStrike Falcon: Kerberoasting Attack Detection",
+    "goal": "Kerberoasting is an Active Directory attack where any domain user can request a Kerberos service ticket (TGS) for any service principal name (SPN), then extract and offline-crack the ticket to recover the service account's password. The attack does not require elevated privileges and generates minimal AD audit events. CrowdStrike Falcon Identity Threat Protection correlates Kerberos TGS-REQ traffic patterns (high volume of TGS requests for services with weak encryption types RC4-HMAC-MD5 / 0x17), process execution of Rubeus (Rubeus.exe kerberoast) and Invoke-Kerberoast, and Identity Protection's ML model detecting Kerberoasting patterns in AD authentication telemetry.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1558.003"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry",
+      "CrowdStrike identity threat protection"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "escu-cca37478-8377-11ec-b59a-acde48001122",
+      "sigma-1eeed653-dbc8-4187-ad0c-eeebb20e6599",
+      "sigma-7ec2c172-dceb-4c10-92c9-87c1881b7e18"
+    ],
+    "falsePositives": "Service accounts with SPNs are queried for TGS tickets during legitimate application operation. The key indicators of Kerberoasting vs. legitimate TGS requests are: (1) high volume of TGS requests across multiple SPNs from a single user in a short time window; (2) requests specifically targeting RC4-HMAC encrypted tickets when AES is available; (3) requests from workstations that do not normally request these services. Correlate with process execution of known Kerberoasting tools for high- confidence detection.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Kerberoasting",
+        "url": "https://attack.mitre.org/techniques/T1558/003/"
+      },
+      {
+        "title": "CrowdStrike: Kerberoasting Attacks and Defenses",
+        "url": "https://www.crowdstrike.com/blog/kerberoasting-attacks-and-defenses/"
+      },
+      {
+        "title": "GitHub: Rubeus - Kerberos Toolkit",
+        "url": "https://github.com/GhostPack/Rubeus"
+      },
+      {
+        "title": "ADSecurity: Kerberoasting Without Mimikatz",
+        "url": "https://adsecurity.org/?p=2362"
+      },
+      {
+        "title": "HarmJ0y: Kerberoasting",
+        "url": "https://www.harmj0y.net/blog/powershell/kerberoasting-without-mimikatz/"
+      }
+    ],
+    "tags": [
+      "kerberoasting",
+      "kerberos",
+      "active-directory",
+      "credential-access",
+      "rubeus",
+      "crowdstrike",
+      "t1558",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

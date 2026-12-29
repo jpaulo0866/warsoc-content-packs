@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-aws-002",
+  "name": "CIS Benchmark Violation: AWS Account Security Configuration Drift",
+  "spec": {
+    "title": "CIS Benchmark Violation: AWS Account Security Configuration Drift",
+    "goal": "Detects when AWS Security Hub or a CIS Benchmark compliance assessment identifies a critical or high severity control failure in the CIS AWS Foundations Benchmark, such as disabling of CloudTrail logging, MFA missing on root account, unrestricted security group ingress rules, or S3 public access block disabled, that was previously in a passing state, indicating configuration drift or unauthorized change. The detection monitors AWS Security Hub findings for CIS AWS Foundations Benchmark controls in a failed state and correlates with AWS Config rule evaluation results and CloudTrail configuration change events to identify the specific configuration change that caused the control failure. CIS benchmark violations on critical controls indicate weakened security posture and may indicate unauthorized changes to foundational security configurations.",
+    "domain": "compliance",
+    "severity": "high",
+    "mitre": [
+      "T1136",
+      "T1562.001"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS Security Hub",
+      "AWS Config",
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.orca_storage_posture",
+      "warsoc_cspm.cspm_findings"
+    ],
+    "rules": [
+      "det-cld-unencrypted-prod-storage",
+      "det-cspm-logging-gaps",
+      "det-cspm-noncompliant-critical"
+    ],
+    "falsePositives": "Configuration changes made as part of authorized infrastructure as code deployments may temporarily cause CIS benchmark control failures during deployment windows. Verify whether the configuration change corresponds to an approved Terraform/CloudFormation deployment with a matching change ticket. Some CIS controls may have approved exceptions for specific use cases (e.g., specific security group rules for load balancers that appear to violate network access controls). Maintain a list of approved control exceptions with documented rationale in the Security Hub suppression records.",
+    "references": [
+      {
+        "title": "CIS Amazon Web Services Foundations Benchmark",
+        "url": "https://www.cisecurity.org/benchmark/amazon_web_services"
+      },
+      {
+        "title": "AWS Security Hub: CIS AWS Foundations Benchmark Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cis-controls.html"
+      },
+      {
+        "title": "MITRE ATT&CK: Impair Defenses (T1562)",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "cis-benchmark",
+      "aws",
+      "configuration-drift",
+      "security-hub",
+      "aws-config"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-AWS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

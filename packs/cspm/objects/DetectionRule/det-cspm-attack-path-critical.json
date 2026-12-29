@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cspm-attack-path-critical",
+  "name": "Critical attack path, by cloud account",
+  "spec": {
+    "title": "Critical attack path, by cloud account",
+    "description": "Accounts with an open critical attack path from an exposed resource to a valuable one.",
+    "kind": "posture",
+    "query": "from warsoc_cspm.cspm_attack_paths | where severity == \"CRITICAL\" and not status in~ (\"CLOSED\", \"RESOLVED\") | summarize paths = count(), targets = dcount(target_resource_id) by cloud_account_id, tenant_id",
+    "entity": {
+      "type": "account",
+      "field": "cloud_account_id"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 12.2",
+      "NIST SP 800-53 RA-3"
+    ],
+    "tags": [
+      "cloud",
+      "cspm"
+    ],
+    "falsePositives": [
+      "Paths that another control already breaks"
+    ],
+    "status": "disabled"
+  }
+}

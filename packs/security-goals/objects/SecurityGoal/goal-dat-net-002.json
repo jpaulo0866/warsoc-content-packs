@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-net-002",
+  "name": "Sensitive Data Exfiltration via DNS Tunneling",
+  "spec": {
+    "title": "Sensitive Data Exfiltration via DNS Tunneling",
+    "goal": "Detects data exfiltration of sensitive content encoded within DNS queries using high-entropy subdomain labels or abnormally long DNS query strings, indicative of DNS tunneling tools such as iodine, dnscat2, or custom C2 frameworks. The detection analyzes DNS query logs (Zeek, Windows DNS, Route53 Resolver Logs) for queries with subdomains exceeding 50 characters, containing base64 or hex-encoded payloads, or directed at domains with unusually high query rates from a single host. DNS tunneling is frequently used to bypass network DLP controls that inspect HTTP/HTTPS traffic but do not deep-inspect DNS, enabling covert exfiltration of sensitive files and credentials.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1071.004",
+      "T1048.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "AWS Route 53 resolver logs"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-tunnel-labels"
+    ],
+    "falsePositives": "Some legitimate applications use long DNS labels for CDN routing, certificate validation (ACME DNS-01 challenges), or service discovery. Subdomain labels used for Let's Encrypt certificate renewal will appear anomalous in entropy analysis. Whitelist known CDN and certificate authority domains. Focus investigation on high-entropy queries to newly registered or unknown external domains from endpoints that do not normally perform such lookups, and correlate with endpoint process telemetry to identify the source application.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS (T1071.004)",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol (T1048)",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "SANS: Detecting DNS Tunneling",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/detecting-dns-tunneling-34152"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "dns-tunneling",
+      "exfiltration",
+      "network",
+      "covert-channel",
+      "dns"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-NET-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

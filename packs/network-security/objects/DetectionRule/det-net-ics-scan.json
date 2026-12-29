@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-ics-scan",
+  "name": "Scan for industrial controllers",
+  "spec": {
+    "title": "Scan for industrial controllers",
+    "description": "One host tried industrial control ports on five or more addresses in an hour.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where dst_port in (102, 502, 2222, 4840, 20000, 44818, 47808) | summarize controllers = dcount(dst_ip) by src_ip over 1h | where controllers >= 5",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "critical",
+    "confidence": 0.65,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1046"
+    ],
+    "tags": [
+      "network",
+      "ot",
+      "discovery"
+    ],
+    "falsePositives": [
+      "Asset discovery tools for industrial networks",
+      "Engineering workstations"
+    ],
+    "status": "disabled"
+  }
+}

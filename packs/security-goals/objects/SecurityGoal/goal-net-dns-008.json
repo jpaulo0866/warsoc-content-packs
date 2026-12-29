@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-008",
+  "name": "Rogue DNS Server Usage - Internal Host Bypassing Corporate DNS",
+  "spec": {
+    "title": "Rogue DNS Server Usage - Internal Host Bypassing Corporate DNS",
+    "goal": "Enterprise environments configure DHCP to distribute corporate DNS server IPs to ensure all DNS queries are logged, filtered, and controlled. Attackers and malware authors configure systems to use alternative DNS resolvers (8.8.8.8, 1.1.1.1, 9.9.9.9, or attacker-controlled resolvers) to bypass DNS security controls including Cisco Umbrella, Palo Alto DNS Security, and Infoblox filtering. This use case detects DNS queries directed to unauthorized DNS servers by monitoring firewall or NetFlow logs for outbound UDP/TCP traffic on port 53 (DNS) to destination IP addresses that are not the organization's approved recursive DNS resolvers. Any internal host sending DNS queries to external IP addresses on port 53 — other than approved resolvers — is flagged. This detection pairs with DNS-over-HTTPS bypass detection for comprehensive coverage.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1071.004",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network DNS",
+      "Network NetFlow"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-dns-direct-external"
+    ],
+    "falsePositives": "VPN clients that perform local DNS resolution before the VPN tunnel is established may query external resolvers during the initial connection phase. IoT devices and legacy systems may have hardcoded DNS server IPs. Guest network segments may legitimately use public DNS resolvers. Maintain an inventory of DNS resolver IPs approved for each network segment and suppress expected deviations. Hardcoded public DNS usage on corporate workstations is a strong indicator of misconfiguration or deliberate bypass; investigate the initiating process on the host.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Impair Defenses",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      },
+      {
+        "title": "Cisco Umbrella: Blocking DNS Bypass Attempts",
+        "url": "https://umbrella.cisco.com/blog/blocking-dns-bypass-attempts"
+      },
+      {
+        "title": "Infoblox: DNS Hijacking and Rogue Resolvers",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/dns-hijacking/"
+      },
+      {
+        "title": "Palo Alto Networks: DNS Security",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/threat-prevention/dns-security"
+      }
+    ],
+    "tags": [
+      "rogue-dns",
+      "dns-bypass",
+      "unauthorized-resolver",
+      "defense-evasion",
+      "dns",
+      "t1071",
+      "t1562",
+      "ta0005",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-011",
+  "name": "Process Injection: Hollowing and Reflective DLL Injection",
+  "spec": {
+    "title": "Process Injection: Hollowing and Reflective DLL Injection",
+    "goal": "Detects process injection techniques where malware injects code into a legitimate host process to masquerade under it, specifically process hollowing (spawning a legitimate process in suspended state, unmapping its memory, writing malicious code, then resuming) and reflective DLL injection (a DLL that loads itself into memory from a byte array without calling LoadLibrary, leaving no trace in the process module list). Detection relies on Sysmon EventID 8 (CreateRemoteThread) showing thread creation in a remote process, EventID 25 (ProcessTampering) for image hollowing, and EventID 7 (ImageLoad) for DLLs loaded from non-standard paths. Correlation with network connections from unexpected host processes (svchost.exe, explorer.exe, notepad.exe) making external connections provides strong confirmation of injection.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1055.012",
+      "T1055.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Some legitimate security products (endpoint agents, DLP tools) use process injection techniques for self-protection or monitoring; these will originate from known, signed security software installers. Browser plugins and Java applications may also trigger CreateRemoteThread events. Allowlist known security tool processes and validate unsigned DLL loads or thread creation from unexpected source process paths.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Process Hollowing (T1055.012)",
+        "url": "https://attack.mitre.org/techniques/T1055/012/"
+      },
+      {
+        "title": "MITRE ATT&CK: DLL Injection (T1055.001)",
+        "url": "https://attack.mitre.org/techniques/T1055/001/"
+      },
+      {
+        "title": "Sigma: CreateRemoteThread Detection Rules",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/create_remote_thread/"
+      }
+    ],
+    "tags": [
+      "process-injection",
+      "process-hollowing",
+      "reflective-dll",
+      "defense-evasion",
+      "windows",
+      "sysmon",
+      "in-memory"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

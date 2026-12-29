@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-013",
+  "name": "Cryptomining via XMRig or Illicit Compute Resource Abuse",
+  "spec": {
+    "title": "Cryptomining via XMRig or Illicit Compute Resource Abuse",
+    "goal": "Cryptomining malware abuses compromised host resources to mine cryptocurrency, most commonly Monero via XMRig. Indicators include CPU-intensive processes (xmrig, minerd, cpuminer), network connections to mining pools on ports 3333, 4444, 5555, 14444, or using the stratum+tcp protocol, processes with names mimicking system utilities (kworker, syslog) but with anomalous CPU usage. This use case detects auditd EXECVE records for known mining binary names and argument patterns (--donate-level, --pool, stratum+tcp://), network connections from compute-intensive processes to mining pool IP ranges, and eBPF-based CPU utilization anomalies from unexpected processes.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1496"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_network_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-mining-connection",
+      "sigma-66c3b204-9f88-4d0a-a7f7-8a57d521ca55",
+      "sigma-9069ea3c-b213-4c52-be13-86506a227ab1",
+      "sigma-fa5b1358-b040-4403-9868-15f7d9ab6329"
+    ],
+    "falsePositives": "Legitimate compute workloads (video encoding, scientific computing, machine learning training) may exhibit high CPU usage patterns but do not connect to mining pools. The definitive indicator is network connectivity to known mining pool hostnames or IPs. Threat intelligence feeds of mining pool infrastructure are essential for this detection. Containerized environments should be monitored for escape attempts following mining activity, as miners often precede more destructive payloads.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Resource Hijacking",
+        "url": "https://attack.mitre.org/techniques/T1496/"
+      },
+      {
+        "title": "GitHub: XMRig - Monero Miner",
+        "url": "https://github.com/xmrig/xmrig"
+      },
+      {
+        "title": "Intezer: Linux Cryptominer Detection",
+        "url": "https://www.intezer.com/blog/cloud-security/linux-cryptominer-detection/"
+      },
+      {
+        "title": "Elastic Security: Linux Cryptominer Detection",
+        "url": "https://www.elastic.co/guide/en/security/current/cryptominer-linux.html"
+      },
+      {
+        "title": "Sigma Rule: Linux Cryptomining",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/process_creation/proc_creation_lnx_crypto_mining.yml"
+      }
+    ],
+    "tags": [
+      "cryptomining",
+      "xmrig",
+      "resource-hijacking",
+      "linux",
+      "auditd",
+      "t1496",
+      "ta0040"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-013",
+      "license": "Apache-2.0"
+    }
+  }
+}

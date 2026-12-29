@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-003",
+  "name": "Broken Function Level Authorization - Admin API Endpoint Access by Regular User",
+  "spec": {
+    "title": "Broken Function Level Authorization - Admin API Endpoint Access by Regular User",
+    "goal": "Detects broken function level authorization where a regular authenticated user successfully accesses administrative API endpoints (typically prefixed with /admin/, /internal/, /management/, or higher HTTP method operations like DELETE on user management endpoints) that should be restricted to privileged roles. The detection correlates API access logs with user role information from the identity provider, flagging 200/201/204 responses from non-admin users to admin-designated API paths. This vulnerability allows horizontal and vertical privilege escalation, unauthorized data deletion, and configuration manipulation through the API layer.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1078"
+    ],
+    "platforms": [
+      "APIs"
+    ],
+    "dataSources": [
+      "API access logs",
+      "Application authorization logs",
+      "Identity role logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events",
+      "iam.iam_assignments"
+    ],
+    "falsePositives": "Role assignment changes in the identity provider may temporarily mismatch with cached authorization states, causing legitimate users to trigger this alert briefly. New admin users may access admin endpoints before their role appears in SIEM-enriched event data. Verify the user's role at the time of the API call against the identity provider's audit log rather than the current state. Focus on successful responses (2xx) rather than rejected requests (403/401) which indicate working authorization controls.",
+    "references": [
+      {
+        "title": "OWASP API Security 2023: API5 Broken Function Level Authorization",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "broken-function-level-authorization",
+      "bfla",
+      "privilege-escalation",
+      "T1190",
+      "T1078",
+      "api-security",
+      "owasp-api-top10"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

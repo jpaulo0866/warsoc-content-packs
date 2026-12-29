@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-007",
+  "name": "GCP Service Account Impersonation Chain Abuse",
+  "spec": {
+    "title": "GCP Service Account Impersonation Chain Abuse",
+    "goal": "Detects multi-hop service account impersonation chains in Google Cloud where a principal uses iam.serviceAccounts.signJWT or generateAccessToken to impersonate one service account, which in turn impersonates another more privileged service account, effectively escalating privileges through a chain of delegation. Cloud Audit Logs record GenerateAccessToken and SignJwt calls with the target service account and the caller's identity; the detection identifies cases where the final impersonated account has significantly higher permissions than the original caller's direct role bindings. Impersonation chains can be used to reach Organization Admin or project Owner roles from low-privileged starting points.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1548.005"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-impersonation-refused"
+    ],
+    "falsePositives": "Authorized multi-tier microservice architectures may legitimately use service account impersonation for inter-service calls. Document approved impersonation chains and alert on any chain that is not in the approved topology or terminates at an account with Owner or Editor primitive roles. Prefer specific roles over primitive roles to reduce the value of impersonation targets.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Temporary Elevated Cloud Access (T1548.005)",
+        "url": "https://attack.mitre.org/techniques/T1548/005/"
+      },
+      {
+        "title": "GCP: Impersonating Service Accounts",
+        "url": "https://cloud.google.com/iam/docs/impersonating-service-accounts"
+      },
+      {
+        "title": "GCP: Service Account Permissions",
+        "url": "https://cloud.google.com/iam/docs/service-account-permissions"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "T1548",
+      "gcp",
+      "iam",
+      "service-account",
+      "impersonation",
+      "token-generation",
+      "privilege-chain"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

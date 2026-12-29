@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-002",
+  "name": "GCP Workload Identity Pool Provider Modified or Created",
+  "spec": {
+    "title": "GCP Workload Identity Pool Provider Modified or Created",
+    "goal": "Detects Google Cloud Audit Log events for `iam.googleapis.com/CreateWorkloadIdentityPool`, `iam.googleapis.com/CreateWorkloadIdentityPoolProvider`, or `iam.googleapis.com/SetWorkloadIdentityPoolProvider` that could indicate an adversary establishing a trust relationship between an external identity provider they control and GCP IAM, enabling external principals to assume GCP service account roles without needing a service account key. These operations are legitimate in well-governed CI/CD pipelines but are rare and high-impact when performed outside planned change windows. The GCP Log query is: `protoPayload.methodName=~\"(CreateWorkloadIdentityPool|SetWorkloadIdentityPoolProvider)\" AND severity >= \"NOTICE\"` A malicious Workload Identity Pool provider can allow an external AWS account, GitHub Actions workflow, or arbitrary OIDC issuer to impersonate high-privilege GCP service accounts, achieving persistent access that survives credential rotation.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-workload-identity-pool"
+    ],
+    "falsePositives": "Workload Identity Federation is the recommended approach for GitHub Actions, CircleCI, and other CI/CD tools that need to authenticate to GCP without long-lived keys. New pipelines or infrastructure projects may legitimately create or modify Workload Identity Pool providers. Cross-reference any alert with current open change/project tickets and validate that the new provider's `issuerUri` and `attributeMapping` match approved identity providers. Unexpected OIDC issuers, attribute mappings granting overly broad role bindings, or modifications performed outside business hours should be escalated immediately.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Account Manipulation - Additional Cloud Credentials (T1098.001)",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "Google Cloud: Workload Identity Federation Overview",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation"
+      },
+      {
+        "title": "Google Cloud IAM Audit Logging",
+        "url": "https://cloud.google.com/iam/docs/audit-logging"
+      },
+      {
+        "title": "Praetorian: Google Cloud Workload Identity Federation Abuse",
+        "url": "https://www.praetorian.com/blog/google-cloud-workload-identity-federation-abuse/"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "T1098",
+      "T1098.001",
+      "gcp",
+      "cloud-audit",
+      "workload-identity",
+      "federation",
+      "account-manipulation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

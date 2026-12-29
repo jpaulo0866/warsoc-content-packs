@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-snapshot-shared",
+  "name": "AWS snapshot or image shared outside the account",
+  "spec": {
+    "title": "AWS snapshot or image shared outside the account",
+    "description": "A database snapshot, disk snapshot or machine image was shared with another account or with everyone, a quiet way to copy a whole data set out.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_name in (\"ModifyDBSnapshotAttribute\", \"ModifyDBClusterSnapshotAttribute\", \"ModifySnapshotAttribute\", \"ModifyImageAttribute\") and result == \"SUCCESS\" and request_parameters matches \"(valuesToAdd|createVolumePermission[^a-zA-Z]+add|launchPermission[^a-zA-Z]+add)\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1537"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Images and snapshots shared with your own accounts for backup or golden images"
+    ],
+    "status": "disabled"
+  }
+}

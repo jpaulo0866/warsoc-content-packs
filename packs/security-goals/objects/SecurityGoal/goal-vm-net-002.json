@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-vm-net-002",
+  "name": "Critical CVE on Internet-Facing Asset: CVSS 9+ Unpatched",
+  "spec": {
+    "title": "Critical CVE on Internet-Facing Asset: CVSS 9+ Unpatched",
+    "goal": "Detects when vulnerability scan results (Tenable Nessus, Qualys VMDR, Rapid7 InsightVM) identify a Critical severity CVE (CVSS 3.x Base Score >= 9.0) on an asset tagged as internet-facing in the asset inventory, with no patch applied within the organization's emergency patching SLA (typically 15 days for critical CVEs on internet-facing assets). The detection integrates vulnerability scan data with asset classification tags and patch deployment records from SCCM/WSUS/Ansible to identify assets where the critical CVE is confirmed unpatched beyond the SLA window. Internet-facing assets with critical unpatched CVEs represent the highest priority attack surface reduction targets as they can be directly exploited from the internet without any user interaction or lateral movement.",
+    "domain": "vulnerability",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "Network",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "Vulnerability scan results",
+      "Asset inventory",
+      "Patch deployment logs"
+    ],
+    "tables": [
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "rules": [
+      "det-vuln-internet-critical"
+    ],
+    "falsePositives": "Vulnerability scanners may report false positives based on banner version detection without confirming the actual installed patch level. Verify the CVE is genuinely unpatched by cross-referencing with the patch deployment system. Ensure asset internet-facing tagging is accurate, as misclassified internal assets tagged as internet-facing generate noise. Stale scan data can produce false SLA breach alerts; ensure scans are executed on the schedule specified in the vulnerability management policy. For high-impact systems, verify patch status directly on the asset.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "CISA: Known Exploited Vulnerabilities Catalog",
+        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      {
+        "title": "NIST: National Vulnerability Database",
+        "url": "https://nvd.nist.gov/"
+      }
+    ],
+    "tags": [
+      "vuln-mgmt",
+      "critical-cve",
+      "internet-facing",
+      "patch-management",
+      "sla-breach",
+      "cvss"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-VM-NET-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

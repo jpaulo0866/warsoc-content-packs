@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-007",
+  "name": "IAM Privilege Escalation via AttachUserPolicy or CreatePolicyVersion",
+  "spec": {
+    "title": "IAM Privilege Escalation via AttachUserPolicy or CreatePolicyVersion",
+    "goal": "An IAM principal invoked AttachUserPolicy, AttachRolePolicy, CreatePolicyVersion with SetAsDefault=true, or AddUserToGroup to elevate their own privileges or another identity's privileges to AdministratorAccess or equivalent. IAM privilege escalation is a critical post-exploitation step where an attacker with limited initial access manipulates IAM to obtain full administrative control over the AWS account. Detection monitors CloudTrail for these high-risk IAM API calls filtering on policy ARNs or inline policy documents that contain wildcard actions (Action: \"*\") or broad resource scope (Resource: \"*\").",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-admin-policy-grant"
+    ],
+    "falsePositives": "IAM administrators legitimately attach policies during provisioning. Correlate with change management tickets and verify that the principal performing the action has an approved IAM-admin role. Automated provisioning pipelines (Terraform, CDK) will trigger this rule when deploying new workloads. High-risk indicators that override change-management alignment include attachment of the AWS-managed AdministratorAccess policy, self-escalation (principal and target identity are the same), and execution outside of business hours or from an IP not associated with the provisioning pipeline.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1098.003: Additional Cloud Roles",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "AWS IAM Privilege Escalation Methods",
+        "url": "https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/"
+      },
+      {
+        "title": "AWS IAM Policy Management",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_manage.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "iam",
+      "privilege-escalation",
+      "persistence",
+      "cloudtrail",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

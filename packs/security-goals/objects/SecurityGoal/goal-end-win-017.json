@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-017",
+  "name": "Token Impersonation and Privilege Escalation",
+  "spec": {
+    "title": "Token Impersonation and Privilege Escalation",
+    "goal": "Token impersonation allows attackers to assume the security context of another user or process, often used to escalate privileges from a service account to SYSTEM or from a user account to Domain Admin. Techniques include: (1) SeImpersonatePrivilege exploitation (Juicy Potato, PrintSpoofer, RoguePotato); (2) Token theft via OpenProcessToken, then ImpersonateLoggedOnUser or SetThreadToken; (3) CreateProcessWithTokenW to create a new process with the stolen token. This use case detects Windows Security EventID 4648 (logon with explicit credentials), EventID 4624 with Logon Type 9 (NewCredentials/runas), and Sysmon EventID 1 for known token manipulation tools (whoami /priv showing dangerous privileges, juicypotato.exe, printspoofer.exe).",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1134.001",
+      "T1134.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-named-pipe-impersonation"
+    ],
+    "falsePositives": "Services running as NETWORK SERVICE or LOCAL SERVICE that need to impersonate callers for file access legitimately use impersonation. IIS worker processes (w3wp.exe) and SQL Server service accounts frequently impersonate users. EventID 4648 is common for services doing service-to-service calls. Focus on interactive users or unexpected service accounts gaining SeImpersonatePrivilege and processes like cmd.exe or powershell.exe spawned with higher-privileged tokens than their parent.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Access Token Manipulation",
+        "url": "https://attack.mitre.org/techniques/T1134/"
+      },
+      {
+        "title": "GitHub: Juicy Potato",
+        "url": "https://github.com/ohpe/juicy-potato"
+      },
+      {
+        "title": "GitHub: PrintSpoofer - Local Privilege Escalation",
+        "url": "https://github.com/itm4n/PrintSpoofer"
+      },
+      {
+        "title": "Microsoft Docs: Audit Event 4648",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4648"
+      },
+      {
+        "title": "Red Team Notes: Access Token Manipulation",
+        "url": "https://www.ired.team/offensive-security/privilege-escalation/t1134-access-token-manipulation"
+      }
+    ],
+    "tags": [
+      "token-impersonation",
+      "privilege-escalation",
+      "juicy-potato",
+      "printspoofer",
+      "windows",
+      "t1134",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

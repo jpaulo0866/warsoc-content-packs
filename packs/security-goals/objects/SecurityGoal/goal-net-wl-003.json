@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-wl-003",
+  "name": "Wireless Deauthentication Attack Detection",
+  "spec": {
+    "title": "Wireless Deauthentication Attack Detection",
+    "goal": "Wireless deauthentication (deauth) attacks send spoofed IEEE 802.11 management frames (deauthentication or disassociation frames) that appear to originate from a legitimate AP, forcing associated clients to disconnect. These attacks are used as a precursor to evil twin attacks (forcing clients to reconnect to the attacker's AP), for WPA2 handshake capture (capturing the 4-way handshake during client reconnection for offline password cracking), or for denial-of-service against wireless clients. Tools such as aircrack-ng (aireplay-ng), MDK3, and MDK4 automate deauth attacks. Wireless Intrusion Prevention Systems (WIPS) and enterprise wireless controllers monitor for excessive management frame activity. This use case fires when more than 20 deauthentication frames targeting the same client MAC address are observed within a 60-second window, or when deauth frames are sourced from a non-AP BSSID.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1557",
+      "T1498.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network wireless",
+      "Network wireless IPS"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-syslog-wireless-attack"
+    ],
+    "falsePositives": "Legitimate deauthentication frames are sent by APs to disconnect clients during normal operations (channel switching, AP load balancing, session timeout). Distinguish legitimate deauth from attacks by checking the source BSSID: legitimate deauth should come from authorized AP BSSIDs only. Deauth from an unrecognized BSSID or from a client MAC (not an AP MAC) is a strong indicator of an attack. High-volume deauth targeting a single client without a matching load balancing event in the WLC logs indicates an external deauth attack. IEEE 802.11w (PMF - Protected Management Frames) prevents deauth attacks when enabled; verify PMF configuration as part of the response.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Denial of Service",
+        "url": "https://attack.mitre.org/techniques/T1498/"
+      },
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "IEEE 802.11w: Protected Management Frames",
+        "url": "https://tools.ietf.org/html/rfc8110"
+      },
+      {
+        "title": "aircrack-ng: Deauthentication Attack Reference",
+        "url": "https://www.aircrack-ng.org/doku.php?id=deauthentication"
+      },
+      {
+        "title": "Cisco Meraki: Detecting and Mitigating Wireless Attacks",
+        "url": "https://documentation.meraki.com/MR/Monitoring_and_Reporting/Detecting_and_Mitigating_Wireless_Attacks"
+      }
+    ],
+    "tags": [
+      "deauth-attack",
+      "wireless",
+      "denial-of-service",
+      "80211",
+      "wpa2",
+      "handshake-capture",
+      "wips",
+      "t1498",
+      "t1557",
+      "ta0040",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-WL-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

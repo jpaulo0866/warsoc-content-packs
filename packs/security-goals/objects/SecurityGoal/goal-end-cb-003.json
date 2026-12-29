@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-cb-003",
+  "name": "Carbon Black: Signed Binary Proxy Execution via odbcconf.exe",
+  "spec": {
+    "title": "Carbon Black: Signed Binary Proxy Execution via odbcconf.exe",
+    "goal": "odbcconf.exe is a Windows signed binary for configuring ODBC data sources. It can be abused to execute DLL files via the /A {REGSVR <dll_path>} syntax, allowing attackers to load arbitrary DLLs through a trusted Windows binary that bypasses application whitelisting. This technique is notably used in the TA505/Dridex threat actor's toolchain. Carbon Black detects odbcconf.exe abuse via process tree analysis showing odbcconf.exe invocations with /A REGSVR arguments pointing to DLLs in user-writable locations, network connections from the odbcconf process, and child processes spawned by DLLs loaded via odbcconf's REGSVR functionality.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1218.008"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Carbon Black EDR telemetry",
+      "Carbon Black cloud telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "sigma-3f5491e2-8db8-496b-9e95-1029fce852d4",
+      "sigma-5f03babb-12db-4eec-8c82-7b4cb5580868",
+      "sigma-6b65c28e-11f3-46cb-902a-68f2cafaf474",
+      "sigma-9f0a8bf3-a65b-440a-8c1e-5cb1547c8e70",
+      "sigma-cb0fe7c5-f3a3-484d-aa25-d350a7912729"
+    ],
+    "falsePositives": "Legitimate use of odbcconf.exe for ODBC data source configuration is rare in most enterprise environments. REGSVR functionality for DLL registration via odbcconf is not commonly used by enterprise software. Any odbcconf.exe invocation with REGSVR arguments pointing to DLLs in temporary or user-writable paths should be treated as suspicious. Network connections from odbcconf.exe are inherently suspicious and should always be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution: Odbcconf",
+        "url": "https://attack.mitre.org/techniques/T1218/008/"
+      },
+      {
+        "title": "LOLBAS Project: odbcconf",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Odbcconf/"
+      },
+      {
+        "title": "Carbon Black: LOLBin Defense Evasion",
+        "url": "https://www.carbonblack.com/blog/lolbin-defense-evasion/"
+      },
+      {
+        "title": "Sigma Rule: Odbcconf LOLBin",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_odbcconf_lolbin.yml"
+      },
+      {
+        "title": "Microsoft: ODBC Reference",
+        "url": "https://docs.microsoft.com/en-us/sql/odbc/reference/odbc-reference"
+      }
+    ],
+    "tags": [
+      "odbcconf",
+      "lolbin",
+      "signed-binary-proxy",
+      "defense-evasion",
+      "carbon-black",
+      "t1218",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CB-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

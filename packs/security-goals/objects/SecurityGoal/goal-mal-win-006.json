@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-006",
+  "name": "Rubeus Kerberos Ticket Abuse - AS-REP Roasting and Kerberoasting",
+  "spec": {
+    "title": "Rubeus Kerberos Ticket Abuse - AS-REP Roasting and Kerberoasting",
+    "goal": "Detects Rubeus tool execution or equivalent Kerberos abuse techniques including AS-REP Roasting (targeting accounts with Kerberos pre-authentication disabled) and Kerberoasting (requesting Kerberos service tickets for SPN-enabled service accounts to crack offline). These techniques are used to obtain password hashes that can be cracked offline to gain privileged account credentials without network noise. Detection fires on: (1) Sysmon EventID 1 showing Rubeus.exe or rubeus command-line patterns (asreproast, kerberoast, dump, s4u); (2) Windows Security EventID 4768 (TGT request) with RC4 encryption type (0x17) for accounts that normally use AES; (3) EventID 4769 (TGS request) with RC4 encryption from a source that requests an unusually high number of service tickets in a short window; (4) Windows Security EventID 4771 (Kerberos pre-auth failure) with high failure rates indicating AS-REP Roasting.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1558.003",
+      "T1558.004"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "escu-cca37478-8377-11ec-b59a-acde48001122",
+      "sigma-1eeed653-dbc8-4187-ad0c-eeebb20e6599",
+      "sigma-7ec2c172-dceb-4c10-92c9-87c1881b7e18"
+    ],
+    "falsePositives": "Legacy applications that require RC4 (DES-disabled environments) may legitimately request TGS tickets with RC4 encryption. The Kerberoasting indicator is specifically the volume of service ticket requests from a single source in a short window; isolated RC4 requests from known legacy service accounts are lower risk. Enable Kerberos AES enforcement across the domain to eliminate RC4-based Kerberoasting. AS-REP Roasting targets only accounts with pre-authentication disabled; audit and remediate this setting to reduce exposure.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Kerberoasting (T1558.003)",
+        "url": "https://attack.mitre.org/techniques/T1558/003/"
+      },
+      {
+        "title": "MITRE ATT&CK: AS-REP Roasting (T1558.004)",
+        "url": "https://attack.mitre.org/techniques/T1558/004/"
+      },
+      {
+        "title": "Rubeus - GitHub Repository",
+        "url": "https://github.com/GhostPack/Rubeus"
+      }
+    ],
+    "tags": [
+      "rubeus",
+      "kerberoasting",
+      "asreproasting",
+      "kerberos",
+      "credential-access",
+      "active-directory",
+      "windows",
+      "ransomware-precursor"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

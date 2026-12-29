@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-029",
+  "name": "Spearphishing with Adversarial Account Takeover via Email Reset Link",
+  "spec": {
+    "title": "Spearphishing with Adversarial Account Takeover via Email Reset Link",
+    "goal": "Detects a targeted account takeover sequence where a spearphishing email successfully delivers a credential-harvesting link or AiTM page, the user's credentials are captured, and the attacker initiates an account takeover by either logging in directly or triggering a password reset to lock out the legitimate user. The full attack chain includes: (1) phishing email delivered with a Phish verdict from Safe Links, (2) user click-through event in UrlClickEvents, (3) sign-in from a new IP within 10 minutes of the click, and (4) a password change, MFA method registration, or new Conditional Access Named Location added in Entra ID within the same session, indicating the attacker is consolidating access and preventing re-entry by the legitimate user.",
+    "domain": "email",
+    "severity": "critical",
+    "mitre": [
+      "T1566.002",
+      "T1078.004",
+      "T1098.005"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft Entra ID"
+    ],
+    "falsePositives": "Users who reset their own passwords after a security reminder campaign, enrol a new MFA device after IT support assistance, or sign in from a new device following the phishing click (but to report the suspicious email to IT) may produce this sequence benignly. The critical differentiator is the IP discrepancy between the click and the subsequent sign-in, combined with post-login administrative changes (password change, MFA registration). Prioritise cases with all four stages of the attack chain over partial matches.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Phishing - Spearphishing Link (T1566.002)",
+        "url": "https://attack.mitre.org/techniques/T1566/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Account Manipulation - Device Registration (T1098.005)",
+        "url": "https://attack.mitre.org/techniques/T1098/005/"
+      },
+      {
+        "title": "Microsoft: Responding to a compromised email account",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/responding-to-a-compromised-email-account"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "account-takeover",
+      "mfa-registration",
+      "credential-access",
+      "persistence",
+      "microsoft-365",
+      "critical",
+      "attack-chain"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-029",
+      "license": "Apache-2.0"
+    }
+  }
+}

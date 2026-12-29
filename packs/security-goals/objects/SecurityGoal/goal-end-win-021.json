@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-021",
+  "name": "Registry Run Key Persistence via HKCU or HKLM",
+  "spec": {
+    "title": "Registry Run Key Persistence via HKCU or HKLM",
+    "goal": "Registry Run keys are one of the most commonly abused Windows persistence mechanisms. Entries under HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, HKCU\\SOFTWARE\\Microsoft\\ Windows\\CurrentVersion\\Run, and their RunOnce counterparts execute specified programs at user logon or system boot. Attackers use these to maintain access across reboots. This use case detects Sysmon EventID 12 (registry key created/deleted) and EventID 13 (registry value set) for modifications to these paths. The detection logic filters for values pointing to user-writable directories (%APPDATA%, %TEMP%, %PUBLIC%), scripting engines (wscript.exe, mshta.exe), or encoded command strings, distinguishing malicious entries from legitimate software autorun entries.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1547.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_registry_events"
+    ],
+    "rules": [
+      "det-edr-run-key"
+    ],
+    "falsePositives": "Run keys are legitimately used by countless software products for auto-starting at logon (Teams, Slack, Dropbox, OneDrive, security agents). The key discriminators are: (1) the binary path pointing to a user-writable or non-standard location; (2) the value containing an encoded command or scripting language invocation; (3) creation by an unexpected process (e.g., a browser spawning a child that modifies Run keys); (4) use of Run key names that mimic system processes. Maintaining a software inventory and correlating with approved software deployments significantly reduces false positives.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Registry Run Keys / Startup Folder",
+        "url": "https://attack.mitre.org/techniques/T1547/001/"
+      },
+      {
+        "title": "Microsoft Docs: Run and RunOnce Registry Keys",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys"
+      },
+      {
+        "title": "Sigma Rule: Persistence via Run Key",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_persistence_run_key.yml"
+      },
+      {
+        "title": "Red Team Notes: Registry Run Key Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1060-registry-run-keys-startup-folder"
+      },
+      {
+        "title": "Elastic Security: Registry Run Key Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/registry-run-key-or-startup-folder-persistence.html"
+      }
+    ],
+    "tags": [
+      "registry-run-key",
+      "persistence",
+      "autostart",
+      "sysmon",
+      "windows",
+      "t1547",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

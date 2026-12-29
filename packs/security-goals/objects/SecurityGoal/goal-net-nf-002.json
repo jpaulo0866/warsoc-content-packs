@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-002",
+  "name": "NetFlow Detection of Port Sweep Across Multiple Hosts",
+  "spec": {
+    "title": "NetFlow Detection of Port Sweep Across Multiple Hosts",
+    "goal": "A port sweep (horizontal scan) sends probes to the same port on many different hosts, attempting to discover which hosts are running a specific service (e.g., scanning all 192.168.x.x addresses on port 22 for SSH, or port 3389 for RDP). This differs from a port scan of a single host (vertical scan) and is characteristic of automated lateral movement tools and ransomware propagation modules. NetFlow records with one-to-many connection patterns on a single destination port provide detection data without requiring full packet capture. This use case fires when a single source IP generates NetFlow records to more than 25 distinct destination IPs on the same destination port within a 5-minute window. It applies to both internal source IPs (indicating lateral movement or insider threat) and external IPs (indicating inbound scanning against cloud workloads). Cisco Stealthwatch, AWS VPC Flow Logs, and Azure NSG flow logs are the primary data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1046",
+      "T1595.001"
+    ],
+    "platforms": [
+      "Network",
+      "AWS",
+      "Azure"
+    ],
+    "dataSources": [
+      "Network NetFlow",
+      "Network VPC flow logs"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-host-sweep"
+    ],
+    "falsePositives": "Network management and monitoring systems (SolarWinds, PRTG, Nagios, Zabbix) regularly probe many hosts on specific ports for availability and performance monitoring. SCCM and Ansible automation connecting to managed hosts can appear as port sweeps. Establish an allowlist of source IPs associated with authorized network management systems. Alert on sweeps from non- management source IPs, particularly workstations. For cloud environments (AWS VPC, Azure), verify whether the source IP belongs to an authorized scanner or penetration testing engagement. Ransomware propagation typically shows sweeps on SMB (TCP/445) and RDP (TCP/3389) ports; these are highest priority for immediate response.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "MITRE ATT&CK: Active Scanning: Scanning IP Blocks",
+        "url": "https://attack.mitre.org/techniques/T1595/001/"
+      },
+      {
+        "title": "Cisco Secure Network Analytics: Port Sweep Detection",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "AWS VPC Flow Logs Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+      },
+      {
+        "title": "Azure NSG Flow Logs Documentation",
+        "url": "https://docs.microsoft.com/en-us/azure/network-watcher/network-watcher-nsg-flow-logging-overview"
+      }
+    ],
+    "tags": [
+      "port-sweep",
+      "horizontal-scan",
+      "lateral-movement",
+      "netflow",
+      "stealthwatch",
+      "vpc-flow",
+      "t1046",
+      "t1595",
+      "ta0007",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

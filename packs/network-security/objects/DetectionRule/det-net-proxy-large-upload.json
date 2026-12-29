@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-proxy-large-upload",
+  "name": "Large upload through the web proxy",
+  "spec": {
+    "title": "Large upload through the web proxy",
+    "description": "One host sent 100 MB or more in a day to a single site.",
+    "kind": "threat",
+    "query": "from azure_proxy_logs.proxy_logs | summarize sent = sum(bytes_out), requests = count() by src_ip, url_domain over 1d | where sent >= 100000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1048",
+      "T1567"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Approved cloud storage, backup and video meetings: add an exception for each"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-win-004",
+  "name": "Change Management Bypass: Critical System Modified Without Change Ticket",
+  "spec": {
+    "title": "Change Management Bypass: Critical System Modified Without Change Ticket",
+    "goal": "Detects when configuration changes are made to systems tagged as critical infrastructure (domain controllers, PAM vaults, firewall appliances, production databases) without a corresponding approved change request in the ITSM system (ServiceNow, Jira Service Management, Remedy), correlating system configuration change events with the ITSM change calendar. The detection integrates CMDB-enriched system change events (registry changes, service configuration changes, Group Policy modifications) with the ITSM change management API to verify whether a planned change is in progress for the affected system at the time of the change event. Unauthorized changes to critical systems bypass security review processes and may introduce vulnerabilities, misconfigurations, or persistent backdoors.",
+    "domain": "compliance",
+    "severity": "medium",
+    "mitre": [
+      "T1543",
+      "T1112"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Windows event logs",
+      "ITSM change records",
+      "Endpoint configuration changes"
+    ],
+    "tables": [
+      "iam.pam_sessions"
+    ],
+    "rules": [
+      "det-iam-privileged-unrecorded"
+    ],
+    "falsePositives": "Emergency changes performed under emergency change procedures may legitimately occur without a pre-approved change ticket if the emergency ticket is raised concurrently or immediately after the change. Automated configuration management tools (Ansible, Chef, Puppet) make frequent configuration changes that should be attributed to their service accounts and excluded if the automation is operating within its defined scope. Tune the detection to focus on interactive user session changes rather than service account automation changes. Verify whether a standard or emergency change ticket exists in the ITSM with a matching time window before escalating.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Create or Modify System Process (T1543)",
+        "url": "https://attack.mitre.org/techniques/T1543/"
+      },
+      {
+        "title": "ITIL Change Management",
+        "url": "https://www.itil.org/itil-change-management/"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "change-management",
+      "unauthorized-change",
+      "critical-system",
+      "itsm",
+      "configuration-management"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-WIN-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

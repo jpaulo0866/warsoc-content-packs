@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-003",
+  "name": "Pass-the-Hash Lateral Movement Detected",
+  "spec": {
+    "title": "Pass-the-Hash Lateral Movement Detected",
+    "goal": "Detects Pass-the-Hash (PtH) attacks by correlating Windows Security Event ID 4624 (successful logon) with Logon Type 3 (network logon) using NTLM authentication, specifically NTLMv2, combined with anomalous indicators such as a mismatch between the Workstation_Name field and the Source_Network_Address, or logon events where the source machine name does not resolve to the source IP. PtH attacks do not require the plaintext password — only the NTLM hash — and produce network logons that are indistinguishable from normal NTLM authentications without additional correlation: `index=wineventlog sourcetype=\"WinEventLog:Security\" EventCode=4624 Logon_Type=3 Authentication_Package=NTLM | eval workstation_ip_mismatch=if(Workstation_Name!=Source_Network_Address,\"yes\",\"no\") | where workstation_ip_mismatch=\"yes\" AND NOT Source_Network_Address=\"-\"` Successful PtH grants the attacker access to remote systems using harvested hashes without cracking them, enabling rapid lateral movement across the domain.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1550.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Active Directory"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_identity_events"
+    ],
+    "rules": [
+      "det-edr-remote-logon-spread"
+    ],
+    "falsePositives": "Workstation_Name/Source_Network_Address mismatches can legitimately occur when a machine is accessed via a jump server, proxy, or load balancer that does not preserve the originating client name. Network scanning tools and vulnerability scanners using NTLM authentication will also trigger this pattern. Enrich the source IP with CMDB data to identify jump servers and scanners and suppress those IPs. Prioritise alerts where the source IP is external to the corporate network or where the target account is a privileged user (domain admin, service account with admin rights). Combining this detection with Mimikatz/credential dumping alerts (Event ID 10 in Sysmon, lsass access) dramatically increases confidence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Use Alternate Authentication Material - Pass the Hash (T1550.002)",
+        "url": "https://attack.mitre.org/techniques/T1550/002/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4624 - An Account Was Successfully Logged On",
+        "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+      },
+      {
+        "title": "Red Team Notes: Pass-the-Hash with Mimikatz",
+        "url": "https://www.ired.team/offensive-security/credential-access-and-credential-dumping/pass-the-hash-with-mimikatz"
+      },
+      {
+        "title": "Mimikatz: Windows Credentials Toolkit Reference",
+        "url": "https://github.com/gentilkiwi/mimikatz"
+      }
+    ],
+    "tags": [
+      "lateral-movement",
+      "T1550",
+      "T1550.002",
+      "windows",
+      "active-directory",
+      "pass-the-hash",
+      "ntlm",
+      "event-4624",
+      "on-prem"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

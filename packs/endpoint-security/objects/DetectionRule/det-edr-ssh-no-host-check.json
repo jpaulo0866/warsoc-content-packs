@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-ssh-no-host-check",
+  "name": "SSH with host key checks switched off",
+  "spec": {
+    "title": "SSH with host key checks switched off",
+    "description": "An SSH, SCP or SFTP command that skips the host key check. Scripts that spread from host to host need it, because they have never seen the next host.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(ssh|scp|sftp|rsync).*(StrictHostKeyChecking[= ]+(no|off)|UserKnownHostsFile[= ]+/dev/null)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "confidence": 0.45,
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "lateral-movement"
+    ],
+    "falsePositives": [
+      "Provisioning tools for short-lived machines"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-008",
+  "name": "Sudo Privilege Escalation via Misconfiguration or CVE",
+  "spec": {
+    "title": "Sudo Privilege Escalation via Misconfiguration or CVE",
+    "goal": "Sudo misconfigurations are a frequent source of Linux privilege escalation. Common vectors include: (1) NOPASSWD entries allowing passwordless sudo execution of shells or editors; (2) GTFOBins-exploitable binaries in sudoers (vim, find, awk, python); (3) sudo CVEs such as CVE-2021-3156 (Baron Samedit heap overflow) and CVE-2019-14287 (user ID -1 bypass); (4) sudo -l information gathering. This use case detects auditd EXECVE records for sudo commands by non-privileged users followed by effective UID change to 0, syslog AUTH entries for NOPASSWD sudo execution, and anomalous sudo command patterns indicating GTFOBins exploitation (sudo vim -c \"!/bin/bash\", sudo find /bin/sh -exec sh \\;).",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1548.003"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-syslog-sudo-refused"
+    ],
+    "falsePositives": "Authorized sudo usage is common in sysadmin workflows. Tune by focusing on: (1) sudo execution of binaries listed on GTFOBins; (2) sudo -l (sudoers enumeration) followed quickly by exploitation attempts; (3) sudo invocations from unusual parent processes (web server, database, cron job); (4) NOPASSWD sudo entries for sensitive commands. Authorized use of sudo for specific administration tasks on managed jump hosts can be suppressed by user+command combination allowlists.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Sudo and Sudo Caching",
+        "url": "https://attack.mitre.org/techniques/T1548/003/"
+      },
+      {
+        "title": "GTFOBins: Sudo Exploitable Binaries",
+        "url": "https://gtfobins.github.io/#+sudo"
+      },
+      {
+        "title": "CVE-2021-3156: Baron Samedit sudo Heap Overflow",
+        "url": "https://www.openwall.com/lists/oss-security/2021/01/26/3"
+      },
+      {
+        "title": "sudo Security Advisories",
+        "url": "https://www.sudo.ws/security.html"
+      },
+      {
+        "title": "Elastic Security: Sudo Command Anomalies on Linux",
+        "url": "https://www.elastic.co/guide/en/security/current/sudo-command-linux.html"
+      }
+    ],
+    "tags": [
+      "sudo",
+      "privilege-escalation",
+      "gtfobins",
+      "baron-samedit",
+      "linux",
+      "auditd",
+      "t1548",
+      "ta0004"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

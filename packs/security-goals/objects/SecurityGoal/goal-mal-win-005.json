@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-005",
+  "name": "Mimikatz Credential Dumping - LSASS Memory Access",
+  "spec": {
+    "title": "Mimikatz Credential Dumping - LSASS Memory Access",
+    "goal": "Detects credential dumping from LSASS (Local Security Authority Subsystem Service) memory, the primary technique used by Mimikatz, Meterpreter's kiwi module, and similar tools to extract plaintext passwords, NTLM hashes, and Kerberos tickets from Windows memory. Detection fires on: (1) Sysmon EventID 10 (ProcessAccess) showing a non-system process opening LSASS with PROCESS_VM_READ access rights; (2) Windows Security EventID 4656 (Object access - lsass.exe) from non-approved processes; (3) creation of a minidump file of lsass.exe; and (4) the classic Mimikatz command-line strings (sekurlsa::logonpasswords, lsadump::sam, privilege::debug) in process telemetry. CrowdStrike and SentinelOne also natively detect these patterns; correlate endpoint EDR alerts with SIEM for full coverage.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1003.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-lsass-dump",
+      "escu-3742ebfe-64c2-11eb-ae93-0242ac130002",
+      "escu-8943b567-f14d-4ee8-a0bb-2121d4ce3184",
+      "sigma-5afee48e-67dd-4e03-a783-f74259dcf998",
+      "sigma-a5a2d357-1ab8-4675-a967-ef9990a59391",
+      "sigma-ca621ba5-54ab-4035-9942-d378e6fcde3c",
+      "sigma-ffa6861c-4461-4f59-8a41-578c39f3f23e"
+    ],
+    "falsePositives": "Windows Defender Credential Guard, security scanning products (CrowdStrike, SentinelOne, Cylance), and Microsoft's own WER (Windows Error Reporting) may legitimately access LSASS. Allowlist these known security tool processes by their signed binary hash and installation path. Antivirus engines performing memory scans will show LSASS access; distinguish these by the parent process chain and digital signature. Any unsigned process from a non-standard path accessing LSASS is high confidence credential dumping.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: OS Credential Dumping - LSASS Memory (T1003.001)",
+        "url": "https://attack.mitre.org/techniques/T1003/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Mimikatz (S0002)",
+        "url": "https://attack.mitre.org/software/S0002/"
+      },
+      {
+        "title": "Mimikatz - GitHub Repository",
+        "url": "https://github.com/gentilkiwi/mimikatz"
+      }
+    ],
+    "tags": [
+      "mimikatz",
+      "lsass",
+      "credential-dumping",
+      "credential-access",
+      "windows",
+      "critical",
+      "ransomware-precursor"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

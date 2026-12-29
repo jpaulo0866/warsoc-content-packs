@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-003",
+  "name": "DNS Fast Flux Detection for Botnet C2 Evasion",
+  "spec": {
+    "title": "DNS Fast Flux Detection for Botnet C2 Evasion",
+    "goal": "DNS fast flux is a technique used by botnets and criminal infrastructure to rapidly cycle IP addresses associated with a domain name, using extremely low TTL values (60 seconds or less), to make takedowns difficult and avoid IP-based blocking. Single-flux fast flux cycles A records, while double-flux also rotates the authoritative name servers. Legitimate CDN services use short TTLs and multiple IPs but show consistent ASN distribution. Malicious fast flux infrastructure typically shows IP addresses from many different ASNs and geographic regions cycling rapidly. This use case detects DNS fast flux by monitoring DNS responses with TTL <= 60 seconds where a single fully-qualified domain name (FQDN) resolves to more than 10 distinct IP addresses within a one-hour window, with those IPs spanning more than 5 distinct ASNs. Passive DNS data from Cisco Umbrella, Zeek DNS logs, or Infoblox enable this analysis.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1090",
+      "T1568.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Major CDN providers (Cloudflare, Akamai, Fastly, AWS CloudFront) use very low TTLs and return different IPs for geographic load balancing, which resembles fast flux behavior. Distinguish legitimate CDN fast flux by checking that all returned IPs belong to the CDN provider's known ASN space. High-rank domains (top Alexa/Cisco Umbrella million) with multi-IP responses are almost always legitimate CDN infrastructure. Suppress known CDN IP ranges and focus on fast flux patterns from low-rank, recently registered domains or domains that appear in threat intelligence feeds. Double-flux (name server rotation) is a stronger indicator of malicious infrastructure.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution: Fast Flux DNS",
+        "url": "https://attack.mitre.org/techniques/T1568/001/"
+      },
+      {
+        "title": "SANS: DNS Fast-Flux Service Networks",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/dns-fast-flux-service-networks-33923"
+      },
+      {
+        "title": "Cisco Umbrella: Fast Flux DNS Detection",
+        "url": "https://umbrella.cisco.com/blog/dns-fast-flux-detection"
+      },
+      {
+        "title": "Infoblox: Fast Flux DNS Reference",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/fast-flux/"
+      },
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution",
+        "url": "https://attack.mitre.org/techniques/T1568/"
+      }
+    ],
+    "tags": [
+      "fast-flux",
+      "dns",
+      "botnet",
+      "c2",
+      "low-ttl",
+      "dynamic-dns",
+      "t1568",
+      "t1090",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-006",
+  "name": "GCP IAM Role Binding Grant to External (gmail.com) Account",
+  "spec": {
+    "title": "GCP IAM Role Binding Grant to External (gmail.com) Account",
+    "goal": "Detects the addition of IAM role bindings on GCP resources that grant permissions to external personal Gmail accounts (user:*@gmail.com) or allUsers/allAuthenticatedUsers principals, which exposes GCP resources to arbitrary Google account holders or the entire internet. Cloud Audit Logs record SetIamPolicy events with the full policy delta; the detection parses added bindings for members matching the Gmail domain pattern or the special allUsers and allAuthenticatedUsers identifiers. Granting roles to personal Gmail accounts violates organizational identity governance and can persist as a backdoor after the intended user's work account is disabled.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Some vendor PoC engagements or demo environments may intentionally use Gmail accounts. Enforce the constraints/iam.allowedPolicyMemberDomains organization policy to block all IAM bindings to non-organizational domains; with this control in place, any binding to a Gmail account should be considered unauthorized and warrant immediate investigation without false positive concern.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "GCP: Domain Restriction for IAM Bindings",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/restricting-domains"
+      },
+      {
+        "title": "GCP: IAM Conditions Overview",
+        "url": "https://cloud.google.com/iam/docs/conditions-overview"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "T1098",
+      "gcp",
+      "iam",
+      "external-account",
+      "gmail",
+      "role-binding",
+      "public-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-tor-ports",
+  "name": "Traffic to Tor relay ports",
+  "spec": {
+    "title": "Traffic to Tor relay ports",
+    "description": "A host connected to outside addresses on the ports Tor relays use.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where traffic_scope == \"INTERNET_OUTBOUND\" and action == \"ACCEPT\" and dst_port in (9001, 9030, 9050, 9051, 9150) | summarize relays = dcount(dst_ip), sent = sum(bytes) by src_ip over 1h",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1090"
+    ],
+    "tags": [
+      "network",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Applications that use port 9001 for something else"
+    ],
+    "status": "disabled"
+  }
+}

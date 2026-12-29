@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-end-003",
+  "name": "Data Masking Bypass via Direct Database Connection",
+  "spec": {
+    "title": "Data Masking Bypass via Direct Database Connection",
+    "goal": "Detects when users or processes connect directly to production databases using native database clients (SSMS, pgAdmin, DBeaver, sqlplus) or low-level JDBC/ODBC connections, bypassing application-layer data masking controls that restrict display of sensitive fields such as PANs, SSNs, and health record numbers. The detection monitors network connections from endpoint devices to database listener ports (1433, 5432, 1521, 3306) originating from non-approved application server IP ranges and correlates with EDR process telemetry to identify database client tool execution. Direct database access allows bypassing field-level masking enforced by applications, exposing raw PII and financial data to unauthorized viewing.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1213",
+      "T1078"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network traffic",
+      "Endpoint process events",
+      "Database connection logs"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_data_security.ds_activity_event"
+    ],
+    "falsePositives": "Database administrators (DBAs) legitimately use database client tools for maintenance, performance tuning, and schema management. DBA workstations should be whitelisted by IP address and monitored separately with enhanced audit logging. Development environments often allow direct database connections that should not be suppressed in production. Maintain a network-layer allowlist of approved source IP ranges for database connections and alert only on connections from workstation IP ranges outside the DBA pool.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "CISA: Database Access Security Controls",
+        "url": "https://www.cisa.gov/sites/default/files/publications/Database_Access_Security_Controls.pdf"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "data-masking",
+      "database",
+      "direct-connection",
+      "bypass",
+      "pii",
+      "insider-threat"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-END-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

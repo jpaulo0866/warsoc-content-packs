@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-001",
+  "name": "Bulk File Copy to External USB Drive",
+  "spec": {
+    "title": "Bulk File Copy to External USB Drive",
+    "goal": "Detects when a user copies more than 50 files to a removable USB storage device within a 10-minute window, using a combination of Windows Security EventID 6416 (new removable storage device attached) and Sysmon EventID 11 (FileCreate on removable media paths) or Windows file system auditing. USB-based data exfiltration is a classic insider threat technique that bypasses network DLP controls. The detection should be correlated with the user's role, the sensitivity of the files accessed, and whether the endpoint has an approved USB exception in the DLP policy.",
+    "domain": "insider",
+    "severity": "high",
+    "mitre": [
+      "T1052.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "IT technicians routinely use USB drives for system imaging, OS deployment, and patch distribution. Developers may use USB drives to transfer code to air-gapped systems. Medical device engineers may load firmware onto equipment using USB media. Verify whether the user's role has an approved USB exception in the endpoint DLP policy. Check the device vendor ID and product ID (from EventID 6416) to identify whether it is a recognized corporate-approved storage device. Suppress alerts for endpoints in IT imaging suites or approved air-gapped environments.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Physical Medium - Exfiltration over USB (T1052.001)",
+        "url": "https://attack.mitre.org/techniques/T1052/001/"
+      },
+      {
+        "title": "Microsoft: Security Audit Event 6416 - New external device recognized",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-6416"
+      },
+      {
+        "title": "Microsoft Sysinternals: System Monitor (Sysmon)",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "usb",
+      "exfiltration",
+      "removable-media",
+      "sysmon",
+      "windows",
+      "dlp",
+      "physical-medium"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

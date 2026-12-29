@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-026",
+  "name": "Heaven's Gate 32-to-64 Bit Syscall Transition for EDR Bypass",
+  "spec": {
+    "title": "Heaven's Gate 32-to-64 Bit Syscall Transition for EDR Bypass",
+    "goal": "Heaven's Gate is a technique used by 32-bit malware running in a 64-bit Windows environment to directly execute 64-bit code by switching the processor from 32-bit to 64-bit mode via a far JMP to segment 0x33. This bypasses 32-bit WoW64 layer hooks installed by EDR products that only hook 32-bit ntdll.dll, allowing direct syscalls to the 64-bit kernel. This technique is used by malware families including Dridex, Emotet loaders, and custom implants. Detection relies on ETW kernel telemetry identifying unusual segment transitions, process memory analysis showing calls from 32-bit process space to 64-bit code regions, or EDR platform-specific telemetry. Supplementary detection: 32-bit processes with no 32-bit ntdll.dll hooks loaded performing suspicious API calls.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.015",
+      "T1562.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows ETW",
+      "Windows Sysmon"
+    ],
+    "falsePositives": "Heaven's Gate detection via log-based approaches is challenging due to limited native Windows telemetry. EDR platform behavioral analytics are the primary detection surface. False positives are uncommon for direct syscall detection since few legitimate 32-bit applications need to execute 64-bit code directly. Correlate with other process injection or defense evasion indicators to improve confidence. This detection is best supported by EDR platforms (CrowdStrike, SentinelOne) with kernel-level visibility rather than log-only SIEM detection.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Process Injection",
+        "url": "https://attack.mitre.org/techniques/T1055/"
+      },
+      {
+        "title": "MalwareTech: Heaven's Gate Technique",
+        "url": "https://www.malwaretech.com/2014/02/the-heavens-gate-technique-on-windows.html"
+      },
+      {
+        "title": "GitHub: SysWhispers2 Direct Syscalls",
+        "url": "https://github.com/jthuraisamy/SysWhispers2"
+      },
+      {
+        "title": "Elastic Security: PE Tampering and Evasion",
+        "url": "https://www.elastic.co/blog/process-ghosting-detecting-pe-tampering"
+      },
+      {
+        "title": "Outflank: Direct Syscalls and sRDI",
+        "url": "https://outflank.nl/blog/2019/06/19/red-team-tactics-combining-direct-system-calls-and-srdi/"
+      }
+    ],
+    "tags": [
+      "heavens-gate",
+      "syscall-evasion",
+      "wow64",
+      "edr-bypass",
+      "defense-evasion",
+      "windows",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-026",
+      "license": "Apache-2.0"
+    }
+  }
+}

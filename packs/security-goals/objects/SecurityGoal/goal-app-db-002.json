@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-002",
+  "name": "NoSQL Injection Attack Against MongoDB Detected",
+  "spec": {
+    "title": "NoSQL Injection Attack Against MongoDB Detected",
+    "goal": "Detects NoSQL injection attacks against MongoDB where an attacker manipulates query operators ($where, $gt, $ne, $regex) in JSON request bodies or URL parameters to bypass authentication, extract unauthorized data, or execute JavaScript through the $where operator. The detection analyzes MongoDB audit logs and application logs for queries containing MongoDB operator syntax ($gt, $ne, $lt, $in, $where) originating from user-supplied input fields, and monitors for JavaScript execution through the $where operator which allows arbitrary code execution in older MongoDB versions. NoSQL injection can bypass login forms, dump entire collections, and in vulnerable configurations execute server-side JavaScript.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database query audit logs",
+      "Web access logs",
+      "WAF logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event",
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "MongoDB aggregation pipelines legitimately use operator syntax for complex queries. Reporting and analytics queries may use $gt, $lt, $in operators extensively. Focus on operator injection originating from user-facing application inputs rather than backend service queries. The $where operator executing JavaScript strings is particularly dangerous and rarely legitimate in modern applications—consider alerting on all $where usage. Correlate with authentication events to detect authentication bypass attempts.",
+    "references": [
+      {
+        "title": "OWASP WSTG: Testing for NoSQL Injection",
+        "url": "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05.6-Testing_for_NoSQL_Injection"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "MongoDB: Auditing",
+        "url": "https://www.mongodb.com/docs/manual/core/auditing/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "nosql-injection",
+      "mongodb",
+      "injection",
+      "T1190",
+      "database"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

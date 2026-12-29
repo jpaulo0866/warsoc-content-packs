@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-009",
+  "name": "CrowdStrike Falcon: WinRM Lateral Movement Detection",
+  "spec": {
+    "title": "CrowdStrike Falcon: WinRM Lateral Movement Detection",
+    "goal": "Windows Remote Management (WinRM) over HTTP/HTTPS (ports 5985/5986) provides PowerShell remoting and remote execution capabilities. Attackers use WinRM to execute commands and transfer files after obtaining valid credentials or passing the hash/ticket. CrowdStrike Falcon detects WinRM-based lateral movement by correlating inbound WinRM connection events on target hosts with the wsmprovhost.exe process spawning unusual child processes (cmd.exe, powershell.exe, scripting engines). The network connection source, spawned process characteristics, and subsequent file or registry activity provide context for distinguishing authorized administrative use from adversarial lateral movement.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1021.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-net-windows-admin-fanout",
+      "escu-0dd296a2-4338-11ec-ba02-3e22fbd008af",
+      "escu-ba24cda8-4716-11ec-8009-3e22fbd008af",
+      "sigma-5cc2cda8-f261-4d88-a2de-e9e193c86716",
+      "sigma-734f8d9b-42b8-41b2-bcf5-abaf49d5a3c8",
+      "sigma-a197e378-d31b-41c0-9635-cfdf1c1bb423"
+    ],
+    "falsePositives": "WinRM is used by IT operations for remote management, PowerShell scripting, and automation. Ansible uses WinRM for Windows host management. Establish an allowlist of authorized source hosts (jump servers, Ansible control nodes, management workstations) and service accounts that use WinRM. Alert on WinRM connections from workstations, non-administrative accounts, or connections made outside of business hours. The process tree spawned by wsmprovhost.exe provides the clearest indicator of intent.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Windows Remote Management",
+        "url": "https://attack.mitre.org/techniques/T1021/006/"
+      },
+      {
+        "title": "CrowdStrike: Lateral Movement Techniques",
+        "url": "https://www.crowdstrike.com/blog/lateral-movement-techniques/"
+      },
+      {
+        "title": "Microsoft: Windows Remote Management",
+        "url": "https://docs.microsoft.com/en-us/windows/win32/winrm/portal"
+      },
+      {
+        "title": "Sigma Rule: WinRM Remote Execution",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_winrm_remote_execution.yml"
+      },
+      {
+        "title": "Red Team Notes: WinRM Lateral Movement",
+        "url": "https://www.ired.team/offensive-security/lateral-movement/t1028-winrm-for-lateral-movement"
+      }
+    ],
+    "tags": [
+      "winrm",
+      "powershell-remoting",
+      "lateral-movement",
+      "wsmprovhost",
+      "crowdstrike",
+      "t1021",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

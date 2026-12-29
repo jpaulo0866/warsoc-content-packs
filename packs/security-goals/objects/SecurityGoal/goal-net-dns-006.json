@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-006",
+  "name": "DNS Rebinding Attack Detection",
+  "spec": {
+    "title": "DNS Rebinding Attack Detection",
+    "goal": "DNS rebinding attacks bypass the same-origin policy (SOP) of web browsers by first resolving an attacker-controlled domain to a public IP (which the browser allows), then quickly changing the DNS record to point to an internal IP address (192.168.x.x, 10.x.x.x, 172.16-31.x.x). The browser continues to trust the original domain due to cached credentials or session context, allowing the attacker's JavaScript to make cross-origin requests to internal services as if they were the original domain. This use case detects DNS rebinding by identifying DNS responses for public (non-RFC1918) domain names that resolve to RFC1918 private IP addresses, or DNS responses that alternate between public and private IP addresses for the same FQDN within a short time window. DNS resolver logs from Cisco Umbrella, Infoblox, and Windows DNS Server are analyzed for such anomalous resolution patterns.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1557",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "macOS"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Split-horizon DNS configurations in enterprises intentionally return private IPs for domains queried from internal networks. This is expected for internal service discovery. Distinguish DNS rebinding from split-horizon DNS by checking whether the domain is an organizationally managed domain (internal domain suffix) versus an external domain with an unexpected private IP response. Legitimate internal domains returning private IPs should be allowlisted based on the internal DNS zone list. Focus alerts on external domain resolutions (internet-registered domains outside the organization's control) returning RFC1918 addresses.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "DNS Rebind Toolkit",
+        "url": "https://github.com/brannondorsey/dns-rebind-toolkit"
+      },
+      {
+        "title": "RFC 1918: Address Allocation for Private Internets",
+        "url": "https://tools.ietf.org/html/rfc1918"
+      },
+      {
+        "title": "DNS Rebinding Attack Overview",
+        "url": "https://en.wikipedia.org/wiki/DNS_rebinding"
+      },
+      {
+        "title": "Infoblox: DNS Rebinding Attack Reference",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/dns-rebinding/"
+      }
+    ],
+    "tags": [
+      "dns-rebinding",
+      "same-origin-policy",
+      "private-ip",
+      "rfc1918",
+      "lateral-movement",
+      "browser-attack",
+      "t1557",
+      "t1071",
+      "ta0008",
+      "ta0009"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

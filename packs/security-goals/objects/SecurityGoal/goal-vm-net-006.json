@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-vm-net-006",
+  "name": "Vulnerability Scan of Production System Without Change Ticket",
+  "spec": {
+    "title": "Vulnerability Scan of Production System Without Change Ticket",
+    "goal": "Detects when network-based vulnerability scanning activity (typically characterized by high connection rates to multiple ports on target hosts, service banner grabbing, and authenticated scan credentials usage) is observed targeting production systems outside of approved scanning windows or from scanning tool IP addresses not in the approved scanner inventory, indicating either unauthorized scanning of production assets or a potential attacker conducting reconnaissance disguised as or using captured scanner credentials. The detection correlates IDS/firewall events showing scanning patterns with the CMDB scanner asset list and approved scanning schedule. Unauthorized scanning of production systems can disrupt services, trigger security controls, and provide attackers with detailed network topology information.",
+    "domain": "vulnerability",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1595.001",
+      "T1595.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network IDS alerts",
+      "Network firewall logs",
+      "Vulnerability scanner logs"
+    ],
+    "tables": [
+      "network_security.ns_findings",
+      "network_security.ns_flows",
+      "vulnerability_management.vulnerability_findings"
+    ],
+    "falsePositives": "Authorized vulnerability scanners generate traffic that matches scanning patterns. Whitelist the IP addresses of approved Tenable, Qualys, and Rapid7 scanner appliances in the detection logic to suppress alerts from authorized scanning activity. Alert on scanning from any source IP not in the approved scanner whitelist. Verify the scan schedule with the vulnerability management team to confirm whether scanning was planned before treating as unauthorized. Focus on scanning activity outside business hours or targeting critical production systems as higher-priority investigations.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Active Scanning (T1595)",
+        "url": "https://attack.mitre.org/techniques/T1595/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery (T1046)",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      }
+    ],
+    "tags": [
+      "vuln-mgmt",
+      "scanning",
+      "reconnaissance",
+      "unauthorized-scan",
+      "production",
+      "network"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-VM-NET-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

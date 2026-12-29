@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-aws-005",
+  "name": "Long-Term AWS Access Key Active Beyond 90-Day Rotation Policy",
+  "spec": {
+    "title": "Long-Term AWS Access Key Active Beyond 90-Day Rotation Policy",
+    "goal": "Detects AWS IAM access keys that have not been rotated for more than 90 days, violating the organization's credential rotation policy and CIS AWS Foundations Benchmark Control 1.14, which also aligns with PCI-DSS Requirement 8.3.9 (periodic password/passphrase change). The detection uses AWS IAM Credential Report generation and analysis to identify active access keys with an age exceeding the rotation policy threshold, enriching findings with the key owner, associated IAM user, and the last service usage date to prioritize keys that are actively in use. Long-lived access keys represent an extended credential exposure window; a key compromised 89 days ago would have been usable throughout its entire lifetime without detection.",
+    "domain": "compliance",
+    "severity": "medium",
+    "mitre": [
+      "T1078",
+      "T1552.005"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS IAM credential report",
+      "AWS CloudTrail"
+    ],
+    "falsePositives": "Legacy applications using long-term access keys that have not yet been migrated to IAM roles may require scheduled exceptions with a migration plan. Inactive access keys (last used date is Null or more than 90 days ago) should be deactivated rather than rotated, as there is no need to rotate a key that is not in use. Distinguish between active keys (recently used) and inactive keys and prioritize deactivation of inactive keys over rotation of active keys. Automate access key rotation using AWS Secrets Manager rotation or implement IAM roles for all application workloads to eliminate long-term key dependency.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Unsecured Credentials (T1552)",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "CIS AWS Foundations Benchmark: 1.14 Rotate Access Keys",
+        "url": "https://www.cisecurity.org/benchmark/amazon_web_services"
+      },
+      {
+        "title": "AWS IAM Best Practices",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "aws",
+      "iam",
+      "access-key",
+      "credential-rotation",
+      "cis-benchmark",
+      "pci-dss"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-AWS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

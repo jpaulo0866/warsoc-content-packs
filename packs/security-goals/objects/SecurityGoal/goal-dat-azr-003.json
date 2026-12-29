@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-azr-003",
+  "name": "Azure: Sensitive Data Transfer Without Encryption in Transit",
+  "spec": {
+    "title": "Azure: Sensitive Data Transfer Without Encryption in Transit",
+    "goal": "Detects configuration of Azure storage accounts, SQL databases, or App Services that permit insecure transfer (HTTPS not enforced, TLS 1.0/1.1 allowed, or Secure Transfer Required set to false), which may allow sensitive data to be transmitted in cleartext over the network. The detection monitors Azure Policy compliance evaluations and Azure Advisor security recommendations for storage accounts with the supportsHttpsTrafficOnly property set to false or App Services with minimum TLS version below TLS1_2. Azure resources accessible over unencrypted channels expose data-in-transit to interception attacks, violating PCI-DSS Requirement 4 and HIPAA Security Rule Technical Safeguards.",
+    "domain": "data",
+    "severity": "high",
+    "mitre": [
+      "T1557",
+      "T1530"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure activity log",
+      "Azure Policy compliance"
+    ],
+    "tables": [
+      "network_security.ns_firewall_events"
+    ],
+    "rules": [
+      "det-net-old-tls"
+    ],
+    "falsePositives": "Legacy applications that do not support TLS may require temporary exceptions during migration projects. Verify whether a time-bound exception has been approved in the change management system. Use Azure Policy in audit mode initially to identify scope before switching to deny mode. Focus alerts on storage accounts and databases classified as containing sensitive or regulated data. Apply the Secure Transfer Required policy as a default deny and require explicit exemption with business justification for any non-compliant resource.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle (T1557)",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "Azure Storage: Require Secure Transfer",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "azure",
+      "encryption-in-transit",
+      "tls",
+      "compliance",
+      "pci-dss",
+      "hipaa",
+      "storage"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AZR-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

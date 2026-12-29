@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-016",
+  "name": "Lateral Movement via WMI Remote Execution",
+  "spec": {
+    "title": "Lateral Movement via WMI Remote Execution",
+    "goal": "Windows Management Instrumentation (WMI) can execute code on remote systems via Win32_Process.Create() or the WMIC command-line tool, providing an alternative to PsExec for lateral movement that does not create a service or drop files in obvious locations. Attackers use WMI remote execution to run PowerShell, cmd.exe, or custom payloads on target systems while blending in with legitimate management activity. This use case detects WMI-initiated process creation by identifying Sysmon EventID 1 events where the parent process is WmiPrvSE.exe (the WMI Provider Service), particularly when the spawned process is cmd.exe, powershell.exe, or other scripting engines. Correlation with network logon events (EventID 4624 Type 3) strengthens the signal.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1047",
+      "T1021.006"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-b7e11721-08b1-4d8b-9628-813bb2380514",
+      "sigma-692f0bec-83ba-4d04-af7e-e884a96059b6",
+      "sigma-7773b877-5abb-4a3e-b9c9-fd0369b59b00"
+    ],
+    "falsePositives": "WMI is used heavily by enterprise management platforms including SCCM, Tanium, Qualys, and system monitoring agents. WmiPrvSE.exe spawning processes for these purposes is expected and should be baselined. Focus on cmd.exe or powershell.exe spawned by WmiPrvSE.exe that perform suspicious actions (network connections, file writes to temp directories). The source IP from the correlated network logon helps identify whether the initiating host is an authorized management system.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Windows Management Instrumentation",
+        "url": "https://attack.mitre.org/techniques/T1047/"
+      },
+      {
+        "title": "MITRE ATT&CK: Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1021/"
+      },
+      {
+        "title": "Red Team Notes: WMI Lateral Movement",
+        "url": "https://www.ired.team/offensive-security/lateral-movement/t1047-wmi-for-lateral-movement"
+      },
+      {
+        "title": "Sigma Rule: WMI Process Creation",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_wmi_process_creation.yml"
+      },
+      {
+        "title": "FireEye: WMI Lateral Movement Detection",
+        "url": "https://www.fireeye.com/blog/threat-research/2016/02/greater_visibilityt.html"
+      }
+    ],
+    "tags": [
+      "wmi",
+      "lateral-movement",
+      "wmiprvse",
+      "remote-execution",
+      "windows",
+      "t1047",
+      "ta0008"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

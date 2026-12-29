@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-009",
+  "name": "GCP Secret Manager: Secret Accessed by Non-Owner Service Account",
+  "spec": {
+    "title": "GCP Secret Manager: Secret Accessed by Non-Owner Service Account",
+    "goal": "A GCP service account or user principal that is not registered as an approved accessor of a GCP Secret Manager secret accessed the secret's payload using the accessSecretVersion API. Secret Manager stores API keys, database passwords, TLS certificates, and other sensitive credentials used by GCP workloads; access by an unexpected identity indicates either misconfigured IAM bindings or credential theft. Detection correlates Cloud Audit Log SecretVersion access events against a lookup of approved secret-to-accessor mappings.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-secrets-bulk-read"
+    ],
+    "falsePositives": "Application deployments, CI/CD pipelines, and secret rotation automation routinely access secrets. Maintain a lookup of approved service account principals for each secret resource. High-risk indicators include access by human user accounts (not service accounts), access from outside the expected project, bulk access to multiple secrets in a short window, and access from an IP not in the expected VPC CIDR range.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552: Unsecured Credentials",
+        "url": "https://attack.mitre.org/techniques/T1552/"
+      },
+      {
+        "title": "GCP Secret Manager Audit Logging",
+        "url": "https://cloud.google.com/secret-manager/docs/audit-logging"
+      },
+      {
+        "title": "GCP Secret Manager Access Control",
+        "url": "https://cloud.google.com/secret-manager/docs/access-control"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "secret-manager",
+      "credential-access",
+      "secrets",
+      "unauthorized-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

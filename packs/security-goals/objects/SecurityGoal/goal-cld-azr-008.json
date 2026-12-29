@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-008",
+  "name": "AKS Privileged Container Deployed in Production Namespace",
+  "spec": {
+    "title": "AKS Privileged Container Deployed in Production Namespace",
+    "goal": "A privileged container was deployed to an Azure Kubernetes Service (AKS) cluster in a namespace not designated as a system namespace. The container spec includes securityContext.privileged=true, capability SYS_ADMIN, or a hostPath volume mount to sensitive paths. AKS clusters may enforce Azure Policy for Kubernetes (Gatekeeper OPA) to prevent privileged pods; a privileged container appearing in production namespaces indicates either a policy gap, policy bypass, or a supply-chain compromise of the deployment pipeline. Detection uses AKS diagnostic logs (Kubernetes audit logs forwarded to Log Analytics) to identify privileged pod creation.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1611"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Azure AKS audit",
+      "Azure diagnostics logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Node monitoring agents, storage CSI drivers, and network plugins deployed as DaemonSets in kube-system require privileged mode. Suppress alerts for pods in kube-system, kube-public, and other designated system namespaces. Ensure the detection logic filters these namespaces explicitly. Any privileged pod in a business application namespace should be investigated regardless of change management records, as the deployment pipeline itself may have been compromised.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1611: Escape to Host",
+        "url": "https://attack.mitre.org/techniques/T1611/"
+      },
+      {
+        "title": "AKS Pod Security Best Practices",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/developer-best-practices-pod-security"
+      },
+      {
+        "title": "Azure Policy for Kubernetes",
+        "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-for-kubernetes"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "aks",
+      "kubernetes",
+      "container-escape",
+      "privileged-pod",
+      "privilege-escalation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

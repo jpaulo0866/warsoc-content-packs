@@ -1,0 +1,50 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-pkg-006",
+  "name": "Unusual Package Download Volume Spike from Internal Repository",
+  "spec": {
+    "title": "Unusual Package Download Volume Spike from Internal Repository",
+    "goal": "Detects abnormal spikes in package download volume from the organization's internal artifact repository (Nexus, Artifactory, Azure Artifacts) that may indicate automated bulk download of proprietary packages by an unauthorized actor, a compromised CI/CD pipeline exfiltrating the internal codebase, or reconnaissance preceding a supply chain attack. The detection monitors artifact repository access logs for download counts per user and per IP address on a 1-hour rolling window, flagging when volume exceeds five standard deviations above the per-user baseline. Proprietary packages in internal repositories may contain trade secrets, algorithm implementations, or authentication libraries whose exfiltration constitutes IP theft.",
+    "domain": "supply-chain",
+    "severity": "high",
+    "mitre": [
+      "T1213",
+      "T1119"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS"
+    ],
+    "dataSources": [
+      "Artifactory access logs",
+      "Nexus audit logs",
+      "Azure DevOps audit"
+    ],
+    "falsePositives": "CI/CD pipelines that download all dependencies for every build can generate high download volumes, especially for large monorepos or during cache invalidation. Distinguish between CI/CD service account downloads (expected high volume) and human user account downloads (unexpected high volume). Focus alerts on human user accounts and service accounts with unusual download patterns (new artifact types, downloads from unexpected source IPs, or downloads of packages outside the account's normal project scope).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "MITRE ATT&CK: Automated Collection (T1119)",
+        "url": "https://attack.mitre.org/techniques/T1119/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "artifact-repository",
+      "artifactory",
+      "nexus",
+      "package-download",
+      "ip-theft",
+      "insider-threat"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-PKG-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

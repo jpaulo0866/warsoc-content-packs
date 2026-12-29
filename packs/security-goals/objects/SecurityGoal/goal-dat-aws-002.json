@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-dat-aws-002",
+  "name": "AWS S3 Bucket Public Access Exposure Detected",
+  "spec": {
+    "title": "AWS S3 Bucket Public Access Exposure Detected",
+    "goal": "Detects when an Amazon S3 bucket's Block Public Access settings are disabled or a bucket policy is modified to grant public read or write access, potentially exposing sensitive data to the internet. The detection correlates AWS CloudTrail events (PutBucketAcl, PutBucketPolicy, DeletePublicAccessBlock) with Macie data classification findings to assess data sensitivity of the exposed bucket. Public exposure of buckets containing PII, financial records, or confidential business data constitutes a critical data breach risk and may violate GDPR, HIPAA, or PCI-DSS requirements.",
+    "domain": "data",
+    "severity": "critical",
+    "mitre": [
+      "T1530"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS S3 access logs",
+      "AWS Macie"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_mock_cld.orca_storage_posture"
+    ],
+    "rules": [
+      "det-cld-aws-s3-made-public",
+      "det-cld-public-storage"
+    ],
+    "falsePositives": "Static website hosting buckets legitimately require public read access for website assets such as images, CSS, and JavaScript. CDN origin buckets may also require specific public access configurations. Correlate with the bucket's tagging (e.g., \"purpose: static-website\") and the data classification results from Macie before escalating. Suppress alerts for buckets tagged as approved-public in the asset inventory and focus investigation on buckets containing Macie findings for PII or sensitive data.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Cloud Storage Object (T1530)",
+        "url": "https://attack.mitre.org/techniques/T1530/"
+      },
+      {
+        "title": "AWS S3: Block Public Access",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      },
+      {
+        "title": "AWS S3: Security Best Practices",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      }
+    ],
+    "tags": [
+      "data-security",
+      "aws",
+      "s3",
+      "public-exposure",
+      "cloud-misconfiguration",
+      "pii",
+      "compliance"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-DAT-AWS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

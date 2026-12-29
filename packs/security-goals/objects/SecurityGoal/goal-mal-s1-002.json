@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-s1-002",
+  "name": "SentinelOne: BloodHound / SharpHound Active Directory Recon Detection",
+  "spec": {
+    "title": "SentinelOne: BloodHound / SharpHound Active Directory Recon Detection",
+    "goal": "Detects the execution of BloodHound (SharpHound collector) for Active Directory reconnaissance, a critical pre-ransomware and pre-lateral-movement activity where adversaries enumerate AD objects, group memberships, ACLs, trust relationships, and attack paths to identify the fastest route to Domain Admin or high-value targets. SentinelOne's Static AI and Behavioural AI engines detect SharpHound via process name, command-line arguments (-c All, --CollectionMethods, --ZipFilename), and characteristic LDAP query patterns against the domain controller. This detection also fires on ADFind.exe (command-line AD enumeration tool) execution with objectclass=computer or objectclass=user queries, and on PowerView module imports (Get-NetGroupMember, Invoke-ACLScanner) in PowerShell.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1482",
+      "T1069.002",
+      "T1087.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne",
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-a0bdd2f6-c2ff-11eb-b918-acde48001122",
+      "escu-bd3b0187-189b-46c0-be45-f52da2bae67f",
+      "escu-c3e05466-5f22-11eb-ae93-0242ac130002",
+      "sigma-02773bed-83bf-469f-b7ff-e676e7d78bab",
+      "sigma-455b9d50-15a1-4b99-853f-8d37655a4c1b",
+      "sigma-f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
+    ],
+    "falsePositives": "Authorised penetration testers and red team operators use BloodHound during engagements; pre-notify SOC with the test host list and engagement window. Active Directory health check tools, IAM governance platforms (SailPoint, Saviynt), and Microsoft's own AD assessment tools (AzureADAssessment) perform LDAP queries that may partially match. Validate the initiating user account context: BloodHound should only run from an approved security tooling host under an approved service account during a registered engagement window.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Permission Groups Discovery - Domain Groups (T1069.002)",
+        "url": "https://attack.mitre.org/techniques/T1069/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: BloodHound (S0521)",
+        "url": "https://attack.mitre.org/software/S0521/"
+      },
+      {
+        "title": "BloodHound Active Directory Attack Path Management",
+        "url": "https://github.com/BloodHoundAD/BloodHound"
+      }
+    ],
+    "tags": [
+      "bloodhound",
+      "sharphound",
+      "adfind",
+      "powerview",
+      "ad-recon",
+      "discovery",
+      "ransomware-precursor",
+      "sentinelone",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-S1-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

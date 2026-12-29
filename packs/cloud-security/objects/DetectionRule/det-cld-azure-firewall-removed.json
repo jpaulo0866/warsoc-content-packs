@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-firewall-removed",
+  "name": "Azure Firewall or its policy removed",
+  "spec": {
+    "title": "Azure Firewall or its policy removed",
+    "description": "A firewall, firewall policy or rule collection group was deleted.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and event_name matches \"(?i)^microsoft.network/(azurefirewalls|firewallpolicies)(/.*)?/delete$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Decommissioned networks",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

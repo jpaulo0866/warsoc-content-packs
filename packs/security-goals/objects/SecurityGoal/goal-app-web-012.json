@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-012",
+  "name": "Path Traversal Attack via Directory Traversal Sequences Detected",
+  "spec": {
+    "title": "Path Traversal Attack via Directory Traversal Sequences Detected",
+    "goal": "Detects path traversal attacks where an attacker uses directory traversal sequences (../../../etc/passwd, ..%2F..%2F, %2e%2e%2f) in URL paths or file parameters to access files outside the web application's root directory, including sensitive system files, configuration files, and application source code. The detection analyzes WAF logs and web server access logs for URL-encoded and double-encoded traversal patterns in request paths or query parameters that map to file system operations. Successful path traversal can expose credentials, private keys, database configuration, and application logic.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-path-traversal",
+      "det-net-web-attacks"
+    ],
+    "falsePositives": "URL normalization and certain framework routing engines may produce double-dot sequences in legitimate requests. Static file servers serving content from subdirectories may use relative paths that contain traversal-like patterns. Validate that detected traversal sequences actually escape the web root by checking if the resolved path falls outside the document root. Prioritize high-severity detections where the traversal targets known sensitive file paths (/etc/passwd, /etc/shadow, web.config, .env).",
+    "references": [
+      {
+        "title": "OWASP: Path Traversal",
+        "url": "https://owasp.org/www-community/attacks/Path_Traversal"
+      },
+      {
+        "title": "PortSwigger: Path Traversal",
+        "url": "https://portswigger.net/web-security/file-path-traversal"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "path-traversal",
+      "directory-traversal",
+      "T1190",
+      "web-application",
+      "file-disclosure"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

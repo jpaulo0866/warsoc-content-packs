@@ -1,0 +1,28 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-open-redirect",
+  "name": "Redirect parameter that points to another site",
+  "spec": {
+    "title": "Redirect parameter that points to another site",
+    "description": "A redirect parameter with a full outside address. Phishing links use one to borrow the name of your site. Exclude your own domains before you enable it.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where query_string matches \"(?i)(^|&)(redirect|redirect_ur[li]|return|return_?(to|url)|next|goto|dest(ination)?|continue)(=|%3d)(https?(:|%3a))?(/|%2f){2}[^/]\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.35,
+    "mitre": [
+      "T1566"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Single sign-on, which returns to your own applications"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-012",
+  "name": "Internal DNS Zone Transfer Attempt from Unauthorized Source",
+  "spec": {
+    "title": "Internal DNS Zone Transfer Attempt from Unauthorized Source",
+    "goal": "DNS zone transfers (AXFR/IXFR queries) allow secondary DNS servers to replicate zone data from the primary server. If not restricted, zone transfers can expose the complete internal DNS zone data to unauthorized requestors, providing an attacker with a full map of internal hostnames, IP addresses, and service records — a goldmine for reconnaissance. This use case detects zone transfer attempts (DNS query type AXFR or IXFR) from source IP addresses not in the approved secondary DNS server list. It also detects bulk DNS enumeration (PTR record reverse lookups for entire subnets, more than 100 distinct PTR queries for a /24 subnet within 2 minutes) which is functionally equivalent to reconnaissance even without successful AXFR. Windows DNS Server event logs (Event ID 6001/6002), Infoblox audit logs, and Zeek DNS logs provide AXFR/IXFR event data.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1046",
+      "T1590.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "Endpoint event logs"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-zone-transfer"
+    ],
+    "falsePositives": "Authorized secondary DNS servers, DNS monitoring tools (Infoblox BloxOne Threat Defense, SolarWinds IP Address Manager), and DNS replication between domain controllers (using AD-integrated DNS zones rather than traditional AXFR) are legitimate zone transfer sources. Maintain an allowlist of approved secondary DNS server IPs and suppress zone transfer alerts from those sources. Active Directory DNSSEC replication uses different mechanisms and should not appear as AXFR queries. Any AXFR request from an endpoint workstation, server outside the DNS infrastructure role, or external IP is a high-confidence indicator of unauthorized DNS enumeration.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Gather Victim Network Information: DNS",
+        "url": "https://attack.mitre.org/techniques/T1590/002/"
+      },
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "RFC 5936: DNS Zone Transfer Protocol (AXFR)",
+        "url": "https://tools.ietf.org/html/rfc5936"
+      },
+      {
+        "title": "Infoblox: DNS Zone Transfer Security",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/dns-zone-transfer/"
+      },
+      {
+        "title": "Microsoft: Windows DNS Server Documentation",
+        "url": "https://docs.microsoft.com/en-us/windows-server/networking/dns/dns-top"
+      }
+    ],
+    "tags": [
+      "dns-axfr",
+      "zone-transfer",
+      "reconnaissance",
+      "dns-enumeration",
+      "ptr",
+      "t1046",
+      "t1590",
+      "ta0007",
+      "ta0043"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

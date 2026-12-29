@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-008",
+  "name": "Process Hollowing via Suspended Process Creation",
+  "spec": {
+    "title": "Process Hollowing via Suspended Process Creation",
+    "goal": "Process hollowing (RunPE) involves creating a legitimate process in a suspended state, unmapping its memory, writing malicious code into the now-empty process, and resuming execution. The resulting process appears legitimate to casual inspection but runs attacker code. This use case correlates Sysmon EventID 1 (process creation with SUSPENDED flag detectable via parent-child timing anomalies), EventID 8 (CreateRemoteThread into the newly created process), and EventID 25 (process tampering) which Sysmon logs when image backing changes. Unusual process images spawning child processes whose command line or network behavior contradicts the executable name are strong indicators.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1055.012"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Sysmon EventID 25 (ProcessTampering) is relatively rare in production and few false positives are expected. Some software installers temporarily suspend child processes during installation, which may generate correlated events without being malicious. Correlate with subsequent network connections: a hollowed svchost.exe connecting to a non-Microsoft IP is a strong confirmation. Benign software protection systems (e.g., some DRM implementations) may use similar techniques but are typically signed and consistent across hosts.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Process Injection: Process Hollowing",
+        "url": "https://attack.mitre.org/techniques/T1055/012/"
+      },
+      {
+        "title": "Elastic Security: Detecting Process Hollowing",
+        "url": "https://www.elastic.co/blog/detecting-process-hollowing-with-elastic-security"
+      },
+      {
+        "title": "GitHub: Process Hollowing PoC",
+        "url": "https://github.com/m0n0ph1/Process-Hollowing"
+      },
+      {
+        "title": "Microsoft Sysinternals: Sysmon EventID 25 Process Tampering",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "Red Team Notes: Process Hollowing",
+        "url": "https://www.ired.team/offensive-security/code-injection-process-injection/process-hollowing-and-pe-image-relocations"
+      }
+    ],
+    "tags": [
+      "process-hollowing",
+      "process-injection",
+      "process-tampering",
+      "runpe",
+      "sysmon",
+      "defense-evasion",
+      "windows",
+      "t1055",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

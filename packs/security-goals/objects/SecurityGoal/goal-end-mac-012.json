@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-mac-012",
+  "name": "macOS Dock Persistence via Plist Modification",
+  "spec": {
+    "title": "macOS Dock Persistence via Plist Modification",
+    "goal": "The macOS Dock configuration is stored in ~/Library/Preferences/com.apple.dock.plist. Attackers modify this plist to add persistent items to the Dock that execute when the Dock restarts (killall Dock or on next login). By injecting entries with tile-type=file-tile or adding persistent-apps entries pointing to malicious applications, the attacker achieves per-user persistence that is visually hidden in the Dock. This use case detects ESF file write events to com.apple.dock.plist by processes other than the Dock itself or System Settings, Unified Log entries for Dock restarts shortly after plist modification, and processes invoking killall Dock outside of system update contexts.",
+    "domain": "endpoint",
+    "severity": "medium",
+    "mitre": [
+      "T1547.015"
+    ],
+    "platforms": [
+      "macOS"
+    ],
+    "dataSources": [
+      "macOS unified log",
+      "macOS endpoint security framework"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-macos-login-item"
+    ],
+    "falsePositives": "Users frequently customize their Dock, which involves legitimate modifications to com.apple.dock.plist. The user themselves or System Settings is the expected modifier. Focus on dock plist modifications by scripting environments (osascript, python, bash), processes spawned from unexpected parents, or modifications occurring when the user is not interactively working (outside business hours, while screen is locked). Correlate with the application being added to the Dock - unsigned or ad-hoc signed applications are higher risk.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Login Items",
+        "url": "https://attack.mitre.org/techniques/T1547/015/"
+      },
+      {
+        "title": "theevilbit: macOS Dock Persistence",
+        "url": "https://theevilbit.github.io/beyond/beyond_0003/"
+      },
+      {
+        "title": "SentinelOne: macOS Persistence Mechanisms",
+        "url": "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"
+      },
+      {
+        "title": "Apple Developer: Endpoint Security Framework",
+        "url": "https://developer.apple.com/documentation/endpointsecurity"
+      },
+      {
+        "title": "Elastic Security: macOS Dock Persistence",
+        "url": "https://www.elastic.co/guide/en/security/current/macos-dock-persistence.html"
+      }
+    ],
+    "tags": [
+      "dock",
+      "persistence",
+      "plist",
+      "macos",
+      "t1547",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-MAC-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

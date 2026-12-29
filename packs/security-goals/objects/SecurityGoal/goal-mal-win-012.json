@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-012",
+  "name": "Wiper Malware - Overwrite of MBR, Boot Sector, or Mass File Deletion",
+  "spec": {
+    "title": "Wiper Malware - Overwrite of MBR, Boot Sector, or Mass File Deletion",
+    "goal": "Detects wiper malware that destroys data rather than encrypting it for ransom. Wiper indicators include: (1) low-level disk write operations targeting the Master Boot Record (sector 0, offset 0) or Volume Boot Records via CreateFile with PhysicalDrive or HarddiskVolume paths; (2) bulk file deletion or overwrite at high velocity exceeding 500 files per minute; (3) specific wiper tool signatures (HermeticWiper, NotPetya, Shamoon, WhisperGate) matched against binary characteristics or process name patterns; (4) driver loading of a kernel-level disk utility (such as EaseUS Partition Master driver used by HermeticWiper) from a temporary location; (5) bcdedit commands that make the system unbootable. Wipers are deployed by nation-state actors as a destructive payload against critical infrastructure.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1485",
+      "T1561.001",
+      "T1561.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-disk-wipe"
+    ],
+    "falsePositives": "Disk management utilities (fdisk, diskpart, low-level diagnostic tools) may access MBR and boot sectors during legitimate maintenance operations. These operations should only occur from IT management systems during approved maintenance windows. Any MBR write from a user-context process or from an unusual application path should be treated as a critical destructive attack. Disk partition tools run as part of OS installation or scheduled maintenance can be distinguished by parent process (setupapi, windows installer) and known tool signatures.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Disk Wipe (T1561)",
+        "url": "https://attack.mitre.org/techniques/T1561/"
+      },
+      {
+        "title": "MITRE ATT&CK: HermeticWiper (S0689)",
+        "url": "https://attack.mitre.org/software/S0689/"
+      },
+      {
+        "title": "CISA: Destructive Malware Targeting Organizations in Ukraine",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-057a"
+      }
+    ],
+    "tags": [
+      "wiper",
+      "mbr",
+      "disk-wipe",
+      "data-destruction",
+      "hermeticwiper",
+      "notpetya",
+      "critical",
+      "windows",
+      "nation-state"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

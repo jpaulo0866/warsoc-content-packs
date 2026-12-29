@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-012",
+  "name": "Linux Auditd Configuration Tampering or Service Disablement",
+  "spec": {
+    "title": "Linux Auditd Configuration Tampering or Service Disablement",
+    "goal": "Attackers who gain root access often attempt to disable or modify the auditd logging subsystem to prevent detection of their subsequent activities. Techniques include stopping the auditd service (systemctl stop auditd, service auditd stop), adding auditd rules to suppress logging for specific syscalls or paths, modifying /etc/audit/ audit.rules to remove monitoring, or setting the kernel parameter audit=0 to disable auditing entirely. This use case detects syslog entries for auditd service state changes, auditd SYSTEM_DAEMON_ERR events indicating service failures, auditctl invocations with -D (delete all rules) or -e 0 (disable auditing), and file writes to /etc/audit/ by non-root or non-CM processes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1562.001",
+      "T1562.006"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux syslog",
+      "Linux auditd"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_streaming.syslog_events"
+    ],
+    "rules": [
+      "det-edr-auditd-off",
+      "det-syslog-audit-stopped"
+    ],
+    "falsePositives": "Authorized security administrators may modify audit rules during configuration reviews. Configuration management tools may update audit rules as part of CIS benchmark remediation. Suppress alerts for authorized CM service accounts modifying audit configuration during approved maintenance windows. Any interactive user stopping auditd or deleting all rules outside a maintenance window should be treated as a critical incident requiring immediate investigation. Enable forwarding of audit logs to a remote SIEM before stopping the local service to ensure log continuity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Disable or Modify Tools",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "Linux auditctl man page",
+        "url": "https://linux.die.net/man/8/auditctl"
+      },
+      {
+        "title": "Red Hat: Linux Audit System",
+        "url": "https://www.redhat.com/sysadmin/linux-audit-system"
+      },
+      {
+        "title": "Elastic Security: Disable Linux Audit",
+        "url": "https://www.elastic.co/guide/en/security/current/disable-linux-auditd.html"
+      },
+      {
+        "title": "Sigma Rule: Linux Auditing Disabled",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/linux/auditd/lnx_auditd_auditing_disabled.yml"
+      }
+    ],
+    "tags": [
+      "auditd",
+      "defense-evasion",
+      "impair-defenses",
+      "log-tampering",
+      "linux",
+      "t1562",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

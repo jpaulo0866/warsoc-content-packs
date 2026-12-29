@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-win-002",
+  "name": "Windows Audit Policy Disabled: Security Log Auditing Turned Off",
+  "spec": {
+    "title": "Windows Audit Policy Disabled: Security Log Auditing Turned Off",
+    "goal": "Detects when Windows security audit policy categories are disabled or reduced on domain members or domain controllers, specifically the disabling of Logon/Logoff, Account Management, Privilege Use, Policy Change, or Object Access audit categories, using Windows Security Event ID 4719 (System Audit Policy Was Changed) which is generated when the audit policy is modified. The detection monitors for Event ID 4719 events where the audit policy change results in a Success audit being removed from critical categories, as this directly reduces the organization's ability to detect and investigate security incidents. Disabling audit policies is a primary defense evasion technique used by attackers to reduce forensic evidence and evade detection rule triggers.",
+    "domain": "compliance",
+    "severity": "high",
+    "mitre": [
+      "T1562.002"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows event logs"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-083708d4-d763-4ba2-87ac-105b526de81a",
+      "escu-14e008e5-6723-4298-b0d4-e95b24e10c18",
+      "escu-663a7a50-b752-4c84-975b-8325ca3f6f9e",
+      "escu-f067f7cf-f41b-4a60-985e-c23e268a13cb",
+      "sigma-0a13e132-651d-11eb-ae93-0242ac130002",
+      "sigma-c6c56ada-612b-42d1-9a29-adad3c5c2c1e"
+    ],
+    "falsePositives": "Group Policy refreshes and authorized audit policy changes made by IT administrators as part of approved compliance projects generate Event ID 4719. Verify whether the audit policy change was initiated by an authorized administrator account and corresponds to an approved change ticket. Policy changes that result in expanded auditing (more categories enabled) rather than reduced auditing are lower risk. Focus investigation on audit policy reductions on domain controllers and privileged servers. Implement Group Policy Object (GPO) enforcement for audit policy settings to prevent unauthorized changes.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses: Disable Windows Event Logging (T1562.002)",
+        "url": "https://attack.mitre.org/techniques/T1562/002/"
+      },
+      {
+        "title": "Windows Security Event 4719: System Audit Policy Changed",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719"
+      },
+      {
+        "title": "CIS Microsoft Windows Server Benchmark",
+        "url": "https://www.cisecurity.org/benchmark/microsoft_windows_server_2022"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "windows",
+      "audit-policy",
+      "defense-evasion",
+      "logging",
+      "event-4719",
+      "cis-benchmark"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-WIN-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

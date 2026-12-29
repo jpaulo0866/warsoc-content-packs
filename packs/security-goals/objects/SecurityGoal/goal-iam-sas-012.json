@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-012",
+  "name": "Okta ThreatInsight Blocked Authentication from High-Risk IP Preceding Success",
+  "spec": {
+    "title": "Okta ThreatInsight Blocked Authentication from High-Risk IP Preceding Success",
+    "goal": "Detects a threat actor who initially has their authentication attempts blocked by Okta ThreatInsight (which identifies high-risk IPs based on Okta's threat intelligence network) and then successfully authenticates shortly after by switching to a different IP address or using a compromised device on the corporate network that is not flagged by ThreatInsight. Okta System Log records security.threat.detected events for blocked attempts; the detection correlates these with subsequent successful sign.in events for the same username from a different IP within a 30-minute window. This pattern indicates an adaptive adversary who rotates infrastructure in response to blocking.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1090",
+      "T1078.004"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-risky-sign-in"
+    ],
+    "falsePositives": "Users who access Okta from a network that is flagged by ThreatInsight (e.g., a shared corporate VPN exit node previously used in attacks) and then switch to direct corporate internet access may match this pattern. Correlate the second IP against known corporate IP ranges; if both the initial blocked IP and the subsequent successful IP are external, treat as high confidence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Okta: ThreatInsight Overview",
+        "url": "https://help.okta.com/en-us/content/topics/security/threat-insight/about-threatinsight.htm"
+      },
+      {
+        "title": "Okta Security: Responding to the Lapsus Group",
+        "url": "https://sec.okta.com/articles/2022/03/okta-and-lapsus"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "defense-evasion",
+      "T1078",
+      "T1090",
+      "okta",
+      "threatinsight",
+      "ip-rotation",
+      "adaptive-adversary"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-org-iam-changed",
+  "name": "Google Cloud organization or folder access changed",
+  "spec": {
+    "title": "Google Cloud organization or folder access changed",
+    "description": "The IAM policy of the organization or a folder changed, which every project below it inherits.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name endswith \"SetIamPolicy\" and resource_id matches \"(organizations|folders)/[0-9]+\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

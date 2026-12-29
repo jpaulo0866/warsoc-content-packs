@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-014",
+  "name": "Okta Device Trust Policy Bypassed via Unmanaged Device Sign-In",
+  "spec": {
+    "title": "Okta Device Trust Policy Bypassed via Unmanaged Device Sign-In",
+    "goal": "Detects successful Okta sign-ins where the organization's device trust policy requires managed devices (Okta Verify enrolled, MDM-enrolled, or certificate-based) but the authentication succeeds from a device with no device trust assertion, indicating either a device trust policy misconfiguration, a gap in policy application to a specific application, or a successful policy bypass using browser manipulation techniques. Okta System Log sign-in events include the device context fields (deviceIsManaged, deviceIsRegistered); the detection flags successful sign-ins where these fields are false or absent for applications tagged as requiring device trust. Unmanaged device access to corporate applications bypasses endpoint security controls and DLP policies.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1556",
+      "T1078.004"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-unmanaged-device"
+    ],
+    "falsePositives": "New devices being enrolled in MDM and Okta Verify simultaneously may have a brief window where the device context is not yet registered in Okta. Suppress alerts where the device successfully completes Okta Verify enrollment within 30 minutes of the sign-in. Applications not in scope for device trust policies should be excluded from the detection; audit application scope coverage quarterly.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Okta: Device Trust Overview",
+        "url": "https://help.okta.com/en-us/content/topics/mobile/device-trust-main.htm"
+      },
+      {
+        "title": "Okta Security: Hardening Your Okta Tenant",
+        "url": "https://sec.okta.com/hardeningyouroktatenant"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "defense-evasion",
+      "T1078",
+      "T1556",
+      "okta",
+      "device-trust",
+      "unmanaged-device",
+      "policy-bypass"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

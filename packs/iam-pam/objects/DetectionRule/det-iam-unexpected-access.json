@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-iam-unexpected-access",
+  "name": "Access outside a person's normal pattern",
+  "spec": {
+    "title": "Access outside a person's normal pattern",
+    "description": "Someone used a resource in a way the identity platform classed as unexpected for them or their peers.",
+    "kind": "threat",
+    "query": "from iam.iam_resource_access_events | where activity_classification ==~ \"UNEXPECTED\" | summarize events = count(), resources = dcount(resource_id), volume = sum(data_volume) by identity_id over 1d",
+    "entity": {
+      "type": "identity",
+      "field": "identity_id"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1078"
+    ],
+    "tags": [
+      "identity",
+      "insider"
+    ],
+    "falsePositives": [
+      "New duties, cover for a colleague, audits"
+    ],
+    "status": "disabled"
+  }
+}

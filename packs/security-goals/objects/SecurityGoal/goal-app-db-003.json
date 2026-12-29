@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-003",
+  "name": "MongoDB Instance Accessed Without Authentication from External Network",
+  "spec": {
+    "title": "MongoDB Instance Accessed Without Authentication from External Network",
+    "goal": "Detects unauthorized access to MongoDB instances that are exposed without authentication (or with authentication disabled) on externally routable IP addresses or accessible from untrusted network segments. The detection monitors MongoDB server logs for connection events without valid authentication credentials, combined with network traffic logs showing MongoDB wire protocol (port 27017, 27018, 27019) connections from external or unexpected source IP addresses. Unauthenticated MongoDB instances are a leading cause of large-scale data breaches, with automated scanners constantly probing the internet for exposed instances.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows",
+      "AWS"
+    ],
+    "dataSources": [
+      "Database connection logs",
+      "Network firewall logs"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "warsoc_data_security.ds_data_store"
+    ],
+    "rules": [
+      "det-net-database-from-outside",
+      "det-data-store-exposed"
+    ],
+    "falsePositives": "Development MongoDB instances on developer workstations may intentionally run without authentication. Localhost connections from application processes to co-located MongoDB instances are legitimate but should still require authentication. Alert on MongoDB connections originating from non-loopback IP addresses without successful authentication events. Any internet-exposed MongoDB instance without authentication should be treated as a critical incident requiring immediate isolation and data breach assessment.",
+    "references": [
+      {
+        "title": "MongoDB: Security Checklist",
+        "url": "https://www.mongodb.com/docs/manual/security/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "MITRE ATT&CK: External Remote Services (T1133)",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "mongodb",
+      "unauthenticated-access",
+      "database-exposure",
+      "T1190",
+      "T1133",
+      "database",
+      "misconfiguration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

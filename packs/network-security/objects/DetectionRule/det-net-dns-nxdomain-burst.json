@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-dns-nxdomain-burst",
+  "name": "Many lookups of names that do not exist",
+  "spec": {
+    "title": "Many lookups of names that do not exist",
+    "description": "One host asked for 100 or more different names in an hour that do not exist, the trace of malware that generates domain names until one answers.",
+    "kind": "threat",
+    "query": "from network_security.ns_dns_events | where response_code == \"NXDOMAIN\" | summarize names = dcount(query_name), queries = count() by src_ip over 1h | where names >= 100",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1568"
+    ],
+    "tags": [
+      "network",
+      "dns",
+      "command-and-control"
+    ],
+    "falsePositives": [
+      "Browsers that probe random names at start",
+      "A broken search suffix"
+    ],
+    "status": "disabled"
+  }
+}

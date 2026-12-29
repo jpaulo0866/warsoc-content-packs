@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-002",
+  "name": "Firewall Rule Created Allowing All Ingress",
+  "spec": {
+    "title": "Firewall Rule Created Allowing All Ingress",
+    "goal": "A principal invoked compute.firewalls.insert or compute.firewalls.update to create or modify a VPC firewall rule with sourceRanges containing 0.0.0.0/0 and direction set to INGRESS, potentially opening all ports or a broad port range to the internet. GCP VPC firewall rules are stateful and immediately effective; a world-open ingress rule exposes any VM with a matching network tag or service account to external attackers. This detection parses Cloud Audit Logs for the firewall mutation API calls and inspects the rule parameters for the permissive source range.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1190",
+      "T1562.007"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-firewall-rule"
+    ],
+    "falsePositives": "Load balancer health check firewall rules legitimately allow traffic from Google's load balancer IP ranges (130.211.0.0/22 and 35.191.0.0/16) but are sometimes created with 0.0.0.0/0 for simplicity. HTTP/HTTPS rules for public web servers on ports 80 and 443 from 0.0.0.0/0 are common and expected. Focus escalation on rules that allow all protocols (IPProtocol=all) or non-standard high-risk ports (22, 3389, 1433, 3306) with unrestricted source. Use network tags to understand which workloads are affected.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.007: Disable or Modify Cloud Firewall",
+        "url": "https://attack.mitre.org/techniques/T1562/007/"
+      },
+      {
+        "title": "MITRE ATT&CK T1190: Exploit Public-Facing Application",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "GCP VPC Firewall Rules Overview",
+        "url": "https://cloud.google.com/vpc/docs/firewalls"
+      },
+      {
+        "title": "GCP Using VPC Firewall Rules",
+        "url": "https://cloud.google.com/vpc/docs/using-firewalls"
+      },
+      {
+        "title": "GCP Security Health Analytics: OPEN_FIREWALL findings",
+        "url": "https://cloud.google.com/security-command-center/docs/concepts-security-health-analytics-findings-vulnerabilities"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "compute",
+      "firewall",
+      "network-exposure",
+      "ingress",
+      "defense-evasion"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

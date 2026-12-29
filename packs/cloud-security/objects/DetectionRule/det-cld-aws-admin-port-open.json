@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-admin-port-open",
+  "name": "SSH or RDP opened to the internet in AWS",
+  "spec": {
+    "title": "SSH or RDP opened to the internet in AWS",
+    "description": "An inbound rule that lets any internet address reach port 22 or 3389. Scanners find these within minutes.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"ec2\" and event_name in (\"AuthorizeSecurityGroupIngress\", \"ModifySecurityGroupRules\") and result == \"SUCCESS\" and (request_parameters contains \"0.0.0.0/0\" or request_parameters contains \"::/0\") and request_parameters matches \"[fF]romPort[^0-9-]+(22|3389)[^0-9]\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.8,
+    "mitre": [
+      "T1190",
+      "T1133"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "network"
+    ],
+    "falsePositives": [
+      "Short-lived lab environments"
+    ],
+    "status": "disabled"
+  }
+}

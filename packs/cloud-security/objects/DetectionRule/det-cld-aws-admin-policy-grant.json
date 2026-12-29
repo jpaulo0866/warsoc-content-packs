@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-admin-policy-grant",
+  "name": "Administrator rights granted in AWS IAM",
+  "spec": {
+    "title": "Administrator rights granted in AWS IAM",
+    "description": "A user, role or group received the AdministratorAccess policy, or an inline or new policy version that allows every action.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"iam\" and result == \"SUCCESS\" and ((event_name in (\"AttachUserPolicy\", \"AttachRolePolicy\", \"AttachGroupPolicy\") and request_parameters matches \"(AdministratorAccess|IAMFullAccess)\") or (event_name in (\"PutUserPolicy\", \"PutRolePolicy\", \"PutGroupPolicy\", \"CreatePolicyVersion\", \"CreatePolicy\") and request_parameters matches \"Action[^a-zA-Z0-9]+[*]\")) | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1098"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

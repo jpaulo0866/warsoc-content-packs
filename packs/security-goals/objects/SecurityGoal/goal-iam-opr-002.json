@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-opr-002",
+  "name": "Kerberoasting Attack Detected via TGS Request for Service Account",
+  "spec": {
+    "title": "Kerberoasting Attack Detected via TGS Request for Service Account",
+    "goal": "Detects Kerberoasting attacks by identifying Kerberos TGS (Ticket Granting Service) requests (Windows Security Event ID 4769) that use RC4-HMAC encryption (Ticket_Encryption_Type 0x17), which adversaries request because RC4-encrypted tickets are significantly faster to crack offline compared to AES-encrypted ones. The attack targets service accounts with SPNs (Service Principal Names) registered in Active Directory. The SPL detection pattern is: `index=wineventlog sourcetype=\"WinEventLog:Security\" EventCode=4769 Ticket_Encryption_Type=0x17 Ticket_Options=0x40810000 | stats count by Account_Name, Service_Name, Client_Address | where count > 5 AND NOT Service_Name=\"krbtgt\" AND NOT Service_Name=\"*$\"` Kerberoasting allows an offline dictionary attack against the service account password hash, and if successful grants the attacker access to any resource accessible by that service account, often with elevated privileges.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1558.003"
+    ],
+    "platforms": [
+      "Windows",
+      "Active Directory"
+    ],
+    "dataSources": [
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-ae8b3efc-2d2e-11ec-8b57-acde48001122",
+      "escu-cca37478-8377-11ec-b59a-acde48001122",
+      "sigma-1eeed653-dbc8-4187-ad0c-eeebb20e6599",
+      "sigma-7ec2c172-dceb-4c10-92c9-87c1881b7e18"
+    ],
+    "falsePositives": "Legacy applications that do not support AES Kerberos encryption will request RC4 TGS tickets in normal operation, generating false positives on this detection. Identify all services and applications in your environment that require RC4 and add them to a suppression list by Service_Name. Focus on unusual requestor accounts (non-service-accounts requesting tickets for service SPNs) and high request counts from a single source within a short time window, which are strong indicators of automated Kerberoasting tooling (e.g., Rubeus, Impacket GetUserSPNs.py). Prioritise alerts where the targeted service account has `adminCount=1` or is a member of privileged groups.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Steal or Forge Kerberos Tickets - Kerberoasting (T1558.003)",
+        "url": "https://attack.mitre.org/techniques/T1558/003/"
+      },
+      {
+        "title": "Microsoft: Windows Security Event 4769 - A Kerberos Service Ticket Was Requested",
+        "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+      },
+      {
+        "title": "ADSecurity: Cracking Kerberos TGS Tickets Using Kerberoast",
+        "url": "https://adsecurity.org/?p=3458"
+      },
+      {
+        "title": "GhostPack Rubeus: Kerberoasting Tooling Reference",
+        "url": "https://github.com/GhostPack/Rubeus"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1558",
+      "T1558.003",
+      "windows",
+      "active-directory",
+      "kerberoasting",
+      "kerberos",
+      "event-4769",
+      "on-prem"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-OPR-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

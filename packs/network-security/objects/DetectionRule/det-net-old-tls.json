@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-old-tls",
+  "name": "Connection with an outdated TLS version",
+  "spec": {
+    "title": "Connection with an outdated TLS version",
+    "description": "A connection still used SSL 3, TLS 1.0 or TLS 1.1, which can be read or changed on the way.",
+    "kind": "threat",
+    "query": "from network_security.ns_firewall_events | where tls_version matches \"(?i)^(ssl ?v?[23]([.]0)?|tls ?v?1([.][01])?)$\" | summarize connections = count(), destinations = dcount(dst_ip) by src_ip over 1d",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "medium",
+    "confidence": 0.6,
+    "schedule": "6h",
+    "lookback": "1d",
+    "suppression": "1d",
+    "mitre": [
+      "T1557"
+    ],
+    "tags": [
+      "network",
+      "encryption"
+    ],
+    "falsePositives": [
+      "Old devices that cannot be updated"
+    ],
+    "status": "disabled"
+  }
+}

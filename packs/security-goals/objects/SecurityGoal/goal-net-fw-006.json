@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-fw-006",
+  "name": "Domain Fronting C2 via HTTPS to High-Reputation CDN",
+  "spec": {
+    "title": "Domain Fronting C2 via HTTPS to High-Reputation CDN",
+    "goal": "Domain fronting is a technique where attackers route C2 traffic through high-reputation Content Delivery Networks (CDNs) such as Cloudflare, AWS CloudFront, Fastly, or Azure CDN by setting the HTTP Host header to the C2 server's domain while the TLS SNI field points to a legitimate CDN domain. This allows attackers to bypass domain-based firewall and proxy policies. This use case detects discrepancies between the TLS SNI hostname and the HTTP Host header observed in SSL inspection logs, or identifies connections to CDN IP ranges where the resolved domain differs from the SNI. Palo Alto NGFW with SSL decryption enabled, Zscaler Internet Access, and F5 BIG-IP SSL orchestration logs are the primary sources. Alert when SNI domain is in a known CDN IP space but the destination IP does not match any forward DNS resolution of the SNI hostname.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1090.004",
+      "T1071.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network firewall logs",
+      "Network TLS inspection",
+      "Network proxy logs"
+    ],
+    "tables": [
+      "network_security.ns_flows",
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Some legitimate applications use CDN infrastructure in ways that may superficially resemble domain fronting, particularly multi-tenant SaaS applications sharing CDN endpoints. Many major CDN providers (Cloudflare, AWS CloudFront) have deprecated support for domain fronting; focus on CDNs that still permit it. Correlate with user identity, application category, and historical connection patterns. Investigate connections where the HTTP Host header domain has low Alexa rank, recent registration, or resolves to a non-CDN IP when queried directly. Passive DNS enrichment and threat intelligence lookups on both the SNI and Host header domains help reduce false positives.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Proxy: Domain Fronting",
+        "url": "https://attack.mitre.org/techniques/T1090/004/"
+      },
+      {
+        "title": "Domain Fronting Technical Reference",
+        "url": "https://digi.ninja/projects/domain_fronting.php"
+      },
+      {
+        "title": "Optiv: Domain Fronting via CloudFront",
+        "url": "https://www.optiv.com/explore-optiv-insights/blog/domain-fronting-via-cloudfront-alternate-domains"
+      },
+      {
+        "title": "Palo Alto Networks: SSL/TLS Decryption",
+        "url": "https://docs.paloaltonetworks.com/pan-os/10-1/pan-os-admin/decryption/decryption-overview"
+      },
+      {
+        "title": "Zscaler: What Is Domain Fronting",
+        "url": "https://www.zscaler.com/resources/security-terms-glossary/what-is-domain-fronting"
+      }
+    ],
+    "tags": [
+      "domain-fronting",
+      "c2",
+      "cdn-abuse",
+      "tls",
+      "ssl-inspection",
+      "cloudfront",
+      "cloudflare",
+      "t1090",
+      "t1071",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-FW-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cmp-win-003",
+  "name": "Audit Log Tampering: Security Event Log Cleared",
+  "spec": {
+    "title": "Audit Log Tampering: Security Event Log Cleared",
+    "goal": "Detects when the Windows Security Event Log is cleared using the wevtutil, PowerShell Clear-EventLog cmdlet, or the Event Viewer GUI, generating Event ID 1102 (Security Log Cleared) on Windows systems, which is a strong indicator of an attacker attempting to destroy forensic evidence after a breach. The detection monitors Windows Security and System logs for Event IDs 1102 (Security log cleared) and 104 (System log cleared) and correlates with the user identity and process that performed the clearing. Security log clearing is performed almost exclusively by attackers covering their tracks, as legitimate administrators rarely need to clear security logs, and doing so without authorization violates most organizational IT policies and compliance requirements.",
+    "domain": "compliance",
+    "severity": "critical",
+    "mitre": [
+      "T1070.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows event logs"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-236e7c8e-c9d9-11eb-a824-acde48001122",
+      "escu-2827c0fd-e1be-4868-ae25-59d28e0f9d4f",
+      "escu-23fb6787-255f-4d5b-9a66-9fd7504032b5"
+    ],
+    "falsePositives": "IT administrators may intentionally clear event logs on decommissioned systems or test environments. Scheduled tasks that maintain log sizes by periodically clearing logs are a known legitimate use case that should be replaced with log rotation and forwarding policies. In a well-designed SIEM environment, all event logs should be forwarded to a central SIEM before any clearing occurs, so log clearing on the endpoint does not represent loss of audit trail. Verify whether the logs were forwarded to the SIEM before clearing and whether the user performing the clearing had a legitimate reason.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Indicator Removal: Clear Windows Event Logs (T1070.001)",
+        "url": "https://attack.mitre.org/techniques/T1070/001/"
+      },
+      {
+        "title": "Windows Security Event 1102: Security Log Cleared",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102"
+      }
+    ],
+    "tags": [
+      "compliance",
+      "audit-tampering",
+      "windows",
+      "event-log",
+      "defense-evasion",
+      "forensics",
+      "indicator-removal"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CMP-WIN-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

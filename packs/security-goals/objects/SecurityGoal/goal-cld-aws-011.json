@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-011",
+  "name": "Cross-Account AssumeRole from Unknown External Account",
+  "spec": {
+    "title": "Cross-Account AssumeRole from Unknown External Account",
+    "goal": "An IAM principal from an AWS account not listed in the organisation's approved cross-account trust inventory successfully assumed an IAM role in the monitored account via sts:AssumeRole. Cross-account role assumption from unrecognised external accounts is a primary indicator of lateral movement, supply-chain compromise (attacker has access to a trusted third- party account), or misconfigured resource-based policies. Detection correlates CloudTrail AssumeRole events where the caller account differs from the target account against a lookup of approved external accounts and partner account IDs.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1550.001"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Third-party SaaS providers, managed service partners, and AWS marketplace products frequently require cross-account role access as part of their service delivery. Maintain a lookup of approved external account IDs and suppress alerts for known approved accounts. Alert confidence is medium because organisations often have undocumented cross-account trusts established by developers. Treat any external account not in the approved list as requiring immediate verification with the account owner, especially if the assumed role has AdministratorAccess or write permissions on data stores.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1550.001: Application Access Token",
+        "url": "https://attack.mitre.org/techniques/T1550/001/"
+      },
+      {
+        "title": "AWS Cross-Account Access for Third Parties",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
+      },
+      {
+        "title": "AWS STS AssumeRole API Reference",
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "sts",
+      "cross-account",
+      "lateral-movement",
+      "assume-role",
+      "cloudtrail"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

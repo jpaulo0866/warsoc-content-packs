@@ -1,6 +1,6 @@
 # Sigma Community Rules
 
-The Sigma Community Rules pack brings over a thousand detection rules from the [SigmaHQ](https://github.com/SigmaHQ/sigma) community repository into Detection Engineering. WarSOC converted each one to its own rule language, so it runs on your endpoint, network and proxy data like any other rule.
+The Sigma Community Rules pack brings over a thousand detection rules from the [SigmaHQ](https://github.com/SigmaHQ/sigma) community repository into Detection Rules. WarSOC converted each one to its own rule language, so it runs on your endpoint, network and proxy data like any other rule.
 
 ## What you get
 

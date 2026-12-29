@@ -1,0 +1,63 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-009",
+  "name": "EC2 IMDS v1 Credential Theft via SSRF",
+  "spec": {
+    "title": "EC2 IMDS v1 Credential Theft via SSRF",
+    "goal": "An EC2 instance issued an unusually high volume of requests to the Instance Metadata Service (IMDS) endpoint at 169.254.169.254 specifically targeting the /latest/meta-data/iam/security-credentials/ path, which can be abused via Server-Side Request Forgery (SSRF) vulnerabilities in web applications to steal temporary IAM credentials. IMDS v1 does not require session-oriented requests, making it trivially exploitable via SSRF. Detection uses VPC Flow Logs enriched with application-layer proxy or WAF logs to identify SSRF- sourced requests to the metadata endpoint, correlating with subsequent anomalous API calls using the stolen credentials.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1552.005"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS VPC flow logs",
+      "AWS WAF"
+    ],
+    "tables": [
+      "network_security.ns_findings",
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-finding-credential-theft",
+      "det-net-web-server-side-request"
+    ],
+    "falsePositives": "Application code and AWS SDKs legitimately query IMDS to retrieve credentials and instance identity documents. High-frequency baseline IMDS queries from container orchestration systems (ECS agent, kubelet on EKS nodes) will appear similar. Focus on IMDS queries from web-facing application processes (ALB targets) where the requesting process is not the AWS SDK and correlate with WAF logs for 169.254.169.254 in request parameters or headers. IMDSv2 enforces PUT-based session tokens, so instances enforcing IMDSv2 (HttpTokens=required) are not exploitable via standard SSRF.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552.005: Cloud Instance Metadata API",
+        "url": "https://attack.mitre.org/techniques/T1552/005/"
+      },
+      {
+        "title": "AWS EC2 Instance Metadata Service",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+      },
+      {
+        "title": "AWS IMDSv2 How It Works",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-v2-how-it-works.html"
+      },
+      {
+        "title": "SSRF to AWS IAM Credential Theft",
+        "url": "https://blog.appsecco.com/getting-shell-and-data-access-in-aws-by-chaining-vulnerabilities-5f5e8c5a7a79"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "imds",
+      "ssrf",
+      "credential-access",
+      "ec2",
+      "metadata-service"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-memory-only-program",
+  "name": "Program run from memory on Linux",
+  "spec": {
+    "title": "Program run from memory on Linux",
+    "description": "A program was started from an anonymous memory file or a deleted file, so nothing stays on disk to examine.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(memfd:|memfd_create|/proc/(self|[0-9]+)/fd/[0-9]+|/dev/shm/[^ ]+[ ]*(&|$))\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "critical",
+    "confidence": 0.65,
+    "mitre": [
+      "T1620"
+    ],
+    "tags": [
+      "endpoint",
+      "linux",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Container runtimes, which start themselves this way"
+    ],
+    "status": "disabled"
+  }
+}

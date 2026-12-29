@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-026",
+  "name": "Botnet C2 over HTTP/HTTPS Beaconing - Periodic Callback Detection",
+  "spec": {
+    "title": "Botnet C2 over HTTP/HTTPS Beaconing - Periodic Callback Detection",
+    "goal": "Detects HTTP/HTTPS-based botnet command-and-control beaconing where malware calls back to its C2 server at regular intervals to receive instructions and exfiltrate data. Beaconing is characterised by: (1) periodic outbound HTTP/HTTPS requests at nearly identical intervals (jitter < 10%) to the same external host; (2) small, uniform request and response payloads characteristic of keepalive or task-polling traffic; (3) user-agent strings inconsistent with the client OS version or browser type; (4) C2 host appearing in threat intelligence as a known malware infrastructure IP or domain. Detection uses network traffic analysis to compute beaconing score based on connection interval variance, byte size consistency, and time-of-day patterns across a 24-hour rolling window.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1071.001",
+      "T1132.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Network proxy",
+      "Network flow",
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-beacon"
+    ],
+    "falsePositives": "Legitimate applications perform regular HTTP check-ins for update polling, telemetry reporting, NTP synchronisation, and application heartbeats. These will typically connect to well-known vendor domains with clean reputation scores. The key differentiators for malicious beaconing are: very high connection interval consistency (< 5% jitter), user-agent string anomalies, destination IP/domain appearing in threat intelligence, and the beaconing process being an unexpected application rather than a registered update service.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: Web Protocols (T1071.001)",
+        "url": "https://attack.mitre.org/techniques/T1071/001/"
+      },
+      {
+        "title": "Active Countermeasures: Beaconing Analysis",
+        "url": "https://www.activecountermeasures.com/ac-hunter-beaconing-analysis/"
+      },
+      {
+        "title": "RITA: Real Intelligence Threat Analytics",
+        "url": "https://github.com/activecm/rita"
+      }
+    ],
+    "tags": [
+      "beaconing",
+      "c2",
+      "botnet",
+      "http",
+      "network",
+      "command-and-control",
+      "periodic-callback"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-026",
+      "license": "Apache-2.0"
+    }
+  }
+}

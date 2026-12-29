@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-024",
+  "name": "Metasploit Meterpreter Session Detection",
+  "spec": {
+    "title": "Metasploit Meterpreter Session Detection",
+    "goal": "Detects active Metasploit Meterpreter sessions through characteristic memory and network indicators. Meterpreter operates entirely in memory, communicating via encrypted channels (reverse_tcp, reverse_https, reverse_winhttps) with the Metasploit Framework listener. Detection indicators include: (1) a process making outbound TCP connections to external IPs on ports 4444, 4445, or high ephemeral ports with a TLS certificate CN matching Metasploit default patterns; (2) in-memory shellcode identified by EDR (CrowdStrike, SentinelOne) matching Meterpreter stager signatures; (3) Sysmon EventID 8 (CreateRemoteThread) from an unexpected process followed by outbound network connection; (4) PowerShell or cmd.exe spawned from an IIS worker process (w3wp.exe) or other server process; (5) Meterpreter's characteristic initial connect-back HTTP GET request with specific URI structure.",
+    "domain": "malware",
+    "severity": "critical",
+    "mitre": [
+      "T1055",
+      "T1071.001",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Network proxy",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "sigma-15619216-e993-4721-b590-4c520615a67d"
+    ],
+    "falsePositives": "Penetration testers and red teams use Metasploit legitimately; ensure all engagements are pre-registered. Metasploit's default TLS certificate and URI patterns are distinctive; custom operators who modify these patterns reduce detection efficacy, but memory-based detection from EDR remains effective. Any Meterpreter-like communication outside an approved engagement window should be treated as a critical active intrusion.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Meterpreter (S0038)",
+        "url": "https://attack.mitre.org/software/S0038/"
+      },
+      {
+        "title": "Rapid7: Metasploit Framework",
+        "url": "https://www.rapid7.com/products/metasploit/"
+      },
+      {
+        "title": "Sigma: Metasploit Network Detection",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/network_connection/net_connection_win_metasploit.yml"
+      }
+    ],
+    "tags": [
+      "metasploit",
+      "meterpreter",
+      "c2",
+      "process-injection",
+      "critical",
+      "windows",
+      "reverse-shell",
+      "pentest"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

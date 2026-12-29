@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-012",
+  "name": "Unauthorized Connection to Database from Non-Application Server IP Detected",
+  "spec": {
+    "title": "Unauthorized Connection to Database from Non-Application Server IP Detected",
+    "goal": "Detects direct database connections from IP addresses outside the application server tier's approved subnet, including developer workstations, jump hosts, unauthorized cloud instances, and external IP addresses bypassing the application layer to query the database directly. The detection correlates database connection audit logs and network flow logs to identify source IPs not in the approved database client allowlist connecting successfully to the database service port. Direct database access from unauthorized sources bypasses application- layer access controls, audit trails, and business logic enforcement, enabling unrestricted data access and manipulation.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1133"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Database connection logs",
+      "Network firewall logs",
+      "Network VPC flow logs"
+    ],
+    "tables": [
+      "warsoc_data_security.ds_activity_event",
+      "network_security.ns_flows"
+    ],
+    "falsePositives": "DBA workstations and jump boxes with approved database management access are legitimate exceptions. Database monitoring agents deployed on the database server itself connect locally. Maintain a strict allowlist of authorized database client IP ranges and suppress alerts for known monitoring tools and DBA jump hosts. Focus on connections from internet- routable IPs and corporate workstation subnets outside the approved DBA access list. New connections from unfamiliar IPs should be investigated regardless of whether the authentication succeeds.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services (T1133)",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "CIS Controls: Secure Configuration of Enterprise Assets",
+        "url": "https://www.cisecurity.org/controls/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "unauthorized-db-access",
+      "network-access",
+      "T1133",
+      "database",
+      "lateral-movement",
+      "access-control"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

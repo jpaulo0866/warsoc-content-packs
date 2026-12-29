@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-mfa-removed",
+  "name": "MFA device removed from an AWS user",
+  "spec": {
+    "title": "MFA device removed from an AWS user",
+    "description": "A multi-factor device was deactivated or deleted, which leaves the password as the only protection.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"iam\" and event_name in (\"DeactivateMFADevice\", \"DeleteVirtualMFADevice\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1556"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "identity"
+    ],
+    "falsePositives": [
+      "Users who replace a lost or new phone"
+    ],
+    "status": "disabled"
+  }
+}

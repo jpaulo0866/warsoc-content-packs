@@ -1,0 +1,64 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-023",
+  "name": "COM Object Hijacking for Persistence and Privilege Escalation",
+  "spec": {
+    "title": "COM Object Hijacking for Persistence and Privilege Escalation",
+    "goal": "Component Object Model (COM) hijacking exploits the Windows COM server lookup order, where HKCU\\SOFTWARE\\Classes\\CLSID takes precedence over HKLM\\SOFTWARE\\Classes\\CLSID. Attackers register a malicious COM server in HKCU to intercept COM activation calls made by elevated or trusted processes, gaining code execution in the context of those processes. Well-known targets include MMC.exe snap-ins, Windows Update, and Task Scheduler. This use case detects Sysmon EventID 12/13 (registry key/value modification) in HKCU\\SOFTWARE\\ Classes\\CLSID paths, specifically where InprocServer32 or LocalServer32 entries are created pointing to user-writable locations. Correlation with subsequent DLL or EXE loads from HKCU-registered paths in elevated processes confirms exploitation.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.015"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_registry_events"
+    ],
+    "rules": [
+      "det-edr-persistence-registry"
+    ],
+    "falsePositives": "Some per-user COM server registrations are legitimate and performed by known software (Microsoft Office plug-ins, browser extensions, development tools). The key differentiators are: the CLSID being registered in HKCU that overrides an existing HKLM registration, the DLL/EXE path pointing to a user-writable or temporary directory, and the registration occurring outside software installation workflows. Correlate registry events with process creation context to identify unexpected registration activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: COM Hijacking",
+        "url": "https://attack.mitre.org/techniques/T1546/015/"
+      },
+      {
+        "title": "Cyberbit: COM Hijacking - An Overlooked Vulnerability",
+        "url": "https://www.cyberbit.com/endpoint-security/com-hijacking-windows-overlooked-security-vulnerability/"
+      },
+      {
+        "title": "Sigma Rule: COM Hijacking via Registry",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_com_hijacking.yml"
+      },
+      {
+        "title": "MITRE ATT&CK: Signed Binary Proxy Execution",
+        "url": "https://attack.mitre.org/techniques/T1218/"
+      },
+      {
+        "title": "Red Team Notes: COM Hijacking",
+        "url": "https://www.ired.team/offensive-security/persistence/t1122-com-hijacking"
+      }
+    ],
+    "tags": [
+      "com-hijacking",
+      "persistence",
+      "privilege-escalation",
+      "registry",
+      "sysmon",
+      "windows",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-023",
+      "license": "Apache-2.0"
+    }
+  }
+}

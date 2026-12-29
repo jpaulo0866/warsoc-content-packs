@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-azr-021",
+  "name": "Azure Entra ID Service Principal Credential Added by Non-Owner",
+  "spec": {
+    "title": "Azure Entra ID Service Principal Credential Added by Non-Owner",
+    "goal": "An Azure AD principal other than the service principal's registered owner or an approved administrator added a password credential or certificate to an existing Azure AD application or service principal. Adding credentials to a service principal is a persistence mechanism used by attackers who gain access to Global Administrator or Application Administrator roles — the new credential enables continued access even after the originally compromised credential is rotated. This technique is used in OAuth consent grant attacks and during advanced persistent threat (APT) activity.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "Azure"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "Application owners routinely rotate service principal credentials and may add new credentials before removing old ones. Automated secret rotation pipelines (Azure DevOps, GitHub Actions) also add credentials on a schedule. Correlate with the application's registered owner list and suppress when the initiating principal matches. Prioritise cases where: the initiating principal is not the app owner, the credential is a certificate (harder to detect when rotated), and the modification happens outside business hours or following a failed login attempt on the application.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1098.001: Additional Cloud Credentials",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "Azure AD Security Operations for Applications",
+        "url": "https://learn.microsoft.com/en-us/azure/active-directory/fundamentals/security-operations-applications"
+      },
+      {
+        "title": "Solorigate Service Principal Backdoor Technique",
+        "url": "https://www.microsoft.com/security/blog/2021/01/26/microsoft-solorigate-advanced-techniques/"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "entra-id",
+      "service-principal",
+      "persistence",
+      "backdoor",
+      "oauth",
+      "credential-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AZR-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

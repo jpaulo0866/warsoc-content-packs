@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-028",
+  "name": "Botnet C2 via IRC and P2P Protocols",
+  "spec": {
+    "title": "Botnet C2 via IRC and P2P Protocols",
+    "goal": "Detects legacy IRC-based botnet command-and-control traffic (used by Mirai variants, older DDoS botnets) and peer-to-peer C2 protocols (used by TrickBot, Emotet, Waledac). IRC-based C2 indicators include: outbound TCP connections to port 6667, 6697 (SSL IRC), or non-standard IRC ports (6660-6669), combined with PRIVMSG or JOIN commands in network traffic payload inspection. P2P C2 indicators include: simultaneous inbound and outbound connections on the same ephemeral port from multiple external IPs (peer synchronisation), UDP-based communication to multiple external peers, and the host appearing in Shodan or threat intelligence as a known P2P botnet node. Detection for P2P C2 is particularly important for IoT devices and Linux servers that may be enrolled as botnet nodes.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1071.003",
+      "T1090.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network flow",
+      "Network IDS",
+      "Network proxy"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-irc-or-p2p"
+    ],
+    "falsePositives": "IRC is rarely used in modern enterprise environments; any outbound IRC traffic from corporate hosts should be investigated. Legitimate P2P applications (BitTorrent, some video conferencing, WebRTC) may appear similar to P2P C2 traffic in flow data. BitTorrent should be blocked by policy on corporate networks. WebRTC uses well-known STUN/TURN servers; validate P2P traffic against known legitimate P2P application fingerprints before alerting.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol (T1071)",
+        "url": "https://attack.mitre.org/techniques/T1071/"
+      },
+      {
+        "title": "CISA: Top CVEs Actively Exploited by People's Republic of China",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-279a"
+      },
+      {
+        "title": "Palo Alto Unit 42: Mirai Botnet",
+        "url": "https://unit42.paloaltonetworks.com/mirai-botnet/"
+      }
+    ],
+    "tags": [
+      "botnet",
+      "c2",
+      "irc",
+      "p2p",
+      "mirai",
+      "trickbot",
+      "command-and-control",
+      "network"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-028",
+      "license": "Apache-2.0"
+    }
+  }
+}

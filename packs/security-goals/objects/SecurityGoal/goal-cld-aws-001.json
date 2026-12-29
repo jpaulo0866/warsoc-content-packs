@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-001",
+  "name": "S3 Bucket Public Access Granted",
+  "spec": {
+    "title": "S3 Bucket Public Access Granted",
+    "goal": "An IAM principal invoked PutBucketAcl or PutBucketPolicy to grant public read or write access to an Amazon S3 bucket, exposing its contents to the internet. This is a common precursor to data exfiltration where an attacker stages sensitive data in a bucket for anonymous retrieval. Detection logic searches CloudTrail for the specific API calls and filters on ACL grants to the AllUsers or AuthenticatedUsers canonical groups.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1537",
+      "T1562.007"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_mock_cld.orca_storage_posture",
+      "warsoc_cspm.cspm_exposures"
+    ],
+    "rules": [
+      "det-cld-aws-s3-made-public",
+      "det-cld-public-storage",
+      "det-cspm-public-storage"
+    ],
+    "falsePositives": "Static website hosting configurations legitimately set public-read ACLs. Verify whether the bucket is tagged as a static-site or public-asset bucket and whether the principal performing the action is a known deployment pipeline service account. Changes outside of CI/CD working hours or from unexpected source IPs warrant escalation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "MITRE ATT&CK T1562: Impair Defenses",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      },
+      {
+        "title": "AWS S3 Access Control Overview",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-overview.html"
+      },
+      {
+        "title": "AWS S3 ACL Overview",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html"
+      },
+      {
+        "title": "AWS Security Hub S3 Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "s3",
+      "data-exfiltration",
+      "public-access",
+      "acl",
+      "cloudtrail"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-ids-010",
+  "name": "Zeek Detection of UDP Port Scan",
+  "spec": {
+    "title": "Zeek Detection of UDP Port Scan",
+    "goal": "UDP port scanning is used to discover services that use connectionless UDP transport (DNS on UDP/53, SNMP on UDP/161, NTP on UDP/123, TFTP on UDP/69, and others). Unlike TCP scans that produce connection state logs, UDP scans generate ICMP port unreachable responses for closed ports and silence for open ports. Zeek's connection log captures UDP flows with packet and byte counts, enabling detection of rapid UDP probing patterns. This use case detects UDP port scans by identifying source IPs that generate UDP packets to more than 50 distinct destination ports on the same target host within a 60-second window (vertical scan) or to more than 20 distinct destination hosts on the same UDP port within 2 minutes (horizontal scan). Zeek conn.log entries with zero-byte or one-packet UDP flows to many distinct ports/hosts are the primary indicator.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1046",
+      "T1595.001"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network IDS/IPS",
+      "Network traffic"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-udp-scan"
+    ],
+    "falsePositives": "SNMP-based network management platforms poll many hosts on UDP/161 and UDP/162, which can appear as a horizontal UDP scan on those ports. VoIP infrastructure performing SIP registration discovery and RTP endpoint probing may generate high UDP packet rates to multiple ports. NTP pool client behavior with multiple server queries per minute is a known benign pattern. Build an allowlist of network management system source IPs and exclude UDP/161, UDP/123, and UDP/5060 probes from these sources. Focus alerts on UDP scans covering a wide port range (1-1024, 1-65535) or scanning patterns on atypical UDP ports (non-service ports) from workstation IP ranges.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Network Service Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      {
+        "title": "Nmap: UDP Scan Method",
+        "url": "https://nmap.org/book/scan-methods-udp-scan.html"
+      },
+      {
+        "title": "Zeek: Connection Log Reference",
+        "url": "https://docs.zeek.org/en/master/logs/conn.html"
+      },
+      {
+        "title": "Corelight: Zeek Connection Log Analysis",
+        "url": "https://www.corelight.com/blog/zeek-logs-connection-log"
+      },
+      {
+        "title": "SANS: UDP Port Scanning with Zeek",
+        "url": "https://www.sans.org/reading-room/whitepapers/detection/udp-port-scanning-with-zeek-38201"
+      }
+    ],
+    "tags": [
+      "udp-scan",
+      "port-scan",
+      "reconnaissance",
+      "zeek",
+      "corelight",
+      "service-discovery",
+      "t1046",
+      "t1595",
+      "ta0007",
+      "ta0043"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-IDS-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

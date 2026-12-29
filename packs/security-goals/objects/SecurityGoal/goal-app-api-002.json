@@ -1,0 +1,50 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-002",
+  "name": "Mass Assignment Vulnerability Exploitation Detected",
+  "spec": {
+    "title": "Mass Assignment Vulnerability Exploitation Detected",
+    "goal": "Detects mass assignment attacks where an attacker includes extra properties in API request bodies (isAdmin, role, privileged, verified, creditBalance) that the application blindly binds to data model objects, potentially elevating privileges or modifying protected fields. The detection identifies API requests containing property names not expected in the endpoint schema (defined in OpenAPI/Swagger specification) or property names that correspond to sensitive model fields such as role, privilege level, account balance, or verification status flags. Mass assignment can lead to privilege escalation, unauthorized data manipulation, and business logic bypass with a simple modification to a standard API request.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "APIs",
+      "Web applications"
+    ],
+    "dataSources": [
+      "API access logs",
+      "Application audit logs",
+      "WAF logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "API versioning migrations may temporarily accept additional fields during transition periods. Admin management APIs legitimately accept privilege-related fields from authorized administrators. Suppress alerts for authenticated admin roles accessing admin-specific API endpoints. Focus on standard user sessions attempting to submit privilege-escalation fields (isAdmin, role, privilegeLevel) to user-facing endpoints. Cross-reference with OpenAPI schema to identify undeclared fields in request bodies.",
+    "references": [
+      {
+        "title": "OWASP API Security 2023: API3 Broken Object Property Level Authorization",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "mass-assignment",
+      "privilege-escalation",
+      "T1190",
+      "api-security",
+      "owasp-api-top10"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

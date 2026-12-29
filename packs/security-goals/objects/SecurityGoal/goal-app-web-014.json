@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-014",
+  "name": "OS Command Injection Attack Detected in Web Application",
+  "spec": {
+    "title": "OS Command Injection Attack Detected in Web Application",
+    "goal": "Detects OS command injection attacks where an attacker injects shell metacharacters (;, &&, ||, |, $(), ``) or commands (whoami, id, cat, wget, curl, nc) into application input fields that are passed unsanitized to system() or exec() calls. The detection analyzes WAF logs and system process logs for web server processes spawning unexpected child processes or executing system commands. Command injection typically results in immediate remote code execution with web server process privileges, enabling lateral movement, data exfiltration, and persistent backdoor installation.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1059.004"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Endpoint process events",
+      "Web access logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-command-injection"
+    ],
+    "falsePositives": "Web applications that intentionally invoke system commands (file conversion tools, network diagnostics, CI/CD webhook processors) may trigger this alert. Focus on web server processes spawning interactive shells (bash -i, sh -c) or network utilities (wget, curl, nc) rather than expected utility invocations. Correlate with the specific endpoint—ping utilities and network diagnostic features are common injection targets and should have strict input validation applied regardless.",
+    "references": [
+      {
+        "title": "OWASP: Command Injection",
+        "url": "https://owasp.org/www-community/attacks/Command_Injection"
+      },
+      {
+        "title": "PortSwigger: OS Command Injection",
+        "url": "https://portswigger.net/web-security/os-command-injection"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "command-injection",
+      "os-command-injection",
+      "rce",
+      "T1190",
+      "T1059",
+      "web-application"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

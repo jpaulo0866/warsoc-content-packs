@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-004",
+  "name": "DNS Query to Known Malicious Domain from Threat Intelligence Feed",
+  "spec": {
+    "title": "DNS Query to Known Malicious Domain from Threat Intelligence Feed",
+    "goal": "Direct matching of DNS queries against threat intelligence feeds of known malicious domains provides high-confidence detection for established malware C2 infrastructure, phishing sites, malware distribution networks, and known botnet domains. This use case correlates DNS queries observed in Cisco Umbrella DNS logs, Zeek/Bro DNS logs, Infoblox DNS logs, and Windows DNS debug logs against curated threat intelligence feeds including: URLhaus (malware distribution), OpenPhish (phishing domains), FeodoTracker (botnet C2), Abuse.ch ThreatFox, Spamhaus DBL, and commercial TI feeds (Recorded Future, CrowdStrike, Microsoft Defender TI). Alert immediately on any DNS resolution attempt for a domain in the malicious domain feed, regardless of whether the resolution succeeds or returns NXDOMAIN. Enrich the alert with domain category, malware family association, and first-seen date from the TI feed.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1189",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "Threat intelligence domain feed"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-blocked"
+    ],
+    "falsePositives": "Threat intelligence feeds contain stale entries for domains that were previously malicious but have been cleaned up or repurposed. Security researchers querying known malicious domains for analysis will trigger these alerts. Sinkholed domains may appear in TI feeds but DNS queries to sinkholes are redirected by the DNS provider and may not indicate active malware. Validate the TI feed entry age (prefer entries from the last 90 days) and cross-reference across multiple feeds before escalating. Automated TI-based DNS blocking (Cisco Umbrella, Palo Alto DNS Security) can prevent resolution; monitor for blocked queries and supplement with alerts on successful resolutions despite block policies.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "URLhaus: Malware URL and Domain Feed",
+        "url": "https://urlhaus.abuse.ch/"
+      },
+      {
+        "title": "FeodoTracker: Botnet C2 IP and Domain Feed",
+        "url": "https://feodotracker.abuse.ch/"
+      },
+      {
+        "title": "OpenPhish: Phishing Intelligence Feed",
+        "url": "https://openphish.com/"
+      },
+      {
+        "title": "Cisco Umbrella: DNS Security",
+        "url": "https://umbrella.cisco.com/products/dns-security"
+      }
+    ],
+    "tags": [
+      "dns",
+      "threat-intelligence",
+      "malicious-domain",
+      "c2",
+      "phishing",
+      "malware",
+      "ioc-matching",
+      "t1071",
+      "t1189",
+      "ta0011",
+      "ta0001"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

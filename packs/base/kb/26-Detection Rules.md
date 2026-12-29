@@ -1,6 +1,6 @@
-# Detection Engineering
+# Detection Rules
 
-Detection Engineering, under **Detect & Respond** in the top menu, is where your organization's detection rules live. A rule watches one of WarSOC's tables and says what to look for. There are two kinds:
+**Detect & Respond → Detection Rules** in the top menu is where your organization's detection rules live. A rule watches one of WarSOC's tables and says what to look for. There are two kinds:
 
 - **Threat** rules find adversary activity, such as brute-force sign-ins, scans or data exfiltration. Each hit becomes an alert in the Detections Queue, mapped to MITRE ATT&CK.
 - **Posture** rules find weaknesses and policy violations, such as a public bucket or a user without MFA. Each one becomes a finding that stays open until it is fixed or accepted.
@@ -9,7 +9,7 @@ Everyone with WarSOC access can see the rules and preview them. Only people with
 
 ## The rule list
 
-Open **Detect & Respond → Detection Engineering** to see every rule with its kind, severity, status, ATT&CK techniques, schedule and origin. Search by title, query, technique or tag, and filter by kind, status or origin. Built-in rules come with WarSOC's content packs; editing one makes your organization's own copy, and **Revert to built-in** brings the original back.
+Open **Detect & Respond → Detection Rules** to see every rule with its kind, severity, status, ATT&CK techniques, schedule and origin. Search by title, query, technique or tag, and filter by kind, status or origin. Built-in rules come with WarSOC's content packs; editing one makes your organization's own copy, and **Revert to built-in** brings the original back.
 
 A rule's status is:
 
@@ -21,7 +21,7 @@ A rule's status is:
 
 ## Starter rules
 
-WarSOC ships starter rules for endpoints, networks, identities and cloud posture, from LSASS credential theft and port scans to RDP open to the internet. They start disabled: open one, run its backtest to see what it would have found in your data, and enable it. To change one, edit it: your organization gets its own copy, and **Revert to built-in** brings back WarSOC's version. Enabling or disabling a built-in rule makes your copy too, and your copy keeps running when a content pack update changes the rule. When that happens, the rule list says **Pack update available** and the rule shows what changed; **Update to the pack version** brings the change in (if it changes what the rule finds, the rule stops until you backtest and enable it again). Thresholds such as "2 MB sent to the internet in a day" are starting points; set them to what is normal for you.
+WarSOC ships hundreds of starter rules for cloud accounts, networks, endpoints, identities, data, applications and syslog, from LSASS credential theft and port scans to CloudTrail being turned off. [Security Goals](41-Security%20Goals.md) lists them by what they detect. They start disabled: open one, run its backtest to see what it would have found in your data, and enable it. To change one, edit it: your organization gets its own copy, and **Revert to built-in** brings back WarSOC's version. Enabling or disabling a built-in rule makes your copy too, and your copy keeps running when a content pack update changes the rule. When that happens, the rule list says **Pack update available** and the rule shows what changed; **Update to the pack version** brings the change in (if it changes what the rule finds, the rule stops until you backtest and enable it again). Thresholds such as "2 MB sent to the internet in a day" are starting points; set them to what is normal for you.
 
 ## Write a rule
 
@@ -85,7 +85,7 @@ An alert rule you built in Search, or a query you composed in the Query Composer
 
 ## Import rules from a public repository or a file
 
-Select **Import rules** on the Detection Engineering page to bring in rules you keep elsewhere. Add a source: a public Git repository on GitHub, GitLab or Bitbucket (with a branch or tag, and optionally a folder such as `rules/windows/process_creation/`), or a zip or a single rule file you upload. Choose its format: Sigma, Splunk ESCU, Google SecOps (YARA-L), MITRE CAR or Elastic, or let WarSOC detect it.
+Select **Import rules** on the Detection Rules page to bring in rules you keep elsewhere. Add a source: a public Git repository on GitHub, GitLab or Bitbucket (with a branch or tag, and optionally a folder such as `rules/windows/process_creation/`), or a zip or a single rule file you upload. Choose its format: Sigma, Splunk ESCU, Google SecOps (YARA-L), MITRE CAR or Elastic, or let WarSOC detect it.
 
 Select **Sync**. WarSOC downloads the rules and converts each one, then lists what it found:
 
@@ -98,28 +98,9 @@ Nothing is imported until you choose. Imported rules start as drafts: preview, b
 
 You may not need to import the well-known collections yourself: WarSOC ships converted rules from SigmaHQ, Splunk ESCU, Google SecOps and MITRE CAR in their own content packs, disabled until you enable them. See [Sigma Community Rules](27-Sigma%20Community%20Rules.md), [Splunk ESCU Rules](28-Splunk%20ESCU%20Rules.md), [Google SecOps Community Rules](29-Google%20SecOps%20Community%20Rules.md) and [MITRE CAR Analytics](30-MITRE%20CAR%20Analytics.md). Elastic's rules are never shipped (their licence doesn't allow it); import them yourself.
 
-## Build a rule with Waryn: Security Intents
+## Build a rule with Waryn: Security Goals
 
-When you know what you want to catch but not where it is recorded or how to write it, start a **Security Intent**: Detection Engineering → **Security Intents** → **New intent**, and describe the goal in your own words ("alert when a service account logs on interactively").
-
-You can also start an intent from what you are looking at, and Waryn reads it before asking anything:
-
-- **ATT&CK coverage map**: open a technique, then **Start an intent**.
-- **An alert, a case or a threat hunt**: **Detect this next time**.
-- **Search**: **Start an intent** next to the query's actions.
-- **Import rules**: on a rule that couldn't be converted, **Ask Waryn to write it**.
-
-Waryn then works it out with you:
-
-1. It looks for the tables that record the activity and checks that your organization has data in them, reading real values from the columns it needs.
-2. It settles what it can itself and marks it on the **Checklist** with where each item came from: **You** (your answer), **Seed** (what the intent started from), **Data** (what the data shows) or **Assumed** (a default it chose; tell it if it is wrong).
-3. It asks what only you can answer, one question at a time, on a card with choices taken from your data. Pick a choice or type your own answer.
-4. When the checklist is complete it drafts the rule, checks it and previews it over the last 7 days. The **Draft** panel shows the query, where it would run and each revision; **Changes since revision** shows what changed. Ask for changes in your own words ("only count rejected flows"), and Waryn writes a new revision.
-5. **Create draft rule** saves the revision as a draft rule and opens it in the rule editor, where you backtest and enable it as usual. Waryn never creates, changes or enables a rule itself.
-
-If none of your data records the activity, the intent is marked **Needs data**, and **What's missing** lists the events and fields it needs and the integrations or Data Studio sources that could supply them. **Where to fix it** links to the integrations that fill the table the rule needs, to the integration catalog filtered to that table, to Data Studio Streams and to a new pipeline. Use **Reopen** once the data arrives.
-
-Values that identify people or machines reach Waryn masked (as in every Waryn conversation when masking is on); the rule you create holds the real values.
+When you know what you want to catch but not where it is recorded or how to write it, use **Detect & Respond → Security Goals**. Its library lists hundreds of goals and says which ones a rule already covers. For the others, or for a goal of your own, Waryn finds the data, asks what it needs, then drafts and previews the rule with you. See [Security Goals](41-Security%20Goals.md).
 
 ## Ask Waryn about a rule
 

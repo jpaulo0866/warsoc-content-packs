@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-cloudtrail-tamper",
+  "name": "AWS CloudTrail stopped, deleted or changed",
+  "spec": {
+    "title": "AWS CloudTrail stopped, deleted or changed",
+    "description": "A trail was stopped, deleted or reconfigured. Attackers do this first, because everything after it goes unrecorded.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"cloudtrail\" and event_name in (\"StopLogging\", \"DeleteTrail\", \"UpdateTrail\", \"PutEventSelectors\", \"DeleteEventDataStore\") and result == \"SUCCESS\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.8,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Planned changes by the cloud platform team",
+      "Infrastructure-as-code pipelines that apply reviewed changes"
+    ],
+    "status": "disabled"
+  }
+}

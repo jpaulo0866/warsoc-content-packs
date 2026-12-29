@@ -1,0 +1,50 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-024",
+  "name": "ZIP Bomb in Email Attachment Causing Gateway Resource Exhaustion",
+  "spec": {
+    "title": "ZIP Bomb in Email Attachment Causing Gateway Resource Exhaustion",
+    "goal": "Detects the delivery or attempted delivery of a ZIP bomb (also known as a decompression bomb or zip of death) as an email attachment. A ZIP bomb is a compressed archive that expands to an extremely large size (gigabytes to petabytes) when decompressed, designed to crash or exhaust resources of antivirus engines, email gateways, and sandbox detonation systems. This technique is used both as a denial-of-service attack against security tooling and as an evasion technique to prevent sandbox analysis of the actual malicious payload concealed within the archive. Detection fires when Exchange Online Protection or Safe Attachments reports a detonation timeout, resource exhaustion verdict, or 'Corrupt' verdict on a ZIP attachment that has an unusually high compression ratio (> 1000:1) based on file size metadata.",
+    "domain": "email",
+    "severity": "medium",
+    "mitre": [
+      "T1499",
+      "T1027"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 Defender for Office 365",
+      "Microsoft 365 Exchange Online"
+    ],
+    "falsePositives": "Legitimate compressed archives containing large log files, database exports, or media assets may have high compression ratios but are not malicious. The distinguishing characteristic of a ZIP bomb is a compression ratio in excess of several thousand to one (e.g., 42 KB compressed to 4.5 PB decompressed). Most security tools handle these gracefully with timeout verdicts. Any ZIP bomb detection should immediately result in quarantine regardless of sender reputation, as there is no legitimate business use case for sending decompression bombs.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Obfuscated Files or Information (T1027)",
+        "url": "https://attack.mitre.org/techniques/T1027/"
+      },
+      {
+        "title": "David Fifield: A better zip bomb",
+        "url": "https://www.bamsoftware.com/hacks/zipbomb/"
+      },
+      {
+        "title": "Microsoft: Safe Attachments in Microsoft Defender for Office 365",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/safe-attachments-about"
+      }
+    ],
+    "tags": [
+      "zip-bomb",
+      "decompression-bomb",
+      "sandbox-evasion",
+      "dos",
+      "defense-evasion",
+      "microsoft-365"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-024",
+      "license": "Apache-2.0"
+    }
+  }
+}

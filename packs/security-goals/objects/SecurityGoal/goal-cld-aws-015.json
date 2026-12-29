@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-015",
+  "name": "IAM API Key Exposed in Public Repository (Macie + GitHub Detection)",
+  "spec": {
+    "title": "IAM API Key Exposed in Public Repository (Macie + GitHub Detection)",
+    "goal": "Amazon Macie detected an IAM access key ID and secret access key pair in an S3 object that was recently synced from a public code repository, or AWS Security Hub aggregated a finding from a third-party secret scanning integration indicating an AWS API key was committed to a public GitHub repository. Exposed IAM access keys grant API-level access equivalent to the permissions of the associated IAM user or role, enabling an attacker to enumerate, modify, and exfiltrate AWS resources. Detection correlates Macie sensitive data findings of type Credentials with subsequent CloudTrail API calls from unusual source IPs using the potentially exposed key.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS Macie",
+      "AWS Security Hub",
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding"
+    ],
+    "rules": [
+      "det-app-secret-in-code"
+    ],
+    "falsePositives": "Macie may flag example credential strings in documentation or test fixture files. Verify whether the finding object contains actual credentials with valid key ID format (AKIA* or ASIA*) versus example/placeholder values. When a real key is confirmed, immediately deactivate it via IAM and rotate all secrets that the compromised key had access to. Use GetCallerIdentity with the key to confirm whether it is still active before deactivation. Any CloudTrail calls using the key from non-corporate IP addresses after the exposure timestamp should be treated as confirmed compromise.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1552.001: Credentials In Files",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "Amazon Macie Finding Types",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/findings-types.html"
+      },
+      {
+        "title": "AWS IAM Security Best Practices",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "macie",
+      "api-key-exposure",
+      "credential-access",
+      "secrets-scanning",
+      "securityhub"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

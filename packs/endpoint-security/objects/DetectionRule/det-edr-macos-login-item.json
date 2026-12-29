@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-macos-login-item",
+  "name": "macOS login item or background task added",
+  "spec": {
+    "title": "macOS login item or background task added",
+    "description": "A command that adds a login item, a launch agent or daemon, an emond rule, a periodic script or a Dock entry, all of which start a program again after a restart.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(make[ ]+login[ ]+item|launchctl[ ]+(load|bootstrap|submit).*(/tmp/|/Users/Shared/|/private/tmp/|[.]hidden)|/etc/emond[.]d/rules|/etc/periodic/(daily|weekly|monthly)/|defaults[ ]+write[ ]+(com[.]apple[.]dock[ ]+persistent-apps|com[.]apple[.]loginwindow[ ]+LoginHook))\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "confidence": 0.6,
+    "mitre": [
+      "T1547"
+    ],
+    "tags": [
+      "endpoint",
+      "macos",
+      "persistence"
+    ],
+    "falsePositives": [
+      "Software installers",
+      "Device management profiles"
+    ],
+    "status": "disabled"
+  }
+}

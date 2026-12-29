@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-amplification",
+  "name": "Possible use in a reflection attack",
+  "spec": {
+    "title": "Possible use in a reflection attack",
+    "description": "One of your addresses sent 50 MB or more in an hour from a port that attackers use to amplify traffic, such as NTP, DNS, LDAP or memcached.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where src_port in (53, 111, 123, 137, 161, 389, 1900, 11211) and protocol in~ (\"UDP\", \"17\") and traffic_scope == \"INTERNET_OUTBOUND\" | summarize sent = sum(bytes), targets = dcount(dst_ip) by src_ip, src_port over 1h | where sent >= 50000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1498"
+    ],
+    "tags": [
+      "network",
+      "impact"
+    ],
+    "falsePositives": [
+      "Public DNS and NTP servers"
+    ],
+    "status": "disabled"
+  }
+}

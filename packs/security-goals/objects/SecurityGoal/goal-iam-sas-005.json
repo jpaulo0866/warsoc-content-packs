@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-sas-005",
+  "name": "Okta Admin API Token Created Outside Change Management",
+  "spec": {
+    "title": "Okta Admin API Token Created Outside Change Management",
+    "goal": "Detects the creation of Okta API tokens with administrative scope outside of an approved change management window, which may indicate an attacker who has compromised an Okta Super Administrator account creating a persistent API access backdoor. Okta System Log records system.api_token.create events with the creating user and scopes granted; the detection flags token creation where the creating principal is not an approved service account and the event occurs outside documented maintenance windows or is not correlated with an approved change ticket. Administrative API tokens provide full programmatic access to the Okta tenant including the ability to modify all users, policies, and application assignments.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "SaaS"
+    ],
+    "dataSources": [
+      "Okta System Log"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Authorized integration development by the Okta administrator team during sprint deployments may create API tokens. Enforce a policy that all API tokens must be created by named service accounts in a dedicated API service user group, then alert on any token creation by human user accounts. This eliminates most false positives while maintaining visibility.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Credentials (T1098.001)",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "Okta: API Token Management",
+        "url": "https://developer.okta.com/docs/reference/api/api-tokens/"
+      },
+      {
+        "title": "Okta Security: Threat Intel and Detecting Okta System Incidents",
+        "url": "https://sec.okta.com/articles/2023/09/threat-intel-detecting-okta-support-system-incident"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "T1098",
+      "T1098.001",
+      "okta",
+      "api-token",
+      "admin-access",
+      "backdoor",
+      "credential-creation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-SAS-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

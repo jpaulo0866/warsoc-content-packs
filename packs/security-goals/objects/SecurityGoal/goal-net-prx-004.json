@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-004",
+  "name": "Base64-Encoded Data in HTTP URL Query Parameters",
+  "spec": {
+    "title": "Base64-Encoded Data in HTTP URL Query Parameters",
+    "goal": "Attackers exfiltrating data or establishing C2 channels via HTTP GET requests frequently encode data in URL query parameters using Base64, hexadecimal encoding, or URL encoding to evade content inspection. This technique is used by web shells, malware with HTTP-based C2, and data exfiltration scripts. This use case detects HTTP requests where URL query string parameters contain Base64-encoded strings longer than 64 characters (minimum meaningful exfiltration payload), detectable by the presence of Base64 character class patterns with appropriate length and optional padding characters. Detection logic also flags URL parameters containing hex-encoded strings of length greater than 128 characters, or URL-encoded data where the percent-encoded content decodes to non-printable binary data. Web proxy logs from Zscaler Internet Access, Blue Coat ProxySG, McAfee Web Gateway, and Squid are analyzed.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1132.001",
+      "T1048.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-encoded-query"
+    ],
+    "falsePositives": "Many legitimate web applications use Base64 encoding in URLs for session tokens, file download URLs, OAuth state parameters, and API key transmission. JWT tokens in URL parameters contain Base64 encoded sections. Google Analytics tracking parameters, advertising platforms, and CDN signed URLs use encoded strings. Tune the detection by requiring the destination domain to have low Alexa rank, be recently registered, or be flagged by threat intelligence. Correlate with the volume of requests and the size of encoded data — legitimate URL tokens are typically under 64 characters. High-confidence indicators include encoded data to unknown or uncategorized domains combined with a matching suspicious User-Agent or unusual request frequency.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data Encoding: Standard Encoding",
+        "url": "https://attack.mitre.org/techniques/T1132/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "Rapid7: HTTP Data Exfiltration Detection",
+        "url": "https://www.rapid7.com/blog/post/2021/06/09/uw-dns-tunneling/"
+      },
+      {
+        "title": "Zscaler: URL Filtering and Logging",
+        "url": "https://help.zscaler.com/zia/url-filtering-policy"
+      },
+      {
+        "title": "OWASP: URL Parameter Encoding Reference",
+        "url": "https://owasp.org/www-community/attacks/xss"
+      }
+    ],
+    "tags": [
+      "base64",
+      "url-encoding",
+      "data-exfiltration",
+      "http-get",
+      "covert-channel",
+      "proxy",
+      "t1048",
+      "t1132",
+      "ta0010",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

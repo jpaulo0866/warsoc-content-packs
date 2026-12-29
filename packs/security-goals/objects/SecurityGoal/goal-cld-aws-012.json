@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-012",
+  "name": "EKS Kubernetes Privileged Pod Created",
+  "spec": {
+    "title": "EKS Kubernetes Privileged Pod Created",
+    "goal": "A privileged Kubernetes Pod was created in an Amazon EKS cluster with securityContext.privileged=true or hostPID/hostNetwork/hostIPC set to true, significantly expanding the blast radius of a container compromise. Privileged containers have unrestricted access to the host kernel, devices, and namespaces, enabling container escape to the underlying EC2 node, access to other pods' secrets, and abuse of node-level IAM credentials. Detection consumes EKS Kubernetes Audit Logs (from CloudWatch Logs) and triggers on Pod create or update events where the pod spec contains privileged flags.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1611"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS EKS audit",
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "falsePositives": "System daemonsets for networking (Calico, Cilium), monitoring (Datadog, New Relic DaemonSet), and storage plugins (EBS CSI) commonly require privileged mode. Maintain a list of approved system namespace daemonset names and suppress when the pod name and namespace match. Any privileged pod in a user-workload namespace (non-kube-system) is a high-confidence security concern and should be investigated immediately regardless of change management records.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1611: Escape to Host",
+        "url": "https://attack.mitre.org/techniques/T1611/"
+      },
+      {
+        "title": "Amazon EKS Control Plane Logging",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"
+      },
+      {
+        "title": "Kubernetes Pod Security Standards",
+        "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+      },
+      {
+        "title": "Amazon EKS Pod Security Policy",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-security-policy.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "eks",
+      "kubernetes",
+      "container-escape",
+      "privileged-pod",
+      "privilege-escalation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

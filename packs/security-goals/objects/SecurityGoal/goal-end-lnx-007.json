@@ -1,0 +1,71 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-007",
+  "name": "Linux Kernel Module (Rootkit) Loading Detection",
+  "spec": {
+    "title": "Linux Kernel Module (Rootkit) Loading Detection",
+    "goal": "Kernel modules (LKMs) provide the deepest level of access on a Linux system, running in kernel space with unrestricted privileges. Attackers load malicious kernel modules to implement rootkits that hide files, processes, and network connections from userspace tools. Loading is performed via insmod, modprobe, or directly via /dev/mem or kexec. This use case detects auditd SYSCALL records for init_module and finit_module system calls, syslog entries from the kernel indicating new module load events, and eBPF telemetry tracking modprobe execution. Detection of modules not present in the official package repository or lacking valid digital signatures (on systems with Secure Boot or module signing enabled) is a strong indicator of malicious activity.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1014",
+      "T1547.006"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux eBPF"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-syslog-kernel-module",
+      "escu-18b5a1a0-6326-11ec-943a-acde48001122",
+      "escu-387b278a-6326-11ec-aa2c-acde48001122"
+    ],
+    "falsePositives": "Kernel module loading is performed during system boot by the kernel itself and during hardware driver installation. Cloud VMs and containers may load specific modules for virtualization or networking (e.g., nf_conntrack, overlay). Tune by maintaining an allowlist of approved module names for each system role and alerting on any module load not in the allowlist. insmod/modprobe executed by non-root users or unusual processes should always be investigated.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Kernel Modules and Extensions",
+        "url": "https://attack.mitre.org/techniques/T1547/006/"
+      },
+      {
+        "title": "MITRE ATT&CK: Rootkit",
+        "url": "https://attack.mitre.org/techniques/T1014/"
+      },
+      {
+        "title": "GitHub: Diamorphine LKM Rootkit",
+        "url": "https://github.com/m0nad/Diamorphine"
+      },
+      {
+        "title": "Linux insmod man page",
+        "url": "https://linux.die.net/man/8/insmod"
+      },
+      {
+        "title": "Elastic Security: Kernel Module Load via insmod",
+        "url": "https://www.elastic.co/guide/en/security/current/kernel-module-load.html"
+      }
+    ],
+    "tags": [
+      "kernel-module",
+      "rootkit",
+      "lkm",
+      "persistence",
+      "linux",
+      "auditd",
+      "t1547",
+      "t1014",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-017",
+  "name": "OAuth Consent Phishing - Malicious App Requesting Delegated Permissions",
+  "spec": {
+    "title": "OAuth Consent Phishing - Malicious App Requesting Delegated Permissions",
+    "goal": "Detects OAuth 2.0 consent phishing attacks where a victim is directed via a phishing email to grant delegated permissions to a malicious third-party application registered in Entra ID. Once the user grants consent (Mail.Read, Mail.ReadWrite, Contacts.Read, Files.ReadWrite.All), the attacker gains persistent API-level access to the user's mailbox and files without requiring the user's credentials or MFA. Detection fires when a user grants consent to a newly registered (< 30 days old) application with high-privilege scopes, particularly following a phishing link click. Correlate with Entra ID audit logs for 'Consent to application' events and Defender for Cloud Apps anomaly detections.",
+    "domain": "email",
+    "severity": "high",
+    "mitre": [
+      "T1566.002",
+      "T1550.001"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft Entra ID",
+      "Microsoft 365 Defender for Cloud Apps"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Legitimate third-party SaaS integrations (Salesforce, ServiceNow, Zoom) regularly require OAuth consent for Mail or Calendar access. Validate whether the application publisher is verified in the Microsoft app gallery, the requested scopes are proportionate to the stated function, and whether the consent was initiated through an IT-approved integration workflow rather than an unsolicited email link. High-privilege scope requests (Mail.ReadWrite, Files.ReadWrite.All) from unverified publishers should always be investigated regardless of origin.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Use Alternate Authentication Material: Application Access Token (T1550.001)",
+        "url": "https://attack.mitre.org/techniques/T1550/001/"
+      },
+      {
+        "title": "Microsoft: Malicious OAuth applications used to compromise email servers",
+        "url": "https://www.microsoft.com/security/blog/2022/09/22/malicious-oauth-applications-used-to-compromise-email-servers-and-spread-spam/"
+      },
+      {
+        "title": "Microsoft: Detect and Remediate Illicit Consent Grants",
+        "url": "https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/detect-and-remediate-illicit-consent-grants"
+      }
+    ],
+    "tags": [
+      "phishing",
+      "oauth",
+      "consent-phishing",
+      "app-permissions",
+      "microsoft-365",
+      "entra-id",
+      "credential-access"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

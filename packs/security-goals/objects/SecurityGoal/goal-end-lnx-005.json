@@ -1,0 +1,72 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-005",
+  "name": "Linux Cron Job Persistence via Unauthorized Crontab Modification",
+  "spec": {
+    "title": "Linux Cron Job Persistence via Unauthorized Crontab Modification",
+    "goal": "Cron jobs provide a reliable persistence mechanism on Linux systems, executing commands on a schedule without requiring user interaction. Attackers add cron entries via crontab -e, direct modification of /etc/cron.d/, /etc/crontab, /etc/cron.hourly/, /var/spool/cron/, or by creating new cron files. This use case detects auditd SYSCALL records for file writes to cron directories by processes other than approved cron management tools, inotify-based file system events on cron paths, and syslog entries from crond indicating new job execution for previously unknown commands. Falco rules monitoring writes to /etc/cron* and /var/spool/cron paths from non-root or unexpected parent processes provide supplementary detection.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1053.003"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux Falco"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-autostart-file",
+      "escu-023f3452-5f27-11ec-bf00-acde48001122",
+      "escu-0d370304-5f26-11ec-a4bb-acde48001122",
+      "escu-b5b91200-5f27-11ec-bb4e-acde48001122",
+      "escu-dcc89bde-5f24-11ec-87ca-acde48001122",
+      "sigma-6b14bac8-3e3a-4324-8109-42f0546a347f"
+    ],
+    "falsePositives": "Configuration management systems (Ansible, Puppet, Chef, SaltStack) regularly write cron files as part of configuration enforcement. Package managers (apt, yum) install cron jobs during package installation. Tune by suppressing crontab modifications from known configuration management service accounts and package manager processes. Flag any crontab modification performed by a user other than root or the configuration management service account, or any cron entry referencing a non-standard or user-writable binary path.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Scheduled Task/Job: Cron",
+        "url": "https://attack.mitre.org/techniques/T1053/003/"
+      },
+      {
+        "title": "Linux crontab man page",
+        "url": "https://linux.die.net/man/5/crontab"
+      },
+      {
+        "title": "Falco Default Rules: Cron Modification",
+        "url": "https://github.com/falcosecurity/falco/blob/master/rules/falco_rules.yaml"
+      },
+      {
+        "title": "Red Team Notes: Persistence via Cron",
+        "url": "https://www.ired.team/offensive-security/persistence/t1168-local-job-scheduling-cron"
+      },
+      {
+        "title": "Elastic Security: New Cron Job via Crontab",
+        "url": "https://www.elastic.co/guide/en/security/current/cron-job-new-entry-linux.html"
+      }
+    ],
+    "tags": [
+      "cron",
+      "persistence",
+      "scheduled-task",
+      "linux",
+      "auditd",
+      "falco",
+      "t1053",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-012",
+  "name": "AWS Cognito MFA Bypass via Legacy Auth Fallback",
+  "spec": {
+    "title": "AWS Cognito MFA Bypass via Legacy Auth Fallback",
+    "goal": "Detects authentication flows in Amazon Cognito where users successfully authenticate using the USER_PASSWORD_AUTH flow instead of the more secure USER_SRP_AUTH flow, potentially bypassing MFA enforcement when advanced security mode is not properly configured. Attackers may downgrade authentication to legacy flows that do not trigger adaptive authentication or MFA challenges. The detection monitors Cognito InitiateAuth events with AuthFlow=USER_PASSWORD_AUTH where the user account has MFA_ENABLED in its user pool configuration, indicating a potential security control bypass. This can lead to account takeover without requiring the victim's MFA device.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1556.006"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS CloudWatch"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-account-guessing"
+    ],
+    "falsePositives": "Older SDK versions and mobile applications built against legacy Cognito libraries may default to USER_PASSWORD_AUTH. Conduct an application audit to identify all clients using this flow, upgrade them to SRP-based authentication, and then disable USER_PASSWORD_AUTH in the user pool app client configuration. Suppress alerts for client IDs that are under active remediation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Modify Authentication Process: MFA (T1556.006)",
+        "url": "https://attack.mitre.org/techniques/T1556/006/"
+      },
+      {
+        "title": "AWS Cognito Authentication Flows",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-authentication-flow.html"
+      },
+      {
+        "title": "AWS Cognito MFA Configuration",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "initial-access",
+      "T1556",
+      "aws",
+      "cognito",
+      "mfa-bypass",
+      "legacy-auth",
+      "authentication-flow"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

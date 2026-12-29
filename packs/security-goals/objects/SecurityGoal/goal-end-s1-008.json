@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-008",
+  "name": "SentinelOne: Netsh Helper DLL Persistence",
+  "spec": {
+    "title": "SentinelOne: Netsh Helper DLL Persistence",
+    "goal": "netsh.exe (Network Shell) supports helper DLLs that extend its functionality. By adding a registry value under HKLM\\SOFTWARE\\Microsoft\\NetSh pointing to a malicious DLL, an attacker achieves persistence: the DLL is loaded whenever netsh.exe is executed, which happens during network configuration changes and troubleshooting. This technique is particularly effective because netsh.exe is a trusted Windows binary that loads registered helper DLLs automatically. SentinelOne detects Netsh helper DLL abuse via registry write events to the NetSh key combined with subsequent DLL load events in netsh.exe that reference non-standard or unsigned libraries.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1546.007"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_registry_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-persistence-registry",
+      "sigma-56321594-9087-49d9-bf10-524fe8479452"
+    ],
+    "falsePositives": "Netsh helper DLLs are registered by some network-related software (VPN clients, network filtering applications). The presence of helper DLLs in the NetSh registry key should be inventoried; any DLL added outside of authorized software installation is suspicious. Third-party network tools that modify this registry key should be documented and suppressed after verification. The combination of registry modification plus DLL load from a non- standard path in netsh.exe is high-confidence for malicious activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Netsh Helper DLL",
+        "url": "https://attack.mitre.org/techniques/T1546/007/"
+      },
+      {
+        "title": "Microsoft Docs: netsh",
+        "url": "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/netsh"
+      },
+      {
+        "title": "Sigma Rule: Netsh Helper DLL",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_netsh_helper_dll_persistence.yml"
+      },
+      {
+        "title": "Red Team Notes: Netsh Helper DLL Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1128-netsh-helper-dll"
+      },
+      {
+        "title": "theevilbit: Netsh Helper DLL Persistence",
+        "url": "https://theevilbit.github.io/beyond/beyond_0023/"
+      }
+    ],
+    "tags": [
+      "netsh",
+      "helper-dll",
+      "persistence",
+      "registry",
+      "sentinelone",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

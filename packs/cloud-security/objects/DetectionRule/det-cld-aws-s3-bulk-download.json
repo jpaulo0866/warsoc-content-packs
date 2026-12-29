@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-s3-bulk-download",
+  "name": "Bulk download from Amazon S3",
+  "spec": {
+    "title": "Bulk download from Amazon S3",
+    "description": "One identity fetched 1,000 or more objects in an hour. Needs S3 data events in the trail.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"s3\" and event_name == \"GetObject\" and result == \"SUCCESS\" | summarize objects = count(), addresses = dcount(src_ip) by user_identity over 1h | where objects >= 1000",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.45,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1530"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Analytics jobs, backups and replication",
+      "Raise the threshold or add an exception for each"
+    ],
+    "status": "disabled"
+  }
+}

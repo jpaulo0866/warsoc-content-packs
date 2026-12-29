@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-deserialization",
+  "name": "Serialized object in a web request",
+  "spec": {
+    "title": "Serialized object in a web request",
+    "description": "A request that carries a serialized Java, PHP or .NET object, which unsafe code turns into a command.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(rO0AB[A-Za-z0-9+/]|aced0005|(^|=|%3[dD])O(:|%3[aA])[0-9]+(:|%3[aA])(%22|[^a-z])|AAEAAAD/////)\" or query_string matches \"(rO0AB[A-Za-z0-9+/]|aced0005|(^|=|%3[dD])O(:|%3[aA])[0-9]+(:|%3[aA])(%22|[^a-z])|AAEAAAD/////)\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.65,
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites",
+      "Old applications that keep state in the address"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-008",
+  "name": "GCP Organization Policy Disabled to Allow Public Bucket Access",
+  "spec": {
+    "title": "GCP Organization Policy Disabled to Allow Public Bucket Access",
+    "goal": "Detects the removal or modification of the constraints/storage.publicAccessPrevention or constraints/storage.uniformBucketLevelAccess organization policies in Google Cloud, which are primary controls preventing GCS buckets from being exposed to the internet. Cloud Audit Logs record orgpolicy.googleapis.com/DeletePolicy and UpdatePolicy events against the organization or project resource; the detection flags any policy deletion or exemption that removes the public access prevention constraint. Combined with subsequent bucket ACL changes, this pattern indicates a deliberate attempt to stage data for exfiltration via publicly accessible storage.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1484"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-org-policy-weakened"
+    ],
+    "falsePositives": "Intentional data sharing use cases (public datasets, open source releases) may require removing public access prevention on specific buckets. These should use project-level policy exemptions with documented justification rather than organization-level policy removal. Alert on organization and folder level policy removals with no suppression; allow project-level exceptions with change management ticket correlation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Domain or Tenant Policy Modification (T1484)",
+        "url": "https://attack.mitre.org/techniques/T1484/"
+      },
+      {
+        "title": "GCP: Public Access Prevention for Cloud Storage",
+        "url": "https://cloud.google.com/storage/docs/public-access-prevention"
+      },
+      {
+        "title": "GCP: Organization Policy Overview",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+      }
+    ],
+    "tags": [
+      "defense-evasion",
+      "exfiltration",
+      "T1484",
+      "gcp",
+      "org-policy",
+      "storage",
+      "public-access",
+      "data-exfiltration"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

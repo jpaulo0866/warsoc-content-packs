@@ -1,0 +1,61 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-005",
+  "name": "Out-of-Band SQL Injection via DNS Exfiltration Detected",
+  "spec": {
+    "title": "Out-of-Band SQL Injection via DNS Exfiltration Detected",
+    "goal": "Detects out-of-band (OOB) SQL injection attacks where an attacker uses SQL functions such as load_file(), UTL_HTTP.request(), or xp_dirtree to trigger DNS lookups or HTTP callbacks to attacker-controlled infrastructure, encoding extracted database content in subdomains. The detection correlates DNS query logs and web application firewall events to identify database server hosts issuing suspicious DNS queries containing hex-encoded or base64-encoded substrings to external domains not in the corporate allow-list. OOB SQLi is particularly dangerous because it bypasses WAF content inspection and operates asynchronously.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190",
+      "T1048.001"
+    ],
+    "platforms": [
+      "Web applications",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network DNS logs",
+      "WAF logs",
+      "Network firewall logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "Database servers may legitimately query external DNS for license validation, software updates, or telemetry. Focus on DNS queries originating from database server processes (sqlservr.exe, mysqld, postgres) to domains not in the corporate approved list, particularly queries with long random-looking subdomains or hex-encoded patterns. Cross-reference with network egress policy and investigate any database host generating DNS lookups to newly-registered domains.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "PortSwigger: Out-of-Band SQL Injection",
+        "url": "https://portswigger.net/web-security/sql-injection/blind/out-of-band"
+      },
+      {
+        "title": "OWASP: SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/SQL_Injection"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "sql-injection",
+      "out-of-band",
+      "oob-sqli",
+      "dns-exfiltration",
+      "injection",
+      "T1190",
+      "T1048"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-015",
+  "name": "LOLBin Execution via Certutil Download or Decode",
+  "spec": {
+    "title": "LOLBin Execution via Certutil Download or Decode",
+    "goal": "Certutil.exe is a legitimate Windows certificate management utility that adversaries abuse as a living-off-the-land binary (LOLBin) to download files from the internet, decode Base64-encoded payloads, and obfuscate malware staging. The -urlcache -split -f flag combination allows downloading arbitrary files, while -decode decodes Base64 content to disk. Certutil is trusted by many application control solutions and is not normally used by end users. This use case detects Sysmon EventID 1 for certutil.exe invocations with suspicious flags (-urlcache, -decode, -encode, -decodehex, -f) and correlates with network connections (EventID 3) from certutil.exe to non-Microsoft domains.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1105",
+      "T1218.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-7fac8d40-e370-45ea-a4a3-031bbcc18b02",
+      "escu-bfe94226-8c10-11eb-a4b3-acde48001122",
+      "sigma-13e6fe51-d478-4c7e-b0f2-6da9b400a829",
+      "sigma-19b08b1c-861d-4e75-a1ef-ea0c1baf202b",
+      "sigma-cc9cbe82-7bc0-4ef5-bc23-bbfb83947be7"
+    ],
+    "falsePositives": "IT administrators may use certutil for legitimate certificate operations such as adding CA certificates to stores (-addstore), verifying certificate chains, or managing CRLs. These legitimate uses do not typically involve -urlcache with external URLs or -decode with files in %TEMP% or %APPDATA%. Tune the detection to focus on the -urlcache flag combined with non-intranet URLs, or -decode of files in suspicious paths. Correlate with subsequent execution of the decoded file for high-confidence alerts.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Ingress Tool Transfer",
+        "url": "https://attack.mitre.org/techniques/T1105/"
+      },
+      {
+        "title": "LOLBAS Project: Certutil",
+        "url": "https://lolbas-project.github.io/lolbas/Binaries/Certutil/"
+      },
+      {
+        "title": "Microsoft Docs: certutil",
+        "url": "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/certutil"
+      },
+      {
+        "title": "Sigma Rule: Certutil LOLBin",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_certutil_lolbin.yml"
+      },
+      {
+        "title": "Cybereason: Certutil Analysis",
+        "url": "https://www.cybereason.com/blog/certutil-the-blue-team-s-swiss-army-knife"
+      }
+    ],
+    "tags": [
+      "certutil",
+      "lolbin",
+      "living-off-the-land",
+      "file-download",
+      "defense-evasion",
+      "windows",
+      "t1218",
+      "t1105",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-015",
+      "license": "Apache-2.0"
+    }
+  }
+}

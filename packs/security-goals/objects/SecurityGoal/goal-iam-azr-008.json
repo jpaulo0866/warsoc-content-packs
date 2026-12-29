@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-008",
+  "name": "Azure AD SSPR Abuse for Account Takeover",
+  "spec": {
+    "title": "Azure AD SSPR Abuse for Account Takeover",
+    "goal": "Detects exploitation of Azure AD Self-Service Password Reset (SSPR) where an attacker uses compromised secondary authentication factors (security questions, backup email, or phone number) to reset a victim's password and gain unauthorized access. Entra ID audit logs record PasswordReset and SsprAttempt events; the detection correlates SSPR completions with the subsequent sign-in from a new IP address or device fingerprint not associated with the user, particularly when the sign-in occurs within 30 minutes of the password reset. SSPR abuse is particularly impactful on privileged accounts that may have weaker secondary authentication factors than their primary MFA method.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra audit logs",
+      "Microsoft Entra sign-in logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "iam.iam_authentication_events"
+    ],
+    "falsePositives": "Users who legitimately reset their own passwords and then sign in from a new device or location (e.g., new laptop setup after returning from leave) will match this pattern. Add a third condition requiring that the sign-in risk level be medium or high as assessed by Entra ID Identity Protection to reduce false positive volume.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts: Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "Microsoft Entra: SSPR Deployment Guide",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-sspr-deployment"
+      },
+      {
+        "title": "Microsoft Entra Identity Protection: Investigate Risk",
+        "url": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-investigate-risk"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1078",
+      "azure",
+      "entra-id",
+      "sspr",
+      "password-reset",
+      "account-takeover",
+      "identity-protection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

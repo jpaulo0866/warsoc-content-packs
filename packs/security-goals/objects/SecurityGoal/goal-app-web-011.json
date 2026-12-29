@@ -1,0 +1,56 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-011",
+  "name": "XML External Entity (XXE) Injection Attack Detected",
+  "spec": {
+    "title": "XML External Entity (XXE) Injection Attack Detected",
+    "goal": "Detects XXE injection attacks where an attacker submits maliciously crafted XML containing external entity declarations (<!ENTITY xxe SYSTEM \"file:///etc/passwd\">) to read local files, perform SSRF, or cause denial of service through entity expansion (Billion Laughs attack). The detection parses WAF and application logs for POST/PUT requests with XML content-type headers containing ENTITY declarations, SYSTEM keywords, or DOCTYPE definitions with external references. XXE is particularly impactful on legacy Java and PHP applications that use outdated XML parsers with external entity processing enabled by default.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Web applications",
+      "Linux",
+      "Windows"
+    ],
+    "dataSources": [
+      "WAF logs",
+      "Web access logs",
+      "Application error logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "SOAP web services and document processing applications legitimately use XML with complex entity structures. DOCX, XLSX, and SVG files processed by document conversion services contain XML with internal entities. Focus on SYSTEM and PUBLIC keyword detection combined with file:// or http:// protocol references in ENTITY declarations. Suppress alerts from known document processing pipelines and SOAP service endpoints where XML input is expected.",
+    "references": [
+      {
+        "title": "OWASP: XML External Entity (XXE) Processing",
+        "url": "https://owasp.org/www-community/vulnerabilities/XML_External_Entity_(XXE)_Processing"
+      },
+      {
+        "title": "PortSwigger: XXE Injection",
+        "url": "https://portswigger.net/web-security/xxe"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "xxe",
+      "xml-external-entity",
+      "injection",
+      "T1190",
+      "web-application",
+      "owasp-top10"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

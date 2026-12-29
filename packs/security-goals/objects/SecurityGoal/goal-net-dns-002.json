@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-002",
+  "name": "Domain Generation Algorithm (DGA) Domain Detection",
+  "spec": {
+    "title": "Domain Generation Algorithm (DGA) Domain Detection",
+    "goal": "Domain Generation Algorithms (DGA) are used by malware (Conficker, Murofet, Locky, Necurs, Suppobox) to generate a large number of pseudo-random domain names, a subset of which are registered by the attacker as C2 addresses. DGA-generated domains have high lexical entropy, lack pronounceable structure, and do not resemble real dictionary words or brand names. This use case detects DGA activity by applying entropy scoring (Shannon entropy > 3.5) and machine-learning-based DGA classifiers to DNS query logs. It flags hosts that query domains meeting DGA criteria at a rate exceeding 10 unique DGA-suspect domains per hour, particularly when those domains return NXDOMAIN responses (indicating the domain was not yet registered for the current rotation). NXDomain-heavy DNS traffic from a single host is a strong DGA indicator. Cisco Umbrella, Infoblox, and Zeek DNS logs are primary data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1568.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows"
+    ],
+    "dataSources": [
+      "Network DNS"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-nxdomain-burst"
+    ],
+    "falsePositives": "Randomly generated but legitimate domain names are used by some services (shortened URLs, CDN hostnames, UUID-based tracking domains). High NXDomain rates can occur with misconfigured applications making incorrect DNS queries, software bugs, or outdated DNS configurations in decommissioned services. Use a combination of entropy score, NXDomain ratio, query frequency, and destination pattern analysis rather than entropy alone. Known DGA families have characteristic domain length distributions; entropy scoring combined with a DGA classifier trained on known families improves precision. Correlate high NXDomain rates with subsequent successful resolution of a similarly structured domain to confirm active DGA-based C2 resolution.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution: Domain Generation Algorithms",
+        "url": "https://attack.mitre.org/techniques/T1568/002/"
+      },
+      {
+        "title": "DGA Reference Implementations Repository",
+        "url": "https://github.com/baderj/domain_generation_algorithms"
+      },
+      {
+        "title": "SANS: DGA Analysis and Detection",
+        "url": "https://www.sans.org/reading-room/whitepapers/dns/dga-domain-generation-algorithm-analysis-37529"
+      },
+      {
+        "title": "Cisco Umbrella: DGA Detection",
+        "url": "https://umbrella.cisco.com/blog/umbrella-dga-detection"
+      },
+      {
+        "title": "Infoblox: DGA Threat Reference",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/dns-security-threat-dga/"
+      }
+    ],
+    "tags": [
+      "dga",
+      "domain-generation-algorithm",
+      "c2",
+      "dns",
+      "nxdomain",
+      "entropy",
+      "malware",
+      "t1568",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-008",
+  "name": "AWS IAM Long-Lived Access Key Never Rotated",
+  "spec": {
+    "title": "AWS IAM Long-Lived Access Key Never Rotated",
+    "goal": "Detects AWS IAM access keys that have not been rotated within the organization's defined rotation policy (default 90 days) and are still actively used, representing a significant risk if those credentials are compromised in a data breach or repository leak. The detection leverages IAM Credential Reports consumed via AWS Config or scheduled Lambda functions to identify keys where access_key_last_rotated exceeds the threshold and last_used_date is recent. Long-lived static credentials are a primary attack vector for supply-chain compromises and secret scanning attacks against code repositories.",
+    "domain": "identity",
+    "severity": "medium",
+    "mitre": [
+      "T1552.001"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail",
+      "AWS Config"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events",
+      "warsoc_cspm.cspm_findings"
+    ],
+    "falsePositives": "Some legacy service integrations or hardware appliances with embedded credentials may have genuine technical constraints preventing rotation. These should be documented as exceptions with compensating controls (IP restriction, SCPs). Service accounts that have zero usage in the past 90 days should be disabled rather than just flagged, which removes false positive noise.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Credentials In Files (T1552.001)",
+        "url": "https://attack.mitre.org/techniques/T1552/001/"
+      },
+      {
+        "title": "AWS IAM Best Practices: Rotate Credentials Regularly",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#rotate-credentials"
+      },
+      {
+        "title": "AWS Security Hub IAM Controls",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html"
+      }
+    ],
+    "tags": [
+      "credential-access",
+      "T1552",
+      "T1552.001",
+      "aws",
+      "iam",
+      "access-key",
+      "long-lived-credential",
+      "rotation",
+      "hygiene"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

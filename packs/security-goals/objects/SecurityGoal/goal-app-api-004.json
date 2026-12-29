@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-api-004",
+  "name": "Excessive Data Exposure via API Response Over-sharing Detected",
+  "spec": {
+    "title": "Excessive Data Exposure via API Response Over-sharing Detected",
+    "goal": "Detects excessive data exposure where API responses return significantly more data fields than are displayed in the legitimate client interface, exposing sensitive attributes (PII, internal IDs, financial data, internal flags) that the client-side code filters rather than the server applying proper field-level access control. The detection analyzes API response payloads for JSON objects containing sensitive field patterns (ssn, creditCard, password, secret, internalNote, adminFlag) returned in endpoints accessible to regular users, and monitors for unusually large response payload sizes relative to the endpoint baseline. Attackers intercepting or directly calling APIs receive full data objects with sensitive fields.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "APIs",
+      "Web applications"
+    ],
+    "dataSources": [
+      "API access logs",
+      "API response inspection",
+      "WAF logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "falsePositives": "Admin API endpoints legitimately return complete data objects including sensitive fields. Internal service-to-service calls may require full object representations. DLP inspection of API responses requires careful scoping to avoid performance impact—apply to internet- facing endpoints only. Focus on user-facing API endpoints where response payloads contain field names matching PII or sensitive data patterns. Correlate with the endpoint's documented schema to identify undeclared sensitive fields in responses.",
+    "references": [
+      {
+        "title": "OWASP API Security 2023: API3 Broken Object Property Level Authorization",
+        "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "excessive-data-exposure",
+      "data-leakage",
+      "api-security",
+      "T1190",
+      "owasp-api-top10",
+      "pii"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-API-004",
+      "license": "Apache-2.0"
+    }
+  }
+}

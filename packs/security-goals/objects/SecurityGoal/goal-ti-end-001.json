@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-end-001",
+  "name": "Process Hash Match Against Threat Intelligence Feed",
+  "spec": {
+    "title": "Process Hash Match Against Threat Intelligence Feed",
+    "goal": "Detects when the MD5 or SHA-256 hash of a running or recently executed process matches a known malicious hash in a threat intelligence feed, as captured in endpoint telemetry from Sysmon EventID 1 (Process Create), CrowdStrike Falcon process events, or SentinelOne threat data. Hash-based IOC matching against a confirmed malicious indicator from multiple corroborating threat feeds provides the highest confidence malware detection available without behavioral analysis. Upon match, the playbook should isolate the endpoint, extract the full process tree and parent-child relationships, hunt for the same hash across all endpoints in the environment, and initiate malware family attribution via threat intelligence enrichment.",
+    "domain": "threat-intel",
+    "severity": "critical",
+    "mitre": [
+      "T1204.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "CrowdStrike Falcon",
+      "SentinelOne management",
+      "Threat intelligence hash feed"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Hash-based detections are inherently deterministic; a hash either matches or it does not, making false positives from the detection logic itself extremely rare. The main source of false positives is an inaccurate or outdated threat intelligence feed that contains hashes for legitimate software that was temporarily misclassified (e.g., security tools, custom internal applications). Validate the hash against VirusTotal, MISP, and the internal TIP before concluding false positive. If confirmed benign, initiate the IOC retirement process with the threat intelligence team and document the finding to prevent recurrence.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: User Execution - Malicious File (T1204.002)",
+        "url": "https://attack.mitre.org/techniques/T1204/002/"
+      },
+      {
+        "title": "MISP: Malware Information Sharing Platform",
+        "url": "https://www.misp-project.org/"
+      },
+      {
+        "title": "VirusTotal: File Hash Lookup",
+        "url": "https://www.virustotal.com/"
+      },
+      {
+        "title": "Microsoft Sysinternals: System Monitor (Sysmon)",
+        "url": "https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon"
+      },
+      {
+        "title": "CrowdStrike: Threat Intelligence Integration",
+        "url": "https://www.crowdstrike.com/blog/threat-intelligence-hunt-with-crowdstrike/"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "hash-match",
+      "ioc",
+      "malware",
+      "endpoint",
+      "sysmon",
+      "crowdstrike",
+      "sentinelone",
+      "process-execution"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-END-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

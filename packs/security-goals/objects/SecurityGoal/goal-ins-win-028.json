@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-028",
+  "name": "Shadow IT - Unauthorised Cloud Service Upload for Data Exfiltration",
+  "spec": {
+    "title": "Shadow IT - Unauthorised Cloud Service Upload for Data Exfiltration",
+    "goal": "Detects the use of unauthorised, unapproved cloud services (file transfer services, pastebin-type sites, temporary file hosting, anonymous upload services) to exfiltrate corporate data outside of approved channels. Users who know their corporate email and USB uploads are monitored may attempt to use obscure or new cloud services that have not yet been added to the proxy blocklist. Detection fires when endpoint or proxy telemetry shows HTTP POST or PUT requests uploading data to services categorised as 'File Transfer' or 'Cloud Storage' that are not on the corporate approved application list. This covers services including WeTransfer, SendSpace, Zippyshare, Pastebin, Hastebin, 0bin, Mega.nz (personal), and similar. Correlate with file content sensitivity labels for the uploaded data.",
+    "domain": "insider",
+    "severity": "medium",
+    "mitre": [
+      "T1567.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Network proxy",
+      "Microsoft 365 Purview DLP",
+      "CrowdStrike Falcon"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-personal-storage"
+    ],
+    "falsePositives": "External collaboration with clients and partners may involve using file transfer services they prefer (WeTransfer is widely used for creative asset sharing). The suspicious indicator is uploading files classified as sensitive or containing corporate IP to these services. Consider implementing Microsoft Defender for Cloud Apps as a Cloud Access Security Broker (CASB) to enforce DLP policies for cloud service uploads rather than relying solely on SIEM detection. Maintain a comprehensive approved application catalogue.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Web Service (T1567)",
+        "url": "https://attack.mitre.org/techniques/T1567/"
+      },
+      {
+        "title": "Microsoft Defender for Cloud Apps",
+        "url": "https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "shadow-it",
+      "wetransfer",
+      "file-transfer",
+      "exfiltration",
+      "casb",
+      "dlp",
+      "cloud-service"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-028",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-eml-m365-025",
+  "name": "Email Thread Hijacking via EvilProxy - Session Continuation from Stolen Cookie",
+  "spec": {
+    "title": "Email Thread Hijacking via EvilProxy - Session Continuation from Stolen Cookie",
+    "goal": "Detects the scenario where an adversary who has captured a session cookie via an EvilProxy or similar AiTM reverse proxy uses that cookie to access the victim's mailbox, reads existing email threads, and crafts replies that inject malicious content into ongoing conversations to spread phishing to the victim's correspondents. Post-AiTM indicators include: access to the mailbox from an IP not associated with the legitimate user's known networks, rapid reading of multiple threads (MailItemsAccessed events at high frequency), creation of draft replies or sent messages containing new URLs, and subsequent forwarding rule creation. Detection correlates MailItemsAccessed telemetry with outbound email to previously uncontacted domains.",
+    "domain": "email",
+    "severity": "critical",
+    "mitre": [
+      "T1557",
+      "T1534",
+      "T1114.002"
+    ],
+    "platforms": [
+      "Microsoft 365"
+    ],
+    "dataSources": [
+      "Microsoft 365 unified audit log",
+      "Microsoft Entra ID"
+    ],
+    "falsePositives": "E-discovery tools, compliance archiving solutions, and admin-delegated mailbox access produce MailItemsAccessed events at high frequency. Distinguish these by the initiating UserAgent, the client IP (should match known corporate tooling IPs), and whether the access uses delegated permissions via a service principal rather than interactive user sign-in. EvilProxy sessions will typically use a browser user-agent rather than a Graph API client and will originate from residential or VPS IP ranges not matching corporate egress.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Adversary-in-the-Middle (T1557)",
+        "url": "https://attack.mitre.org/techniques/T1557/"
+      },
+      {
+        "title": "MITRE ATT&CK: Email Collection (T1114)",
+        "url": "https://attack.mitre.org/techniques/T1114/"
+      },
+      {
+        "title": "Microsoft: DEV-1101 enables high-volume AiTM attacks",
+        "url": "https://www.microsoft.com/security/blog/2023/03/13/dev-1101-enables-high-volume-aitm-attacks-with-open-source-phishing-kit/"
+      }
+    ],
+    "tags": [
+      "aitm",
+      "evilproxy",
+      "thread-hijacking",
+      "session-cookie",
+      "email-collection",
+      "microsoft-365",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-EML-M365-025",
+      "license": "Apache-2.0"
+    }
+  }
+}

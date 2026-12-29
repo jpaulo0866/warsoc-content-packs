@@ -1,0 +1,69 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-008",
+  "name": "Terminated or Resigned Employee VPN Access Attempt",
+  "spec": {
+    "title": "Terminated or Resigned Employee VPN Access Attempt",
+    "goal": "Former employees whose accounts have not been promptly deprovisioned present an insider threat risk and a potential unauthorized access vector for malicious actors who have obtained their credentials. This use case detects VPN authentication attempts (both successful and failed) using accounts belonging to users whose status in the HR system is marked as terminated, resigned, or inactive. It correlates VPN authentication logs with HR system data (from Workday, SAP HCM, or similar HRIS) to identify accounts where the user's employment status has changed. Alert immediately on any VPN access attempt using a terminated employee account, and create a priority incident for immediate account review and password reset. Cisco AnyConnect, Palo Alto GlobalProtect, and Azure AD audit logs for VPN authentication are the primary data sources.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1133",
+      "T1078.002",
+      "T1078.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "Identity HR system",
+      "VPN sign-ins"
+    ],
+    "tables": [
+      "iam.iam_lifecycle_events"
+    ],
+    "rules": [
+      "det-iam-leaver-not-processed"
+    ],
+    "falsePositives": "HR system lag (the time between termination and account deprovisioning in IT systems) can cause brief windows where the HR system marks a user as terminated but the account is not yet disabled in Active Directory. This creates false positives if the user is in a grace period (last day, notice period). Coordinate with HR to establish the exact termination date versus last-day-of-work date in the correlation logic. Contractors and temporary workers managed in separate systems may have termination dates that do not synchronize promptly. Any successful VPN login by a terminated employee, regardless of lag period, requires immediate investigation and account lockout.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "MITRE ATT&CK: Valid Accounts",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Resources",
+        "url": "https://www.cisa.gov/insider-threat-mitigation"
+      },
+      {
+        "title": "NIST 800-53: Account Management (AC-2)",
+        "url": "https://nvd.nist.gov/800-53/Rev4/control/AC-2"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Authentication Logs",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide"
+      }
+    ],
+    "tags": [
+      "terminated-employee",
+      "insider-threat",
+      "vpn",
+      "offboarding",
+      "unauthorized-access",
+      "t1133",
+      "t1078",
+      "ta0001",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-008",
+      "license": "Apache-2.0"
+    }
+  }
+}

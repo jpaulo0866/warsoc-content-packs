@@ -1,0 +1,53 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-pkg-007",
+  "name": "Fork Bomb or Resource Exhaustion Code in Dependency",
+  "spec": {
+    "title": "Fork Bomb or Resource Exhaustion Code in Dependency",
+    "goal": "Detects the installation or execution of a dependency that contains code patterns associated with fork bombs, infinite loops, or intentional resource exhaustion logic (e.g., while(true) loops spawning processes, recursive function calls without termination, deliberate memory allocation exhaustion) that could cause denial-of-service when invoked. The detection combines static analysis of newly introduced package code using SAST tools with runtime monitoring for processes spawning an exponentially growing number of child processes or consuming CPU/memory at rates inconsistent with the application's normal behavior. Such code may be introduced as protestware or as a payload in a dependency confusion attack.",
+    "domain": "supply-chain",
+    "severity": "high",
+    "mitre": [
+      "T1499.004",
+      "T1195.001"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "SCA scan results",
+      "SAST findings",
+      "Endpoint process events"
+    ],
+    "tables": [
+      "warsoc_appsec.appsec_finding",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Intentional stress testing libraries and performance benchmarking tools contain resource exhaustion patterns by design. Distinguish between packages intended for testing use and production dependencies. Review the specific code pattern detected and the context of its invocation path. SAST false positives can occur when analysis tools flag legitimate recursive algorithms (tree traversal, divide-and-conquer) as potential fork bombs. Confirm exploitability by verifying whether the resource exhaustion code path is reachable from production input before treating as a critical finding.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Endpoint Denial of Service (T1499)",
+        "url": "https://attack.mitre.org/techniques/T1499/"
+      },
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Software Dependencies (T1195.001)",
+        "url": "https://attack.mitre.org/techniques/T1195/001/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "fork-bomb",
+      "dos",
+      "dependency",
+      "resource-exhaustion",
+      "malicious-package"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-PKG-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

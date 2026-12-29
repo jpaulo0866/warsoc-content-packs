@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-005",
+  "name": "GKE: RBAC ClusterRoleBinding Created Granting cluster-admin to External User",
+  "spec": {
+    "title": "GKE: RBAC ClusterRoleBinding Created Granting cluster-admin to External User",
+    "goal": "A principal created a Kubernetes ClusterRoleBinding that grants the cluster-admin ClusterRole to a user, service account, or group that is not in the approved cluster administrator list for the GKE cluster. The cluster-admin role grants unrestricted access to all Kubernetes API operations across all namespaces and is effectively full control over the cluster, including creating privileged pods, accessing secrets in all namespaces, and exfiltrating application data. Detection uses GKE Audit Logs (from Cloud Audit Logs or Cloud Logging) to identify ClusterRoleBinding create events that reference the cluster-admin role.",
+    "domain": "cloud",
+    "severity": "critical",
+    "mitre": [
+      "T1078.001"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs",
+      "Google Cloud GKE audit"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-k8s-cluster-binding"
+    ],
+    "falsePositives": "Initial cluster setup by infrastructure teams involves creating ClusterRoleBindings for cluster operators. GKE's default bindings for GKE service accounts (system:masters for the control plane) should not be suppressed. Maintain a lookup of approved cluster admin service accounts and user accounts per cluster and suppress binding creation events for identities in that list. Any binding to cluster-admin for a Kubernetes service account in a user namespace is a high-confidence security concern regardless of approvals.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1078: Valid Accounts",
+        "url": "https://attack.mitre.org/techniques/T1078/"
+      },
+      {
+        "title": "GKE Audit Logging",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/audit-logging"
+      },
+      {
+        "title": "Kubernetes RBAC Documentation",
+        "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "gke",
+      "kubernetes",
+      "rbac",
+      "cluster-admin",
+      "privilege-escalation",
+      "critical"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -59,7 +59,7 @@ The executive report's posture score is the report's own summary figure; the cal
 
 Select **Download PDF Report** to download a two-page PDF of the report for distribution.
 
-The executive report (page and PDF) also has a **Detection Engineering** section, which the daily briefing on Home shows too: how many detection rules are enabled out of those installed, how many ATT&CK techniques enabled rules cover, how many alerts WarSOC detection rules raised compared with the previous period (shown as unknown when that period is more than 90 days ago), and posture findings opened, resolved and open now by severity. When Quality Gates are on, a **Quality Gates** section shows the pull requests checked, passed, failed and overridden in the period, how often a failure was overridden, and the projects that failed most.
+The executive report (page and PDF) also has a **Detection Rules** section, which the daily briefing on Home shows too: how many detection rules are enabled out of those installed, how many ATT&CK techniques enabled rules cover, how many alerts WarSOC detection rules raised compared with the previous period (shown as unknown when that period is more than 90 days ago), and posture findings opened, resolved and open now by severity. When Quality Gates are on, a **Quality Gates** section shows the pull requests checked, passed, failed and overridden in the period, how often a failure was overridden, and the projects that failed most.
 
 ## Ask Waryn
 

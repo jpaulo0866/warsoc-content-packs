@@ -9,7 +9,7 @@ Select **Home layout ▾** at the top of Home, or open **Settings → Home**. On
 | Layout | What it shows | Who can use it |
 |---|---|---|
 | **SOC desk** | Detections to triage, your open cases, Marschall Plans in progress | Analysts (the Detections Queue roles) |
-| **Detection engineering** | Rule health, noisy and failing rules, Security Intents, ATT&CK coverage and rules waiting for data | Detection engineers |
+| **Detection rules** | Rule health, noisy and failing rules, Security Goals, ATT&CK coverage and rules waiting for data | Detection engineers |
 | **Data** | Pipelines with failed runs or drift, streams, source freshness, newly discovered sources, background jobs | Data engineers |
 | **Approvals & DevSecOps** | Approval requests, drifted projects, risk acceptances that end soon, your projects, Quality Gate results | Security approvers and DevOps managers |
 | **Posture** | The security score and its drivers, pillars, risk direction, the application risk queue and findings | Everyone with WarSOC access |

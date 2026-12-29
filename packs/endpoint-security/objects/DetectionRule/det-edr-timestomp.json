@@ -1,0 +1,28 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-timestomp",
+  "name": "File times changed to hide a file",
+  "spec": {
+    "title": "File times changed to hide a file",
+    "description": "A command that sets the creation or change time of a file to a chosen date.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_process_events | where command_line matches \"(?i)(touch[ ].*(-r|--reference|-t[ ]+[0-9]{8,}|-d[ ])|[.](CreationTime|LastWriteTime|LastAccessTime)(Utc)?[ ]*=|SetFile[ ]+-[dm]|timestomp)\" | project user_name, process_name, command_line, executable_path",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "mitre": [
+      "T1070"
+    ],
+    "tags": [
+      "endpoint",
+      "defense-evasion"
+    ],
+    "falsePositives": [
+      "Build and backup tools that restore file times"
+    ],
+    "status": "disabled"
+  }
+}

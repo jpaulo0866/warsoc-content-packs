@@ -39,11 +39,11 @@ When your organization loads its own data through [Data Studio](22-Data%20Studio
 ## Detections and investigation
 
 - **Detections Queue.** GuardDuty, Security Hub, Network Firewall and WAF findings appear in **Alert Center → Detections Queue** as **AWS network findings**. See [Work the Detections Queue](06-Alerts.md#work-the-detections-queue).
-- **Starter detection rules.** The pack ships rules in **Detection Engineering**, disabled until you enable them:
+- **Starter detection rules.** The pack ships rules in **Detection Rules**, disabled until you enable them, for scans, tunnels, exposed services, firewall, DNS and web attacks. [Security Goals](41-Security%20Goals.md) lists them by what they detect. Among them:
   - threat rules: **Rejected connections to admin ports**, **Admin connections to many hosts**, **One address probing many ports**, **Large outbound transfer to the internet**, **Firewall threat signature with high severity**, **DNS query blocked by DNS Firewall** and **Repeated web attacks from one address**,
   - posture rules (results on **Alert Center → Findings**): **RDP open to the whole internet** and **Internet-reachable rule marked non-compliant**.
 
-  Backtest each one before you enable it. See [Detection Engineering](26-Detection%20Engineering.md).
+  Backtest each one before you enable it. See [Detection Rules](26-Detection%20Rules.md).
 - **Connections.** Select a row in a network table and a host or IP address in its **Connections** strip to see its detections, cases, notebooks and dashboards. See [Follow the connections](06-Alerts.md#follow-the-connections).
 - **Inventory.** IP addresses, hosts and AWS resources bound to your components are checked for logging and findings, and flow logs show which connections between components were really observed. See [Projects and Components](24-Projects%20and%20Components.md).
 - **Search.** Every widget's **Open in Search** opens its table with the dashboard filters and time range. For example, rejected SSH connections by source:

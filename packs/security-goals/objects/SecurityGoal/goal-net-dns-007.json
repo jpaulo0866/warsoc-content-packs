@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-dns-007",
+  "name": "DNS Query to Newly Registered Domain (NRD) in Last 30 Days",
+  "spec": {
+    "title": "DNS Query to Newly Registered Domain (NRD) in Last 30 Days",
+    "goal": "Newly registered domains (NRDs) are frequently used by threat actors for phishing campaigns, malware distribution, and C2 infrastructure because they have no prior reputation and may evade historical block lists. Research shows that the median time between domain registration and use in an attack is less than 24 hours. This use case detects DNS queries to domains registered within the last 30 days by correlating DNS query logs against a continuously updated NRD feed or by enriching DNS events with WHOIS registration date via threat intelligence platforms (Cisco Umbrella, Recorded Future, DomainTools Iris). Alert on first-time DNS resolution of NRD domains from production hosts, with elevated severity for NRDs queried by sensitive hosts (domain controllers, database servers, financial systems) or during off-hours. Suppress domains belonging to the organization's own recently registered domains from alerting.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1189",
+      "T1566.002",
+      "T1071.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "Threat intelligence domain feed"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "falsePositives": "Marketing campaigns, new product launches, and acquisitions regularly register new domains that employees access. Developers building new applications or testing environments frequently access NRDs. The NRD detection rule generates higher volumes than TI-match rules and requires additional risk scoring to be actionable. Use risk scoring combining: NRD age (< 7 days = higher risk), Alexa/Umbrella rank (unranked = higher risk), hosting location (high-risk ASN = higher risk), and certificate age. Alert only on combinations scoring above a defined threshold, or use this as a feed to watchlist the domains for correlation with other suspicious activity rather than immediately alerting on every NRD query.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Phishing: Spearphishing Link",
+        "url": "https://attack.mitre.org/techniques/T1566/002/"
+      },
+      {
+        "title": "DomainTools: Newly Registered Domains Analysis",
+        "url": "https://www.domaintools.com/resources/blog/newly-registered-domains-separating-good-from-bad"
+      },
+      {
+        "title": "Palo Alto Unit 42: Malicious Use of Newly Registered Domains",
+        "url": "https://unit42.paloaltonetworks.com/newly-registered-domains-malicious-abuse-by-bad-actors/"
+      },
+      {
+        "title": "Cisco Umbrella: Newly Seen Domains Feature",
+        "url": "https://umbrella.cisco.com/blog/newly-seen-domains"
+      },
+      {
+        "title": "Infoblox: Newly Registered Domain Threats",
+        "url": "https://www.infoblox.com/dns-security-resource-center/dns-security-issues-threats/new-registered-domain/"
+      }
+    ],
+    "tags": [
+      "newly-registered-domain",
+      "nrd",
+      "dns",
+      "phishing",
+      "c2",
+      "threat-intelligence",
+      "t1189",
+      "t1566",
+      "t1071",
+      "ta0001",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-DNS-007",
+      "license": "Apache-2.0"
+    }
+  }
+}

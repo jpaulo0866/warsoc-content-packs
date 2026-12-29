@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-db-001",
+  "name": "SQL Injection Attack Reaching Database Layer Detected",
+  "spec": {
+    "title": "SQL Injection Attack Reaching Database Layer Detected",
+    "goal": "Detects SQL injection attacks that have reached the database layer by monitoring database server audit logs for queries containing injection indicators—SQL comments (--,#,/**/), union-based payloads (UNION SELECT), boolean conditions (AND 1=1, OR 1=1), and character encoding functions (CHAR(), CONCAT()) appearing in dynamic query contexts. The detection correlates database query audit logs (SQL Server Extended Events, MySQL General Log, PostgreSQL pgaudit) with application error logs to identify anomalous query patterns originating from application accounts. Database-layer detection catches injection attacks that bypass WAF defenses and identifies successful exploits before data exfiltration occurs.",
+    "domain": "application",
+    "severity": "critical",
+    "mitre": [
+      "T1190"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Database query audit logs",
+      "Database error logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-sql-injection"
+    ],
+    "falsePositives": "Database administrators running maintenance queries containing SQL keywords in string literals may trigger this detection. ETL processes and reporting tools executing complex dynamic queries may contain patterns that superficially resemble injection payloads. Focus on queries executed under application service account credentials that contain injection syntax, and correlate with the query source (application tier IP, not DBA workstation). Database-layer detection should be treated as high-confidence once WAF bypasses are considered.",
+    "references": [
+      {
+        "title": "OWASP: SQL Injection",
+        "url": "https://owasp.org/www-community/attacks/SQL_Injection"
+      },
+      {
+        "title": "MITRE ATT&CK: Exploit Public-Facing Application (T1190)",
+        "url": "https://attack.mitre.org/techniques/T1190/"
+      },
+      {
+        "title": "PostgreSQL: pgAudit Extension",
+        "url": "https://www.postgresql.org/docs/current/pgaudit.html"
+      }
+    ],
+    "tags": [
+      "appsec",
+      "sql-injection",
+      "database",
+      "T1190",
+      "mssql",
+      "mysql",
+      "postgresql",
+      "injection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-DB-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

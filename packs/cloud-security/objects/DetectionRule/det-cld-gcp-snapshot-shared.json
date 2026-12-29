@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-gcp-snapshot-shared",
+  "name": "Google Cloud snapshot, disk or image shared",
+  "spec": {
+    "title": "Google Cloud snapshot, disk or image shared",
+    "description": "The access policy of a disk, snapshot or image changed, which can let another project copy it.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"GCP\" and event_name matches \"compute.(snapshots|disks|images|machineImages).setIamPolicy$\" and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "mitre": [
+      "T1537"
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Golden images shared with your own projects"
+    ],
+    "status": "disabled"
+  }
+}

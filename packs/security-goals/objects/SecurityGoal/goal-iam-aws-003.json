@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-003",
+  "name": "AWS Root Account API Usage Detected",
+  "spec": {
+    "title": "AWS Root Account API Usage Detected",
+    "goal": "Detects any AWS API call or console authentication made using the root account credentials, identified by the CloudTrail field `userIdentity.type` equal to `Root`. AWS best practice mandates that the root account should never be used for day-to-day operations; any activity by this account warrants immediate investigation as it bypasses all IAM permission boundaries and SCPs. The detection query is: `index=aws sourcetype=aws:cloudtrail userIdentity.type=Root | table _time, eventName, sourceIPAddress, userAgent, awsRegion` Root account usage can indicate credential compromise, an insider threat acting outside of normal controls, or an emergency break-glass scenario that must be reviewed and closed promptly.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1078.004"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-root-use"
+    ],
+    "falsePositives": "Very few legitimate scenarios require root account usage: initial account setup, recovering from an IAM lockout, managing AWS Support plan tiers, or enabling specific services that require root (e.g., closing the account, changing the account name). Each occurrence should be verified against an approved break-glass procedure with a corresponding change ticket. If a valid break-glass event occurred, correlate the event timestamp with the ticket and close the alert. Consider implementing an SNS-based real-time root account usage notification as a secondary control.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Valid Accounts - Cloud Accounts (T1078.004)",
+        "url": "https://attack.mitre.org/techniques/T1078/004/"
+      },
+      {
+        "title": "AWS IAM: Root User Best Practices",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+      },
+      {
+        "title": "AWS Security Hub Control IAM.7: Root Account Hardware MFA",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html#iam-7"
+      },
+      {
+        "title": "CIS Amazon Web Services Foundations Benchmark",
+        "url": "https://www.cisecurity.org/benchmark/amazon_web_services"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1078",
+      "T1078.004",
+      "aws",
+      "cloudtrail",
+      "root-account",
+      "break-glass",
+      "cis-benchmark"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

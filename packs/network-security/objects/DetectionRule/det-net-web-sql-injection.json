@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-web-sql-injection",
+  "name": "SQL injection in a web request",
+  "spec": {
+    "title": "SQL injection in a web request",
+    "description": "A request that carries SQL: a union, a comment trick, a schema query or a call that makes the database wait or connect out.",
+    "kind": "threat",
+    "query": "from network_security.ns_web_events | where uri matches \"(?i)(union(%20|[+ ]|/[*].*[*]/)+(all(%20|[+ ])+)?select|information_schema|(sleep|benchmark|pg_sleep|load_file|extractvalue|updatexml)(%28|[(])|waitfor(%20|[+ ])+delay|xp_(cmdshell|dirtree)|utl_(http|inaddr)|(%27|')(%20|[+ ])*(or|and)(%20|[+ ])+[^=]{1,12}(=|%3d))\" or query_string matches \"(?i)(union(%20|[+ ]|/[*].*[*]/)+(all(%20|[+ ])+)?select|information_schema|(sleep|benchmark|pg_sleep|load_file|extractvalue|updatexml)(%28|[(])|waitfor(%20|[+ ])+delay|xp_(cmdshell|dirtree)|utl_(http|inaddr)|(%27|')(%20|[+ ])*(or|and)(%20|[+ ])+[^=]{1,12}(=|%3d))\" | project host, uri, query_string, http_method, action, response_code, user_agent",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "mitre": [
+      "T1190"
+    ],
+    "tags": [
+      "network",
+      "web"
+    ],
+    "falsePositives": [
+      "Security scans of your own sites",
+      "Search boxes on sites about databases"
+    ],
+    "status": "disabled"
+  }
+}

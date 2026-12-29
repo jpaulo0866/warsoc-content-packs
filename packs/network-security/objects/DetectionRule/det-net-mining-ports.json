@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-mining-ports",
+  "name": "Traffic to cryptocurrency mining ports",
+  "spec": {
+    "title": "Traffic to cryptocurrency mining ports",
+    "description": "A host kept talking to an outside address on a port mining pools use.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where traffic_scope == \"INTERNET_OUTBOUND\" and action == \"ACCEPT\" and dst_port in (3333, 4444, 5555, 7777, 14433, 14444, 45560, 45700) | summarize flows = count(), sent = sum(bytes) by src_ip, dst_ip, dst_port over 1h | where flows >= 5",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.5,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1496"
+    ],
+    "tags": [
+      "network",
+      "impact"
+    ],
+    "falsePositives": [
+      "Applications that happen to use the same port"
+    ],
+    "status": "disabled"
+  }
+}

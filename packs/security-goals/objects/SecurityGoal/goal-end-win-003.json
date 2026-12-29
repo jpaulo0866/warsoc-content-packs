@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-003",
+  "name": "Living Off the Land Binaries (LOLBins) Abuse",
+  "spec": {
+    "title": "Living Off the Land Binaries (LOLBins) Abuse",
+    "goal": "Threat actors abuse trusted, pre-installed Windows binaries — known as Living Off the Land Binaries (LOLBins) — to blend malicious activity with legitimate system operations and evade security controls. This use case detects common LOLBin abuse patterns including certutil.exe used to download files (-urlcache -split -f) or decode base64 (-decode), bitsadmin.exe invoked with /transfer to stage payloads, and regsvr32.exe loading a remotely hosted scriptlet (scrobj.dll). These techniques are frequently observed in initial access, defense evasion, and lateral movement phases of intrusions.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1105",
+      "T1218.001",
+      "T1218.003"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "falsePositives": "Certutil.exe is legitimately used by Windows Update and PKI operations to manage certificates, so matches on -decode may occur during normal certificate enrollment. Bitsadmin.exe is used by Windows Update service and some enterprise software deployment tools. Tune detections by excluding parent processes such as svchost.exe with the Windows Update service context. Regsvr32 loading remote URLs is rarely legitimate; investigate all matches. Correlate with network connections to external IPs initiated by these processes for stronger confirmation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: System Binary Proxy Execution: Regsvr32",
+        "url": "https://attack.mitre.org/techniques/T1218/001/"
+      },
+      {
+        "title": "MITRE ATT&CK: Ingress Tool Transfer",
+        "url": "https://attack.mitre.org/techniques/T1105/"
+      },
+      {
+        "title": "LOLBAS Project — Living Off The Land Binaries and Scripts",
+        "url": "https://lolbas-project.github.io/"
+      },
+      {
+        "title": "Microsoft Docs: Certutil",
+        "url": "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/certutil"
+      },
+      {
+        "title": "Cybereason: LOLBins and Fileless Malware",
+        "url": "https://www.cybereason.com/blog/research/lolbins-and-fileless-malware"
+      }
+    ],
+    "tags": [
+      "lolbins",
+      "certutil",
+      "bitsadmin",
+      "regsvr32",
+      "defense-evasion",
+      "ingress-tool-transfer",
+      "windows",
+      "t1218",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

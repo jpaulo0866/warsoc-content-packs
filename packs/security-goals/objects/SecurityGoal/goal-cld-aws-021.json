@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-021",
+  "name": "SSM Session Manager Remote Code Execution on Production Instance",
+  "spec": {
+    "title": "SSM Session Manager Remote Code Execution on Production Instance",
+    "goal": "An IAM principal initiated an AWS Systems Manager Session Manager session (StartSession API) to a production EC2 instance from an unexpected source IP or outside of approved maintenance windows. Session Manager provides shell access to EC2 instances without requiring open inbound ports or SSH keys, making it an attractive lateral movement pathway for attackers who have obtained IAM credentials with ssm:StartSession permissions. Detection correlates SSM session start events with instance tags (environment=production) and cross-references with approved maintenance window schedules.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1021.007"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-ssm-remote-command"
+    ],
+    "falsePositives": "Operations and DevOps teams legitimately use Session Manager for routine administration. The key signal is access to production-tagged instances by principals who do not normally administer production or access outside of change-window times. Correlate with the IAM user's typical access patterns and check whether the session was part of an approved change. Session Manager session logs (if configured to S3 or CloudWatch Logs) contain the commands executed and should be reviewed for suspicious activity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1021.007: Remote Services: Cloud Services",
+        "url": "https://attack.mitre.org/techniques/T1021/007/"
+      },
+      {
+        "title": "AWS Systems Manager Session Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+      },
+      {
+        "title": "AWS SSM Session Manager Auditing",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-auditing.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "ssm",
+      "session-manager",
+      "lateral-movement",
+      "remote-execution",
+      "production"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-021",
+      "license": "Apache-2.0"
+    }
+  }
+}

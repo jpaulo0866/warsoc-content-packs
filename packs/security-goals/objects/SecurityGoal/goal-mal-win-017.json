@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-mal-win-017",
+  "name": "Keylogger Detection via Input Capture API Hooks",
+  "spec": {
+    "title": "Keylogger Detection via Input Capture API Hooks",
+    "goal": "Detects keylogger malware through Windows API-level input capture mechanisms including: (1) SetWindowsHookEx with WH_KEYBOARD_LL or WH_KEYBOARD hook types registered from non-system processes (Sysmon or Defender process create + API monitoring); (2) creation of log files in user-writable directories containing keystroke data (high text file write frequency from unexpected processes); (3) PowerShell Get-KeyState or ReadConsoleInput-based keylogging scripts identified in Script Block Logs; (4) unusual process access to WM_KEYDOWN message queues; (5) suspicious process writing to files with names pattern-matched to common keylogger output formats (keylog.txt, keys.dat, capture.log). Host-based DLP solutions may also trigger on content-based detection of captured credential strings in log files.",
+    "domain": "malware",
+    "severity": "high",
+    "mitre": [
+      "T1056.001"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-keylogger"
+    ],
+    "falsePositives": "Accessibility software (screen readers, voice control tools), macro recording utilities (AutoHotkey, AutoIt), and remote desktop/virtualisation software legitimately use keyboard hook APIs. These should be catalogued and excluded by signed binary path. Security testing tools may also use keyboard hooks for input simulation. The key differentiator is an unsigned or unrecognised process registering system-wide keyboard hooks combined with file write activity to hidden or non-standard directories.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Keylogging (T1056.001)",
+        "url": "https://attack.mitre.org/techniques/T1056/001/"
+      },
+      {
+        "title": "Microsoft: About Windows Hooks",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/winmsg/about-hooks"
+      },
+      {
+        "title": "Sigma: Windows Detection Rules",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/"
+      }
+    ],
+    "tags": [
+      "keylogger",
+      "input-capture",
+      "windows-hooks",
+      "credential-access",
+      "collection",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-MAL-WIN-017",
+      "license": "Apache-2.0"
+    }
+  }
+}

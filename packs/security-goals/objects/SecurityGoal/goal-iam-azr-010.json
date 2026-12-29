@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-azr-010",
+  "name": "Azure Entra ID Authentication from Anonymizer Network (TOR/VPN)",
+  "spec": {
+    "title": "Azure Entra ID Authentication from Anonymizer Network (TOR/VPN)",
+    "goal": "Detects successful or failed sign-in attempts to Microsoft Entra ID originating from known TOR exit nodes, anonymous proxy services, or commercial VPN providers that are frequently used to mask attacker originating IP addresses. Entra ID Identity Protection provides riskEventType=anonymizedIPAddress detections; the SIEM detection supplements this by correlating sign-in logs against an updated threat intelligence IP feed for TOR exit nodes and VPN provider ranges. Sign-ins from anonymizing infrastructure may indicate credential testing by external threat actors attempting to evade geolocation-based conditional access policies.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1078",
+      "T1090.003"
+    ],
+    "platforms": [
+      "Azure",
+      "SaaS"
+    ],
+    "dataSources": [
+      "Microsoft Entra sign-in logs",
+      "Threat intelligence IP reputation"
+    ],
+    "tables": [
+      "iam.iam_authentication_events"
+    ],
+    "rules": [
+      "det-iam-risky-sign-in"
+    ],
+    "falsePositives": "Privacy-conscious employees, journalists, or security researchers may legitimately use TOR or VPN services for personal browsing that coincidentally triggers sign-in from those IPs. Correlate with device compliance status and require compliant device conditional access policies as a compensating control. Alert on sign-ins that bypass conditional access rather than those that are blocked.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Multi-hop Proxy (T1090.003)",
+        "url": "https://attack.mitre.org/techniques/T1090/003/"
+      },
+      {
+        "title": "Microsoft Entra Identity Protection Risk Detections",
+        "url": "https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks"
+      },
+      {
+        "title": "Microsoft Entra: Risk-Based Conditional Access",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-risk"
+      }
+    ],
+    "tags": [
+      "initial-access",
+      "T1078",
+      "T1090",
+      "azure",
+      "entra-id",
+      "tor",
+      "vpn",
+      "anonymizer",
+      "identity-protection"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AZR-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

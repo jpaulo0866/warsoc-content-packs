@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-lake-formation-open",
+  "name": "AWS Lake Formation data opened to all IAM principals",
+  "spec": {
+    "title": "AWS Lake Formation data opened to all IAM principals",
+    "description": "A grant to IAMAllowedPrincipals or with the ALL permission, which bypasses the table and column permissions of the data lake.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"lakeformation\" and event_name in (\"GrantPermissions\", \"BatchGrantPermissions\", \"PutDataLakeSettings\") and result == \"SUCCESS\" and request_parameters matches \"(IAM_ALLOWED_PRINCIPALS|permissions[^a-zA-Z0-9]+ALL[^a-zA-Z_])\" | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "mitre": [
+      "T1530"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "data"
+    ],
+    "falsePositives": [
+      "Data lakes that still use the original IAM-only mode"
+    ],
+    "status": "disabled"
+  }
+}

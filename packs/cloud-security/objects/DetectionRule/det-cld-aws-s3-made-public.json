@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-s3-made-public",
+  "name": "Amazon S3 bucket opened to everyone",
+  "spec": {
+    "title": "Amazon S3 bucket opened to everyone",
+    "description": "A bucket policy or access list that names everyone, or the removal of the public access block that would have stopped it.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"s3\" and result == \"SUCCESS\" and (event_name in (\"DeletePublicAccessBlock\", \"DeleteBucketPublicAccessBlock\", \"DeleteAccountPublicAccessBlock\") or (event_name in (\"PutBucketAcl\", \"PutObjectAcl\") and request_parameters matches \"(AllUsers|AuthenticatedUsers|public-read)\") or (event_name == \"PutBucketPolicy\" and request_parameters matches \"Principal[^a-zA-Z0-9]+(AWS[^a-zA-Z0-9]+)?[*]\")) | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.75,
+    "mitre": [
+      "T1530",
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "storage"
+    ],
+    "falsePositives": [
+      "Buckets that serve a public website on purpose"
+    ],
+    "status": "disabled"
+  }
+}

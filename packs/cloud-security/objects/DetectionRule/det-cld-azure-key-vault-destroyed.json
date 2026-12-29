@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-azure-key-vault-destroyed",
+  "name": "Azure Key Vault deleted or purged",
+  "spec": {
+    "title": "Azure Key Vault deleted or purged",
+    "description": "A vault was deleted, or a vault, key, secret or certificate was purged and can no longer be recovered.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AZURE\" and (event_name matches \"(?i)^microsoft.keyvault/(vaults/delete|.*purge/action)$\" or event_name in (\"VaultPurge\", \"SecretPurge\", \"KeyPurge\", \"CertificatePurge\", \"VaultDelete\")) and result == \"SUCCESS\" | project account_id, event_name, src_ip, resource_id",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "critical",
+    "confidence": 0.7,
+    "mitre": [
+      "T1485"
+    ],
+    "tags": [
+      "cloud",
+      "azure",
+      "impact"
+    ],
+    "falsePositives": [
+      "Clean-up of test vaults"
+    ],
+    "status": "disabled"
+  }
+}

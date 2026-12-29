@@ -1,0 +1,59 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-011",
+  "name": "AWS IAM User Created with Inline Admin Policy",
+  "spec": {
+    "title": "AWS IAM User Created with Inline Admin Policy",
+    "goal": "Detects the creation of a new IAM user immediately followed by the attachment of an inline policy granting administrative privileges, a common persistence and privilege escalation technique used by attackers who have compromised an IAM principal with iam:CreateUser and iam:PutUserPolicy permissions. CloudTrail records both CreateUser and PutUserPolicy events; the detection correlates these within a 5-minute window and inspects the policy document for Action: \"*\" or Effect: Allow with Resource: \"*\". This backdoor technique allows persistent administrative access that survives credential rotation of the originally compromised account.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098",
+      "T1136.003"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-new-user-granted"
+    ],
+    "falsePositives": "Automated infrastructure provisioning pipelines (Terraform, CDK) may create users with broad policies during environment bootstrapping. Correlate the creating principal's ARN with known automation roles and check for associated IaC pipeline activity. Any user creation outside business hours or by a human principal not in the IAM admin group should be escalated immediately.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Create Cloud Account (T1136.003)",
+        "url": "https://attack.mitre.org/techniques/T1136/003/"
+      },
+      {
+        "title": "AWS IAM Policy Evaluation Logic",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+      },
+      {
+        "title": "AWS IAM Privilege Escalation Methods",
+        "url": "https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "privilege-escalation",
+      "T1136",
+      "T1098",
+      "aws",
+      "iam",
+      "create-user",
+      "inline-policy",
+      "admin-backdoor"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-011",
+      "license": "Apache-2.0"
+    }
+  }
+}

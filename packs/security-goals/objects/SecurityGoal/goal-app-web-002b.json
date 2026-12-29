@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-app-web-002b",
+  "name": "Brute Force Attack Against Web Application Login Endpoint",
+  "spec": {
+    "title": "Brute Force Attack Against Web Application Login Endpoint",
+    "goal": "Detects when a single source IP address generates more than 50 HTTP 401 or 403 responses against a web application login endpoint (commonly /login, /auth, /signin, /api/auth/token) within a 5-minute window. This pattern is indicative of automated credential stuffing using breached username/password lists, password spraying, or brute force attacks. Attackers frequently rotate through user agents and distribute across multiple source IPs to evade rate limiting; consider supplementing this rule with per-username failure counts to detect slow spraying campaigns that fall below the per-IP threshold.",
+    "domain": "application",
+    "severity": "high",
+    "mitre": [
+      "T1110.001",
+      "T1110.004"
+    ],
+    "platforms": [
+      "On-premises",
+      "AWS",
+      "Azure",
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Network WAF logs",
+      "Network load balancer logs"
+    ],
+    "tables": [
+      "network_security.ns_web_events"
+    ],
+    "rules": [
+      "det-net-web-login-guessing"
+    ],
+    "falsePositives": "Misconfigured applications, broken SSO integrations, and expired service account credentials can generate bursts of 401 responses that are not attack-related. Load testing tools (JMeter, Locust, k6) targeting authentication endpoints during performance tests will also trigger this rule. Correlate source IPs against known load testing infrastructure and approved penetration testing IP ranges. Monitor whether any successful logins (HTTP 200) followed the failed attempts from the same source IP, as this would indicate a successful compromise and should immediately escalate severity.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force (T1110)",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      {
+        "title": "MITRE ATT&CK: Brute Force - Credential Stuffing (T1110.004)",
+        "url": "https://attack.mitre.org/techniques/T1110/004/"
+      },
+      {
+        "title": "OWASP: Credential Stuffing",
+        "url": "https://owasp.org/www-community/attacks/Credential_stuffing"
+      },
+      {
+        "title": "OWASP: Authentication Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+      }
+    ],
+    "tags": [
+      "brute-force",
+      "credential-stuffing",
+      "web-application",
+      "appsec",
+      "authentication",
+      "http-401",
+      "login-endpoint"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-APP-WEB-002 (brute force)",
+      "license": "Apache-2.0"
+    }
+  }
+}

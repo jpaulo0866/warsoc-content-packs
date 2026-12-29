@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-010",
+  "name": "CrowdStrike Falcon: Process Masquerading via Image Path Spoofing",
+  "spec": {
+    "title": "CrowdStrike Falcon: Process Masquerading via Image Path Spoofing",
+    "goal": "Process masquerading involves running malicious executables with names that mimic legitimate system processes (svchost.exe, lsass.exe, csrss.exe) but from non-standard paths. CrowdStrike Falcon detects this by validating process image paths against expected directories for known system processes. For example, svchost.exe should only run from %SystemRoot%\\System32\\ - any svchost.exe from C:\\Users\\, C:\\Temp\\, or other paths is masquerading. Additionally, Falcon checks digital signatures of running processes, flagging executables claiming to be Microsoft-signed but lacking valid certificates, or using similar Unicode characters to spoof process names (homograph attacks).",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1036.005"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events",
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "escu-238f3a07-8440-480b-b26f-462f41d9a47c",
+      "sigma-be58d2e2-06c8-4f58-b666-b99f6dc3b6cd",
+      "sigma-d5866ddf-ce8f-4aea-b28e-d96485a20d3d",
+      "sigma-e22a6eb2-f8a5-44b5-8b44-a2dbd47b1144"
+    ],
+    "falsePositives": "Legitimate software may have executable names matching system processes during development or testing. Portable applications stored in non-standard paths may also be named similarly to system tools. CrowdStrike's signature verification reduces false positives by confirming whether the binary is legitimately signed by Microsoft or the expected vendor. Focus on unsigned binaries or binaries with invalid/expired certificates using system process names.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Masquerading: Match Legitimate Name or Location",
+        "url": "https://attack.mitre.org/techniques/T1036/005/"
+      },
+      {
+        "title": "CrowdStrike: Process Masquerading Detection",
+        "url": "https://www.crowdstrike.com/blog/process-masquerading-detection/"
+      },
+      {
+        "title": "Sigma Rule: Process Masquerading",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_sysmon_masquerading.yml"
+      },
+      {
+        "title": "Elastic Security: Process Masquerading",
+        "url": "https://www.elastic.co/guide/en/security/current/process-masquerading.html"
+      },
+      {
+        "title": "Red Team Notes: Process Masquerading",
+        "url": "https://www.ired.team/offensive-security/defense-evasion/t1036-masquerading"
+      }
+    ],
+    "tags": [
+      "masquerading",
+      "process-spoofing",
+      "svchost",
+      "defense-evasion",
+      "crowdstrike",
+      "t1036",
+      "ta0005"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-005",
+  "name": "SSL Inspection Bypass Attempt via Certificate Pinning or HPKP",
+  "spec": {
+    "title": "SSL Inspection Bypass Attempt via Certificate Pinning or HPKP",
+    "goal": "SSL/TLS inspection (man-in-the-middle by enterprise proxy) is a common security control for inspecting encrypted web traffic. Attackers and malware authors configure C2 clients to bypass SSL inspection by using certificate pinning (refusing connections unless the server certificate matches a pinned fingerprint), HTTP Public Key Pinning (HPKP), or by explicitly refusing to connect through intercepting proxies. This use case detects SSL inspection bypass attempts by identifying: proxy-generated certificate errors (certificate chain validation failures when the proxy's CA certificate is not trusted by the client), connections that terminate after the TLS handshake when a proxy certificate is presented, unusually high SSL handshake failure rates from a specific host, and certificate-pinning-related error codes in proxy logs. Zscaler ZIA, Blue Coat ProxySG, and McAfee Web Gateway produce relevant event types.",
+    "domain": "network",
+    "severity": "medium",
+    "mitre": [
+      "T1562.001",
+      "T1573.002"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "macOS"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Network TLS inspection"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "falsePositives": "Certificate pinning is used by legitimate applications including Google Chrome's HSTS preload list, Microsoft products, Apple iOS applications, and enterprise software that communicates with known endpoints. Many organizations configure SSL inspection bypass rules for specific applications (financial, healthcare, government) for privacy and compliance reasons. Distinguish between configured bypass rules (expected) and unexpected bypass behavior from unknown processes. High-confidence indicators are SSL handshake failures from non-browser processes (scripting engines, command-line tools) where the error specifically indicates proxy certificate rejection. Correlate with endpoint process data to identify the application.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Impair Defenses",
+        "url": "https://attack.mitre.org/techniques/T1562/"
+      },
+      {
+        "title": "MITRE ATT&CK: Encrypted Channel",
+        "url": "https://attack.mitre.org/techniques/T1573/"
+      },
+      {
+        "title": "OWASP: Certificate and Public Key Pinning",
+        "url": "https://owasp.org/www-community/controls/Certificate_and_Public_Key_Pinning"
+      },
+      {
+        "title": "Zscaler: SSL Inspection and Bypass Rules",
+        "url": "https://help.zscaler.com/zia/ssl-inspection-bypass-rules"
+      },
+      {
+        "title": "SANS: Certificate Pinning vs TLS Inspection",
+        "url": "https://www.sans.org/blog/certificate-pinning-vs-tls-inspection/"
+      }
+    ],
+    "tags": [
+      "ssl-inspection-bypass",
+      "certificate-pinning",
+      "hpkp",
+      "tls",
+      "defense-evasion",
+      "proxy",
+      "t1573",
+      "t1562",
+      "ta0005",
+      "ta0011"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-005",
+      "license": "Apache-2.0"
+    }
+  }
+}

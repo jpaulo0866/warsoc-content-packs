@@ -1,0 +1,54 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-sup-dev-010",
+  "name": "Build Artifact Tampering Post-Build Signing",
+  "spec": {
+    "title": "Build Artifact Tampering Post-Build Signing",
+    "goal": "Detects when build artifacts (binaries, packages, container images) are modified after the code signing or hash verification step in the CI/CD pipeline, invalidating the integrity guarantee of the signed artifact before distribution, which may indicate a compromised build node or malicious insider modifying artifacts post-signing. The detection compares the hash of artifacts at the signing stage against the hash of the same artifacts at the distribution or deployment stage using cryptographic attestation frameworks (SLSA, Sigstore/cosign, in-toto). Hash mismatches between signing and deployment indicate tampering that bypasses the code review and testing phases of the software supply chain.",
+    "domain": "supply-chain",
+    "severity": "critical",
+    "mitre": [
+      "T1195.002",
+      "T1565.001"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows",
+      "Containers"
+    ],
+    "dataSources": [
+      "CI/CD pipeline logs",
+      "Container registry events",
+      "Artifact integrity logs"
+    ],
+    "falsePositives": "Build tools that repack or recompress artifacts as a final step (e.g., stripping debug symbols, applying compression) may legitimately change artifact hashes after signing. Ensure that the hash verification happens on the final artifact state, not an intermediate. Signing must occur on the final artifact before distribution. Any hash mismatch after signing on a production artifact should be treated as a critical incident requiring immediate investigation and withdrawal of the affected release from distribution.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Supply Chain Compromise: Compromise Software Supply Chain (T1195.002)",
+        "url": "https://attack.mitre.org/techniques/T1195/002/"
+      },
+      {
+        "title": "SLSA: Supply-chain Levels for Software Artifacts",
+        "url": "https://slsa.dev/"
+      },
+      {
+        "title": "Sigstore: Code Signing for Software Supply Chain",
+        "url": "https://www.sigstore.dev/"
+      }
+    ],
+    "tags": [
+      "supply-chain",
+      "build-artifact",
+      "tampering",
+      "code-signing",
+      "slsa",
+      "sigstore",
+      "integrity"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-SUP-DEV-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

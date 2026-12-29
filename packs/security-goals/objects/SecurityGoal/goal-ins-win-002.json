@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ins-win-002",
+  "name": "Excessive Sensitive Data Access Not Related to Role (Peer Group Deviation)",
+  "spec": {
+    "title": "Excessive Sensitive Data Access Not Related to Role (Peer Group Deviation)",
+    "goal": "Detects when a user accesses significantly more sensitive files, directories, or data repositories than their peer group (employees with the same job title, department, and access level), indicating potential data collection for exfiltration or curiosity-based browsing of sensitive information beyond job requirements. UEBA-based peer group modelling compares each user's daily file access count and sensitivity classification against the 90th percentile of their peer group; this rule fires when a user exceeds their peer group maximum by more than 300% across document repositories, HR files, finance data, or source code repositories. Detection uses Windows file audit logs (EventID 4663), SharePoint access logs, and GitHub/GitLab access logs as data sources.",
+    "domain": "insider",
+    "severity": "medium",
+    "mitre": [
+      "T1213.002"
+    ],
+    "platforms": [
+      "Windows",
+      "Microsoft 365",
+      "On-premises"
+    ],
+    "dataSources": [
+      "Windows security",
+      "Microsoft 365 unified audit log"
+    ],
+    "tables": [
+      "iam.iam_resource_access_events"
+    ],
+    "rules": [
+      "det-iam-unexpected-access"
+    ],
+    "falsePositives": "Users who recently changed roles, are covering for a colleague, or are conducting authorised cross-departmental projects may legitimately access data outside their normal peer group pattern. UEBA peer group models require a minimum of 30 days baseline to establish reliable deviation thresholds; alerts in the first month after UEBA deployment will have higher false positive rates. Validate the specific files accessed and their sensitivity classification. Consult with the user's manager to determine whether the access was job-justified.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data from Information Repositories (T1213)",
+        "url": "https://attack.mitre.org/techniques/T1213/"
+      },
+      {
+        "title": "CISA: Insider Threat Mitigation Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_Insider_Threat_Mitigation_Guide_Final_508.pdf"
+      },
+      {
+        "title": "Microsoft Purview: Insider Risk Management",
+        "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management"
+      }
+    ],
+    "tags": [
+      "insider-threat",
+      "ueba",
+      "peer-group-deviation",
+      "data-access",
+      "anomaly-detection",
+      "sharepoint",
+      "windows"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-INS-WIN-002",
+      "license": "Apache-2.0"
+    }
+  }
+}

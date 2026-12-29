@@ -1,0 +1,57 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-gcp-010",
+  "name": "GCP Custom IAM Role with Overprivileged Permissions Created",
+  "spec": {
+    "title": "GCP Custom IAM Role with Overprivileged Permissions Created",
+    "goal": "Detects the creation or update of a custom IAM role in Google Cloud that includes sensitive permissions such as iam.serviceAccountKeys.create, iam.roles.update, resourcemanager.organizations.setIamPolicy, or any permission ending in .setIamPolicy which could enable further privilege escalation. Cloud Audit Logs record CreateRole and UpdateRole events with the full permission list in the response metadata; the detection parses the includedPermissions field for high-risk permission patterns. Custom roles with excessive permissions may be created by an attacker who has iam.roles.create permission but lacks direct access to built-in privileged roles.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1548.005"
+    ],
+    "platforms": [
+      "Google Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-gcp-custom-role"
+    ],
+    "falsePositives": "Authorized cloud architects creating least-privilege custom roles for specific application needs will trigger this if they inadvertently include sensitive permissions. Implement a peer-review process (IaC pull-request approval) for all custom role definitions. The detection specifically targets roles with IAM write permissions rather than broad data access permissions, which keeps false positives low.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Temporary Elevated Cloud Access (T1548.005)",
+        "url": "https://attack.mitre.org/techniques/T1548/005/"
+      },
+      {
+        "title": "GCP: Custom Roles Overview",
+        "url": "https://cloud.google.com/iam/docs/custom-roles-overview"
+      },
+      {
+        "title": "Rhino Security Labs: GCP Privilege Escalation Methods",
+        "url": "https://rhinosecuritylabs.com/gcp/privilege-escalation-google-cloud-platform-part-1/"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1548",
+      "gcp",
+      "iam",
+      "custom-role",
+      "overprivileged",
+      "role-creation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-GCP-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

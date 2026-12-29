@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-azure-lateral-admin",
+  "name": "Azure host reaching many others on RDP or SMB",
+  "spec": {
+    "title": "Azure host reaching many others on RDP or SMB",
+    "description": "Inside a virtual network, one host connected to five or more others on remote desktop, file sharing or WinRM ports in an hour.",
+    "kind": "threat",
+    "query": "from azure_vnet_flow_logs.vnet_flow_logs | where ft_dest_port in (445, 3389, 5985, 5986) and ft_decision ==~ \"Allowed\" and ft_src_ip matches \"^(10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.])\" and ft_dest_ip matches \"^(10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.])\" | summarize hosts = dcount(ft_dest_ip), ports = dcount(ft_dest_port) by ft_src_ip over 1h | where hosts >= 5",
+    "entity": {
+      "type": "ip",
+      "field": "ft_src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1021"
+    ],
+    "tags": [
+      "network",
+      "azure",
+      "lateral-movement"
+    ],
+    "falsePositives": [
+      "Azure Bastion and management servers"
+    ],
+    "status": "disabled"
+  }
+}

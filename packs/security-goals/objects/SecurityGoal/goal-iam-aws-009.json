@@ -1,0 +1,58 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-aws-009",
+  "name": "AWS SSO Permission Set Privilege Escalation via Policy Modification",
+  "spec": {
+    "title": "AWS SSO Permission Set Privilege Escalation via Policy Modification",
+    "goal": "Detects unauthorized modifications to AWS IAM Identity Center (SSO) permission sets that expand their scope to include AdministratorAccess or IAM write permissions, which can enable an attacker with limited SSO admin rights to silently elevate their effective permissions across all provisioned accounts. CloudTrail records CreatePermissionSet, PutInlinePolicyToPermissionSet, and AttachManagedPolicyToPermissionSet events; the detection flags any attachment of AWS-managed AdministratorAccess or customer-managed policies with iam:PassRole or iam:CreatePolicyVersion actions. Exploitation enables full account takeover across the AWS Organization without leaving traces in individual member accounts.",
+    "domain": "identity",
+    "severity": "critical",
+    "mitre": [
+      "T1098.003"
+    ],
+    "platforms": [
+      "AWS",
+      "IaaS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-sso-permission-set"
+    ],
+    "falsePositives": "Authorized IAM Identity Center administrators performing documented permission set upgrades for new application deployments are legitimate. Implement a change management gate: require pull-request approval for all permission set modifications and compare CloudTrail events against approved change tickets. Alert on any modification occurring outside approved change windows.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Roles (T1098.003)",
+        "url": "https://attack.mitre.org/techniques/T1098/003/"
+      },
+      {
+        "title": "AWS IAM Identity Center Permission Sets",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
+      },
+      {
+        "title": "AWS SSO API Reference",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_Operations.html"
+      }
+    ],
+    "tags": [
+      "privilege-escalation",
+      "persistence",
+      "T1098",
+      "T1098.003",
+      "aws",
+      "sso",
+      "iam-identity-center",
+      "permission-set",
+      "organizations"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-AWS-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

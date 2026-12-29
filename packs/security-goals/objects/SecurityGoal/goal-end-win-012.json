@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-012",
+  "name": "Scheduled Task Persistence via Schtasks or COM Interface",
+  "spec": {
+    "title": "Scheduled Task Persistence via Schtasks or COM Interface",
+    "goal": "Adversaries use scheduled tasks as a lightweight persistence mechanism on Windows. Tasks can be created via the schtasks.exe command-line utility, the Task Scheduler MMC snap-in, or programmatically via COM (ITaskService). This use case detects Windows Security EventID 4698 (scheduled task created), 4702 (scheduled task updated), and Sysmon EventID 1 for schtasks.exe invocation with /create or /change flags. The detection logic specifically flags tasks whose Actions element references non-standard binary paths (e.g., %APPDATA%, %TEMP%, %PUBLIC%), encoded commands, or scripting engine invocations (wscript.exe, mshta.exe, powershell.exe). Task XML content is extracted for deeper analysis when available.",
+    "domain": "endpoint",
+    "severity": "high",
+    "mitre": [
+      "T1053.005"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows security event log",
+      "Windows Sysmon",
+      "Windows task scheduler"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-schtasks",
+      "car-2013-08-001",
+      "escu-1297fb80-f42a-4b4a-9c8a-88c066237cf6",
+      "escu-1297fb80-f42a-4b4a-9c8a-88c066437cf6",
+      "escu-2f15e1a4-0fc2-49dd-919e-cbbe60699218",
+      "escu-41a0e58e-884c-11ec-9976-acde48001122",
+      "escu-7feb7972-7ac3-11eb-bac8-acde48001122"
+    ],
+    "falsePositives": "Scheduled tasks are used extensively by operating system components, software updates (Windows Update, Adobe, Chrome), and enterprise tools (SCCM, Altiris, Tanium). Focus detection on task actions that point to non-standard or user-writable paths, tasks created by non-SYSTEM accounts outside of business hours, and tasks with run-as-user SYSTEM whose binary is in a user-writable location. Correlate task creation with the creating process and user account to identify anomalous sources.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Scheduled Task",
+        "url": "https://attack.mitre.org/techniques/T1053/005/"
+      },
+      {
+        "title": "Microsoft Docs: Audit Event 4698",
+        "url": "https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698"
+      },
+      {
+        "title": "Sigma Rule: Schtasks Persistence",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_schtasks_persistence.yml"
+      },
+      {
+        "title": "Red Team Notes: Persistence via Scheduled Tasks",
+        "url": "https://www.ired.team/offensive-security/persistence/t1053-schtask"
+      },
+      {
+        "title": "Elastic Security: Scheduled Task Creation",
+        "url": "https://www.elastic.co/guide/en/security/current/scheduled-task-creation-via-windows-task-scheduler.html"
+      }
+    ],
+    "tags": [
+      "scheduled-task",
+      "persistence",
+      "schtasks",
+      "windows",
+      "t1053",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-012",
+      "license": "Apache-2.0"
+    }
+  }
+}

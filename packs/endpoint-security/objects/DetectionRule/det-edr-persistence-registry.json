@@ -1,0 +1,30 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-edr-persistence-registry",
+  "name": "Windows registry key that starts or injects code",
+  "spec": {
+    "title": "Windows registry key that starts or injects code",
+    "description": "A registry value was written in a place that loads code: AppInit DLLs, debugger redirects for programs, screensaver, Winlogon, security packages or netsh helpers.",
+    "kind": "threat",
+    "query": "from warsoc_endpoint_security.edr_registry_events | where not action in~ (\"deleted\", \"read\") and (key_path matches \"(?i)(Image File Execution Options|CurrentVersion.Winlogon|Control.Lsa$|AppCertDlls|SilentProcessExit|Microsoft.NetSh$|InprocServer32)\" or value_name in~ (\"AppInit_DLLs\", \"LoadAppInit_DLLs\", \"SCRNSAVE.EXE\", \"Shell\", \"Userinit\", \"Notification Packages\")) | project hive, key_path, value_name, value_data",
+    "entity": {
+      "type": "host",
+      "field": "endpoint_id"
+    },
+    "severity": "high",
+    "confidence": 0.55,
+    "mitre": [
+      "T1546"
+    ],
+    "tags": [
+      "endpoint",
+      "windows",
+      "persistence"
+    ],
+    "falsePositives": [
+      "Software installers",
+      "Debuggers on developer machines"
+    ],
+    "status": "disabled"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-vpn-010",
+  "name": "VPN Authentication Success After Multiple Prior Failures - Successful Brute Force",
+  "spec": {
+    "title": "VPN Authentication Success After Multiple Prior Failures - Successful Brute Force",
+    "goal": "When a VPN brute-force attack culminates in a successful authentication following multiple failures, this represents a confirmed credential compromise and requires immediate response. This is a critical escalation of the brute-force pattern detection: rather than alerting on the failures alone (which may not indicate successful compromise), this rule specifically fires on the transition from repeated authentication failures to a success from the same source IP within a 30-minute window. The sequence — 5 or more failures followed by a success — indicates the attacker guessed the correct password. Any successful authentication following more than 5 failures from the same source IP within 30 minutes triggers an immediate P1/critical incident. This requires correlation of VPN authentication success and failure events from Cisco AnyConnect, Palo Alto GlobalProtect, Fortinet, and Azure VPN logs.",
+    "domain": "network",
+    "severity": "critical",
+    "mitre": [
+      "T1133",
+      "T1078",
+      "T1110.001",
+      "T1110.004"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network VPN",
+      "VPN sign-ins"
+    ],
+    "tables": [
+      "warsoc_streaming.syslog_events"
+    ],
+    "falsePositives": "Users who genuinely forget their password and attempt multiple times before succeeding (for example after a forced password reset) will trigger this rule. The key differentiator is speed of successive attempts (automated attacks operate in milliseconds, human users take seconds between attempts) and the total number of failures before success. Set the failure threshold appropriately (5 or more) to allow for typical user lockout behavior while catching automation. Any alert from this rule should trigger immediate account lockout and verification with the account holder via secondary communication channel (not the compromised session) before reactivation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Brute Force",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      {
+        "title": "MITRE ATT&CK: External Remote Services",
+        "url": "https://attack.mitre.org/techniques/T1133/"
+      },
+      {
+        "title": "CISA: 2021 Trends - VPN Credential Attacks",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-040a"
+      },
+      {
+        "title": "Palo Alto Networks: GlobalProtect Authentication Failure Logging",
+        "url": "https://docs.paloaltonetworks.com/globalprotect/10-1/globalprotect-admin-guide"
+      },
+      {
+        "title": "Cisco ASA: RA-VPN Authentication Log Reference",
+        "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/asa-ravpn-logging.html"
+      }
+    ],
+    "tags": [
+      "brute-force-success",
+      "vpn",
+      "credential-compromise",
+      "authentication-failure",
+      "authentication-success",
+      "confirmed-compromise",
+      "t1110",
+      "t1133",
+      "t1078",
+      "ta0001",
+      "ta0006"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-VPN-010",
+      "license": "Apache-2.0"
+    }
+  }
+}

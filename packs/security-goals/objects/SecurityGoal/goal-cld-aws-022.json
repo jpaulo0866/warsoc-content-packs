@@ -1,0 +1,55 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-aws-022",
+  "name": "WAF Rule Group Deleted or Web ACL Disassociated",
+  "spec": {
+    "title": "WAF Rule Group Deleted or Web ACL Disassociated",
+    "goal": "An IAM principal deleted an AWS WAF rule group, deleted a WebACL, or disassociated a WebACL from an Application Load Balancer, API Gateway, or CloudFront distribution. Removing WAF protection from a web-facing application exposes it to SQL injection, XSS, and application-layer DDoS attacks. This action may be performed by attackers who have obtained sufficient IAM permissions to disable WAF before launching an application attack, or by insiders seeking to remove security controls. Detection fires on any WAF resource deletion or disassociation event in production-tagged accounts.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1562.001"
+    ],
+    "platforms": [
+      "AWS"
+    ],
+    "dataSources": [
+      "AWS CloudTrail"
+    ],
+    "tables": [
+      "warsoc_mock_cld.cloud_audit_events"
+    ],
+    "rules": [
+      "det-cld-aws-waf-removed"
+    ],
+    "falsePositives": "WAF rule updates during security posture improvements may involve replacing rule groups, temporarily leaving resources unprotected. Infrastructure-as-code deployments that recreate WAF ACLs will produce delete/create pairs in quick succession. Alert on delete events that are not followed by a create event within 5 minutes. Confirm all WAF changes with change management records and verify that the account is not in an active attack scenario.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1562.001: Disable or Modify Tools",
+        "url": "https://attack.mitre.org/techniques/T1562/001/"
+      },
+      {
+        "title": "AWS WAF Logging",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/logging.html"
+      },
+      {
+        "title": "AWS WAF Security IAM Policies",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/security_iam_id-based-policy-examples.html"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "waf",
+      "defense-evasion",
+      "web-protection",
+      "impair-defenses",
+      "ddos"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-AWS-022",
+      "license": "Apache-2.0"
+    }
+  }
+}

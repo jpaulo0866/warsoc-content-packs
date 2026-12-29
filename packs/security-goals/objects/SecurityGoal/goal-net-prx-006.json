@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-prx-006",
+  "name": "HTTP POST Exfiltration to Newly Registered or Uncategorized Domain",
+  "spec": {
+    "title": "HTTP POST Exfiltration to Newly Registered or Uncategorized Domain",
+    "goal": "Data exfiltration via HTTP POST requests to attacker-controlled servers disguised as web traffic is a common technique for avoiding detection by volume-based thresholds alone. Attackers register domains recently or use dynamically generated domains to avoid threat intelligence blacklists. This use case detects HTTP POST requests where the destination domain was registered within the last 30 days (via WHOIS/passive DNS enrichment), is uncategorized by web filtering engines, has no or minimal Cisco Umbrella/Majestic million rank, and the POST body size exceeds 10 KB in a single request or accumulates more than 50 KB across multiple POSTs to the same domain in a one-hour window. Web proxy logs from Zscaler Internet Access, Blue Coat ProxySG, Squid, and McAfee Web Gateway provide URL, POST size, and response code data.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1041",
+      "T1048.002"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network web proxy",
+      "Threat intelligence domain feed"
+    ],
+    "tables": [
+      "azure_proxy_logs.proxy_logs"
+    ],
+    "rules": [
+      "det-net-proxy-large-upload"
+    ],
+    "falsePositives": "Web application development and testing workflows may POST data to newly created developer domains or staging environments. SaaS onboarding processes for new vendors can involve connections to uncategorized domains. Enrich the destination domain with WHOIS registration date, SSL certificate age, Cisco Umbrella rank, and VirusTotal domain reports before alerting. Require at least two risk indicators (new domain AND large POST, or uncategorized AND high POST volume) to reduce single-indicator false positives. Notify the requesting user and their manager for investigation when large POSTs to uncategorized domains are detected outside business hours.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over C2 Channel",
+        "url": "https://attack.mitre.org/techniques/T1041/"
+      },
+      {
+        "title": "DomainTools: Detecting Data Exfiltration via Domain Analysis",
+        "url": "https://www.domaintools.com/resources/blog/detecting-data-exfiltration-using-domain-analysis"
+      },
+      {
+        "title": "Cisco Umbrella: Using DNS to Detect Data Exfiltration",
+        "url": "https://umbrella.cisco.com/blog/using-dns-to-detect-and-block-data-exfiltration"
+      },
+      {
+        "title": "Zscaler: Cloud Firewall Log Fields",
+        "url": "https://help.zscaler.com/zia/cloud-firewall-logs"
+      }
+    ],
+    "tags": [
+      "http-post",
+      "data-exfiltration",
+      "newly-registered-domain",
+      "uncategorized-domain",
+      "proxy",
+      "web-gateway",
+      "t1048",
+      "t1041",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-PRX-006",
+      "license": "Apache-2.0"
+    }
+  }
+}

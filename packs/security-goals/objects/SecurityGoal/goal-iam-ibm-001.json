@@ -1,0 +1,51 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-iam-ibm-001",
+  "name": "IBM Cloud IAM API Key Created with Excessive Permissions",
+  "spec": {
+    "title": "IBM Cloud IAM API Key Created with Excessive Permissions",
+    "goal": "Detects the creation of IBM Cloud IAM API keys with administrator or editor roles at the account level, particularly when created by non-automation service IDs or when the creating user's own access is being replicated to a new API key that could be exfiltrated. IBM Cloud Activity Tracker records iam-identity.apikey.create events with the creating user and service ID context; the detection flags API keys created with account-level administrator role bindings outside of approved provisioning pipelines. Exfiltrated IBM Cloud API keys with broad permissions provide persistent access to all IBM Cloud services including IBM Watson, Cloud Object Storage, and VPC infrastructure.",
+    "domain": "identity",
+    "severity": "high",
+    "mitre": [
+      "T1098.001"
+    ],
+    "platforms": [
+      "IBM Cloud",
+      "IaaS"
+    ],
+    "dataSources": [
+      "IBM Cloud Activity Tracker"
+    ],
+    "falsePositives": "Authorized DevOps pipelines and Terraform automation create API keys during environment provisioning. Restrict API key creation to dedicated automation service IDs with the iam-identity.apikey.create permission and block human user API key creation via account settings. Alert on any API key creation by a human user (non-service-ID) principal as the primary high-confidence signal.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Additional Cloud Credentials (T1098.001)",
+        "url": "https://attack.mitre.org/techniques/T1098/001/"
+      },
+      {
+        "title": "IBM Cloud: Managing Classic Infrastructure Access",
+        "url": "https://cloud.ibm.com/docs/account?topic=account-mngclassicinfra"
+      },
+      {
+        "title": "IBM Cloud Activity Tracker Documentation",
+        "url": "https://cloud.ibm.com/docs/activity-tracker"
+      }
+    ],
+    "tags": [
+      "persistence",
+      "credential-access",
+      "T1098",
+      "ibm-cloud",
+      "iam",
+      "api-key",
+      "admin-access",
+      "credential-creation"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-IAM-IBM-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

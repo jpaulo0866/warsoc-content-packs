@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-s1-009",
+  "name": "SentinelOne: Accessibility Feature Backdoor via Image File Execution Options",
+  "spec": {
+    "title": "SentinelOne: Accessibility Feature Backdoor via Image File Execution Options",
+    "goal": "Accessibility tools (sethc.exe/Sticky Keys, utilman.exe/Utility Manager, osk.exe/On-Screen Keyboard) run at the Windows logon screen before authentication. Attackers replace these binaries with cmd.exe or modify the IFEO (Image File Execution Options) registry to redirect their execution to cmd.exe, gaining SYSTEM-level command prompt access from the lock screen without credentials. Registry path: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ Image File Execution Options\\sethc.exe with Debugger value pointing to cmd.exe. SentinelOne detects both the IFEO registry modification and direct binary replacement via file system events on accessibility tool executables in %SystemRoot%\\System32\\.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1546.008"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "SentinelOne management API",
+      "SentinelOne EDR telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_registry_events",
+      "warsoc_endpoint_security.edr_file_events",
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-persistence-registry",
+      "escu-13c2f6c3-10c5-4deb-9ba1-7c4460ebe4ae",
+      "sigma-1070db9a-3e5d-412e-8e7b-7183b616e1b3",
+      "sigma-2fdefcb3-dbda-401e-ae23-f0db027628bc"
+    ],
+    "falsePositives": "IFEO Debugger values are used by developers for debugging and by some tools like Process Monitor to intercept process launches. Accessibility feature binary replacement is essentially never legitimate in production. Focus on IFEO Debugger values set for accessibility tool executables (sethc.exe, utilman.exe, narrator.exe, magnify.exe) pointing to cmd.exe, powershell.exe, or other shells. This detection should have near-zero false positives when scoped to accessibility tool targets.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Accessibility Features",
+        "url": "https://attack.mitre.org/techniques/T1546/008/"
+      },
+      {
+        "title": "SentinelOne: Accessibility Feature Backdoor",
+        "url": "https://www.sentinelone.com/blog/accessibility-feature-backdoor/"
+      },
+      {
+        "title": "Sigma Rule: Sticky Keys Backdoor",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/registry/registry_set_sticky_keys_backdoor.yml"
+      },
+      {
+        "title": "Red Team Notes: Accessibility Features Backdoor",
+        "url": "https://www.ired.team/offensive-security/persistence/t1015-accessibility-features"
+      },
+      {
+        "title": "Elastic Security: Accessibility Feature Backdoor",
+        "url": "https://www.elastic.co/guide/en/security/current/accessibility-feature-backdoor.html"
+      }
+    ],
+    "tags": [
+      "sticky-keys",
+      "accessibility-backdoor",
+      "ifeo",
+      "persistence",
+      "privilege-escalation",
+      "sentinelone",
+      "t1546",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-S1-009",
+      "license": "Apache-2.0"
+    }
+  }
+}

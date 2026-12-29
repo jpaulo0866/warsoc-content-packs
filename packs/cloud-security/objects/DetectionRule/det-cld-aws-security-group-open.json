@@ -1,0 +1,29 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-aws-security-group-open",
+  "name": "AWS security group opened to the internet",
+  "spec": {
+    "title": "AWS security group opened to the internet",
+    "description": "An inbound rule that allows any address on the internet was added to a security group.",
+    "kind": "threat",
+    "query": "from warsoc_mock_cld.cloud_audit_events | where cloud_provider == \"AWS\" and event_source == \"ec2\" and event_name in (\"AuthorizeSecurityGroupIngress\", \"ModifySecurityGroupRules\") and result == \"SUCCESS\" and (request_parameters contains \"0.0.0.0/0\" or request_parameters contains \"::/0\") | project account_id, event_name, src_ip, request_parameters, user_agent",
+    "entity": {
+      "type": "identity",
+      "field": "user_identity"
+    },
+    "severity": "medium",
+    "confidence": 0.5,
+    "mitre": [
+      "T1562"
+    ],
+    "tags": [
+      "cloud",
+      "aws",
+      "network"
+    ],
+    "falsePositives": [
+      "Public load balancers and web servers on ports 80 and 443"
+    ],
+    "status": "disabled"
+  }
+}

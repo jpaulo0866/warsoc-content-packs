@@ -1,0 +1,62 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-cld-gcp-001",
+  "name": "GCS Bucket ACL Changed to Public",
+  "spec": {
+    "title": "GCS Bucket ACL Changed to Public",
+    "goal": "A principal updated the IAM policy or legacy ACL of a Google Cloud Storage bucket to include allUsers or allAuthenticatedUsers as a member, granting public read (or write) access to the bucket's contents. Misconfigured GCS buckets have been the source of numerous large-scale data exposure incidents involving sensitive customer data, source code, and credentials. Detection ingests GCP Cloud Audit Logs (data access and admin activity) and triggers when storage.buckets.setIamPolicy or storage.buckets.update activity includes the allUsers or allAuthenticatedUsers principals in the IAM binding delta.",
+    "domain": "cloud",
+    "severity": "high",
+    "mitre": [
+      "T1537",
+      "T1562.007"
+    ],
+    "platforms": [
+      "Google Cloud"
+    ],
+    "dataSources": [
+      "Google Cloud Audit Logs"
+    ],
+    "tables": [
+      "warsoc_mock_cld.orca_storage_posture",
+      "warsoc_cspm.cspm_exposures"
+    ],
+    "rules": [
+      "det-cld-public-storage",
+      "det-cspm-public-storage"
+    ],
+    "falsePositives": "Public GCS buckets are intentionally used for hosting static assets, public datasets, and open-source distribution packages. Cross-reference the bucket name and project against a managed inventory of intentionally public buckets. Changes made by the Cloud Build or Cloud Deploy service accounts during a known pipeline run may be benign. Any bucket storing application data, PII, or infrastructure artifacts that is made public should be treated as an incident regardless of the initiating principal.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK T1537: Transfer Data to Cloud Account",
+        "url": "https://attack.mitre.org/techniques/T1537/"
+      },
+      {
+        "title": "Google Cloud Storage: Making Data Public",
+        "url": "https://cloud.google.com/storage/docs/access-control/making-data-public"
+      },
+      {
+        "title": "Google Cloud Storage Audit Logging",
+        "url": "https://cloud.google.com/storage/docs/audit-logging"
+      },
+      {
+        "title": "GCP Security Command Center: Event Threat Detection",
+        "url": "https://cloud.google.com/security-command-center/docs/how-to-use-event-threat-detection"
+      }
+    ],
+    "tags": [
+      "cloud",
+      "gcp",
+      "storage",
+      "public-access",
+      "acl",
+      "data-exfiltration",
+      "iam"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-CLD-GCP-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

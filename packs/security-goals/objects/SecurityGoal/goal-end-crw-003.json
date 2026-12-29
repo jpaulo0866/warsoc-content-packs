@@ -1,0 +1,66 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-crw-003",
+  "name": "CrowdStrike Falcon: Ransomware Behavioral Indicators - Mass File Encryption",
+  "spec": {
+    "title": "CrowdStrike Falcon: Ransomware Behavioral Indicators - Mass File Encryption",
+    "goal": "Ransomware typically exhibits a distinctive behavioral pattern: rapid enumeration of file shares and local drives, mass file read-modify-write operations (encryption), deletion of shadow copies, and potentially a ransom note drop. CrowdStrike Falcon's behavioral prevention monitors file operation rates and patterns, detecting the characteristic high-frequency rename operations (appending ransomware extension), entropy increases in written file content (encrypted data has near-maximum entropy), and cross-volume write patterns. This use case correlates Falcon's RansomwareActivityDetected, MassFileOperations, and ShadowCopyDeletion events to build a high-confidence ransomware activity detection that triggers before full encryption completes.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1486",
+      "T1490"
+    ],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "dataSources": [
+      "CrowdStrike Falcon telemetry"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-ransom-extension"
+    ],
+    "falsePositives": "Authorized encryption workflows (backup encryption, disk encryption initialization, large-scale file format conversion) may trigger file operation rate thresholds. Known backup tools and encryption products should be allowlisted based on their process name and signing certificate. The combination of high file operation rate plus shadow copy deletion is a near-definitive indicator of ransomware. CrowdStrike's ML prevention should be configured to prevent, not just detect, when confidence is high enough.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Data Encrypted for Impact",
+        "url": "https://attack.mitre.org/techniques/T1486/"
+      },
+      {
+        "title": "CrowdStrike: Ransomware Prevention",
+        "url": "https://www.crowdstrike.com/blog/ransomware-prevention-and-detection/"
+      },
+      {
+        "title": "CrowdStrike Falcon: Ransomware Protection",
+        "url": "https://docs.crowdstrike.com/documentation/falcon-prevent/ransomware-protection"
+      },
+      {
+        "title": "CISA: Stop Ransomware",
+        "url": "https://www.cisa.gov/stopransomware"
+      },
+      {
+        "title": "BleepingComputer: Ransomware Tracker",
+        "url": "https://www.bleepingcomputer.com/ransomware-tracker/"
+      }
+    ],
+    "tags": [
+      "ransomware",
+      "mass-encryption",
+      "file-modification",
+      "crowdstrike",
+      "impact",
+      "t1486",
+      "ta0040"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-CRW-003",
+      "license": "Apache-2.0"
+    }
+  }
+}

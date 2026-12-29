@@ -1,0 +1,65 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-016",
+  "name": "PAM Module Backdoor Installation for Credential Harvesting",
+  "spec": {
+    "title": "PAM Module Backdoor Installation for Credential Harvesting",
+    "goal": "Pluggable Authentication Modules (PAM) handle authentication for SSH, sudo, login, and other services. Attackers with root access install malicious PAM modules or modify existing module configurations to log credentials in cleartext, allow backdoor passwords, or add unauthorized authentication methods. Techniques include replacing pam_unix.so with a trojaned version, adding a custom module to /etc/pam.d/ stacks, or modifying pam.d configuration files to add sufficient or optional entries for malicious modules. This use case detects auditd file writes to /lib/security/, /lib64/security/, or /etc/pam.d/ by non-package-manager processes, and Falco rules for PAM module file creation or modification.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1556.003"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux Falco"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "det-edr-pam-backdoor"
+    ],
+    "falsePositives": "PAM module installation by package managers (apt, yum, dnf) during software updates is legitimate and expected. Configuration management tools may also update pam.d files. Focus on modifications made by processes other than package managers or configuration management agents. Cryptographic verification of PAM library files against known-good hashes (from package manager) is an effective detective control. Any new .so file written to /lib/security/ by a non-package-manager process should be treated as critical.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Modify Authentication Process: PAM",
+        "url": "https://attack.mitre.org/techniques/T1556/003/"
+      },
+      {
+        "title": "Linux PAM Configuration Documentation",
+        "url": "https://linux.die.net/man/5/pam.conf"
+      },
+      {
+        "title": "GitHub: Linux PAM Backdoor PoC",
+        "url": "https://github.com/zephrax/linux-pam-backdoor"
+      },
+      {
+        "title": "Elastic Security: PAM Backdoor Detection",
+        "url": "https://www.elastic.co/guide/en/security/current/pam-backdoor-linux.html"
+      },
+      {
+        "title": "Intezer: Linux PAM Backdoor Analysis",
+        "url": "https://www.intezer.com/blog/malware-analysis/linux-pam-backdoor-analysis/"
+      }
+    ],
+    "tags": [
+      "pam-backdoor",
+      "credential-access",
+      "persistence",
+      "authentication-bypass",
+      "linux",
+      "auditd",
+      "t1556",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-016",
+      "license": "Apache-2.0"
+    }
+  }
+}

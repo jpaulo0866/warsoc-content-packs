@@ -1,0 +1,70 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-win-022",
+  "name": "Shadow Copy Deletion for Ransomware Pre-Staging",
+  "spec": {
+    "title": "Shadow Copy Deletion for Ransomware Pre-Staging",
+    "goal": "Ransomware operators consistently delete Volume Shadow Copies (VSS) before or during encryption to prevent victims from recovering files without paying the ransom. The most common methods are: vssadmin.exe delete shadows /all /quiet, wmic shadowcopy delete, bcdedit /set {default} recoveryenabled No, and PowerShell Get-WmiObject Win32_ShadowCopy with Remove() method. This use case detects Sysmon EventID 1 for each of these command patterns and Windows Security EventID 524 (shadow copy deleted). The detection rule requires no tuning for authorized use since shadow copy deletion outside backup operations is inherently suspicious and often the last step before ransomware detonation.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1490"
+    ],
+    "platforms": [
+      "Windows"
+    ],
+    "dataSources": [
+      "Windows Sysmon",
+      "Windows security event log"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_process_events"
+    ],
+    "rules": [
+      "escu-b89919ed-ee5f-492c-b139-95dbb162039e",
+      "sigma-21ff4ca9-f13a-41ad-b828-0077b2af2e40",
+      "sigma-c947b146-0abc-4c87-9c64-b17e9d7274a2",
+      "escu-809b31d2-5462-11eb-ae93-0242ac130002",
+      "escu-cd5aed7e-5cea-11eb-ae93-0242ac130002",
+      "sigma-639c9081-f482-47d3-a0bd-ddee3d4ecd76"
+    ],
+    "falsePositives": "Backup solutions and disk management tools may delete old shadow copies during rotation. Windows Server Backup and StorageCraft ShadowProtect manage VSS snapshots programmatically. Tune by suppressing alerts from known backup service accounts and their associated process trees. The key differentiator between ransomware and legitimate backup rotation is the deletion of ALL shadow copies (/all flag or wildcard) combined with high-volume file modification activity on the same host within a short time window.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Inhibit System Recovery",
+        "url": "https://attack.mitre.org/techniques/T1490/"
+      },
+      {
+        "title": "Sigma Rule: Shadow Copy Deletion via VSSAdmin",
+        "url": "https://github.com/Neo23x0/sigma/blob/master/rules/windows/process_creation/proc_creation_win_vssadmin_delete_shadows.yml"
+      },
+      {
+        "title": "CISA/MS-ISAC Ransomware Guide",
+        "url": "https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf"
+      },
+      {
+        "title": "Microsoft Docs: vssadmin",
+        "url": "https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin"
+      },
+      {
+        "title": "BleepingComputer: Ransomware Shadow Copy Deletion",
+        "url": "https://www.bleepingcomputer.com/news/security/ransomware-using-vssadmin-to-delete-shadow-copies/"
+      }
+    ],
+    "tags": [
+      "shadow-copy",
+      "vssadmin",
+      "ransomware",
+      "inhibit-recovery",
+      "impact",
+      "windows",
+      "t1490",
+      "ta0040"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-WIN-022",
+      "license": "Apache-2.0"
+    }
+  }
+}

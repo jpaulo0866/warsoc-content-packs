@@ -1,0 +1,31 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-net-icmp-volume",
+  "name": "Large amount of data over ICMP",
+  "spec": {
+    "title": "Large amount of data over ICMP",
+    "description": "One host sent 10 MB or more over ICMP in an hour. Pings are tiny; tunnels are not.",
+    "kind": "threat",
+    "query": "from network_security.ns_flows | where protocol in~ (\"ICMP\", \"1\", \"ICMPV6\", \"58\") | summarize sent = sum(bytes), flows = count(), peers = dcount(dst_ip) by src_ip over 1h | where sent >= 10000000",
+    "entity": {
+      "type": "ip",
+      "field": "src_ip"
+    },
+    "severity": "high",
+    "confidence": 0.6,
+    "schedule": "1h",
+    "lookback": "1h",
+    "mitre": [
+      "T1048",
+      "T1095"
+    ],
+    "tags": [
+      "network",
+      "exfiltration"
+    ],
+    "falsePositives": [
+      "Network monitoring that sends large pings"
+    ],
+    "status": "disabled"
+  }
+}

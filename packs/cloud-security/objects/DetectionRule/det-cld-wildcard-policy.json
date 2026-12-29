@@ -1,0 +1,32 @@
+{
+  "kind": "DetectionRule",
+  "id": "det-cld-wildcard-policy",
+  "name": "Cloud policy that allows every action",
+  "spec": {
+    "title": "Cloud policy that allows every action",
+    "description": "A policy that grants *:* or administrator rights on every resource, changed in the last 30 days.",
+    "kind": "posture",
+    "query": "from warsoc_mock_cld.cloud_iam_policies | where effect ==~ \"ALLOW\" and resource_scope == \"*\" and (permissions contains \"*:*\" or admin_level == \"ADMIN\") | project policy_id, role_name, policy_name, permissions, is_managed_policy",
+    "entity": {
+      "type": "resource",
+      "field": "role_id"
+    },
+    "severity": "high",
+    "confidence": 0.7,
+    "schedule": "24h",
+    "lookback": "30d",
+    "controls": [
+      "CIS Controls 6.8",
+      "NIST SP 800-53 AC-6"
+    ],
+    "tags": [
+      "cloud",
+      "identity"
+    ],
+    "falsePositives": [
+      "The administrator role of the platform team",
+      "Break-glass roles"
+    ],
+    "status": "disabled"
+  }
+}

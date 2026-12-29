@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-end-lnx-014",
+  "name": "Linux /etc/passwd or /etc/shadow Modification for Backdoor Account",
+  "spec": {
+    "title": "Linux /etc/passwd or /etc/shadow Modification for Backdoor Account",
+    "goal": "Attackers with root access create backdoor local accounts or modify existing accounts by directly editing /etc/passwd and /etc/shadow. Techniques include adding a root-equivalent account (UID 0), clearing a password hash to allow passwordless login, or adding a known password hash for a backdoor account. This use case detects auditd file write events on /etc/passwd, /etc/shadow, /etc/gshadow, and /etc/group by processes other than useradd, usermod, passwd, and shadow utilities. Falco rules for direct file modification of these paths trigger immediately. Correlate with the creation of new accounts via useradd or direct file modification to identify backdoor account creation.",
+    "domain": "endpoint",
+    "severity": "critical",
+    "mitre": [
+      "T1136.001",
+      "T1098.001"
+    ],
+    "platforms": [
+      "Linux"
+    ],
+    "dataSources": [
+      "Linux auditd",
+      "Linux syslog",
+      "Linux Falco"
+    ],
+    "tables": [
+      "warsoc_endpoint_security.edr_file_events"
+    ],
+    "rules": [
+      "det-edr-account-file-change"
+    ],
+    "falsePositives": "Direct writes to /etc/passwd and /etc/shadow by non-shadow utility processes are essentially never legitimate in a well-managed environment. Configuration management tools (Ansible user module, Puppet user resource) use underlying utilities (useradd, usermod) rather than direct file modification. Alert on direct modification unconditionally, suppressing only known CM service accounts verified to use approved utilities. Correlate with subsequent authentication attempts for new accounts as confirmation.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Create Local Account",
+        "url": "https://attack.mitre.org/techniques/T1136/001/"
+      },
+      {
+        "title": "Linux passwd file format",
+        "url": "https://linux.die.net/man/5/passwd"
+      },
+      {
+        "title": "Falco: Rules for /etc/passwd Modification",
+        "url": "https://github.com/falcosecurity/falco"
+      },
+      {
+        "title": "Red Team Notes: Create Account for Persistence",
+        "url": "https://www.ired.team/offensive-security/persistence/t1136-create-account"
+      },
+      {
+        "title": "Elastic Security: /etc/passwd Modification",
+        "url": "https://www.elastic.co/guide/en/security/current/etc-passwd-modification.html"
+      }
+    ],
+    "tags": [
+      "passwd-modification",
+      "backdoor-account",
+      "persistence",
+      "privilege-escalation",
+      "linux",
+      "auditd",
+      "t1136",
+      "ta0003"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-END-LNX-014",
+      "license": "Apache-2.0"
+    }
+  }
+}

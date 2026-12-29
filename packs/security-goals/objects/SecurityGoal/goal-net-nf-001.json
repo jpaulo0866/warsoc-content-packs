@@ -1,0 +1,67 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-net-nf-001",
+  "name": "NetFlow-Based Internal Host Traffic Volume Anomaly",
+  "spec": {
+    "title": "NetFlow-Based Internal Host Traffic Volume Anomaly",
+    "goal": "NetFlow/IPFIX data provides a comprehensive record of network communication metadata including source/destination IPs, ports, protocols, and byte/packet counts. Statistical anomaly detection on NetFlow data can identify unexpected traffic volume changes indicative of data exfiltration, DDoS participation, or malware spread. This use case applies statistical baselining to NetFlow records exported from Cisco routers, Palo Alto NGFW, or dedicated flow collectors (Cisco Stealthwatch/Secure Network Analytics, ntopng, Elastic SIEM). It alerts when a single internal host's outbound traffic volume in a one-hour window exceeds its rolling 30-day mean by more than 3 standard deviations. The use case excludes known backup and media distribution servers through subnet-based suppression. Cisco Stealthwatch, Elastic Flow, and NetFlow to SIEM pipelines (via IPFIX/NetFlow v9) are the primary data sources.",
+    "domain": "network",
+    "severity": "high",
+    "mitre": [
+      "T1030",
+      "T1048"
+    ],
+    "platforms": [
+      "Network"
+    ],
+    "dataSources": [
+      "Network NetFlow",
+      "Network IPFIX"
+    ],
+    "tables": [
+      "network_security.ns_flows"
+    ],
+    "rules": [
+      "det-net-large-egress"
+    ],
+    "falsePositives": "Scheduled backup jobs, patch distribution servers, software deployment systems, database replication, and video conferencing (screen sharing with large file transfers) can cause legitimate traffic volume spikes. Establish role-based volume profiles for host categories (workstations, servers, backup hosts, media servers) and tune thresholds per category. Volume spikes during maintenance windows (outside business hours, correlated with change management records) should be investigated but have lower incident priority. Focus immediate escalation on volume spikes from workstation-class hosts or service accounts without a documented data-intensive role.",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Exfiltration Over Alternative Protocol",
+        "url": "https://attack.mitre.org/techniques/T1048/"
+      },
+      {
+        "title": "MITRE ATT&CK: Data Transfer Size Limits",
+        "url": "https://attack.mitre.org/techniques/T1030/"
+      },
+      {
+        "title": "Cisco Secure Network Analytics (Stealthwatch)",
+        "url": "https://www.cisco.com/c/en/us/products/security/stealthwatch/index.html"
+      },
+      {
+        "title": "RFC 7011: Specification of the IP Flow Information Export (IPFIX) Protocol",
+        "url": "https://tools.ietf.org/html/rfc7011"
+      },
+      {
+        "title": "ntopng: Network Traffic Analysis",
+        "url": "https://www.ntop.org/products/traffic-analysis/ntop/"
+      }
+    ],
+    "tags": [
+      "netflow",
+      "ipfix",
+      "traffic-volume",
+      "anomaly",
+      "data-exfiltration",
+      "stealthwatch",
+      "t1030",
+      "t1048",
+      "ta0010"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-NET-NF-001",
+      "license": "Apache-2.0"
+    }
+  }
+}

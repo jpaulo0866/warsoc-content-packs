@@ -1,0 +1,60 @@
+{
+  "kind": "SecurityGoal",
+  "id": "goal-ti-net-003",
+  "name": "IOC Match: Malicious Domain Resolution Detected via DNS",
+  "spec": {
+    "title": "IOC Match: Malicious Domain Resolution Detected via DNS",
+    "goal": "Detects when endpoint or network DNS queries resolve known malicious domain names from threat intelligence feeds (MISP, Cisco Talos, Palo Alto Unit 42, Zscaler ThreatLabZ), including known C2 domains, phishing domains, malware distribution sites, and fast-flux botnet domains, correlating DNS resolver logs with enriched domain IOC feeds and providing associated threat actor and malware family context. The detection monitors DNS resolver logs (Zeek, Windows DNS Server logs, AWS Route53 Resolver Logs) for NXDOMAIN responses and successful resolutions matching the IOC feed, with higher priority for successful resolutions indicating active communication attempts. DNS-based C2 is used by virtually all modern malware families and represents a critical detection point.",
+    "domain": "threat-intel",
+    "severity": "high",
+    "mitre": [
+      "T1071.004",
+      "T1568.001"
+    ],
+    "platforms": [
+      "Network",
+      "Windows",
+      "Linux"
+    ],
+    "dataSources": [
+      "Network DNS",
+      "AWS Route 53 resolver logs",
+      "Threat intelligence IOC feeds"
+    ],
+    "tables": [
+      "network_security.ns_dns_events"
+    ],
+    "rules": [
+      "det-net-dns-blocked"
+    ],
+    "falsePositives": "Threat intelligence domain feeds may contain aged or low-quality IOCs including shared hosting domains, CDN hostnames, or domains recycled by legitimate registrants after previous malicious use. Validate the IOC freshness (last-seen date) and confidence score before treating as a confirmed indicator. Cisco Umbrella and similar DNS security platforms can generate false positives for newly registered domains similar to malicious ones. Cross-reference with the endpoint making the DNS query to determine if the querying process is consistent with C2 behavior (not a browser fetch of a known site using the same CDN domain).",
+    "references": [
+      {
+        "title": "MITRE ATT&CK: Application Layer Protocol: DNS (T1071.004)",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      {
+        "title": "MITRE ATT&CK: Dynamic Resolution (T1568)",
+        "url": "https://attack.mitre.org/techniques/T1568/"
+      },
+      {
+        "title": "Cisco Umbrella: DNS Security",
+        "url": "https://umbrella.cisco.com/"
+      }
+    ],
+    "tags": [
+      "threat-intel",
+      "ioc",
+      "malicious-domain",
+      "dns",
+      "c2",
+      "network",
+      "threat-intelligence-platform"
+    ],
+    "source": {
+      "name": "SIEM/SOAR Use Case Library",
+      "id": "UC-TI-NET-003",
+      "license": "Apache-2.0"
+    }
+  }
+}
