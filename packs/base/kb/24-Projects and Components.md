@@ -35,7 +35,7 @@ A component that a project still uses cannot be deleted: remove it from those pr
 
 WarSOC checks every component against two gates, through its bindings:
 
-- **Logging**: every binding that WarSOC can check for logging has a source that saw it recently, for example an endpoint agent that checked in, network flow logs, the AWS account's telemetry or data-access events. Most sources must have seen it within 24 hours; asset inventory within 7 days.
+- **Logging**: every binding that WarSOC can check for logging has a source that saw it recently, for example an endpoint agent that checked in, network flow logs, the AWS account's telemetry or data-access events. Most sources must have seen it within 72 hours, so a source that delivers in daily batches still counts as logging; asset inventory within 7 days.
 - **Findings**: no open critical or high finding on any binding, for example vulnerabilities, endpoint detections, cloud posture findings, data security findings or SAP security detections. Open critical and high posture findings from your [detection rules](26-Detection%20Engineering.md#posture-findings) and open alerts from WarSOC detection rules count too, when they name one of the component's hosts, addresses or other bindings. A posture finding accepted in **Alert Center → Findings** shows as accepted here.
 
 Each gate shows one of:
