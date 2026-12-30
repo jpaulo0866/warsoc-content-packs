@@ -14,7 +14,7 @@ The top of the **SAP** menu provides unified views that correlate telemetry acro
 | **Modules** | Each module's figures, data freshness, recent detections, use cases and dashboards. Open a use case for its daily trend, its detections and the detection rule that implements it. |
 | **Identities & Systems** | Every SAP user and SAP system the detections name, with counts by severity, the modules involved and last activity; systems also show their class and criticality when the asset inventory knows them. |
 | **Detection Library** | Every use case that has fired, by module, with the detection rule that implements it and its MITRE ATT&CK technique. Install and backtest rules in **Content Packs**. |
-| **Reports** | Download detections, use cases or per-module figures for the selected period as CSV (up to 5,000 rows), or open Executive Reports for the board report. |
+| **Reports** | Download detections, use cases or per-module figures for the selected period as CSV (up to 5,000 rows), or open **Govern → Reports** for the Board posture report. |
 | **Data Health** | Whether each module's data is arriving: status, newest event, record count and tables with data. A count WarSOC could not read shows as Unknown, never as zero. |
 
 Every page shares the same **period**, **module** and **severity** filters, and links keep them as you move between pages.

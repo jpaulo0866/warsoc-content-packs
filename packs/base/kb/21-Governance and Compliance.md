@@ -1,6 +1,6 @@
 # Governance and Compliance
 
-WarSOC gives GRC, audit and security leadership teams two views of the organization's standing: the **security score** on Home and the Security Overview, and leadership reporting in **Govern → Executive Reports**. Framework compliance lives on the domain dashboards (for example CSPM's Compliance Framework Overview and Data Security's Compliance dashboards).
+WarSOC gives GRC, audit and security leadership teams two views of the organization's standing: the **security score** on Home and the Security Overview, and the **reports** in **Govern → Reports**. Framework compliance lives on the domain dashboards (for example CSPM's Compliance Framework Overview and Data Security's Compliance dashboards).
 
 ## The security score
 
@@ -43,32 +43,50 @@ The panel lists the drivers sorted by how many points each one costs, with its r
 
 The drivers and their weights come from the score model your organization has installed, so an administrator's customized content can change them; the panel always shows the values in use.
 
-## Executive Reports
+## Reports
 
-Open **Govern → Executive Reports** for a board-level summary of the organization's security posture. Choose a business unit (or **All Business Units**) and a period: **Last 30 Days**, **Last Quarter (90d)** or **Trailing 12 Months**.
+Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has one report so far, **Board posture**.
 
-### What an Executive Report covers
+Every figure comes from the WarSOC page that owns it. Select a figure or a row to open that page.
 
-- **Headline figures**: the overall posture score on a 0–100 scale with its change since last month, SLA compliance against a 95% target, open critical incidents, and mean time to detect and to remediate.
-- **Executive Summary & Operational Narrative**: a short written summary of the period and its key achievements.
-- **Risk Waterfall & Financial Exposure (USD)**: for each domain (for example SAP, cloud, identity and endpoint), the exposure, how much of it is mitigated and the residual exposure, marked controlled, needing attention or elevated.
-- **Business Unit Posture Comparison**: each business unit's score, change, active incidents and SLA percentage.
-- **MITRE ATT&CK Defense Efficacy**: detection coverage and rule count per ATT&CK tactic. For gaps, see the [MITRE ATT&CK coverage map](18-Threat%20Intelligence%20and%20MITRE%20ATTACK.md).
+### Board posture
 
-The executive report's posture score is the report's own summary figure; the calibrated score explained above is the one on Home and the Security Overview.
+| Section | What it shows |
+|---|---|
+| **Security score** | The score explained above, how it changed and which drivers cost the most points |
+| **Open risk** | Open vulnerability findings with their daily trend, and open posture findings |
+| **Accepted risk** | Risks a security approver accepted, who accepted them and which end soon |
+| **Security approvals** | How many projects are approved, waiting for a decision, drifted or rejected |
+| **Detections** | Detections in the period by severity, and how many alerts were settled |
+| **Cases** | Cases opened and resolved in the period, and the ones open or past due now |
+| **Quality Gates** | Pull requests checked, passed, failed and overridden in the period |
 
-Select **Download PDF Report** to download a two-page PDF of the report for distribution.
+### Period and time
 
-The executive report (page and PDF) also has a **Detection Rules** section, which the daily briefing on Home shows too: how many detection rules are enabled out of those installed, how many ATT&CK techniques enabled rules cover, how many alerts WarSOC detection rules raised compared with the previous period (shown as unknown when that period is more than 90 days ago), and posture findings opened, resolved and open now by severity. When Quality Gates are on, a **Quality Gates** section shows the pull requests checked, passed, failed and overridden in the period, how often a failure was overridden, and the projects that failed most.
+Choose **Last 7 days**, **Last 30 days** or **Last 90 days**. Each section says which time it covers: sections marked **Right now** show the current state whatever the period you choose, and the security score always looks at the last 30 days, as on Home. The time next to a section is when its data was read; WarSOC reads it again after five minutes.
+
+The period is part of the page address, so a link you share opens the same view.
+
+### Missing data
+
+- **No data** means WarSOC could not work out a figure; the text below it says why. It never means zero.
+- **Incomplete** means some sources could not be read; the note below the section names them.
+- A section that could not be loaded says why and offers **Try again**.
+- A report leaves out sections your roles don't open or whose feature is off, and says how many.
+
+### Download the PDF
+
+Select **Download PDF** for the same report as a file, with links back to WarSOC. The first page says who created it and when. The file has the sections you can read, so two people with different roles can get different files.
 
 ## Ask Waryn
 
-Waryn can read the same figures, so you can ask in your own words:
+Select **Explain with Waryn** on a report, or ask in your own words:
 
-- "Summarize this month's executive report: which domains carry the most residual risk and which ATT&CK tactics have the least coverage?"
+- "What stands out in this report, and what needs a decision?"
+- "Read the Board posture report for the last 90 days: how many detections were critical?"
 - On Home or the Security Overview, use the Waryn button to explain the score and its biggest drivers.
 
-Waryn reports the numbers; the written executive narrative and the PDF come from the Executive Reports page.
+Waryn reads the same figures as the page. With masking on, it doesn't see people's names.
 
 ## Related guides
 

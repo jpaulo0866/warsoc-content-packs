@@ -62,7 +62,7 @@ A gate counts the same findings as the components' findings gate in [Projects an
 
 - The owners of the projects whose gate failed and the DevOps Managers get a notification that opens the evaluation. Running the pipeline again with the same result doesn't notify again; the first passing run afterwards tells them it passes again.
 - When a failing gate requires enforcement and the change has to go in anyway, a DevOps Manager or a Security Approver opens the evaluation and selects **Override**, with a reason. The check then passes for that commit, the comment says who overrode it and why, and if WarSOC posts the comment it also updates the pull request's status. A new commit is checked again. The person who opened the pull request can't override its gate.
-- The executive report shows how many pull requests were checked, failed and overridden in its period, and the projects that failed most (see [Governance and Compliance](21-Governance%20and%20Compliance.md#executive-reports)).
+- The Board posture report shows how many pull requests were checked, passed, failed and overridden in its period (see [Governance and Compliance](21-Governance%20and%20Compliance.md#reports)).
 
 ## Settings
 
