@@ -45,7 +45,7 @@ The drivers and their weights come from the score model your organization has in
 
 ## Reports
 
-Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has two reports so far: **Board posture** for leadership and **SOC operations** for the people who run the SOC.
+Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has three reports so far: **Board posture** for leadership, **SOC operations** for the people who run the SOC and **Detection coverage** for the people who write its rules.
 
 Every figure comes from the WarSOC page that owns it. Select a figure or a row to open that page.
 
@@ -73,6 +73,31 @@ What the SOC worked on, for the whole company or for one project or component.
 | **Tickets** | Tickets opened in your ticketing systems in the period, by system and severity, and those not done yet, oldest first |
 
 **Response** says **Simulation mode** while Marschall Actions are simulated: nothing was changed in your systems. Tickets from a simulated ticketing connection are counted apart from real ones.
+
+### Detection coverage
+
+What your organization can detect, what stands in the way, and how its rules are doing.
+
+| Section | What it shows |
+|---|---|
+| **ATT&CK coverage** | Techniques a running rule covers, by tactic, the ones that are not covered, and the rules that wait for data |
+| **Security Goals** | Goals that are covered, have a rule ready to turn on, have no rule yet or lack data, by domain |
+| **Rule health** | Rules that are on, degraded, failing or noisy now, and the alerts they raised in the period |
+| **Posture findings** | Findings opened and resolved in the period, the open ones by severity, and the accepted ones |
+| **Threat hunts** | Hunts created and run in the period, and those that found something |
+
+**ATT&CK coverage** counts a technique as covered only when a detection rule for it is on and the rule's table had data in the last 7 days. The ATT&CK map counts differently: it adds techniques that content packs list or that an alert rule's name suggests, and it shows a technique with a single detection as *Partial*. So the two figures can differ either way. The report puts every other technique in one of these groups:
+
+| Group | What to do |
+|---|---|
+| **Rule on, no data** | Connect the integration named under **Rules without data** |
+| **Rule on, data not checked** | WarSOC could not read the rule's table; the note names it |
+| **Alert rule, matched by name** | Only the words of an alert rule suggest the technique. Write or turn on a detection rule to be sure |
+| **Rule ready, not on** | Backtest an installed rule and turn it on |
+| **Listed by content only** | A content pack mentions the technique, but no rule looks for it |
+| **Nothing covers it** | Start a Security Goal for it |
+
+A **noisy** rule has at least five settled alerts, and half of them or more were false positives. A hunt that **found something** returned rows; whether they are malicious is for you to judge.
 
 ### Choose a project or component
 
