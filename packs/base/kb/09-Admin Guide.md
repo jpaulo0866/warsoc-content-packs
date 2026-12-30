@@ -16,6 +16,8 @@ Use this page to:
 - reset a user's password and copy the temporary password
 - delete a user after reviewing the confirmation details
 
+Only a platform administrator can edit a platform administrator, reset their password or delete them. Everyone else sees those actions greyed out.
+
 Share temporary passwords through an approved secure channel. Deleting a user cannot be undone from WarSOC.
 
 ## Role mapping
