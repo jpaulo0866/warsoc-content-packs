@@ -29,7 +29,7 @@ You can create an alert in two convenient ways:
 
 3. **From a template**:
    - Select **From template** on the Alerts page and choose one of the alert templates your content packs provide. The dialog opens with its query, schedule, condition and severity filled in; adjust them and create the alert as your own.
-   - Platform administrators can turn one of their alert rules into a template with the package icon on its row (**Add to content pack**).
+   - Organization administrators can turn one of their alert rules into a template with the package icon on its row (**Add to content pack**).
 
 ## Watch one project or component
 
@@ -178,7 +178,7 @@ Open **Alert Center → Cases** to track cross-domain incidents from initial tri
 
 ## Review posture findings
 
-Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and organization administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Rules.md#posture-findings).
+Open **Alert Center → Findings** to see what posture rules found: misconfigurations and exposures that stay true until someone fixes them, rather than events. Each finding is grouped by its rule and shows the entity, the severity and the controls the rule checks. A finding is **Open** while the rule keeps finding it and **Resolved** when a run no longer does; detection engineers and account administrators can accept a finding for up to 90 days, resolve it by hand or reopen it. See [Posture findings](26-Detection%20Rules.md#posture-findings).
 
 Expand a finding and use **Work on it** to act on it: **Open case** opens a case with the finding's rule, entity, severity and evidence (or opens the finding's case if it already has an open one), the ticket panel opens a ticket in your ticketing system, and **Run** opens Marschall with the entity as the target, either with one of the rule's recommended actions or any action you choose. Cases and tickets opened this way appear in the finding's history. Open critical and high findings on a component also count against its findings gate and its project's Quality Gate.
 

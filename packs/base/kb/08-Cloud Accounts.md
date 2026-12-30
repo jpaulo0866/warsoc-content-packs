@@ -35,7 +35,7 @@ Select a card to open its detail page:
 - **Schema**: each table the source fills, with its record count, key fields, tenant key, timestamp, relationships, handling of sensitive fields and data-quality rules.
 - **Content and use cases**: the detections and MITRE ATT&CK techniques the source supports and the analyst use cases it enables.
 
-Administrators can select **Activate source** to mark a source active for the organization, and **Deactivate source** to undo that. Each change is recorded in the admin audit log.
+Administrators can select **Activate source** to mark a source active for the account, and **Deactivate source** to undo that. Each change is recorded in the admin audit log.
 
 Connecting an account or activating a provider requires an authorized role; viewing the page is available more broadly. See "Understand your access" below.
 
@@ -67,7 +67,7 @@ You do not need an identity provider of your own: WarSOC is the issuer. In step 
 
 - **Issuer URL**: WarSOC's issuer, for example `https://<your WarSOC API>/api/v1/oidc`.
 - **Audience**: `api://AzureADTokenExchange` for Azure; for Google Cloud, the full name of your pool provider, `//iam.googleapis.com/projects/<project number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.
-- **Subject**: `warsoc:<company>:<connection ID>`. It is unique to the connection, so step 4 shows the exact value once the connection exists.
+- **Subject**: `warsoc:<account ID>:<connection ID>`. It is unique to the connection, so step 4 shows the exact value once the connection exists.
 - **Attribute mapping** (Google Cloud): `google.subject=assertion.sub`.
 
 In step 4, the setup guide lists every step with these values filled in:
@@ -77,7 +77,7 @@ In step 4, the setup guide lists every step with these values filled in:
 
 The guide stays available after you create the connection: open the connection and select **Setup guide** to see the steps, commands and files again, then select **Retest connection** once you have made the changes.
 
-If workload identity is not set up on your WarSOC installation, the option is unavailable and the wizard says why; ask a platform admin, or use a client secret or service account key.
+If workload identity is not set up on your WarSOC installation, the option is unavailable and the wizard says why; ask an organization administrator, or use a client secret or service account key.
 
 The least-privilege policy (AWS) or custom role (Azure) in step 4 already includes the read-only permissions WarSOC needs to discover your data sources.
 
@@ -121,10 +121,10 @@ Once a connection is **Active**, open **Home** and use the provider, account, or
 
 ## Understand your access
 
-- Viewing connections and their status requires an **OrganizationAdmin**, **WarSOCRead**, or **PlatformAdmin** role.
-- Creating and testing cloud account connections, and activating or deactivating a source, requires **OrganizationAdmin** or **PlatformAdmin**.
+- Viewing connections and their status requires the **Reader** role or an administrator role.
+- Creating and testing cloud account connections, and activating or deactivating a source, requires an account or organization administrator.
 - Viewing the integration catalog is available to every portal role.
-- Viewing Home requires a WarSOCRead or PlatformAdmin role.
+- Viewing Home requires the **Reader** role or an organization administrator.
 
 If **Integrations** is missing from your navigation, see [Troubleshooting](10-Troubleshooting.md).
 

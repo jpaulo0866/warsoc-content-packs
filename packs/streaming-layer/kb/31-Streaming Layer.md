@@ -9,7 +9,7 @@ WarSOC never receives your events. It only manages the collector objects it crea
 - **A collector.** Either a Cribl Stream Leader (Cribl.Cloud or self-hosted) or a Logstash 8 that WarSOC can configure.
 - **A bucket to land in.** It must be an S3 bucket that WarSOC discovered in one of your cloud accounts (the connection's **Data sources** tab). Data Studio reads the landed events with that account's role.
 - **Permission to write there.** The collector writes with its own AWS identity, or with a role it assumes. Each stream shows the policy statement it needs.
-- **Roles.** Organization and platform administrators connect collectors and issue fetcher tokens. Data engineers create, apply, stop and delete streams. Everyone with Data Studio access sees streams and their health.
+- **Roles.** Account and organization administrators connect collectors and issue fetcher tokens. Data engineers create, apply, stop and delete streams. Everyone with Data Studio access sees streams and their health.
 
 ## Connect a collector
 

@@ -94,7 +94,7 @@ Select **Sync**. WarSOC downloads the rules and converts each one, then lists wh
 - **Not convertible**: open it to see why (for example a field your data doesn't have), next to the original. **Write it by hand** starts a new rule from it. Above the list, **What would unlock the rules that couldn't be converted** ranks the reasons: log types no table holds yet (a Data Studio table and a field map would unlock those rules), fields a table has no column for, and rule features WarSOC can't convert yet, each with how many rules it blocks. For a missing log type, **Find a source** searches the integration catalog for it, next to links to Data Studio Streams and a new pipeline.
 - **Already shipped**: a WarSOC content pack already includes it.
 
-Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original. Platform administrators can copy a rule you wrote or imported into a content pack with **Add to pack** in the rule editor; it ships disabled and without your exceptions.
+Nothing is imported until you choose. Imported rules start as drafts: preview, backtest and enable them like any rule. They keep their author, licence and a link to the original. Organization administrators can copy a rule you wrote or imported into a content pack with **Add to pack** in the rule editor; it ships disabled and without your exceptions.
 
 You may not need to import the well-known collections yourself: WarSOC ships converted rules from SigmaHQ, Splunk ESCU, Google SecOps and MITRE CAR in their own content packs, disabled until you enable them. See [Sigma Community Rules](27-Sigma%20Community%20Rules.md), [Splunk ESCU Rules](28-Splunk%20ESCU%20Rules.md), [Google SecOps Community Rules](29-Google%20SecOps%20Community%20Rules.md) and [MITRE CAR Analytics](30-MITRE%20CAR%20Analytics.md). Elastic's rules are never shipped (their licence doesn't allow it); import them yourself.
 
@@ -150,7 +150,7 @@ Posture rules don't raise alerts. Each entity a posture rule finds becomes a fin
 
 A finding stays **Open** while the rule keeps finding it. When a run no longer finds it, it is **Resolved**; if it comes back, it is **Reopened**. A run that failed, was cut short, or found no data in the table at all never resolves anything, so a gap in your data is never mistaken for a fix.
 
-Detection engineers and organization administrators can:
+Detection engineers and account administrators can:
 
 - **Accept** a finding: say why, and for how long (up to 90 days). When the time is up, the finding opens again if the rule still finds it.
 - **Resolve** a finding by hand, for example after fixing it before the next run.

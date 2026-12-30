@@ -20,7 +20,7 @@ Select the **Threat Hunts** tab to convert newly published threat advisories, CE
 2. **Extract indicators and techniques.** WarSOC parses candidate IP addresses, domains, hashes, CVEs, and MITRE ATT&CK techniques for your review.
 3. **Review drafted multi-domain queries.** WarSOC prepares guarded read-only Search queries spanning DNS, proxy, network flows, WAF, endpoint detections, identity sign-ins, and SAP logs.
 4. **Scope the hunt (optional).** Choose **Scope** next to the hunt title to run every query only on one project's or component's data, for example the systems behind a business service named in the advisory.
-5. **Run and promote findings.** Execute each hunt query across your chosen time window, save high-value queries to **Investigation Notebooks**, or promote confirmed hits directly into a [Case](06-Alerts.md#work-with-cases) or scheduled [Alert](06-Alerts.md). Platform administrators can keep a hunt as a notebook template in a content pack with **Add to pack**.
+5. **Run and promote findings.** Execute each hunt query across your chosen time window, save high-value queries to **Investigation Notebooks**, or promote confirmed hits directly into a [Case](06-Alerts.md#work-with-cases) or scheduled [Alert](06-Alerts.md). Organization administrators can keep a hunt as a notebook template in a content pack with **Add to pack**.
 
 ## Audit MITRE ATT&CK Coverage
 

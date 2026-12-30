@@ -17,11 +17,13 @@ The header contains:
 - the notification bell, which opens your notifications
 - **Ask me anything**, which opens Waryn
 - **?** for **Resource Center** (these guides)
-- the **Admin** menu (gear) for authorized administrators: **Integrations**, **User Management**, **Data Platforms**, **Waryn Activity** and **Platform Admin** (which opens the **Admin Page**)
+- the **Admin** menu (gear) for authorized administrators: **Integrations**, **User Management**, **Data Platforms**, **Waryn Activity** and **Organization Admin** (which opens the **Admin Page**)
 - the current application version
 - your user menu
 
-Open the user menu to see your account, company, roles, version highlights, settings, API tokens, the Legal, Privacy and Terms of Use pages, and **Sign Out**. **Version Highlights** lists what is new in your WarSOC release, with links to open each feature, and earlier releases below it. It opens once by itself after an upgrade; until you have seen it, the menu marks it *new*. Highlights for features your organization has turned off are not shown. If appearance options are enabled for your organization, **Settings** also lets you select a light, dark, or high-contrast theme.
+If you have access to more than one account of your organization, the header shows the one you are working in. Select it to switch: WarSOC opens the other account's Home, with its own data, menus and your roles there. You work in one account at a time. When you switch in one browser tab, your other tabs ask whether to go back or to open the new account, so you never mix the two.
+
+Open the user menu to see your profile, account, roles, version highlights, settings, API tokens, the Legal, Privacy and Terms of Use pages, and **Sign Out**. **Version Highlights** lists what is new in your WarSOC release, with links to open each feature, and earlier releases below it. It opens once by itself after an upgrade; until you have seen it, the menu marks it *new*. Highlights for features your organization has turned off are not shown. If appearance options are enabled for your organization, **Settings** also lets you select a light, dark, or high-contrast theme.
 
 Below the header, the main menu runs across the top of the page. Select a folder to open it:
 

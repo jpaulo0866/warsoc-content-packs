@@ -63,7 +63,7 @@ Every figure comes from the WarSOC page that owns it. Select a figure or a row t
 
 ### SOC operations
 
-What the SOC worked on, for the whole company or for one project or component.
+What the SOC worked on, for the whole account or for one project or component.
 
 | Section | What it shows |
 |---|---|
@@ -101,7 +101,7 @@ A **noisy** rule has at least five settled alerts, and half of them or more were
 
 ### Choose a project or component
 
-SOC operations covers the whole company until you choose a project or component next to the period. It then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
+SOC operations covers the whole account until you choose a project or component next to the period. It then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
 
 - **Or more** below a detection figure means a source had more than 500 detections in the period. WarSOC matches the newest 500 of each source, so the real figure can be higher. A shorter period helps.
 - **Or more** below a settled figure means some settled alerts can't be placed: the source no longer lists the finding, for example because it was fixed. The report says how many.
