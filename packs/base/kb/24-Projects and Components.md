@@ -124,6 +124,7 @@ Observed traffic is information for reviewers; it doesn't block an approval. The
 
 WarSOC recognizes your components wherever their bindings show up, and shows which component and project an item belongs to:
 
+- **Report** on the project's page: its approval history, accepted risks, failed checks and Quality Gate overrides in one report, on screen or as a PDF (see [Governance and Compliance](21-Governance%20and%20Compliance.md#projects-and-delivery)).
 - **Detections Queue** and each detection: a chip with the component under the entity, and a **Components & projects** panel with owners, business criticality and security approval status.
 - **Connections**: the drawer lists the components of the value you opened.
 - **Cases**, **Threat Intel** matches and **Marschall** runs show the components they concern.
