@@ -45,7 +45,7 @@ The drivers and their weights come from the score model your organization has in
 
 ## Reports
 
-Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has one report so far, **Board posture**.
+Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has two reports so far: **Board posture** for leadership and **SOC operations** for the people who run the SOC.
 
 Every figure comes from the WarSOC page that owns it. Select a figure or a row to open that page.
 
@@ -61,11 +61,35 @@ Every figure comes from the WarSOC page that owns it. Select a figure or a row t
 | **Cases** | Cases opened and resolved in the period, and the ones open or past due now |
 | **Quality Gates** | Pull requests checked, passed, failed and overridden in the period |
 
+### SOC operations
+
+What the SOC worked on, for the whole company or for one project or component.
+
+| Section | What it shows |
+|---|---|
+| **Detections** | Detections in the period by severity and by domain, and how alerts were settled. For a project or component, also its newest detections, each with a link |
+| **Cases** | Cases opened and resolved in the period by severity, and the open ones that are past due |
+| **Response** | Marschall Actions started, executed and rolled back in the period, and those waiting for an approval, longest first |
+| **Tickets** | Tickets opened in your ticketing systems in the period, by system and severity, and those not done yet, oldest first |
+
+**Response** says **Simulation mode** while Marschall Actions are simulated: nothing was changed in your systems. Tickets from a simulated ticketing connection are counted apart from real ones.
+
+### Choose a project or component
+
+SOC operations covers the whole company until you choose a project or component next to the period. It then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
+
+- **Or more** below a detection figure means a source had more than 500 detections in the period. WarSOC matches the newest 500 of each source, so the real figure can be higher. A shorter period helps.
+- **Or more** below a settled figure means some settled alerts can't be placed: the source no longer lists the finding, for example because it was fixed. The report says how many.
+- A ticket belongs to a project or component through the case, alert, finding or Marschall Action it was opened from. Other tickets, such as those an alert rule opened, have no such connection; the report says how many it left out.
+- A component without identifiers matches only what someone linked by hand. Add identifiers on the component's page.
+
+You need access to the Inventory to choose a project or component.
+
 ### Period and time
 
 Choose **Last 7 days**, **Last 30 days** or **Last 90 days**. Each section says which time it covers: sections marked **Right now** show the current state whatever the period you choose, and the security score always looks at the last 30 days, as on Home. The time next to a section is when its data was read; WarSOC reads it again after five minutes.
 
-The period is part of the page address, so a link you share opens the same view.
+The period, and the project or component if you chose one, are part of the page address, so a link you share opens the same view.
 
 ### Missing data
 
