@@ -46,4 +46,4 @@ Values that identify people or machines reach Waryn masked (as in every Waryn co
 
 ## Add your own goals to the library
 
-Platform administrators can add a **Security goal** to a custom content pack (**Admin → Content Packs**): the editor starts from an example. The goals WarSOC ships are in the **Security Goals Library** pack. They are adapted from an openly licensed (Apache-2.0) library of SIEM and SOAR use cases, and each goal names its source.
+Organization administrators can add a **Security goal** to a custom content pack (**Admin → Content Packs**): the editor starts from an example. The goals WarSOC ships are in the **Security Goals Library** pack. They are adapted from an openly licensed (Apache-2.0) library of SIEM and SOAR use cases, and each goal names its source.

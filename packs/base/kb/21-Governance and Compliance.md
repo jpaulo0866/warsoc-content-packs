@@ -63,7 +63,7 @@ Every figure comes from the WarSOC page that owns it. Select a figure or a row t
 
 ### SOC operations
 
-What the SOC worked on, for the whole company or for one project or component.
+What the SOC worked on, for the whole account or for one project or component.
 
 | Section | What it shows |
 |---|---|
@@ -101,9 +101,9 @@ A **noisy** rule has at least five settled alerts, and half of them or more were
 
 ### Projects and delivery
 
-Whether projects are fit to ship, for the whole company or for one project. To open it for a project, select **Report** on the project's page.
+Whether projects are fit to ship, for the whole account or for one project. To open it for a project, select **Report** on the project's page.
 
-| Section | For the company | For one project |
+| Section | For the account | For one project |
 |---|---|---|
 | **Security approvals** | How many projects are approved, waiting, drifted or rejected, and who last approved each | Its status now, what blocked an open request, and the history: who requested, withdrew, approved, rejected or revoked, with their comments, and when and why it drifted |
 | **Accepted risk** | Active acceptances, who accepted them and which end soon | The same, for the project |
@@ -116,7 +116,7 @@ Whether projects are fit to ship, for the whole company or for one project. To o
 
 ### Choose a project or component
 
-SOC operations and Projects and delivery cover the whole company until you choose a project next to the period. SOC operations can also cover a single component.
+SOC operations and Projects and delivery cover the whole account until you choose a project next to the period. SOC operations can also cover a single component.
 
 SOC operations then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
 

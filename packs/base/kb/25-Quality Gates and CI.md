@@ -6,11 +6,11 @@ Quality Gates check every pull request against what WarSOC knows about the code 
 
 A pull request is checked when its repository is bound to a component. On the component's page, add a **Source repository** binding, for example `https://github.com/acme/payments`, `git@gitlab.com:acme/platform/checkout.git` or simply `acme/payments`. See [Projects and Components](24-Projects%20and%20Components.md).
 
-Every project that component belongs to is checked against its own gate, and the pull request passes only if all of them pass. A component that is in no project is checked against the company default. If no component is bound to the repository, the comment says so; your organization decides whether that passes with a warning or fails the check.
+Every project that component belongs to is checked against its own gate, and the pull request passes only if all of them pass. A component that is in no project is checked against the account default. If no component is bound to the repository, the comment says so; your organization decides whether that passes with a warning or fails the check.
 
 ## Quality Gates
 
-Open **DevSecOps → Quality Gates** to see the company's gates. Each card shows what a gate asks for, which projects it applies to and who changed it last; the default comes first. A gate can ask for:
+Open **DevSecOps → Quality Gates** to see the account's gates. Each card shows what a gate asks for, which projects it applies to and who changed it last; the default comes first. A gate can ask for:
 
 - **At most N open findings** of a severity (Critical or High), for example no open Critical findings and at most five High.
 - **At most N overdue findings**: findings of a severity open longer than a number of days, for example no High finding older than 30 days.
@@ -18,17 +18,17 @@ Open **DevSecOps → Quality Gates** to see the company's gates. Each card shows
 
 Findings accepted as risks on a project's Approval tab don't count for that project. Findings come from the same checks as the project's Security tab, which read Critical and High findings.
 
-One gate is the **company default**: every project without an assigned gate uses it. A gate marked **Enforcement required** fails the pipeline when it fails, even if the pipeline was set to report only.
+One gate is the **account default**: every project without an assigned gate uses it. A gate marked **Enforcement required** fails the pipeline when it fails, even if the pipeline was set to report only.
 
 Select **Preview** on a gate and pick a project to see the comment a pull request would get right now. Nothing is stored.
 
-Gates marked **Built-in** come with your content packs, for example **No open Critical findings**. Assign them or make one the default like your own. In the gate's **⋮** menu, **Customize** changes a built-in gate for your company everywhere it is used, and **Revert to built-in** brings back the shipped version. Platform administrators can copy one of your own gates into a content pack with **Add to content pack**.
+Gates marked **Built-in** come with your content packs, for example **No open Critical findings**. Assign them or make one the default like your own. In the gate's **⋮** menu, **Customize** changes a built-in gate for your account everywhere it is used, and **Revert to built-in** brings back the shipped version. Organization administrators can copy one of your own gates into a content pack with **Add to content pack**.
 
-DevOps Managers and organization administrators create gates, and change, delete or make one the default from its **⋮** menu. Everyone else sees them read-only. The default gate and gates assigned to projects can't be deleted.
+DevOps Managers and account administrators create gates, and change, delete or make one the default from its **⋮** menu. Everyone else sees them read-only. The default gate and gates assigned to projects can't be deleted.
 
 ## A project's gate
 
-The **Quality Gate** tab on a project shows the gate its pull requests are checked against, its conditions, and the project's recent evaluations. DevOps Managers pick another gate there, or go back to the company default.
+The **Quality Gate** tab on a project shows the gate its pull requests are checked against, its conditions, and the project's recent evaluations. DevOps Managers pick another gate there, or go back to the account default.
 
 ## Setting up a pipeline
 
@@ -62,7 +62,7 @@ A gate counts the same findings as the components' findings gate in [Projects an
 
 - The owners of the projects whose gate failed and the DevOps Managers get a notification that opens the evaluation. Running the pipeline again with the same result doesn't notify again; the first passing run afterwards tells them it passes again.
 - When a failing gate requires enforcement and the change has to go in anyway, a DevOps Manager or a Security Approver opens the evaluation and selects **Override**, with a reason. The check then passes for that commit, the comment says who overrode it and why, and if WarSOC posts the comment it also updates the pull request's status. A new commit is checked again. The person who opened the pull request can't override its gate.
-- The Board posture report shows how many pull requests were checked, passed, failed and overridden in its period, and the **Projects and delivery** report lists every override with who made it and why, for the company or one project (see [Governance and Compliance](21-Governance%20and%20Compliance.md#reports)).
+- The Board posture report shows how many pull requests were checked, passed, failed and overridden in its period, and the **Projects and delivery** report lists every override with who made it and why, for the account or one project (see [Governance and Compliance](21-Governance%20and%20Compliance.md#reports)).
 
 ## Settings
 
@@ -70,8 +70,8 @@ The **Settings** tab chooses what a pull request gets when no component is bound
 
 ## Roles
 
-- **DevOps Manager** creates and changes gates, assigns them to projects, and manages CI tokens, connections and settings. Organization and platform administrators can do the same.
+- **DevOps Manager** creates and changes gates, assigns them to projects, and manages CI tokens, connections and settings. Account and organization administrators can do the same.
 - Everyone who can read WarSOC sees gates, project gates and evaluations.
 - **DevOps Managers** and **Security Approvers** can override a blocking evaluation.
 
-Organization administrators grant the DevOps Manager role in **User Management**.
+Account administrators grant the DevOps Manager role in **User Management**.

@@ -132,7 +132,7 @@ WarSOC recognizes your components wherever their bindings show up, and shows whi
 
 Hover a chip to see why: the binding it matched (for example *bound Host web-01*), or who linked it. An IP range binding matches every address inside it; an AWS account, Azure subscription or Google Cloud project binding matches every resource in it.
 
-When WarSOC can't see the connection, link the item yourself: on a detection or case, choose **Link to project or component**. Anyone can add a link; the person who added it, the owners of the component or project and organization administrators can remove it.
+When WarSOC can't see the connection, link the item yourself: on a detection or case, choose **Link to project or component**. Anyone can add a link; the person who added it, the owners of the component or project and account administrators can remove it.
 
 A project's **Security** tab, and the **Security** section of a component, list everything attributed to it: open and closed detections by severity, posture findings (open and accepted, by severity, with a link to **Alert Center → Findings**), cases, Threat Intel matches, Marschall runs and the items linked by hand.
 
@@ -158,7 +158,7 @@ Desktop and coding assistants connected with a personal API token can ask the sa
 - Any user can create projects and components and becomes their owner.
 - A project's owners change the project, its components list, its connections and its diagram. They can add someone else's component to their project, but not change that component.
 - A component's owners change its description, technology and bindings.
-- Organization administrators can change everything.
+- Account administrators can change everything.
 - **Security Approver** users will approve project architectures; the role does not let them edit projects or components.
 
 If someone else saves the same project, component or layout while you are editing, WarSOC shows *Changed by someone else, reloaded* and loads the latest version. Make your change again.

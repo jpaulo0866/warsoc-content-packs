@@ -103,7 +103,7 @@ Fix the underlying setup, then select **Retest connection**. If it continues to 
 
 Activating or deactivating an integration card on **Admin → Integrations** updates your organization's active source state and records an entry in the admin audit log.
 
-- Selecting **Activate source** or **Deactivate source** requires **OrganizationAdmin** or **PlatformAdmin** access. Users with read-only roles can inspect integration mappings, schemas, and coverage, while activation controls remain disabled.
+- Selecting **Activate source** or **Deactivate source** requires an account or organization administrator. Users with read-only roles can inspect integration mappings, schemas, and coverage, while activation controls remain disabled.
 - A status of **Data available** means canonical records are present for that source, whereas **Connected** indicates a live cloud account onboarded by your organization. See [Integrations](08-Cloud%20Accounts.md#read-an-integrations-status).
 
 ## A Marschall action cannot be approved
@@ -173,7 +173,7 @@ When a project's **Documents** tab says that file storage is not configured, thi
 
 ## Integrations is missing from navigation
 
-Viewing Integrations requires a **WarSOCRead**, **OrganizationAdmin**, or **PlatformAdmin** role, and your organization must have the feature enabled. Ask an administrator to confirm both.
+Viewing Integrations requires the **Reader** role or an administrator role, and the feature must be on for the account you are working in. Ask an administrator to confirm both.
 
 ## Resource Center does not load
 
@@ -181,7 +181,7 @@ Refresh **Resource Center** and select another guide. If all guides fail, the do
 
 ## What to include in a support request
 
-- your WarSOC environment and company
+- your WarSOC environment and account
 - the page, dashboard, board, or widget name
 - the approximate time and your selected time range
 - active filters and region
