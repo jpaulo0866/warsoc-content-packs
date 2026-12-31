@@ -21,6 +21,25 @@ After creating an account:
 
 **Two kinds of administrator.** An **organization administrator** (`PlatformAdmin`) opens every account and manages what they share: accounts, content packs, role mapping, provisioning and settings. An **account administrator** (`OrganizationAdmin`) manages the users, data platforms and integrations of one account.
 
+## Your organization and WarSOC
+
+When WarSOC runs your installation, or your own installation is connected to WarSOC, **Admin Page → Organization** shows organization administrators what was agreed and what is in use.
+
+**Your plan.** The table lists what the plan includes and how much you use. At the limit, no more users, accounts, cloud accounts or enabled detection rules can be added. Everything else continues, and use above the plan appears on your statement. Log collection and detections never stop because of a limit. To change your plan, ask your WarSOC contact.
+
+**What WarSOC sets.** Accounts are added, renamed and archived by WarSOC. A feature outside your plan, or one WarSOC keeps on or off for you, is locked on the **Feature toggles** page and says why. Some background job intervals have a shortest or longest value.
+
+**Support access.** WarSOC staff can't open your portal on their own. They ask for access to one account with a reason, and you get a notification.
+
+- **Approve** lets that person look for the time they asked for, four hours at most. They can only read: they can't change anything, ask Waryn or download files. Names of people, computers and addresses are replaced.
+- **Deny** closes the request. One that isn't answered ends after 72 hours.
+- **End access** stops an open session at once.
+- In an emergency, two WarSOC staff members together can open a session without your approval. You are told at once and can end it.
+
+The page keeps every request, who answered it, and how many pages and queries were read. Text you write yourself, such as case notes, can still contain a name that isn't replaced.
+
+**Without internet access.** If your installation can't reach WarSOC, files are exchanged by hand on the same page: download the enrollment file once and send it to WarSOC, upload each configuration file you get, and send the usage file every month. The usage file holds daily totals, never security data.
+
 ## User Management
 
 Account and organization administrators can open **User Management** from the **Admin** menu (gear icon) in the header. It shows the people of the account you are working in.
@@ -135,6 +154,8 @@ On **Admin → Data Platforms**, account and organization administrators connect
 
 - **PostgreSQL.** Dashboards read the tables your own pipelines write to the database; WarSOC only reads. It needs a few query functions in a `warsoc_sql` schema: in *Auto* mode **Test** installs them, in *Manual* mode the failed check shows the SQL to run (with **Copy SQL**). Dashboards, search, alerts, the Security Overview and Data Studio previews all read it. Pipelines run on your own Vector, which reads your buckets and writes the database: in *Auto* mode, issue a runtime token in the platform's Vector section and start Vector with the bootstrap file shown there (it picks up every deploy by itself); in *Manual* mode, download the configuration after each deploy. Set `WARSOC_POSTGRES_URL` on the Vector host to a database role that may insert into the pipeline tables. If you run Spark, choose **Spark Connect** as the pipeline runtime and enter your cluster's `sc://host:port`: WarSOC starts a run every 5 minutes, and your cluster reads the buckets and writes the database (it needs the PostgreSQL password in its `WARSOC_POSTGRES_PW` environment variable; setup shows the rest).
 
+- **Managed by WarSOC.** If WarSOC runs the platform of an account, it is listed here, already used for dashboards and pipelines. You can test it, but not change it, and its address and credentials aren't shown. You can still connect a platform of your own; ask your WarSOC contact before you move an account.
+
 ### What each pipeline runtime runs
 
 Not every runtime runs every part of a pipeline. Data Studio marks a step it can't run with an error before you deploy, so choose the runtime that fits your sources:
@@ -193,7 +214,7 @@ Dashboards and other product content ship as **content packs**: versioned bundle
 
 ## Feature toggles
 
-Organization administrators can turn any feature, domain, SAP module or dashboard on or off on **Admin Page → Feature toggles**.
+Organization administrators can turn any feature, domain, SAP module or dashboard on or off on **Admin Page → Feature toggles**. A feature that isn't in your plan, or that WarSOC sets for you, is locked ([Your organization and WarSOC](#your-organization-and-warsoc)).
 
 - **Scope.** Choose **All accounts (defaults)** to change the default for every account, or the account you are working in to override the default for it only. **Inherit** removes an account's own value so the default applies again.
 - **Domains turn off everything in them.** Turning off a domain (for example *SAP*) hides all of its modules and dashboards from navigation, the dashboard switcher, the assistant and the MCP tools; opening one of its pages shows *not found*. Turning it back on restores everything. Turning off one SAP module hides only that module.
