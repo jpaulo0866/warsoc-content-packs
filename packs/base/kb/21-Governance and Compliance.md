@@ -45,7 +45,7 @@ The drivers and their weights come from the score model your organization has in
 
 ## Reports
 
-Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has three reports so far: **Board posture** for leadership, **SOC operations** for the people who run the SOC and **Detection coverage** for the people who write its rules.
+Open **Govern → Reports** for the report library. Each card says what a report covers; select it to open the report. The library has four reports so far: **Board posture** for leadership, **SOC operations** for the people who run the SOC, **Detection coverage** for the people who write its rules and **Projects and delivery** for project owners, security approvers and DevOps managers.
 
 Every figure comes from the WarSOC page that owns it. Select a figure or a row to open that page.
 
@@ -99,9 +99,26 @@ What your organization can detect, what stands in the way, and how its rules are
 
 A **noisy** rule has at least five settled alerts, and half of them or more were false positives. A hunt that **found something** returned rows; whether they are malicious is for you to judge.
 
+### Projects and delivery
+
+Whether projects are fit to ship, for the whole account or for one project. To open it for a project, select **Report** on the project's page.
+
+| Section | For the account | For one project |
+|---|---|---|
+| **Security approvals** | How many projects are approved, waiting, drifted or rejected, and who last approved each | Its status now, what blocked an open request, and the history: who requested, withdrew, approved, rejected or revoked, with their comments, and when and why it drifted |
+| **Accepted risk** | Active acceptances, who accepted them and which end soon | The same, for the project |
+| **Quality Gates** | Checks passed, failed and overridden in the period, and the projects that failed most | The project's own results, and each check it failed with the conditions that failed |
+| **Quality Gate overrides** | Every override in the period: the repository and commit, what blocked the change, who let it merge and why | Overrides of this project's gate |
+
+- A check can cover several projects. For one project, only its own gate counts: a check another project failed is a pass here.
+- An override holds for later checks of the same commit. **Quality Gates** counts each of those checks as overridden, while **Quality Gate overrides** lists the override once, so the first figure can be higher.
+- An override counts in the period in which someone made it, even when the check ran earlier.
+
 ### Choose a project or component
 
-SOC operations covers the whole account until you choose a project or component next to the period. It then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
+SOC operations and Projects and delivery cover the whole account until you choose a project next to the period. SOC operations can also cover a single component.
+
+SOC operations then shows only what belongs to it, by the same rules as the project's **Security** tab: records whose values match a component's identifiers, and records someone linked by hand. The links in the report open the Detections Queue and Cases narrowed the same way.
 
 - **Or more** below a detection figure means a source had more than 500 detections in the period. WarSOC matches the newest 500 of each source, so the real figure can be higher. A shorter period helps.
 - **Or more** below a settled figure means some settled alerts can't be placed: the source no longer lists the finding, for example because it was fixed. The report says how many.
@@ -133,6 +150,7 @@ Select **Explain with Waryn** on a report, or ask in your own words:
 
 - "What stands out in this report, and what needs a decision?"
 - "Read the Board posture report for the last 90 days: how many detections were critical?"
+- "Who overrode a Quality Gate this month, and why?"
 - On Home or the Security Overview, use the Waryn button to explain the score and its biggest drivers.
 
 Waryn reads the same figures as the page. With masking on, it doesn't see people's names.
